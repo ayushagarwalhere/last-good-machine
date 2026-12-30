@@ -33,7 +33,7 @@ class Voice(PublicDesk):
         super().setUp()
         self.app.speech = Mock()
         self.app.speech.transcribe_full.return_value = ("What broke?", 30.0)
-        self.app.speech.speak.return_value = {"body": b"mp3bytes", "content_type": "audio/mpeg"}
+        self.app.speech.breath.return_value = {"audio": b"mp3bytes", "chunks": [b"mp3bytes"], "first_audio_ms": 5}
         self.clip = base64.b64encode(b"x" * 3000).decode()
 
     def ask(self, speak=False):
@@ -43,7 +43,7 @@ class Voice(PublicDesk):
         first = json.loads(self.ask(speak=True)[1])
         second = json.loads(self.ask(speak=True)[1])
         self.assertEqual(first["audio"], second["audio"])
-        self.assertEqual(self.app.speech.speak.call_count, 1)
+        self.assertEqual(self.app.speech.breath.call_count, 1)
 
     def test_daily_minutes_cap_returns_briefing_fallback(self):
         self.server.voice_budget(seconds=server_module.VOICE_SECONDS_PER_DAY)
