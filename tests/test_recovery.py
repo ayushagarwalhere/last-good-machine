@@ -300,26 +300,23 @@ class RecoveryTests(unittest.TestCase):
             c.act(run["id"], action)
         c.finish(run["id"])
         report = c.investigate(run["id"])
+        # Bisect lands on one real pass-to-fail boundary (action 2), not every interval.
         self.assertEqual(
-            [o["check"]["passed"] for o in report["observed"]],
-            [True, True, False, True, False],
+            [(o["index"], o["check"]["passed"]) for o in report["observed"]],
+            [(1, True), (2, False)],
         )
-        self.assertEqual(
-            [t["status"] for t in report["transitions"]], ["reproduced", "reproduced"]
-        )
+        self.assertEqual([t["status"] for t in report["transitions"]], ["reproduced"])
+        self.assertEqual(report["transitions"][0]["action_id"], c.load(run["id"])["actions"][1]["id"])
 
     def test_disagreeing_boundary_is_unstable(self):
         run = self.app.sample(False)
         check = self.app.backend.check
-        calls = 0
 
         def unstable(machine, spec):
-            nonlocal calls
             result = check(machine, spec)
-            calls += 1
-            if calls == 7:  # first boundary repeat (6 states observed first)
-                result["passed"] = not result["passed"]
-                result["cases"][0]["passed"] = result["passed"]
+            # Every lab passes, so the lab contradicts the failed workbench twice.
+            result["passed"] = True
+            result["cases"][0]["passed"] = True
             return result
 
         with patch.object(self.app.backend, "check", side_effect=unstable):
@@ -373,7 +370,9 @@ class RecoveryTests(unittest.TestCase):
             {
                 "op": "patch_json",
                 "path": "shared/config.json",
-                "from_checkpoint": report["observed"][1]["checkpoint"],
+                "from_checkpoint": next(
+                    o["checkpoint"] for o in report["observed"] if o["check"]["passed"]
+                ),
                 "keys": ["report", "format"],
                 "expected": "broken",
                 "value": "json",
@@ -497,3 +496,4 @@ class GuardAndEvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

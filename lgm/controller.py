@@ -1,4 +1,4 @@
-"""Bounded recording, exhaustive investigation, and selective repair."""
+"""Bounded recording, bisecting investigation, and selective repair."""
 
 import base64
 import hashlib
@@ -399,62 +399,133 @@ class Controller:
                         raise BudgetExpired("Investigation time budget exhausted")
                     return evidence
 
+            states = run["states"]
+            by_id = {a["id"]: a for a in run["actions"]}
+            regression = symptom(run["final_checks"]["b"])
+            report["probes"] = []  # every lab in the real order it ran
+            seen = {}  # state index -> latest observation
+
+            def probe(index, role, action=None):
+                evidence = test(states[index]["checkpoint"], action)
+                order = len(report["probes"]) + 1
+                report["probes"].append(
+                    {
+                        "order": order,
+                        "index": index,
+                        "checkpoint": states[index]["checkpoint"],
+                        "role": role,
+                        "passed": evidence["check"]["passed"],
+                    }
+                )
+                if action is None:
+                    orders = seen.get(index, {}).get("order", [])
+                    seen[index] = dict(
+                        states[index], index=index, order=orders + [order], **evidence
+                    )
+                    report["observed"] = [seen[i] for i in sorted(seen)]
+                self.save(run)
+                return evidence
+
+            def passes(index, role):
+                check = probe(index, role)["check"]
+                if not check["passed"] and symptom(check) != regression:
+                    # A failure unlike the regression may be a flake: retest once.
+                    check = probe(index, role + "_repeat")["check"]
+                return check["passed"]
+
+            def confirm(index, expected, role):
+                return (
+                    passes(index, role) == expected
+                    or passes(index, role + "_repeat") == expected
+                )
+
+            def changes(state):
+                action = by_id[state["action_id"]]
+                return action["input"].get("kind") == "execute" or bool(
+                    action.get("write_set")
+                )
+
+            # Read-only states (no manifest change, not a command) are never probed.
+            spots = [0] + [i for i in range(1, len(states)) if changes(states[i])]
             try:
-                for state in run["states"]:
-                    observation = test(state["checkpoint"])
-                    report["observed"].append(dict(state, **observation))
-                    self.save(run)
                 unstable = False
-                unresolved = False
-                for previous, current in zip(
-                    report["observed"], report["observed"][1:]
-                ):
-                    if not previous["check"]["passed"] or current["check"]["passed"]:
-                        continue
+                lo, hi = 0, len(spots) - 1
+                # Baseline passed on the workbench and the final state failed.
+                verdicts = {0: True, hi: False}
+                while hi > 0:
+                    while hi - lo > 1:
+                        mid = (lo + hi) // 2
+                        verdicts[mid] = passes(spots[mid], "bisect")
+                        lo, hi = (mid, hi) if verdicts[mid] else (lo, mid)
+                    good = confirm(spots[lo], True, "confirm_good")
+                    bad = good and confirm(spots[hi], False, "confirm_bad")
+                    if good and bad:
+                        break
+                    if (lo == 0) if not good else (hi == len(spots) - 1):
+                        unstable = True  # the lab contradicts the workbench twice
+                        break
+                    if not good:
+                        verdicts[lo] = False
+                        hi = lo
+                        lo = max(p for p, v in verdicts.items() if v and p < hi)
+                    else:
+                        verdicts[hi] = True
+                        lo = hi
+                        hi = min(p for p, v in verdicts.items() if not v and p > lo)
+                if hi > 0:
+                    before, after = spots[lo], spots[hi]
                     transition = {
-                        "action_id": current["action_id"],
-                        "before": previous["checkpoint"],
-                        "after": current["checkpoint"],
-                        "status": "observed",
-                        "boundary_repeats": [],
+                        "action_id": states[after]["action_id"],
+                        "before": states[before]["checkpoint"],
+                        "after": states[after]["checkpoint"],
+                        "status": "unstable" if unstable else "observed",
+                        "boundary_repeats": [
+                            seen[i] for i in (before, after) if i in seen
+                        ],
                     }
                     report["transitions"].append(transition)
-                    repeats = [
-                        test(previous["checkpoint"]),
-                        test(current["checkpoint"]),
-                        test(previous["checkpoint"]),
-                        test(current["checkpoint"]),
-                    ]
-                    transition["boundary_repeats"] = repeats
-                    if any(
-                        item["check"]["passed"] != (i % 2 == 0)
-                        or symptom(item["check"])
-                        != symptom((previous if i % 2 == 0 else current)["check"])
-                        for i, item in enumerate(repeats)
-                    ):
-                        transition["status"] = "unstable"
-                        unstable = True
-                    else:
-                        action = next(
-                            a["input"]
-                            for a in run["actions"]
-                            if a["id"] == current["action_id"]
-                        )
-                        replay = test(previous["checkpoint"], action)
+                    self.save(run)
+                    # Replay the culprit; if that does not reproduce, scan (lo, hi] linearly.
+                    for attempt in range(0 if unstable else 2):
+                        action = by_id[states[after]["action_id"]]["input"]
+                        expected = symptom(seen[after]["check"])
+                        replay = probe(before, "replay", action)
+                        if not replay["check"]["passed"] and symptom(
+                            replay["check"]
+                        ) != expected:  # an odd failure may be a flake: retest once
+                            replay = probe(before, "replay_repeat", action)
                         transition["replay"] = replay
                         same = not replay["check"]["passed"] and symptom(
                             replay["check"]
-                        ) == symptom(current["check"])
+                        ) == expected
                         transition["status"] = "reproduced" if same else "unresolved"
-                        unresolved = unresolved or not same
+                        if same or attempt:
+                            break
+                        first = next(
+                            (
+                                i
+                                for i in range(before + 1, after)
+                                if not passes(i, "linear")
+                            ),
+                            after,
+                        )
+                        if (first - 1, first) == (before, after):
+                            break
+                        before, after = first - 1, first
+                        transition.update(
+                            action_id=states[after]["action_id"],
+                            before=states[before]["checkpoint"],
+                            after=states[after]["checkpoint"],
+                        )
                     self.save(run)
                 report["status"] = (
                     "unstable"
                     if unstable
                     else (
-                        "unresolved"
-                        if unresolved or not report["transitions"]
-                        else "reproduced"
+                        "reproduced"
+                        if report["transitions"]
+                        and report["transitions"][0]["status"] == "reproduced"
+                        else "unresolved"
                     )
                 )
                 run["phase"] = "investigated"
