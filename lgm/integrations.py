@@ -1,13 +1,16 @@
 """Connector-only integrations. All remote operations remain unverified until setup."""
 
 import base64
+import hashlib
 import json
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .common import LGMError, now, valid_id
@@ -805,3 +808,190 @@ class Deepgram:
             json.dumps({"text": text[:1800]}).encode(),
             {"Content-Type": "application/json"},
         )
+
+
+# WorkOS through a Fly Custom API connector: the gateway attaches the sk_ key, the Sprite never sees it.
+WORKOS_BASE = "https://api.workos.com"
+TEXT = {"type": "string"}
+AUDIT_SCHEMAS = {
+    "checkpoint.forked": "checkpoint",
+    "guard.blocked": "guard",
+    "repair.proposed": "repair",
+    "repair.approved": "repair",
+    "repair.declined": "run",
+}
+AUDIT_METADATA = ("run_id", "detail", "status", "count")
+AGENT = {"id": "lgm-controller", "type": "agent", "name": "Last Good Machine"}
+
+
+def pkce_pair():
+    verifier = base64.urlsafe_b64encode(uuid.uuid4().bytes + uuid.uuid4().bytes).rstrip(b"=").decode()
+    verifier += uuid.uuid4().hex  # 43 + 32 chars, inside RFC 7636's 43..128
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+    return verifier, challenge.rstrip(b"=").decode()
+
+
+def audit_events(kind, run_id, body, run=None):
+    """Map a controller journal event to WorkOS audit events: [(action, actor, target, metadata)]."""
+    body = body if isinstance(body, dict) else {}
+    meta = {"run_id": run_id}
+    if kind in {"investigation", "rewind_preview"}:
+        forks = body.get("tests_used") if kind == "investigation" else len(body.get("verification") or []) or 1
+        return [("checkpoint.forked", AGENT, {"id": body.get("id") or run_id, "type": "checkpoint"},
+                 dict(meta, detail=kind, status=str(body.get("status")), count=str(forks)))]
+    if kind == "action_not_executed" and body.get("status") == "blocked":
+        return [("guard.blocked", AGENT, {"id": body.get("id") or run_id, "type": "guard"},
+                 dict(meta, detail=str((body.get("input") or {}).get("command") or (body.get("input") or {}).get("path"))[:400]))]
+    if kind == "fresh_session_guard" and (body.get("guard") or {}).get("decision") == "block":
+        action = body.get("action") or {}
+        return [("guard.blocked", AGENT, {"id": run_id + "-night-two", "type": "guard"},
+                 dict(meta, detail=str(action.get("command"))[:400], status="fresh_session"))]
+    if kind == "repair_proposal":
+        return [("repair.proposed", AGENT, {"id": body.get("id") or run_id, "type": "repair"},
+                 dict(meta, detail=str((body.get("proposal") or {}).get("op")), status=str(body.get("status"))))]
+    approver = (run or {}).get("declined_by" if kind == "declined" else "approved_by") or {}
+    actor = {
+        "id": approver.get("user_id") or "operator-token",
+        "type": "user" if approver.get("user_id") else "operator",
+        "name": approver.get("name") or "Operator",
+    }
+    if kind == "application" and body.get("status") == "applied":
+        return [("repair.approved", actor, {"id": body.get("proposal_id") or run_id, "type": "repair"},
+                 dict(meta, detail="applied", status=approver.get("via") or "token"))]
+    if kind == "declined":
+        return [("repair.declined", actor, {"id": run_id, "type": "run"},
+                 dict(meta, detail=str(body.get("reason"))[:400]))]
+    return []
+
+
+def journal_time(body):
+    """The journal's own timestamp, so a replayed emit has the same body (WorkOS dedupes on key + body)."""
+    body = body if isinstance(body, dict) else {}
+    for key in ("finished_at", "created_at", "started_at", "at"):
+        try:
+            moment = datetime.fromisoformat(str(body[key])).astimezone(timezone.utc)
+            return moment.strftime("%Y-%m-%dT%H:%M:%S.") + f"{moment.microsecond // 1000:03d}Z"
+        except (KeyError, ValueError):
+            continue
+    return None
+
+
+class WorkOS:
+    def __init__(self, gateway, connection, organization_id, client_id=None, count_file=None, query="workos"):
+        self.gateway, self.connection, self.query = gateway, connection, query
+        self.organization_id, self.client_id = organization_id, client_id
+        self.count_file = Path(count_file) if count_file else None
+        self.lock = threading.Lock()
+        self.runner = None  # set to an executor's submit; None runs inline (tests, CLI)
+
+    def call(self, method, path, payload=None, headers=None):
+        return self.gateway.json(self.query, self.connection, method, path, payload, headers)
+
+    def create_schemas(self):
+        meta = {"type": "object", "properties": {k: TEXT for k in AUDIT_METADATA}}
+        return {
+            action: self.call(
+                "POST",
+                f"/audit_logs/actions/{action}/schemas",
+                {"targets": [{"type": target}], "metadata": meta},
+            ).get("version")
+            for action, target in AUDIT_SCHEMAS.items()
+        }
+
+    @staticmethod
+    def idempotency_key(run_id, action, target_id):
+        return hashlib.sha256(f"{run_id}|{action}|{target_id}".encode()).hexdigest()
+
+    def emit(self, action, actor, targets, metadata, occurred_at=None):
+        if action not in AUDIT_SCHEMAS:
+            raise LGMError("Unknown audit action")
+        meta = {k: str(v)[:500] for k, v in (metadata or {}).items() if k in AUDIT_METADATA and v is not None}
+        at = occurred_at or time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
+        self.call(
+            "POST",
+            "/audit_logs/events",
+            {
+                "organization_id": self.organization_id,
+                "event": {
+                    "action": action,
+                    "occurred_at": at,
+                    "version": 1,
+                    "actor": actor,
+                    "targets": targets,
+                    "context": {"location": "fly-sprite", "user_agent": "last-good-machine"},
+                    "metadata": meta,
+                },
+            },
+            {"Idempotency-Key": self.idempotency_key(meta.get("run_id", ""), action, targets[0]["id"])},
+        )
+        self.count(at)
+        return {"action": action, "occurred_at": at}
+
+    def count(self, at):
+        if not self.count_file:
+            return
+        with self.lock:
+            summary = self.summary()
+            summary = {"events": summary["events"] + 1, "last_event_at": at}
+            self.count_file.parent.mkdir(parents=True, exist_ok=True)
+            self.count_file.write_text(json.dumps(summary), encoding="utf-8")
+
+    def summary(self):
+        try:
+            return json.loads(self.count_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError, AttributeError):
+            return {"events": 0, "last_event_at": None}
+
+    def observe(self, store, run_id, kind, body):
+        """Store listener. Never raises: a WorkOS outage must not break the night."""
+        events = audit_events(kind, run_id, body, store.get("run", run_id) if kind in {"application", "declined"} else None) if run_id else []
+        for action, actor, target, meta in events:
+            def send(action=action, actor=actor, target=target, meta=meta, at=journal_time(body)):
+                try:
+                    receipt = self.emit(action, actor, [target], meta, at)
+                    store.event(run_id, "workos_audit", dict(receipt, status="sent"))
+                except Exception as error:
+                    store.event(run_id, "workos_audit", {"action": action, "status": "failed", "error": type(error).__name__, "at": now()})
+            if self.runner:
+                self.runner(send)
+            else:
+                send()
+
+    def export(self, days=30, wait=30):
+        end = time.time()
+        stamp = lambda t: time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(t))
+        made = self.call("POST", "/audit_logs/exports", {
+            "organization_id": self.organization_id,
+            "range_start": stamp(end - min(days, 30) * 86400),
+            "range_end": stamp(end),
+        })
+        result = made
+        for _ in range(max(1, wait // 2)):
+            if result.get("state") != "pending":
+                break
+            time.sleep(2)
+            result = self.call("GET", "/audit_logs/exports/" + urllib.parse.quote(made["id"], safe=""))
+        return {"state": result.get("state"), "url": result.get("url"), "created_at": made.get("created_at")}
+
+    def authorize_url(self, redirect_uri, state, challenge):
+        return WORKOS_BASE + "/user_management/authorize?" + urllib.parse.urlencode({
+            "client_id": self.client_id,
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "code_challenge": challenge,
+            "code_challenge_method": "S256",
+            "provider": "authkit",
+            "state": state,
+        })
+
+    def authenticate(self, code, verifier):
+        result = self.call("POST", "/user_management/authenticate", {
+            "client_id": self.client_id,
+            "grant_type": "authorization_code",
+            "code": code,
+            "code_verifier": verifier,
+        })
+        user = result.get("user") or {}
+        if not isinstance(user.get("id"), str):
+            raise LGMError("WorkOS returned no user")
+        return {"id": user["id"], "first_name": user.get("first_name") or user.get("email", "").split("@")[0] or "Owner"}

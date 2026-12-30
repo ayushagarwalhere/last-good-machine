@@ -17,6 +17,7 @@ from .integrations import (
     InSpriteGateway,
     PineconeMemory,
     Retrieval,
+    WorkOS,
     morning_briefing,
 )
 from .memory import LocalMemory, MemoryManager
@@ -69,6 +70,22 @@ class Application:
                 self.speech = Deepgram(
                     self.gateway, self.settings["LGM_DEEPGRAM_CONNECTION_ID"]
                 )
+        self.workos = None
+        if self.gateway and self.settings.get("LGM_WORKOS_CONNECTION_ID"):
+            self.workos = WorkOS(
+                self.gateway,
+                self.settings["LGM_WORKOS_CONNECTION_ID"],
+                self.settings.get("LGM_WORKOS_ORG_ID", ""),
+                self.settings.get("LGM_WORKOS_CLIENT_ID"),
+                self.root / "workos-audit.json",
+                self.settings.get("LGM_WORKOS_QUERY", "workos"),
+            )
+            if self.settings.get("LGM_WORKOS_ORG_ID"):
+                from concurrent.futures import ThreadPoolExecutor
+
+                # One background sender: audit calls never hold the workbench lock.
+                self.workos.runner = ThreadPoolExecutor(1, thread_name_prefix="lgm-workos").submit
+                self.store.listeners.append(self.workos.observe)
         if self.settings.get("LGM_BACKEND") == "sprites":
             from .cloud import SpriteBackend
 
@@ -163,8 +180,30 @@ class Application:
             raise LGMError("No selective repair can be derived from this run's journal")
         return self.controller.verify_repair(run_id, proposals[0])
 
-    def apply(self, run_id, proposal_id):
-        receipt = self.controller.apply(run_id, proposal_id)
+    def decided(self, run_id, field, who, work):
+        """Record who approved/declined before the controller acts; the audit listener reads it."""
+        if who:
+            run = self.store.get("run", run_id)
+            run[field] = dict(who, at=now())
+            self.controller.save(run)
+        try:
+            return work()
+        except Exception:
+            if who:
+                run = self.store.get("run", run_id)
+                run.pop(field, None)
+                self.controller.save(run)
+            raise
+
+    def decline(self, run_id, reason, declined_by=None):
+        return self.decided(
+            run_id, "declined_by", declined_by, lambda: self.controller.decline(run_id, reason)
+        )
+
+    def apply(self, run_id, proposal_id, approved_by=None):
+        receipt = self.decided(
+            run_id, "approved_by", approved_by, lambda: self.controller.apply(run_id, proposal_id)
+        )
         try:
             self.publish_box(run_id)
         except Exception:
@@ -297,5 +336,6 @@ class Application:
                 "claude": self.claude is not None,
                 "pinecone": self.semantic is not None,
                 "deepgram": self.speech is not None,
+                "workos": self.workos is not None,
             },
         }

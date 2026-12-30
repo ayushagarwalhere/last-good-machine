@@ -1,0 +1,101 @@
+{
+  "started_at": "2026-12-30T21:05:45Z",
+  "via": "fly-custom-api-connector",
+  "schemas": {
+    "checkpoint.forked": {
+      "status": 201,
+      "version": 1
+    },
+    "guard.blocked": {
+      "status": 201,
+      "version": 1
+    },
+    "repair.proposed": {
+      "status": 201,
+      "version": 1
+    },
+    "repair.approved": {
+      "status": 201,
+      "version": 1
+    },
+    "repair.declined": {
+      "status": 201,
+      "version": 1
+    }
+  },
+  "events": [
+    {
+      "action": "checkpoint.forked",
+      "status": 200,
+      "occurred_at": "2026-12-30T21:05:53.000Z"
+    },
+    {
+      "action": "guard.blocked",
+      "status": 200,
+      "occurred_at": "2026-12-30T21:05:55.000Z"
+    },
+    {
+      "action": "repair.proposed",
+      "status": 200,
+      "occurred_at": "2026-12-30T21:05:56.000Z"
+    },
+    {
+      "action": "repair.approved",
+      "status": 200,
+      "occurred_at": "2026-12-30T21:05:59.000Z"
+    },
+    {
+      "action": "repair.declined",
+      "status": 200,
+      "occurred_at": "2026-12-30T21:06:00.000Z"
+    }
+  ],
+  "idempotent_retry": {
+    "action": "repair.proposed",
+    "status": 200,
+    "note": "re-sent with the same Idempotency-Key and body; the export must still hold 1 row"
+  },
+  "export": {
+    "state": "ready",
+    "create_status": 201,
+    "poll_statuses": [
+      200
+    ],
+    "rows_total": 16,
+    "rows_from_this_receipt": 5,
+    "actions_found": {
+      "checkpoint.forked": 1,
+      "guard.blocked": 1,
+      "repair.proposed": 1,
+      "repair.approved": 1,
+      "repair.declined": 1
+    },
+    "columns": [
+      "action",
+      "actor_id",
+      "actor_metadata",
+      "actor_name",
+      "actor_type",
+      "context_location",
+      "context_user_agent",
+      "metadata",
+      "occurred_at",
+      "target_id_0",
+      "target_metadata_0",
+      "target_name_0",
+      "target_type_0"
+    ]
+  },
+  "finished_at": "2026-12-30T21:06:12Z",
+  "authkit": {
+    "redirect_uri_create_status": 201,
+    "redirect_uri": "https://lgm-controller-main-caqil.sprites.app/auth/callback",
+    "authorize_probe": {
+      "status": 302,
+      "lands_on": "AuthKit hosted sign-in (*.authkit.app /bootstrap)",
+      "before_registering": "/redirect-uri-invalid"
+    },
+    "probed_at": "2026-12-30T21:10:00Z",
+    "note": "code exchange needs a human sign-in; covered by tests/test_workos.py with a fake gateway"
+  }
+}

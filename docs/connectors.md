@@ -195,3 +195,40 @@ question, nova-3 transcribed it, and the desk answered with citations from the
 selected run. Transcript matched; speak 2.9 s, listen 4.1 s (receipt
 `voice-live-20261230T211349` in [`lgm/web/live-receipts.json`](../lgm/web/live-receipts.json)).
 The answer came from the local sample run. Voice can never approve or apply a repair.
+
+## WorkOS: audit trail and owner sign-in
+
+WorkOS is not a native Sprites connector, so it goes through a Custom API connector
+(`workos`, base `https://api.workos.com`, the `sk_` key attached by the gateway as Bearer).
+The key never reaches a Sprite or the browser.
+
+**Audit Logs** (`WorkOS` in `lgm/integrations.py`). A journal listener maps controller events to
+five actions and sends each in a background thread; a failure is written to the run as a
+`workos_audit` event and never stops the night.
+
+| Journal event | WorkOS action | Target type |
+| --- | --- | --- |
+| `investigation`, `rewind_preview` (lab forks) | `checkpoint.forked` | `checkpoint` |
+| `action_not_executed` (blocked), `fresh_session_guard` (blocked) | `guard.blocked` | `guard` |
+| `repair_proposal` | `repair.proposed` | `repair` |
+| `application` (applied) | `repair.approved` | `repair` |
+| `declined` | `repair.declined` | `run` |
+
+- Schemas: `POST /audit_logs/actions/{action}/schemas` with `targets` and a string `metadata` schema.
+- Events: `POST /audit_logs/events` with `Idempotency-Key = sha256(run id | action | target id)`
+  and `occurred_at` taken from the journal, so a replay has the same body. Live check: WorkOS
+  dedupes a same-key, same-body retry; a same-key retry with a *different* body made a second row.
+- Desk: `/api/public` has `workos: {events, last_event_at}` from a local count file, never a live call.
+- Operators export CSV with the `audit_export` job (`POST /audit_logs/exports`, then
+  `GET /audit_logs/exports/{id}` until `state` is `ready`; the URL expires in 10 minutes).
+
+**AuthKit owner sign-in** (PKCE, no client secret on the Sprite). `/auth/login` stores the state
+and verifier on the server for 10 minutes and redirects to
+`/user_management/authorize?...&code_challenge_method=S256&provider=authkit`. `/auth/callback`
+exchanges the code with `POST /user_management/authenticate` (`client_id`, `grant_type`,
+`code`, `code_verifier`) through the connector. Only the user whose id equals
+`LGM_OWNER_USER_ID` gets a `Secure; HttpOnly; SameSite=Lax` cookie, signed with a key derived
+from `LGM_UI_TOKEN`; it can run `apply` and `decline`, nothing else. With no owner set, the first
+sign-in is not trusted: the page and the server log show the id to set.
+
+Receipt: [`examples/workos/receipt.json`](../examples/workos/receipt.json).

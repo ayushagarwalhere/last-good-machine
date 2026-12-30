@@ -49,6 +49,7 @@ Receipts: [`lgm/web/live-receipts.json`](lgm/web/live-receipts.json) (redacted; 
 | Box | Memory: each incident and its guard live in your Box folder, and Box decides whether a guard is on | `incident-4f72957b7c35` (30 Dec) |
 | Pinecone | Finds the same mistake in other words, then rechecks the current Box record | `pinecone-benchmark-v2` (30 Dec) |
 | Deepgram | Ask out loud in the morning what happened. Voice can never approve a repair | `voice-live-20261230T211349` (30 Dec) |
+| WorkOS (Custom API connector) | Audit Logs for every fork, guard block, proposal, approval and decline; AuthKit owner sign-in to approve a repair. The `sk_` key stays in the Fly gateway | [`examples/workos/receipt.json`](examples/workos/receipt.json) (31 Dec) |
 | Anthropic | `claude-sonnet-5-6` ran the real nights | `run-1916443d545c`, `run-a6ed52d6fd09` |
 
 ## What's real and what isn't

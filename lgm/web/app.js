@@ -204,6 +204,11 @@ async function refresh() {
 function showResult(operation, result) {
   if (operation === 'sample' && result.id) { selected = result.id; liveRuns.push(result.id); sessionStorage.setItem('lgm-live', JSON.stringify(liveRuns)); }
   if (operation === 'guard' || operation === 'night_two') text('guard-result', pretty(result));
+  if (operation === 'audit_export') {
+    $('audit-link').replaceChildren();
+    if (result.url) { const a = el('a', '', 'Download the audit CSV (link expires in 10 minutes) ↗'); a.href = result.url; a.rel = 'noreferrer'; $('audit-link').append(a); }
+    else text('audit-link', `WorkOS export is ${result.state || 'not ready'}. Try again in a minute.`);
+  }
   if (operation === 'disable') notice('Guard disabled at the authoritative source. Refresh to observe the new status.');
   if (operation === 'search') {
     $('search-results').replaceChildren();
@@ -330,6 +335,40 @@ function renderBox() {
   if (box?.note) node.append(el('p', 'micro', box.note));
   if (pub?.briefing) { const audio = el('audio'); audio.controls = true; audio.preload = 'none'; audio.src = pub.briefing; node.append(el('p', 'micro', 'Morning briefing, spoken by Deepgram:'), audio); }
 }
+// Owner sign-in (WorkOS AuthKit): the owner approves from the public page; the shared token is not needed.
+const verifiedProposal = r => [...(r?.proposals || [])].reverse().find(p => p.status === 'verified');
+async function renderOwner() {
+  const node = $('owner-approval'), r = pub?.featured; node.replaceChildren();
+  const trail = pub?.workos;
+  $('audit-trail').classList.toggle('hidden', !trail);
+  if (trail) text('audit-trail', `WorkOS audit trail: ${trail.events} event${trail.events === 1 ? '' : 's'}${trail.last_event_at ? ' · last ' + new Date(trail.last_event_at).toLocaleString() : ''}`);
+  if (!r) return node.classList.add('hidden');
+  const decided = r.approved_by || r.declined_by;
+  if (decided) {
+    node.append(el('p', 'approved', `${r.approved_by ? 'Approved' : 'Declined'} by ${decided.name}${decided.via === 'workos' ? ' (signed in with WorkOS)' : ''}`));
+    return node.classList.remove('hidden');
+  }
+  const candidate = verifiedProposal(r);
+  if (r.phase !== 'awaiting_approval' || !candidate || !pub.sign_in) return node.classList.add('hidden');
+  const me = await maybe('/auth/me');
+  if (me?.signed_in) {
+    const b = el('button', 'primary', `Approve this repair as ${me.name}`);
+    b.onclick = () => ownerApprove(r.id, candidate.id).catch(showError);
+    node.append(b, el('a', 'micro', ' Sign out'));
+    node.lastChild.href = '/auth/logout';
+  } else {
+    const a = el('a', 'button primary', 'Sign in to approve this repair'); a.href = '/auth/login'; node.append(a);
+  }
+  node.classList.remove('hidden');
+}
+async function ownerApprove(runId, proposalId) {
+  notice('Applying the verified repair you approved…');
+  let work = await api('/api/jobs', {method: 'POST', headers: {Authorization: ''}, body: JSON.stringify({operation: 'apply', data: {run_id: runId, proposal_id: proposalId}})});
+  while (['queued', 'running'].includes(work.status)) { await sleep(1000); work = await api('/api/jobs/' + work.id, {headers: {Authorization: ''}}); }
+  if (work.status !== 'complete') throw new Error(work.error || 'The repair did not apply');
+  pub = await api('/api/public'); run = pub.featured; renderRun(); renderOwner();
+  notice('Repair applied. Your approval is in the WorkOS audit trail.');
+}
 function sweater(on) {
   document.body.classList.toggle('sweater', on); localStorage.setItem('lgm-sweater', on ? '1' : '');
   $('sweater').setAttribute('aria-pressed', String(on)); text('sweater', `Sweater mode: ${on ? 'on' : 'off'}`);
@@ -346,6 +385,7 @@ $('apply').onclick = () => { const candidate = [...(run?.proposals || [])].rever
 $('refresh').onclick = () => job('refresh').catch(showError);
 $('night-two').onclick = () => job('night_two').catch(showError);
 $('publish').onclick = () => job('publish').catch(showError);
+$('audit-export').onclick = () => job('audit_export').catch(showError);
 $('index').onclick = () => job('index', {incident_id: run.incident.id}).catch(showError);
 $('runs').onchange = () => { selected = $('runs').value; $('selected-action').classList.add('hidden'); refresh().catch(showError); };
 $('guard-form').onsubmit = e => { e.preventDefault(); act('guard', {command: $('command').value}); };
@@ -379,7 +419,7 @@ $('record').onclick = async () => {
   pub = desk;
   if (session?.token) token = session.token;
   setOperator(Boolean(token) && !preview);
-  renderFeatures(); renderDrill(); loadReceipts(); renderBox();
+  renderFeatures(); renderDrill(); loadReceipts(); renderBox(); renderOwner().catch(() => {});
   if (operator) return refresh();
   if (pub?.featured) { run = pub.featured; renderRun(); return; }
   text('mode', pub ? 'NO NIGHT YET' : 'DESK ASLEEP');
