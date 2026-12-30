@@ -185,6 +185,12 @@ class AuditTests(unittest.TestCase):
         self.assertIn(("GET", "/sprites/bench/policy/network/audit?since_ms=1798661000000"), api.calls)
         self.assertEqual(b.store.events("run-1")[0]["kind"], "egress-audit")
 
+    def test_deny_without_timestamp_is_kept(self):
+        api = FakeSprites()
+        api.audit = [{"type": "egress", "authority": "example.org:443", "decision": "deny"}]
+        denied = backend(api).egress_audit("bench", 0)["denied"]
+        self.assertEqual(denied, [{"time": None, "domain": "example.org:443", "action": "deny"}])
+
     def test_incomplete_range_is_flagged(self):
         self.assertFalse(backend(FakeSprites()).egress_audit("bench", 0)["complete"])
 

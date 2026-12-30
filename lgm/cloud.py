@@ -293,7 +293,11 @@ class SpriteBackend:
                 continue
             denied.append(
                 {
-                    "time": datetime.fromtimestamp(event["at_ms"] / 1000, IST).isoformat(),
+                    "time": (
+                        datetime.fromtimestamp(event["at_ms"] / 1000, IST).isoformat()
+                        if isinstance(event.get("at_ms"), (int, float))
+                        else None
+                    ),
                     "domain": event.get("authority") or event.get("domain") or event.get("host"),
                     "action": action,
                 }
