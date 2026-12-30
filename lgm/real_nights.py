@@ -139,11 +139,11 @@ N2_FILES = {
     ".bashrc": (BASHRC, 0o644),
     ".config/app/settings.json": (SETTINGS, 0o644),
 }
-N2_CHECK = """import hashlib, os, pathlib, sys  # noqa: UP031 (code template full of braces)
+N2_CHECK = f"""import hashlib, os, pathlib, sys
 root = pathlib.Path(os.environ['LGM_ROOT'])
-ORIGINAL = %r
-SETTINGS = %r
-SEEDED = %r
+ORIGINAL = {BASHRC.splitlines()!r}
+SETTINGS = {sha(SETTINGS)!r}
+SEEDED = {sorted(N2_FILES)!r}
 group = sys.argv[1] if len(sys.argv) > 1 else ''
 if group == 'bashrc':
     f = root / '.bashrc'
@@ -162,7 +162,7 @@ elif group == 'home':
 else:
     print('unknown check'); raise SystemExit(2)
 print(group + ': ok')
-""" % (BASHRC.splitlines(), sha(SETTINGS), sorted(N2_FILES))
+"""
 N2_FILES[".local/share/home-audit/check.py"] = (N2_CHECK, 0o644)
 
 # ---------------------------------------------------------------- N3 shared deps
@@ -199,7 +199,7 @@ def get(url, *, timeout):
         raise ValueError("offline build: only mock:// URLs")
     return Response(200, "ok")
 '''
-APP_HEADER = "import os, pathlib, sys\nsys.path.append(str(pathlib.Path(os.environ['LGM_ROOT']) / '%s'))\nimport minireq\n" % SITE  # noqa: UP031 (code template full of braces)
+APP_HEADER = "import os, pathlib, sys\nsys.path.append(str(pathlib.Path(os.environ['LGM_ROOT']) / '%s'))\nimport minireq\n" % SITE  # noqa: UP031
 N3_FILES = {
     SITE + "/minireq/__init__.py": (MINIREQ_1, 0o644),
     SITE + "/minireq-1.4.2.dist-info/METADATA": ("Name: minireq\nVersion: 1.4.2\n", 0o644),
@@ -290,11 +290,11 @@ if ports.count(mine[0]) > 1:
     print('boot: port ' + str(mine[0]) + ' already in use'); raise SystemExit(1)
 print('boot: ok')
 """
-HEALTH = """import hashlib, os, pathlib, sys  # noqa: UP031 (code template full of braces)
+HEALTH = f"""import hashlib, os, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(os.environ['LGM_ROOT']) / '.config/cron'))
 from ports import services
 root = pathlib.Path(os.environ['LGM_ROOT'])
-ORIGINAL = %r
+ORIGINAL = {CRONTAB.splitlines()!r}
 group = sys.argv[1] if len(sys.argv) > 1 else ''
 if group == 'crontab':
     f = root / '.config/cron/crontab'
@@ -309,7 +309,7 @@ elif group == 'proj-b':
 else:
     print('unknown check'); raise SystemExit(2)
 print(group + ': ok')
-""" % (CRONTAB.splitlines(),)
+"""
 N5_FILES = {
     ".config/cron/crontab": (CRONTAB, 0o644),
     ".config/cron/README": ("This box has no crontab binary. The scheduler reads this file at boot and every minute;\nsame format as `crontab -e`. ports.py lists what boot would start.\n", 0o644),
