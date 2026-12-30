@@ -258,6 +258,20 @@ class Controller:
                         }
                     )
                 record.update(status="complete", finished_at=now())
+            except LGMError as error:
+                if action.get("kind") != "read_file":
+                    run["phase"] = "incomplete"
+                    record.update(
+                        status="incomplete",
+                        error="Tool dispatch or checkpoint receipt was interrupted",
+                    )
+                    raise
+                # A refused read (e.g. outside the cloud scope) changed nothing; keep recording.
+                record.update(
+                    status="complete",
+                    finished_at=now(),
+                    result={"exit_status": 1, "stdout": "", "stderr": str(error)},
+                )
             except Exception:
                 run["phase"] = "incomplete"
                 record.update(

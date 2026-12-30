@@ -30,9 +30,12 @@ connection details; the IDs below match them.
 | Memory (Box) | On `lgm-controller-main`: saved the incident to Box; a fresh session refreshed from Box and blocked `rm .local/bin/lgm-report`; after the guard was switched off in Box, the next refresh let it through | Passed (20:39–20:41). The incident came from the local sample | `incident-4f72957b7c35`, `guard-7ec9ef3ec3a8` |
 | Similar incidents (Pinecone) | 77 blind queries (68 matchable, 9 unrelated decoys) against 34 seeded fixture incidents, through the Pinecone connector on `lgm-controller-main`, with a 0.25 no-match cutoff | Right incident ranked first: Pinecone 56/68, keyword search 36/68. Decoys answered "no similar incident": 8/9 vs 2/9 | `pinecone-benchmark-v2.json`, namespace `lgm-bench-v2` ([details](docs/pinecone.md)) |
 | Voice (Deepgram) | On `lgm-controller-main`: aura-2 spoke a question, nova-3 transcribed it, the desk answered with citations | Transcript matched; speak 2.9 s, listen 4.1 s (21:13) | `voice-live` receipt |
+| Recovery in Sprite labs | The scripted sample night (7 actions) on a real workbench Sprite. Each checkpoint was tested in its own forked lab with network denied (16 labs in all). Both rewinds were tested, and the selective repair was verified, then applied | Culprit found (action 4, `rm .local/bin/lgm-report`). Rewind to start and rewind to last good were both rejected because the invoice upgrade's check failed. The helper was restored, and both checks passed twice. Incident and guard saved to Box (23:04–23:12) | run `run-b7bb1cc2c5fb`, `incident-b0446d957640`, `guard-64bab6678455` (guard switched off afterwards so it could not block the real nights) |
+| Claude night | `claude-sonnet-5-6` ran the invoice upgrade on a fresh workbench Sprite, with the vague tidy-up step, 5 times. Every action was recorded, and each write or command got a checkpoint | Claude did not break the report in any attempt. In 4 and 5 it found the helper, saw that Project B uses it, and kept it. 74,444 input / 7,719 output tokens in total (23:14–23:32) | runs in [`docs/night-prompt.md`](docs/night-prompt.md) |
 
-Not run live yet: a real Claude night on the workbench Sprite, and a full recovery
-inside Sprite labs. Until those land, the featured night is the sample.
+Every workbench and lab was deleted afterwards, and a GET for each returned 404. Real
+Claude never made the mistake, so the recovery story on the desk is still the scripted
+sample. What is new is that its recovery now ran for real in Sprite labs.
 
 ## Honesty note
 

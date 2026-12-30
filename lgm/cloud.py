@@ -90,9 +90,12 @@ class SpriteBackend:
         if "path" in action:
             self.scoped(action["path"])
         if action.get("kind") == "execute":
-            _, paths = command_parts(action["command"])
+            executable, paths = command_parts(action["command"])
             for path in paths:
                 self.scoped(path)
+            if executable == "ls":
+                # Match the local backend: list the registered workspace files (a real bare ls hides .local).
+                return {"exit_status": 0, "stdout": "\n".join(self.manifest(machine)), "stderr": ""}
         return self.worker(machine, {"op": "perform", "action": action})
 
     def scoped(self, path):

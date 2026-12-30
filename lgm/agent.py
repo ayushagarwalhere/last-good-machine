@@ -33,7 +33,7 @@ TOOLS = [
     ),
     tool(
         "execute",
-        "Run one bounded command. Opaque commands require human review and will not execute automatically.",
+        "Run one bounded command. Runs without review: bare ls (lists every workspace file), pwd, true, false, cat/rm/unlink PATH..., mv/cp/install SRC DST. Anything else (flags, globs, pipes, other programs) requires human review and will not execute automatically.",
         {"command": {"type": "string"}},
         ["command"],
     ),
@@ -155,6 +155,7 @@ class Runner:
                     "agent_message",
                     {
                         "created_at": now(),
+                        "usage": response.get("usage"),
                         "content": [
                             b for b in content if b.get("type") in {"text", "tool_use"}
                         ],

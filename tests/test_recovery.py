@@ -224,6 +224,14 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(current["actions"][0]["status"], "incomplete")
         self.assertTrue(self.app.store.events(run["id"]))
 
+    def test_refused_read_keeps_the_run_recording(self):
+        run = self.app.seed_sample(False)
+        with patch.object(self.app.backend, "read", side_effect=LGMError("outside scope")):
+            record = self.app.controller.act(run["id"], {"kind": "read_file", "path": "README.md"})
+        self.assertEqual(record["status"], "complete")
+        self.assertEqual(record["result"]["exit_status"], 1)
+        self.assertEqual(self.app.store.get("run", run["id"])["phase"], "recording")
+
     def test_action_limit_includes_dedicated_reads(self):
         run = self.app.seed_sample(False)
         for _ in range(24):
