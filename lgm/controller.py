@@ -289,7 +289,10 @@ class Controller:
             finally:
                 self.save(run)
 
-    def investigate(self, run_id, max_tests=64, seconds=120):
+    def investigate(self, run_id, max_tests=64, seconds=None):
+        if seconds is None:
+            # One cloud lab test (fork, policy, probes, check, delete) measured ~20-30 s.
+            seconds = 120 if self.backend.kind == "local-simulation" else 600
         if (
             not isinstance(max_tests, int)
             or not 1 <= max_tests <= 128
