@@ -1,23 +1,105 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Last Good Machine</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
-<body class="sweater"><header><a href="/" class="brand"><span class="mark" aria-hidden="true">✳</span><span>LAST GOOD<br>MACHINE</span></a><div class="header-right"><span id="mode" class="pill">Waking the desk…</span><button id="sweater" type="button" class="sweater-toggle" aria-pressed="true">Sweater mode: on</button><span class="tiny">KEEP THE GOOD STITCHES.</span></div></header>
-<main><section id="login" class="panel hidden"><h2>Open your incident desk</h2><form id="login-form"><label for="token">Controller API token</label><input id="token" type="password" autocomplete="off" required><button>Open desk</button></form></section>
-<section class="hero"><div>
-<p class="eyebrow" id="story-label">YOUR NIGHT RUN, IN PLAIN WORDS</p>
-<ul class="connectors" id="connectors" aria-label="Connectors on this desk"><li class="chip" data-feature="claude">Anthropic</li><li class="chip" data-feature="box">Box</li><li class="chip" data-feature="pinecone">Pinecone</li><li class="chip" data-feature="deepgram">Deepgram</li></ul>
-<h1 id="headline">While you slept, your agent upgraded your invoice app.<br>Its tidy-up deleted your report’s helper.</h1>
-<p class="intro" id="intro">Rewinding brings your Monday sales report back but throws away the upgrade. Last Good Machine finds the one action that did it and repairs only that, so both work in the morning.</p>
-<p class="intro result" id="result"></p>
-<ul class="versus hidden" id="versus" aria-label="Fixes compared"></ul>
-<p class="evidence-badge" id="evidence-badge"><strong id="evidence-name">Loading the recorded night…</strong><span id="evidence-note"></span></p>
-<div class="hero-actions"><a id="drill-link" class="button primary hidden" href="#drill">Pick tonight’s mistake <span aria-hidden="true">↓</span></a><button id="sample" class="op-only">Run the sample night <span aria-hidden="true">↗</span></button><label class="select-label op-only">Saved run <select id="runs"><option value="">No recorded runs</option></select></label></div></div>
-<aside class="two-checks" aria-labelledby="checks-title"><p class="eyebrow" id="checks-title">THE MORNING: TWO CHECKS</p><div class="ornament a" id="verdict-a"><span class="mark-icon" id="icon-a" aria-hidden="true">?</span><div><small>THE JOB YOU ASKED FOR</small><strong id="check-a">Waiting for a run</strong><p>Invoice app: amounts with cents</p></div></div><div class="ornament b" id="verdict-b"><span class="mark-icon" id="icon-b" aria-hidden="true">?</span><div><small>NOBODY ASKED IT TO TOUCH THIS</small><strong id="check-b">Waiting for a run</strong><p>Your Monday sales report</p></div></div><p id="preserved" class="micro">Both checks belong to the desk, not to the agent.</p></aside></section>
-<section class="compare" aria-labelledby="compare-title"><h2 id="compare-title">Every fix was tested. Only one keeps both.</h2><div class="compare-grid" id="compare-grid"><article class="fix"><p class="fix-tag">Not tested yet</p><h3>Rewind the Sprite</h3><p class="micro">Undoes everything after the chosen point, including the upgrade you wanted.</p></article><article class="fix"><p class="fix-tag">Not tested yet</p><h3>LGM: repair one file</h3><p class="micro">Restores only what the bad action removed. Later work stays.</p></article></div></section>
-<section class="panel receipts-panel hidden" id="receipts" aria-labelledby="receipts-title"><p class="eyebrow">RECEIPTS, NOT A SAMPLE</p><h2 id="receipts-title">What ran live on Sprites</h2><p class="micro" id="receipts-summary"></p><ul id="receipts-list" class="receipts-list"></ul></section>
-<section class="panel drill-panel hidden" id="drill" aria-labelledby="drill-title"><p class="eyebrow">YOU PICK THE CULPRIT</p><h2 id="drill-title">Break the night run yourself</h2><p class="intro">Choose the mistake the tidy-up makes. LGM records a fresh night on a throwaway copy, then has to find the guilty action from the saved states alone. It never sees your pick.</p><form id="drill-form"><fieldset><legend>Tonight the tidy-up will…</legend><div id="drill-options" class="drill-options"></div></fieldset><div class="drill-go"><button id="drill-start" class="primary">Run the night with my mistake</button><span id="drill-left" class="micro"></span></div></form><div id="drill-progress" class="drill-progress hidden" role="status" aria-live="polite"><ol id="drill-steps" class="drill-steps"></ol><p id="drill-status" class="micro"></p></div><div id="drill-result" class="drill-result hidden"></div></section>
-<div id="notice" role="status" aria-live="polite" class="notice">Sample replays are labelled. Live Sprite results come with receipts.</div>
-<section class="run-strip"><div><span>RUN STATUS</span><strong id="phase">Waiting</strong></div><div><span>RECORDED ACTIONS</span><strong id="count-actions">—</strong></div><div><span>SAVED STATES</span><strong id="count-states">—</strong></div><div><span>INVESTIGATION TESTS</span><strong id="count-tests">—</strong></div><div><span>EVIDENCE</span><strong id="evidence-kind">Loading</strong></div></section>
-<section class="panel timeline-panel"><div class="section-top"><div><p class="eyebrow">EVERY ACTION IS A STITCH</p><h2>The night, knitted</h2></div><span class="legend"><i class="swatch good"></i>Report works <i class="swatch bad"></i>Dropped stitch <i class="swatch gold"></i>Darned</span></div><div id="timeline" class="scarf" aria-label="Recorded action timeline"><p class="empty">Your recorded night will appear here.</p></div><p id="timeline-note" class="micro">Reads are recorded; each write or command saves a new state.</p><div class="step-actions op-only"><button id="investigate">1. Investigate states</button><button id="rewind">2. Test a rewind</button><button id="propose">3. Verify selective repair</button><button id="apply" class="primary">4. Apply verified repair</button></div><div id="selected-action" class="evidence-inline hidden"><h3>Selected stitch</h3><pre id="action-detail"></pre></div></section>
-<div class="columns"><section class="panel"><p class="eyebrow">A REPAIR HAS TO EARN IT</p><h2>The evidence, unwrapped.</h2><p id="finding">The commands, checks and saved states appear here.</p><div id="transitions"></div><div id="proposals"></div><details><summary>Raw journal &amp; check receipts</summary><div class="drawer-tools"><button id="download">Download this run as JSON</button></div><pre id="raw">No run selected.</pre></details></section><section class="panel memory-panel"><div class="section-top"><div><p class="eyebrow">REMEMBER BEFORE THE NEXT RUN</p><h2>Incident memory</h2></div><button id="refresh" class="small op-only">Refresh</button></div><p id="memory-state" class="micro op-only">No successful refresh yet.</p><div id="guards" class="op-only"></div><button id="night-two" class="op-only">Start a fresh guard session</button><form id="guard-form"><label for="command">Try to repeat the mistake · the guard checks it, nothing runs</label><div class="input-row"><input id="command" value="rm .local/bin/lgm-report" spellcheck="false" required><button>Check</button></div></form><pre id="guard-result" class="small-output">No command checked.</pre><div id="box-view" class="box-view hidden"></div><button id="publish" class="small hidden op-only">Retry incident publication</button></section></div>
-<div class="columns"><section class="panel"><p class="eyebrow">EXPERIENCE IS A SUGGESTION</p><h2>Find a familiar failure</h2><form id="search-form"><label for="query">Describe the symptom in your own words</label><div class="input-row"><input id="query" placeholder="My weekly report command disappeared" required><button>Search</button></div></form><p class="micro" id="search-provider">Keyword search over saved incidents.</p><div id="search-results"></div><button id="index" class="small hidden op-only">Index this incident in Pinecone</button></section><section class="panel"><p class="eyebrow">ASK ABOUT THIS NIGHT</p><h2>What survived the night?</h2><form id="ask-form"><label for="question">Answers cite this run’s action and check IDs</label><div class="input-row"><input id="question" value="What broke, and did my upgrade survive?" required><button>Ask</button></div></form><div class="voice-controls"><button id="record" type="button">Ask out loud</button><label><input id="speak" type="checkbox"> Read the answer aloud</label></div><p id="voice-state" class="micro">Checking whether voice is on…</p><p id="answer"></p><p id="citations" class="micro"></p><audio id="audio" controls class="hidden"></audio></section></div>
-<footer><span>AN UGLY SWEATER. A READABLE RECEIPT.</span><p>Sample replays run as a local simulation with no host-enforced egress lock. “Reproduced” names a checked transition. “Verified” means verified against the displayed checks.</p><div class="footer-links"><a href="https://github.com/ayushagarwalhere/last-good-machine" target="_blank" rel="noreferrer">Source &amp; setup guide ↗</a><button id="unlock" type="button" class="link-button">Operator? Unlock</button></div></footer></main></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Last Good Machine</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body class="sweater">
+<a class="skip" href="#main">Skip to the night</a>
+<header class="top">
+  <a href="#night" class="brand"><span class="mark" aria-hidden="true">✳</span><span>LAST GOOD MACHINE</span></a>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <a role="tab" id="tab-night" href="#night" aria-controls="night">The night</a>
+    <a role="tab" id="tab-proof" href="#proof" aria-controls="proof">Proof</a>
+    <a role="tab" id="tab-memory" href="#memory" aria-controls="memory">Memory</a>
+    <a role="tab" id="tab-briefing" href="#briefing" aria-controls="briefing">Briefing</a>
+    <a role="tab" id="tab-try" href="#try" aria-controls="try">Break it</a>
+  </nav>
+  <div class="toggles"><button id="sweater" type="button" class="toggle" aria-pressed="true">Sweater: on</button><button id="sound" type="button" class="toggle" aria-pressed="false">Sound: off</button></div>
+</header>
+<div id="banner" class="banner hidden" role="status"></div>
+<main id="main">
+<section id="night" role="tabpanel" aria-labelledby="tab-night" class="panel-tab">
+  <div class="first">
+  <div class="hero">
+    <h1>Your agent dropped one stitch last night.</h1>
+    <p class="sub">LGM found it, darned only that, and kept everything else.</p>
+  </div>
+  <figure class="scarf-wrap" id="scarf-wrap">
+    <span class="sewn-tag" id="sewn-tag">SAMPLE REPLAY</span>
+    <div id="scarf" class="scarf pre" role="toolbar" aria-label="Last night's agent actions, one stitch each. Use the arrow keys to move between stitches."></div>
+    <div id="pop" class="pop hidden" role="tooltip"></div>
+    <p id="care" class="care hidden"></p>
+    <figcaption id="caption" class="caption" aria-live="polite">Waking the Sprite…</figcaption>
+  </figure>
+  <div class="morning">
+    <div class="baubles">
+      <div class="bauble" id="bauble-a"><i aria-hidden="true"></i><small>INVOICE UPGRADE</small><strong id="check-a">?</strong></div>
+      <div class="bauble" id="bauble-b"><i aria-hidden="true"></i><small>MONDAY REPORT</small><strong id="check-b">?</strong></div>
+    </div>
+    <div class="ribbon" id="ribbon">
+      <ul class="tags" id="tags" aria-label="Every fix that was tried"></ul>
+      <div class="ribbon-actions"><a href="#try" class="button primary" id="cta">Break it yourself ↓</a><button type="button" class="small" id="replay">↻ Replay the night</button><button type="button" class="small" id="watch">Watch the night slowly</button></div>
+      <div class="watch-controls hidden" id="watch-controls"><button type="button" id="pause">Pause</button><button type="button" id="step">Step</button><button type="button" id="skip">Skip to the end</button></div>
+    </div>
+  </div>
+  </div>
+  <div class="below">
+    <p class="hook" id="hook"></p>
+    <section class="card" aria-labelledby="steps-title"><h2 id="steps-title">The night, step by step</h2><ol id="steps" class="steps"></ol></section>
+    <section class="card hidden" id="selected" aria-labelledby="selected-title"><h2 id="selected-title">Selected stitch</h2><pre id="action-detail"></pre></section>
+    <p><button type="button" id="open-cert">Print the mend receipt</button></p>
+  </div>
+</section>
+
+<section id="proof" role="tabpanel" aria-labelledby="tab-proof" class="panel-tab" hidden>
+  <h2>It really ran on Fly Sprites</h2>
+  <p class="lead" id="run-badge"></p>
+  <ul id="receipts-list" class="receipts"><li>Loading the receipts…</li></ul>
+  <h3>The featured night</h3>
+  <dl id="run-facts" class="facts"></dl>
+  <h3>Every fix was tested. Only one keeps both.</h3>
+  <div id="compare" class="compare"></div>
+  <h3>Timings</h3>
+  <table class="timings"><thead><tr><th scope="col">Step</th><th scope="col">Seconds</th></tr></thead><tbody id="timings"></tbody></table>
+</section>
+
+<section id="memory" role="tabpanel" aria-labelledby="tab-memory" class="panel-tab" hidden>
+  <h2>It remembers. Try the same mistake.</h2>
+  <div id="box-view" class="card"></div>
+  <form id="guard-form" class="card post"><label for="command">Type the command the agent ran. The guard checks it; nothing runs.</label><div class="input-row"><input id="command" value="rm .local/bin/lgm-report" spellcheck="false" required><button>Check</button></div><pre id="guard-result" class="out">No command checked yet.</pre></form>
+  <h2>Seen this before?</h2>
+  <form id="search-form" class="card post"><label for="query">Describe the symptom in your own words</label><div class="input-row"><input id="query" placeholder="My weekly report command disappeared" required><button>Find similar</button></div><p id="search-provider" class="note">Similarity only suggests a past incident. It never approves a repair.</p><div id="search-results"></div></form>
+</section>
+
+<section id="briefing" role="tabpanel" aria-labelledby="tab-briefing" class="panel-tab" hidden>
+  <h2>Morning briefing</h2>
+  <div id="briefing-audio" class="card"><p>No spoken briefing on this desk yet.</p></div>
+  <form id="ask-form" class="card post"><label for="question">Ask about this night. Answers cite the run's action and check IDs.</label><div class="input-row"><input id="question" value="What broke, and did my upgrade survive?" required><button>Ask</button></div>
+    <div class="voice-controls"><button id="record" type="button">Ask out loud</button><label class="check"><input id="speak" type="checkbox"> Read the answer aloud</label></div>
+    <p id="voice-state" class="note">Checking whether voice is on…</p><p id="answer"></p><p id="citations" class="note"></p><audio id="audio" controls class="hidden"></audio></form>
+</section>
+
+<section id="try" role="tabpanel" aria-labelledby="tab-try" class="panel-tab" hidden>
+  <h2>Pick tonight's mistake. LGM has to find it.</h2>
+  <p>LGM records a fresh night on a throwaway copy, then finds the guilty action from the saved states alone. It never sees your pick.</p>
+  <form id="drill-form" class="card post"><fieldset><legend>Tonight the tidy-up will…</legend><div id="drill-options" class="drill-options"></div></fieldset><div class="input-row"><button id="drill-start" class="primary">Break it</button><span id="drill-left" class="note"></span></div></form>
+  <div id="drill-progress" class="card hidden" role="status" aria-live="polite"><ol id="drill-steps" class="steps"></ol><p id="drill-status" class="note"></p></div>
+  <div id="drill-result" class="hidden"></div>
+</section>
+<div id="notice" role="status" aria-live="polite" class="notice hidden"><span id="notice-text"></span> <button type="button" id="notice-retry" class="small hidden">Retry</button></div>
+</main>
+
+<footer>
+  <p>Replays run locally and say so. Receipts mark real Sprite runs. “Verified” means verified against the two checks shown.</p>
+  <div class="footer-links"><a href="https://github.com/ayushagarwalhere/last-good-machine" rel="noreferrer">Source on GitHub</a><a id="live-link" class="hidden" rel="noreferrer">Live desk</a><button id="status" type="button" class="link-button">Status</button><button id="unlock" type="button" class="link-button">Operator? Unlock</button></div>
+  <div id="health" class="card hidden" aria-live="polite"></div>
+  <section id="login" class="card hidden"><h2>Open your incident desk</h2><form id="login-form"><label for="token">Controller API token</label><div class="input-row"><input id="token" type="password" autocomplete="off" required><button>Open desk</button></div></form></section>
+  <details class="op-only card" id="operator-desk"><summary>Operator controls</summary>
+    <p id="mode" class="note"></p>
+    <div class="input-row"><button id="sample">Run the sample night</button><label>Saved run <select id="runs"><option value="">No recorded runs</option></select></label></div>
+    <div class="input-row"><button id="investigate">1. Investigate states</button><button id="rewind">2. Test a rewind</button><button id="propose">3. Verify selective repair</button><button id="apply" class="primary">4. Apply verified repair</button></div>
+    <p id="memory-state" class="note">No successful refresh yet.</p><div id="guards"></div>
+    <div class="input-row"><button id="refresh">Refresh memory</button><button id="night-two">Start a fresh guard session</button><button id="publish" class="hidden">Retry incident publication</button><button id="index" class="hidden">Index this incident in Pinecone</button></div>
+    <div id="transitions"></div><div id="proposals"></div>
+  </details>
+  <details class="card"><summary>Raw journal (JSON)</summary><p><button id="download" type="button">Download this run as JSON</button></p><pre id="raw">No run selected.</pre></details>
+</footer>
+<section id="certificate" class="certificate hidden" aria-labelledby="cert-title"><h2 id="cert-title">Darning certificate</h2><div id="cert-body"></div><p class="no-print"><button type="button" id="print-cert">Print</button> <button type="button" id="close-cert">Close</button></p></section>
+</body></html>

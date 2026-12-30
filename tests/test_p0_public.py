@@ -85,3 +85,11 @@ def test_pinecone_ok_reports_mode():
     semantic = Mock()
     semantic.search.return_value = []
     assert Retrieval(authority, semantic).search("x")["mode"] == "pinecone"
+
+
+class StaticFiles(PublicDesk):
+    def test_replay_and_font_are_served_but_nothing_outside_web(self):
+        self.assertEqual(self.request("GET", "/replay.json")[0], 200)
+        self.assertEqual(self.request("GET", "/fonts/Silkscreen-Regular.ttf")[0], 200)
+        for bad in ("/../server.py", "/fonts/../../.env", "/%2e%2e/server.py", "/server.py"):
+            self.assertNotEqual(self.request("GET", bad)[0], 200, bad)

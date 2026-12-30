@@ -590,6 +590,15 @@ class Handler(BaseHTTPRequestHandler):
         if path in files:
             file, mime = files[path]
             return self.send(200, (STATIC / file).read_bytes(), mime)
+        static = {".json": "application/json", ".ttf": "font/ttf", ".txt": "text/plain; charset=utf-8"}
+        name = path.lstrip("/")
+        if (
+            Path(name).suffix in static
+            and re.fullmatch(r"(?:fonts/)?[A-Za-z0-9][A-Za-z0-9._-]*", name)
+            and (STATIC / name).is_file()
+        ):
+            # Fixed folder, no "..": replay.json, the OFL font and its licence.
+            return self.send(200, (STATIC / name).read_bytes(), static[Path(name).suffix])
         if path == "/live-receipts.json":
             receipts = STATIC / "live-receipts.json"
             if receipts.is_file():
