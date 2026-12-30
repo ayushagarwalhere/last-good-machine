@@ -65,6 +65,9 @@ class FakePlatform:
         return Response(200, sprite)
 
     def exec_python(self, name, code, *args):
+        if "" in args:
+            # Mirrors the live API, which rejects empty argv items.
+            raise PlatformError("stream_error")
         sprite = self.sprites[name]
         if "matches_checkpoint" in code:
             if args[0] == "mutate":
@@ -244,6 +247,13 @@ class StreamTests(unittest.TestCase):
         raw = b'{"type":"info","data":"started"}\n{"type":"error","error":"secret server text"}\n'
         with self.assertRaisesRegex(PlatformError, "stream_error"):
             decode_response(raw, "application/x-ndjson")
+
+    def test_empty_exec_argument_is_refused_before_the_call(self):
+        client = Sprites("test")
+        with patch.object(client, "request") as request:
+            with self.assertRaisesRegex(ValueError, "Empty exec argument"):
+                client.exec_python("test", "code", "box", "")
+        request.assert_not_called()
 
     def test_truncated_ndjson_is_rejected(self):
         with self.assertRaisesRegex(PlatformError, "invalid_response"):

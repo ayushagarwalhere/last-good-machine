@@ -97,6 +97,9 @@ class Sprites:
             raise PlatformError("transport_error") from error
 
     def exec_python(self, name, code, *args, max_output_bytes=65536, timeout_ms=45000):
+        if any(arg == "" for arg in args):
+            # The live API answers an empty argv item with an invalid_argv error event.
+            raise ValueError("Empty exec argument")
         response = self.request(
             "POST",
             f"/sprites/{name}/exec",

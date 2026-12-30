@@ -62,7 +62,7 @@ try:
         else:
             connector = found.get("connector", {})
             connection_id = connector.get("id")
-            expected_id = sys.argv[2]
+            expected_id = sys.argv[2] if len(sys.argv) > 2 else ""
             candidates = found.get("candidates", [])
             if (expected_id and connection_id != expected_id) or (
                 not expected_id and len(candidates) > 1
