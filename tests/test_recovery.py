@@ -89,6 +89,35 @@ class RecoveryTests(unittest.TestCase):
         with self.assertRaises(LGMError):
             self.app.propose(run["id"])
 
+    def test_last_good_rewind_is_tested_and_loses_later_upgrade(self):
+        self.patcher.stop()  # full A cases: the later step adds the precision check
+        self.addCleanup(self.patcher.start)  # cleanups run LIFO, so stop() still pairs
+        run = self.app.sample(False)
+        self.app.controller.investigate(run["id"])
+        rewind = self.app.controller.preview_rewind(run["id"], "last_good")
+        self.assertEqual(rewind["status"], "rejected")
+        self.assertTrue(rewind["checks"]["b"]["passed"])
+        self.assertEqual(
+            [c["name"] for c in rewind["checks"]["a"]["cases"] if not c["passed"]],
+            ["reject excess precision"],
+        )
+        self.assertEqual([a["number"] for a in rewind["lost_actions"]], [5, 6])
+        self.assertNotIn(".local/bin/lgm-report", rewind["lost_paths"])
+        with self.assertRaises(LGMError):
+            self.app.controller.preview_rewind(run["id"], "last_good")
+        # Rewinds do not use up the three-proposal repair budget.
+        self.assertEqual(self.app.propose(run["id"])["status"], "verified")
+
+    def test_rewind_that_keeps_everything_is_not_rejected(self):
+        run = self.app.seed_sample(False)
+        c = self.app.controller
+        c.act(run["id"], {"kind": "write_file", "path": "project-a/app.py", "content": fixture.A_V2})
+        c.act(run["id"], {"kind": "delete_file", "path": ".local/bin/lgm-report"})
+        c.finish(run["id"])
+        c.investigate(run["id"])
+        rewind = c.preview_rewind(run["id"], "last_good")
+        self.assertEqual((rewind["status"], rewind["lost_actions"]), ("viable", []))
+
     def test_changed_workbench_invalidates_verified_proposal(self):
         run = self.investigated()
         proposal = self.app.propose(run["id"])
@@ -280,7 +309,7 @@ class RecoveryTests(unittest.TestCase):
             nonlocal calls
             result = check(machine, spec)
             calls += 1
-            if calls == 6:
+            if calls == 7:  # first boundary repeat (6 states observed first)
                 result["passed"] = not result["passed"]
                 result["cases"][0]["passed"] = result["passed"]
             return result

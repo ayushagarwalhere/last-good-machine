@@ -16,6 +16,8 @@ from .common import LGMError, atomic_json, bounded_path, identifier, valid_id
 from .guards import command_parts
 
 MAX_FILE = 1024 * 1024
+# Each case starts Python up to twice; 8 s flaked on a loaded laptop with parked cores.
+CASE_TIMEOUT = float(os.environ.get("LGM_CHECK_CASE_TIMEOUT", "30"))
 
 
 class LocalBackend:
@@ -278,7 +280,7 @@ class LocalBackend:
                     env=env,
                     capture_output=True,
                     text=True,
-                    timeout=8,
+                    timeout=CASE_TIMEOUT,
                     check=False,
                 )
                 stdout, stderr, code = (

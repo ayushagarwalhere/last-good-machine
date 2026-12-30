@@ -1,6 +1,7 @@
 """Bounded recording, exhaustive investigation, and selective repair."""
 
 import base64
+import hashlib
 import json
 import time
 from contextlib import contextmanager
@@ -22,6 +23,14 @@ class BudgetExpired(LGMError):
     pass
 
 
+REWINDS = {"start": "full_rewind_preview", "last_good": "last_good_rewind_preview"}
+PROJECTS = {"a": "your invoice app's upgrade", "b": "your Monday sales report"}
+
+
+def is_rewind(candidate):
+    return candidate["proposal"]["op"] in REWINDS.values()
+
+
 class Controller:
     def __init__(self, store, backend, memory):
         self.store, self.backend, self.memory = store, backend, memory
@@ -34,6 +43,11 @@ class Controller:
 
     def save(self, run):
         self.store.put("run", run["id"], run)
+
+    def timed(self, run, step, start):
+        ms = round((time.monotonic() - start) * 1000)
+        run.setdefault("timings", []).append({"step": step, "duration_ms": ms, "at": now()})
+        return ms
 
     def checked(self, run, machine, name, phase):
         start = time.monotonic()
@@ -56,7 +70,7 @@ class Controller:
 
     def start(self, machine, *args, **kwargs):
         with self.store.lock("machine-" + digest(machine)[:24]):
-            closed = {"healthy", "repaired", "baseline_failed", "task_failed"}
+            closed = {"healthy", "repaired", "baseline_failed", "task_failed", "declined"}
             if any(
                 r["machine"] == machine and r["phase"] not in closed
                 for r in self.store.list("run")
@@ -140,6 +154,7 @@ class Controller:
             ):
                 raise LGMError("A tool action cannot grant itself an override")
             action = dict(action)
+            started = time.monotonic()
             if "path" in action:
                 action["path"] = relative_path(action["path"])
             record = {
@@ -251,6 +266,7 @@ class Controller:
                 )
                 raise
             finally:
+                record["duration_ms"] = round((time.monotonic() - started) * 1000)
                 self.save(run)
                 self.store.event(run_id, "action_receipt", record)
             return record
@@ -264,6 +280,7 @@ class Controller:
                 raise LGMError("Only a completely recorded run can finish")
             run["phase"] = "incomplete"
             self.save(run)
+            started = time.monotonic()
             try:
                 machine = run["machine"]
                 checks = {
@@ -287,12 +304,14 @@ class Controller:
                 )
                 return run
             finally:
+                self.timed(run, "final_checks", started)
                 self.save(run)
 
     def investigate(self, run_id, max_tests=64, seconds=None):
         if seconds is None:
             # One cloud lab test (fork, policy, probes, check, delete) measured ~20-30 s.
-            seconds = 120 if self.backend.kind == "local-simulation" else 600
+            # Local 300 s leaves headroom for a loaded laptop (120 s flaked).
+            seconds = 300 if self.backend.kind == "local-simulation" else 600
         if (
             not isinstance(max_tests, int)
             or not 1 <= max_tests <= 128
@@ -321,12 +340,14 @@ class Controller:
             }
             run.update(investigation=report, phase="investigation_incomplete")
             self.save(run)
-            deadline = time.monotonic() + seconds
+            started = time.monotonic()
+            deadline = started + seconds
 
             def test(checkpoint, action=None):
                 if report["tests_used"] >= max_tests or time.monotonic() >= deadline:
                     raise BudgetExpired("Investigation budget exhausted")
                 report["tests_used"] += 1
+                lab_started = time.monotonic()
                 with self.backend.fork(checkpoint) as (lab, isolation):
                     if action is not None:
                         if action.get("kind") == "check_projects":
@@ -357,6 +378,9 @@ class Controller:
                     }
                     if action is not None:
                         evidence["replay_result"] = replay
+                    evidence["duration_ms"] = round(
+                        (time.monotonic() - lab_started) * 1000
+                    )
                     if time.monotonic() >= deadline:
                         raise BudgetExpired("Investigation time budget exhausted")
                     return evidence
@@ -429,6 +453,7 @@ class Controller:
                 raise
             finally:
                 report["finished_at"] = now()
+                report["duration_ms"] = self.timed(run, "investigate", started)
                 self.save(run)
                 self.store.event(run_id, "investigation", report)
             return report
@@ -463,8 +488,22 @@ class Controller:
                 raise LGMError(
                     "Repair material must come from an observed passing checkpoint"
                 )
+            others = self.other_writers(run, path, proposal["from_checkpoint"])
+            if others:
+                raise LGMError(
+                    "Whole-file restore refused: "
+                    + path
+                    + " was also changed by later work in action "
+                    + ", ".join(str(n) for n in others)
+                    + "; only the damaged keys may be repaired"
+                )
             blob = self.backend.checkpoint_read(proposal["from_checkpoint"], path)
-            return {"path": path, "blob": blob, "expected": "missing"}
+            current = run["final_manifest"].get(path)
+            return {
+                "path": path,
+                "blob": blob,
+                "expected": current["sha256"] if current else "missing",
+            }
         if proposal.get("op") == "patch_json":
             good = {
                 o["checkpoint"]
@@ -491,12 +530,40 @@ class Controller:
             }
         raise LGMError("Unsupported repair operation")
 
+    def other_writers(self, run, path, checkpoint):
+        """Action numbers after `checkpoint` that wrote `path`, minus reproduced culprits."""
+        index = next(
+            (i for i, s in enumerate(run["states"]) if s["checkpoint"] == checkpoint),
+            None,
+        )
+        if index is None:
+            return []
+        later = {s["action_id"] for s in run["states"][index + 1 :]}
+        culprits = {
+            t["action_id"]
+            for t in run.get("investigation", {}).get("transitions", [])
+            if t["status"] == "reproduced"
+        }
+        return [
+            a["number"]
+            for a in run["actions"]
+            if a["id"] in later - culprits and path in a.get("write_set", [])
+        ]
+
     def apply_material(self, machine, material):
         if "blob" in material:
-            if self.backend.read(machine, material["path"]) is not None:
-                raise LGMError(
-                    "Deleted-file repair requires the current file to be absent"
-                )
+            current = self.backend.read(machine, material["path"])
+            if material["expected"] == "missing":
+                if current is not None:
+                    raise LGMError(
+                        "Deleted-file repair requires the current file to be absent"
+                    )
+            elif (
+                current is None
+                or hashlib.sha256(base64.b64decode(current["content"])).hexdigest()
+                != material["expected"]
+            ):
+                raise LGMError("File repair precondition failed")
             self.backend.write(machine, material["path"], material["blob"])
         else:
             current = self.backend.read(machine, material["path"])
@@ -556,9 +623,10 @@ class Controller:
                 raise LGMError(
                     "A stable reproduced regression is required before repair verification"
                 )
-            if len(run["proposals"]) >= 3:
+            if len([p for p in run["proposals"] if not is_rewind(p)]) >= 3:
                 raise LGMError("Three repair proposals is the incident limit")
             self.assert_final(run)
+            started = time.monotonic()
             candidate = {
                 "id": identifier("proposal"),
                 "proposal": proposal,
@@ -601,26 +669,43 @@ class Controller:
                 )
                 raise
             finally:
+                candidate["duration_ms"] = self.timed(run, "verify_repair", started)
                 self.save(run)
                 self.store.event(run_id, "repair_proposal", candidate)
             return candidate
 
-    def preview_rewind(self, run_id):
+    def preview_rewind(self, run_id, target="start"):
+        """Test a rewind in a lab and report its checks and the recorded work it drops."""
+        if target not in REWINDS:
+            raise LGMError("Rewind target must be start or last_good")
         with self.workbench_lock(run_id):
             run = self.load(run_id)
-            if (
-                run["phase"] not in {"investigated", "awaiting_approval"}
-                or len(run["proposals"]) >= 3
+            if run["phase"] not in {"investigated", "awaiting_approval"} or any(
+                p["proposal"]["op"] == REWINDS[target] for p in run["proposals"]
             ):
-                raise LGMError(
-                    "Rewind preview is unavailable in this phase or proposal budget"
-                )
+                raise LGMError("Rewind preview is unavailable in this phase or was already tested")
+            reproduced = [
+                t
+                for t in run["investigation"]["transitions"]
+                if t["status"] == "reproduced"
+            ]
+            if target == "last_good":
+                if run["investigation"].get("status") != "reproduced" or not reproduced:
+                    raise LGMError("Last-good rewind needs a reproduced culprit")
+                checkpoint = reproduced[0]["before"]
+            else:
+                checkpoint = run["states"][0]["checkpoint"]
             self.assert_final(run)
+            started = time.monotonic()
             candidate = {
                 "id": identifier("proposal"),
                 "proposal": {
-                    "op": "full_rewind_preview",
-                    "explanation": "Tempting full rollback loses the requested upgrade",
+                    "op": REWINDS[target],
+                    "target": target,
+                    "checkpoint": checkpoint,
+                    "explanation": "Rewind to the start of the night"
+                    if target == "start"
+                    else "Rewind to the last checkpoint where your Monday sales report passed",
                 },
                 "status": "incomplete",
                 "created_at": now(),
@@ -628,26 +713,141 @@ class Controller:
             run["proposals"].append(candidate)
             self.save(run)
             try:
-                with self.backend.fork(run["states"][0]["checkpoint"]) as (
-                    lab,
-                    isolation,
-                ):
+                with self.backend.fork(checkpoint) as (lab, isolation):
                     checks = {
                         name: self.checked(run, lab, name, "rewind_preview")
                         for name in ("a", "b")
                     }
-                    candidate.update(
-                        status="rejected",
-                        reason="Full rewind is unsupported and fails task acceptance"
-                        if not checks["a"]["passed"]
-                        else "Full rewind is outside the selective repair primitives",
-                        checks=checks,
-                        isolation=isolation,
+                    rewound = self.backend.manifest(lab)
+                culprit_paths = {
+                    p
+                    for a in run["actions"]
+                    if a["id"] in {t["action_id"] for t in reproduced}
+                    for p in a.get("write_set", [])
+                }
+                lost = [
+                    p
+                    for p in changed_files(rewound, run["final_manifest"])
+                    if p not in culprit_paths
+                ]
+                index = next(
+                    i for i, s in enumerate(run["states"]) if s["checkpoint"] == checkpoint
+                )
+                later = {s["action_id"] for s in run["states"][index + 1 :]}
+                lost_actions = [
+                    {
+                        "number": a["number"],
+                        "description": a["input"].get("description", ""),
+                        "paths": sorted(set(a.get("write_set", [])) & set(lost)),
+                    }
+                    for a in run["actions"]
+                    if a["id"] in later and set(a.get("write_set", [])) & set(lost)
+                ]
+                problems = [
+                    PROJECTS[name]
+                    + " fails ("
+                    + ", ".join(c["name"] for c in check["cases"] if not c["passed"])
+                    + ")"
+                    for name, check in checks.items()
+                    if not check["passed"]
+                ]
+                if lost_actions:
+                    problems.append(
+                        "drops recorded work from action "
+                        + ", ".join(str(a["number"]) for a in lost_actions)
                     )
+                candidate.update(
+                    status="rejected" if problems else "viable",
+                    reason=("Rejected: " + "; ".join(problems))
+                    if problems
+                    else "Passes both checks and drops no recorded work",
+                    checks=checks,
+                    lost_paths=lost,
+                    lost_actions=lost_actions,
+                    isolation=isolation,
+                )
             finally:
+                candidate["duration_ms"] = self.timed(run, "rewind_" + target, started)
                 self.save(run)
                 self.store.event(run_id, "rewind_preview", candidate)
             return candidate
+
+    def selective_repairs(self, run_id):
+        """Derive repair proposals from the journal alone: the reproduced culprit's
+        write set, its before/after checkpoints, and later writers of the same file."""
+        run = self.load(run_id)
+        investigation = run.get("investigation") or {}
+        reproduced = [
+            t for t in investigation.get("transitions", []) if t["status"] == "reproduced"
+        ]
+        if investigation.get("status") != "reproduced" or not reproduced:
+            return []
+        transition = reproduced[-1]
+        culprit = next(a for a in run["actions"] if a["id"] == transition["action_id"])
+        proposals = []
+        for path in culprit.get("write_set", []):
+            change = culprit["manifest_diff"][path]
+            if path not in run["repair_paths"] or change["before"] is None:
+                continue
+            proposals.append(
+                {
+                    "op": "restore_file",
+                    "path": path,
+                    "from_checkpoint": transition["before"],
+                    "explanation": "Restore only "
+                    + path
+                    + " from the last checkpoint before the culprit action",
+                }
+            )
+            if (
+                change["after"] is None
+                or not path.endswith(".json")
+                or not self.other_writers(run, path, transition["before"])
+            ):
+                continue
+            try:
+                before, after, final = (
+                    leaves(
+                        json.loads(
+                            base64.b64decode(self.backend.checkpoint_read(c, path)["content"])
+                        )
+                    )
+                    for c in (
+                        transition["before"],
+                        culprit["checkpoint"],
+                        run["final_checkpoint"],
+                    )
+                )
+            except (LGMError, ValueError):
+                continue
+            for keys, value in before.items():
+                if keys in after and keys in final and after[keys] != value and final[keys] == after[keys]:
+                    proposals.append(
+                        {
+                            "op": "patch_json",
+                            "path": path,
+                            "from_checkpoint": transition["before"],
+                            "keys": list(keys),
+                            "expected": final[keys],
+                            "value": value,
+                            "explanation": "Put back only "
+                            + ".".join(keys)
+                            + "; keep the later changes to "
+                            + path,
+                        }
+                    )
+        return proposals[:3]
+
+    def decline(self, run_id, reason):
+        with self.workbench_lock(run_id):
+            run = self.load(run_id)
+            if run["phase"] in {"repaired", "recovery_locked"}:
+                raise LGMError("This run can no longer be declined")
+            run["decline"] = {"reason": reason[:2000], "at": now()}
+            run["phase"] = "declined"
+            self.save(run)
+            self.store.event(run_id, "declined", run["decline"])
+            return run
 
     def apply(self, run_id, proposal_id):
         with self.workbench_lock(run_id):
@@ -670,6 +870,7 @@ class Controller:
                 raise
             if digest(run["final_manifest"]) != candidate["expected_state"]:
                 raise LGMError("Proposal state binding is invalid")
+            started = time.monotonic()
             fresh = self.backend.checkpoint(run["machine"], "before repair application")
             receipt = {
                 "id": identifier("application"),
@@ -719,11 +920,13 @@ class Controller:
                 except Exception:
                     receipt["rollback"] = "failed"
                     run["phase"] = "recovery_locked"
+                self.timed(run, "apply", started)
                 self.save(run)
                 self.store.event(run_id, "application", receipt)
                 raise LGMError(
                     "Repair application failed; inspect the rollback receipt"
                 ) from None
+            receipt["duration_ms"] = self.timed(run, "apply", started)
             self.save(run)
             self.store.event(run_id, "application", receipt)
             record = self.incident_record(run, candidate)
@@ -838,3 +1041,12 @@ def symptom(check):
             for case in check["cases"]
         ]
     )
+
+
+def leaves(value, prefix=()):
+    if not isinstance(value, dict):
+        return {prefix: value} if prefix else {}
+    out = {}
+    for key, item in value.items():
+        out.update(leaves(item, prefix + (key,)))
+    return out

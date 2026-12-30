@@ -122,7 +122,7 @@ try:
                     [python, "-B", str(program), *case["args"]],
                     cwd=root,
                     env=env,
-                    timeout=8,
+                    timeout=min(max(float(request.get("case_timeout", 30)), 1), 120),
                     capture_output=True,
                     text=True,
                     check=False,

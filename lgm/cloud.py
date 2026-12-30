@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .common import LGMError, identifier, relative_path, valid_id
+from .backends import CASE_TIMEOUT
 from .guards import command_parts
 from .platform_gate import CONFIRM_ATTEMPTS, CONFIRM_DELAY_S, DENY_ALL
 from .sprites import API_VERSION, ARGS_TOTAL, PlatformError, Sprites, split_arg
@@ -107,7 +108,7 @@ class SpriteBackend:
 
     def check(self, machine, spec):
         self.scoped(spec["program"])
-        return self.worker(machine, {"op": "check", "spec": spec})
+        return self.worker(machine, {"op": "check", "spec": spec, "case_timeout": CASE_TIMEOUT})
 
     def checkpoint(self, machine, label=""):
         key = identifier("checkpoint")
