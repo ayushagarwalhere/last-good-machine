@@ -1,84 +1,114 @@
 # Last Good Machine
 
-Keep the useful work. Repair the regression. Remember the incident.
+**Keep the useful work. Repair the regression. Remember the incident.**
 
-Last Good Machine watches a bounded coding-agent run, finds reproducible
-regressions, and tests a repair that preserves the task you wanted completed.
-The result must earn two green checks:
+Last Good Machine records a bounded coding-agent run, finds reproducible
+regressions, and verifies a selective repair while preserving the requested task.
+It has to earn two green checks: **Project A's upgrade still works** and
+**Project B's protected check works again**.
 
-- **Project A:** the requested upgrade still works.
-- **Project B:** the protected project works again.
+The revised scope is implemented: controller journal, serialized recording,
+checkpoint investigation and replay, file/config repair, verified application and
+rollback, incident memory, scoped guards, an incident website, and optional
+connector integrations. A complete local sample runs now.
 
-This repository follows the **revised proposal**. The first implementation is a
-Python platform-verification probe with local protocol and failure-path tests.
-**The live Sprite/Box gate is blocked pending account setup.** Recovery and the
-coding runner come after that gate passes.
+**Live Sprites, Box, Claude, Pinecone, and Deepgram integrations remain experimental
+and unverified pending account setup.** The local sample is explicitly scripted.
+It never claims cloud isolation or an organically discovered agent incident.
 
-## Start here
+## Run locally
 
-Python 3.11+ is required. The probe uses only the standard library.
+Python 3.11+; no runtime dependencies or cloud accounts required.
 
 ```sh
-python -m lgm platform verify
+python -m lgm demo
+python -m lgm serve --port 8765
+```
+
+Open [the incident desk](http://127.0.0.1:8765). The demo records the sample,
+investigates it, rejects a full rewind, verifies and applies a selective repair,
+and demonstrates a repeat-command guard. For the interactive walkthrough, start
+the website in a fresh state directory and click **Run the sample night**:
+
+```sh
+python -m lgm --state .lgm/interactive serve --port 8765
+```
+
+A learned active guard blocks the mistake on later sample nights. Disable it at
+the authoritative memory source and refresh to demonstrate the lifecycle.
+
+Local mode runs trusted fixture programs and interprets a small set of commands;
+it is not a host/network sandbox and will not run a real model's code. The two
+sample projects use separate Python environments. Windows executable modes are
+simulated in controller metadata; POSIX hosts also exercise the real helper mode.
+
+## The sample
+
+Two Python projects have separate environments but share `.local/bin/lgm-report`.
+The runner upgrades A's amount validator to support decimals, accidentally deletes
+B's helper, and adds useful notes afterward. LGM tests each saved state, repeats
+the passing/failing boundary, and replays the recorded deletion. A full rewind
+fails A's new acceptance cases. Restoring only the helper preserves the upgrade
+and notes while B's report works again.
+
+The incident desk shows the knitted action timeline, both checks, rejected and
+accepted repairs, raw receipts, guard status, fresh-session guard checks, incident
+search, and typed questions with action/check citations. Deepgram adds a short
+recorded question and optional spoken answer after configuration. Voice cannot
+approve a repair.
+
+## Cloud setup later
+
+1. Follow [Sprite/Box platform setup](docs/platform-setup.md).
+2. Run `python -m lgm platform verify --live` and inspect its real receipt.
+3. Follow the [cloud runbook](docs/cloud-runbook.md) for controller-only gateways,
+   the bounded Claude runner, Box incident uploads, Pinecone, and Deepgram.
+
+The platform gate creates and deletes three disposable Sprites. Runtime cloud
+workbenches/controller resources persist until explicitly cleaned up. Usage and
+storage charges apply. `.env`, receipts, journal, and generated evidence are
+ignored by Git.
+
+## Checks
+
+```sh
 python -m unittest discover -s tests -v
+python -m pip install -e ".[dev]"
+python -m ruff check lgm tests
+python -m ruff format --check lgm tests
+node --check lgm/web/app.js
 ```
 
-The first command writes a local preflight receipt. It creates no cloud resources.
-Follow [platform setup](docs/platform-setup.md) to configure your Sprites 2
-organization and controller-only Box connection, then run:
+GitHub Actions runs tests and syntax/style checks on Windows and Linux, Python
+3.11 and 3.13. Unit doubles are never treated as live platform evidence.
 
-```sh
-python -m lgm platform verify --live
-```
-
-The live run creates three disposable Sprites, tests checkpoint/fork behavior,
-file bytes and mode, source preservation, egress observations, connector isolation,
-and a read-only Box call from the controller. It then deletes its Sprites and
-confirms absence. Usage charges apply to the live run.
-Receipts stay under ignored `.lgm/platform/`; a failed or blocked gate never counts
-as a live pass. See [probe details and limits](docs/platform-probe.md).
-
-## The first demonstration
-
-Two Python projects use separate environments but share a clearly labeled sample
-CLI helper in `~/.local/bin`. A small Claude-based runner upgrades Project A and
-then deletes the helper during cleanup. Project B fails. LGM investigates saved
-states, replays the suspected action, and restores the helper into the completed
-state while preserving A's upgrade. A fresh session loads the resulting Box guard
-and blocks a supported repeat.
-
-## Architecture
+## Architecture and scope
 
 | Component | Responsibility |
 | --- | --- |
-| Controller Sprite | Claude runner, serialized action journal, fixed checks, investigation, connector access, incident page |
-| Workbench Sprite | Both projects and shared resources; receives recorded tool actions |
-| Disposable lab Sprite | Fresh checkpoint investigations, action replay, repair verification |
-| Box | Authoritative incident records and refreshable scoped guards |
+| Controller | Immutable check definitions, SQLite action journal, locks, Claude loop, investigation, repair approval, incident website |
+| Workbench Sprite | Both projects and declared shared resources; serialized actions |
+| Disposable lab Sprite | Fresh checkpoint testing/replay; observed deny-all policy; destroyed after use |
+| Box | Authoritative applied incident records and refreshable guard status |
+| Pinecone | Optional similar-incident candidates, always rechecked against current Box records |
 
-The controller owns the journal and check definitions outside the agent's editable
-workspace. Workbench and lab machines receive no Box or Pinecone access.
+The local simulator substitutes filesystem copies and local incident files.
+The native Sprite controller uses discovered gateways, including a restricted
+control-plane connector, so provider/organization API credentials need not live
+in its filesystem. Desktop cloud development can use a local organization token.
 
-## Build order
+Version one caps runs at 24 actions and incidents at three repair proposals.
+Only deleted scoped files and specific JSON object values are repair primitives.
+Opaque commands require review and remain outside automatic execution. No
+concurrent workbench writers or persistent background jobs are supported.
+Cloud state comparison covers the registered filesystem prefixes, not an audit
+of every machine file. Repairs themselves use validated structured operations.
 
-1. Prove real checkpoint → fork → execution and a real Box connector call.
-2. Record and consistently replay a short, serialized action history.
-3. Repair the final state and pass both projects' checks repeatedly.
-4. Persist a Box incident and enforce its guard in a fresh session.
-5. Build the incident page, evidence drawer, and knitted-scarf timeline.
-6. Evaluate Pinecone retrieval; add Deepgram only after the core works.
+Universal agent adapters, arbitrary package repair, strace pruning, binary search,
+multi-agent concurrency, Pushover, WorkOS/team administration, and a separate
+challenge playground remain outside the revised submission scope.
 
-See the [product scope](docs/product.md), [recovery contract](docs/recovery.md),
-[build gates](docs/roadmap.md), and [three-minute demo](docs/demo.md).
-The [original revised brief](docs/revised-brief.txt) is retained as supplied.
-
-## Scope boundaries
-
-Version one supports deleted shared files and specific shared configuration
-values, at most 24 serialized tool actions, and a controlled runner with explicit
-read, write, and execution tools. Broad Claude Code/Codex adapters, arbitrary
-package repair, strace pruning, binary search, concurrent agents, Pushover,
-team administration, and a separate challenge playground are deferred.
-
-Claims must follow receipts. Use “reproduced regression” and “verified against
-these checks”; publish unstable and incomplete investigations honestly.
+See the [feature map](docs/implementation.md), [local walkthrough](docs/local-demo.md),
+[recovery contract](docs/recovery.md), [build gates](docs/roadmap.md),
+[demo script](docs/demo.md), and [supplied revised brief](docs/revised-brief.txt).
+Claims follow receipts: “reproduced transition” and “verified against these checks.”

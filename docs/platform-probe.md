@@ -2,7 +2,8 @@
 
 ## Current evidence
 
-The probe and local failure-path tests are implemented. A real local invocation
+The probe and local failure-path tests are implemented, alongside the local
+recording/recovery demo and experimental cloud adapters. A real local invocation
 reports `blocked: missing_sprites_token`, with no cloud requests or resources.
 Fly/Sprites and Box account setup is outstanding. **No live gate has passed.**
 Generated receipts remain local and ignored; this document is a status statement,
@@ -40,7 +41,7 @@ time, requested checkpoint ID, probe-source hashes, resource ownership, named ch
 results, and cleanup observations. Requests go to the fixed official API origin;
 redirects are refused to protect the bearer credential.
 
-The report excludes tokens, raw server errors, connector payloads, Box profile
+The platform report excludes tokens, raw server errors, connector payloads, Box profile
 data, and arbitrary command output. Receipts are still private operational data;
 review them before sharing. This experiment is not the future durable action
 journal and does not implement the coding runner or recovery loop.

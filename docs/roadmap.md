@@ -1,8 +1,21 @@
 # Build gates
 
-The platform probe is implemented with local protocol/failure-path tests. Its live
-gate is **blocked pending Fly/Sprites and Box account setup**. Later gates remain
-pending. Passing a gate requires inspectable receipts, not a mocked success response.
+The user authorized implementation of later stages before cloud setup. The local
+recording/recovery/memory/UI paths now run end to end. Experimental Sprite and
+provider integrations are coded, but **all live gates remain unverified pending
+Fly/Sprites and Box setup**. Passing a live gate requires inspectable real receipts.
+
+| Gate | Implementation status | Live verification |
+| --- | --- | --- |
+| Platform | Runnable probe and conservative receipts | Blocked pending account setup |
+| Recording | SQLite journal, machine locks, explicit Claude tools, action cap | Pending |
+| Recovery | Local sample and failure-path tests; experimental Sprite labs | Pending |
+| Memory | Local lifecycle tested; Box connector client implemented | Pending Box |
+| Presentation | Browser-checked incident desk and raw evidence drawer | Local sample only |
+| Expansion | Pinecone retrieval/reuse/benchmark and Deepgram HTTP clients | Pending providers |
+
+The exit criteria below remain the real-account acceptance gates, not a claim that
+experimental integrations have already passed them. See `implementation.md`.
 
 ## 1. Platform
 

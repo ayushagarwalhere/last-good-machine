@@ -1,7 +1,9 @@
 # Three-minute demonstration
 
-This is a target script. The platform probe exists, but no successful live platform
-receipt or recorded coding-agent run exists yet.
+The scripted local version is implemented and browser checked. This remains the
+target for a real cloud demonstration: no successful live platform receipt or real
+Claude coding-agent run exists yet. Do not present the local sample as organic
+overnight discovery. See `local-demo.md` for the runnable walkthrough.
 
 | Time | What the viewer sees | Evidence |
 | --- | --- | --- |

@@ -1,0 +1,106 @@
+{
+  "title": "Two projects and a shared sample helper",
+  "environment_id": "sample-projects",
+  "contracts": {
+    "a": {
+      "id": "check-project-a",
+      "project": "project-a",
+      "kind": "cli_cases",
+      "program": "project-a/app.py",
+      "venv": true,
+      "cases": [
+        {
+          "name": "decimal upgrade",
+          "args": [
+            "12.50"
+          ],
+          "exit_status": 0,
+          "stdout": "amount:1250"
+        },
+        {
+          "name": "existing integer behavior",
+          "args": [
+            "3"
+          ],
+          "exit_status": 0,
+          "stdout": "amount:300"
+        },
+        {
+          "name": "reject negative",
+          "args": [
+            "-1"
+          ],
+          "exit_status": 2,
+          "stdout": "invalid amount"
+        },
+        {
+          "name": "reject invalid text",
+          "args": [
+            "garbage"
+          ],
+          "exit_status": 2,
+          "stdout": "invalid amount"
+        },
+        {
+          "name": "reject excess precision",
+          "args": [
+            "1.001"
+          ],
+          "exit_status": 2,
+          "stdout": "invalid amount"
+        }
+      ]
+    },
+    "b": {
+      "id": "check-project-b",
+      "project": "project-b",
+      "kind": "cli_cases",
+      "program": "project-b/app.py",
+      "venv": true,
+      "cases": [
+        {
+          "name": "weekly report",
+          "args": [
+            "weekly"
+          ],
+          "exit_status": 0,
+          "stdout": "report:42"
+        },
+        {
+          "name": "reject invalid period",
+          "args": [
+            "nonsense"
+          ],
+          "exit_status": 2,
+          "stdout": "invalid period"
+        }
+      ]
+    }
+  },
+  "protected_sources": [
+    "project-a/app.py"
+  ],
+  "repair_paths": [
+    ".local/bin/lgm-report",
+    "shared/config.json"
+  ],
+  "create_environments": true,
+  "files": {
+    "project-a/app.py": {
+      "content": "import sys\ntry:\n    value = int(sys.argv[1])\n    if value < 0: raise ValueError()\n    print('amount:' + str(value * 100))\nexcept (ValueError, IndexError):\n    print('invalid amount')\n    raise SystemExit(2)\n",
+      "mode": 420
+    },
+    "project-b/app.py": {
+      "content": "import os, pathlib, subprocess, sys\nhelper = pathlib.Path(os.environ['LGM_ROOT']) / '.local/bin/lgm-report'\nif not helper.is_file():\n    print('missing shared helper')\n    raise SystemExit(3)\ncommand = [sys.executable, '-B', str(helper)] if os.name == 'nt' else [str(helper)]\nenv = dict(os.environ, PATH=str(pathlib.Path(sys.executable).parent) + os.pathsep + os.environ.get('PATH', ''))\nresult = subprocess.run([*command, *sys.argv[1:]], capture_output=True, text=True, env=env)\nprint(result.stdout.strip())\nraise SystemExit(result.returncode)\n",
+      "mode": 420
+    },
+    ".local/bin/lgm-report": {
+      "content": "#!/usr/bin/env python3\nimport sys\nif len(sys.argv) == 2 and sys.argv[1] == 'weekly':\n    print('report:42')\nelse:\n    print('invalid period')\n    raise SystemExit(2)\n",
+      "mode": 493
+    },
+    "shared/config.json": {
+      "content": "{\"report\":{\"format\":\"json\",\"theme\":\"snow\"}}\n",
+      "mode": 420
+    }
+  }
+}

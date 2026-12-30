@@ -1,0 +1,6 @@
+{
+  "op": "restore_file",
+  "path": ".local/bin/lgm-report",
+  "from_checkpoint": "REPLACE_WITH_OBSERVED_PASSING_CHECKPOINT",
+  "explanation": "Restore only the deleted shared helper"
+}

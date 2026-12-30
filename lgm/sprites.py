@@ -96,14 +96,14 @@ class Sprites:
         except (OSError, urllib.error.URLError) as error:
             raise PlatformError("transport_error") from error
 
-    def exec_python(self, name, code, *args):
+    def exec_python(self, name, code, *args, max_output_bytes=65536, timeout_ms=45000):
         response = self.request(
             "POST",
             f"/sprites/{name}/exec",
             {
                 "argv": ["python3", "-c", code, *args],
-                "timeout_ms": 45000,
-                "max_output_bytes": 65536,
+                "timeout_ms": timeout_ms,
+                "max_output_bytes": max_output_bytes,
                 "stream": False,
             },
         )

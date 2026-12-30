@@ -8,6 +8,9 @@
 - Follow the build gates in order. Do not invent Sprite CLI syntax or connector
   URLs. Verify platform behavior against official documentation and a real account
   before implementing an adapter around it.
+- The user has explicitly authorized implementing the remaining features before
+  cloud setup. Local simulations and experimental cloud integrations may be built
+  now; live verification remains required before claiming the cloud gates passed.
 - Keep check definitions and the durable journal in the controller, outside the
   agent's editable workbench and any restored lab filesystem.
 - Never describe fixtures or local simulations as real Sprite, Box, model, or

@@ -49,7 +49,8 @@ try:
                 {
                     "memory_connectors_accessible": any(
                         is_memory_connector(c) for c in connections
-                    )
+                    ),
+                    "accessible_connector_count": len(connections),
                 }
             )
         )

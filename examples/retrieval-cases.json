@@ -1,0 +1,20 @@
+[
+  {
+    "query": "missing shared executable",
+    "expected": [
+      "REPLACE_WITH_CURRENT_INCIDENT_ID"
+    ]
+  },
+  {
+    "query": "weekly report command disappeared",
+    "expected": [
+      "REPLACE_WITH_CURRENT_INCIDENT_ID"
+    ]
+  },
+  {
+    "query": "command not found after cleanup",
+    "expected": [
+      "REPLACE_WITH_CURRENT_INCIDENT_ID"
+    ]
+  }
+]

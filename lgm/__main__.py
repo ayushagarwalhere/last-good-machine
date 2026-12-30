@@ -1,54 +1,333 @@
 import argparse
+import base64
+import json
 from pathlib import Path
 
+from .common import LGMError, atomic_json, identifier
 from .platform_gate import cleanup_receipt, load_settings, run_gate
-from .sprites import PlatformError
+from .sprites import PlatformError, Sprites
 
 
-def main():
+def emit(value):
+    print(json.dumps(value, indent=2))
+
+
+def arguments():
     parser = argparse.ArgumentParser(prog="lgm")
+    parser.add_argument("--state", type=Path, default=Path(".lgm/app"))
+    parser.add_argument("--env-file", type=Path, default=Path(".env"))
     commands = parser.add_subparsers(dest="command", required=True)
     platform = commands.add_parser("platform", help="verify the real Sprite/Box gate")
     actions = platform.add_subparsers(dest="action", required=True)
-    verify = actions.add_parser(
-        "verify", help="write a preflight or real verification receipt"
-    )
+    verify = actions.add_parser("verify")
     verify.add_argument(
         "--live",
         action="store_true",
-        help="create three disposable Sprites (usage charges apply), test, then delete them",
+        help="create three disposable Sprites (usage charges apply), test, then delete",
     )
-    verify.add_argument("--env-file", type=Path, default=Path(".env"))
-    cleanup = actions.add_parser(
-        "cleanup", help="retry cleanup for one interrupted gate run"
-    )
+    verify.add_argument("--env-file", type=Path, default=argparse.SUPPRESS)
+    cleanup = actions.add_parser("cleanup")
     cleanup.add_argument("receipt", type=Path)
-    cleanup.add_argument("--env-file", type=Path, default=Path(".env"))
-    args = parser.parse_args()
+    cleanup.add_argument("--env-file", type=Path, default=argparse.SUPPRESS)
+    demo = commands.add_parser("demo", help="run the clearly labeled local sample")
+    demo.add_argument("--record-only", action="store_true")
+    demo.add_argument(
+        "--no-venvs",
+        action="store_true",
+        help="use the test interpreter instead of separate fixture environments",
+    )
+    website = commands.add_parser("serve", help="open the incident desk")
+    website.add_argument("--port", type=int, default=8765)
+    website.add_argument("--host", default="127.0.0.1")
+    commands.add_parser("runs")
+    for name in (
+        "show",
+        "investigate",
+        "rewind",
+        "propose",
+        "apply",
+        "night-two",
+        "publish",
+        "seed",
+        "agent",
+        "export",
+    ):
+        command = commands.add_parser(name)
+        if name != "seed":
+            command.add_argument("run_id")
+        if name == "propose":
+            command.add_argument("--proposal", type=Path)
+        if name == "apply":
+            command.add_argument("proposal_id")
+        if name == "agent":
+            command.add_argument("--task", required=True)
+        if name == "export":
+            command.add_argument("--output", type=Path)
+    init = commands.add_parser(
+        "init-run", help="register controller-owned checks and initial files"
+    )
+    init.add_argument("config", type=Path)
+    act = commands.add_parser(
+        "act", help="explicit human tool action / scoped override"
+    )
+    act.add_argument("run_id")
+    act.add_argument("action_file", type=Path)
+    act.add_argument("--override-reason")
+    guard = commands.add_parser("guard")
+    guard_actions = guard.add_subparsers(dest="action", required=True)
+    guard_check = guard_actions.add_parser("check")
+    guard_check.add_argument("text")
+    guard_actions.add_parser("refresh")
+    disable = guard_actions.add_parser("disable")
+    disable.add_argument("incident_id")
+    search = commands.add_parser("search")
+    search.add_argument("query")
+    benchmark = commands.add_parser("benchmark")
+    benchmark.add_argument("cases", type=Path)
+    question = commands.add_parser("ask")
+    question.add_argument("run_id")
+    question.add_argument("question")
+    index = commands.add_parser("index")
+    index.add_argument("incident_id")
+    reuse = commands.add_parser(
+        "reuse", help="verify a prior repair against current evidence"
+    )
+    reuse.add_argument("run_id")
+    reuse.add_argument("incident_id")
+    jobs = commands.add_parser(
+        "jobs", help="inspect / explicitly abandon interrupted server jobs"
+    )
+    jobs.add_argument("--abandon")
+    locks = commands.add_parser("locks")
+    locks.add_argument("--release")
+    locks.add_argument("--owner")
+    cloud = commands.add_parser("cloud")
+    cloud_actions = cloud.add_subparsers(dest="action", required=True)
+    cloud_actions.add_parser("create-controller")
+    cloud_actions.add_parser("resources")
+    delete = cloud_actions.add_parser("delete")
+    delete.add_argument("name")
+    return parser.parse_args()
+
+
+def main():
+    args = arguments()
     try:
         settings = load_settings(args.env_file)
-        if args.action == "cleanup":
-            receipt, code = cleanup_receipt(args.receipt, settings)
-        else:
-            receipt, code = run_gate(settings, args.live)
-    except (PlatformError, OSError, ValueError) as error:
-        print(
-            "Platform probe could not start:",
-            error.code
-            if isinstance(error, PlatformError)
-            else "invalid_local_configuration",
-        )
+        if args.command == "platform":
+            receipt, code = (
+                cleanup_receipt(args.receipt, settings)
+                if args.action == "cleanup"
+                else run_gate(settings, args.live)
+            )
+            emit(
+                {
+                    "status": receipt.data["status"],
+                    "receipt": str(receipt.path),
+                    "cleanup": receipt.data["cleanup"],
+                    "blocker": receipt.data.get("blocker"),
+                    "checks": receipt.data["checks"],
+                }
+            )
+            return code
+        if args.command == "cloud" and args.action == "create-controller":
+            from .store import Store
+
+            gate = json.loads(
+                Path(settings.get("LGM_PLATFORM_RECEIPT", "")).read_text()
+            )
+            if gate.get("status") != "passed" or gate.get("cleanup") != "passed":
+                raise LGMError(
+                    "Pass the real platform gate first and configure LGM_PLATFORM_RECEIPT"
+                )
+            if not settings.get("SPRITES_TOKEN"):
+                raise LGMError("Configure SPRITES_TOKEN locally")
+            name = identifier("lgm-controller")
+            store = Store(args.state / "controller")
+            store.put(
+                "cloud-resource",
+                name,
+                {"name": name, "role": "controller", "status": "creation_intent"},
+            )
+            result = (
+                Sprites(settings["SPRITES_TOKEN"])
+                .request(
+                    "POST",
+                    "/sprites",
+                    {
+                        "name": name,
+                        "labels": ["lgm/controller", "lgm/owned/" + name],
+                        "url_settings": {"auth": "sprite"},
+                    },
+                )
+                .body
+            )
+            if result.get("backend") != "sprites_2":
+                raise LGMError("Controller does not report Sprites 2")
+            store.put(
+                "cloud-resource",
+                name,
+                {"name": name, "role": "controller", "status": "created"},
+            )
+            emit(
+                {
+                    "controller": name,
+                    "next_step": "Set LGM_CONTROLLER_SPRITE and controller-only connector policies. This persistent controller incurs charges until deleted.",
+                }
+            )
+            return 0
+        from .app import Application
+
+        app = Application(args.state, settings)
+        c = app.controller
+        command = args.command
+        if command == "serve":
+            from .server import serve
+
+            serve(app, args.host, args.port)
+        elif command == "demo":
+            run = app.sample(not args.no_venvs, not args.record_only)
+            emit(
+                {
+                    "run_id": run["id"],
+                    "phase": run["phase"],
+                    "evidence_kind": run["evidence_kind"],
+                    "application": run.get("application", {}).get("status"),
+                    "next_session": run.get("next_session"),
+                }
+            )
+        elif command == "seed":
+            emit(app.seed_sample())
+        elif command == "init-run":
+            config = json.loads(args.config.read_text(encoding="utf-8"))
+            if app.backend.kind == "local-simulation":
+                raise LGMError(
+                    "Custom coding projects need cloud mode; local mode is for the trusted sample"
+                )
+            machine = app.backend.create()
+            for path, value in config.get("files", {}).items():
+                app.backend.write(
+                    machine,
+                    path,
+                    {
+                        "content": base64.b64encode(value["content"].encode()).decode(),
+                        "mode": value.get("mode", 0o644),
+                    },
+                )
+            if config.get("create_environments"):
+                app.backend.worker(machine, {"op": "environments"})
+            emit(
+                c.start(
+                    machine,
+                    config["contracts"],
+                    config["protected_sources"],
+                    config["repair_paths"],
+                    config["title"],
+                    "recorded-sprite-agent",
+                    environment_id=config.get("environment_id"),
+                )
+            )
+        elif command == "runs":
+            emit(app.status())
+        elif command == "act":
+            emit(
+                c.act(
+                    args.run_id,
+                    json.loads(args.action_file.read_text()),
+                    args.override_reason,
+                )
+            )
+        elif command == "show":
+            emit(app.view(args.run_id))
+        elif command == "investigate":
+            emit(c.investigate(args.run_id))
+        elif command == "rewind":
+            emit(c.preview_rewind(args.run_id))
+        elif command == "propose":
+            emit(
+                c.verify_repair(args.run_id, json.loads(args.proposal.read_text()))
+                if args.proposal
+                else app.propose(args.run_id)
+            )
+        elif command == "apply":
+            emit(c.apply(args.run_id, args.proposal_id))
+        elif command == "night-two":
+            emit(app.night_two(args.run_id))
+        elif command == "publish":
+            emit(c.retry_memory(args.run_id))
+        elif command == "agent":
+            from .agent import Runner
+
+            if not app.claude:
+                raise LGMError(
+                    "Configure the Claude controller connector and model first"
+                )
+            emit(Runner(c, app.claude).run(args.run_id, args.task))
+        elif command == "export":
+            path = args.output or args.state / "exports" / (args.run_id + ".json")
+            atomic_json(path, app.view(args.run_id))
+            emit(
+                {
+                    "exported": str(path),
+                    "contains": "private raw evidence; review before sharing",
+                }
+            )
+        elif command == "guard":
+            if args.action == "check":
+                emit(app.try_guard(args.text))
+            elif args.action == "refresh":
+                emit(app.memory.refresh())
+            else:
+                app.memory.disable(args.incident_id)
+                emit({"disabled": args.incident_id, "refresh_required": True})
+        elif command == "search":
+            emit(app.retrieval.search(args.query, app.backend.kind))
+        elif command == "benchmark":
+            emit(app.retrieval.benchmark(json.loads(args.cases.read_text())))
+        elif command == "ask":
+            from .questions import answer
+
+            emit(answer(app.store.get("run", args.run_id), args.question))
+        elif command == "index":
+            if not app.semantic:
+                raise LGMError("Pinecone is not configured")
+            emit(app.index_incident(args.incident_id))
+        elif command == "reuse":
+            emit(app.reuse(args.run_id, args.incident_id))
+        elif command == "jobs":
+            if args.abandon:
+                job = app.store.get("job", args.abandon)
+                if job["status"] not in {"running", "queued"}:
+                    raise LGMError(
+                        "Only an interrupted queued/running job needs recovery"
+                    )
+                job.update(
+                    status="incomplete",
+                    error="Operator abandoned the job after confirming its process stopped",
+                )
+                app.store.put("job", job["id"], job)
+            emit(app.store.list("job"))
+        elif command == "locks":
+            if args.release:
+                if not args.owner:
+                    raise LGMError(
+                        "Lease recovery needs the exact --owner after verifying no writer remains"
+                    )
+                app.store.release_lock(args.release, args.owner)
+            emit(app.store.locks())
+        elif command == "cloud":
+            if args.action == "resources":
+                emit(app.store.list("cloud-resource"))
+            else:
+                if app.backend.kind != "sprites-experimental":
+                    raise LGMError("Cloud deletion requires cloud mode")
+                resource = app.store.get("cloud-resource", args.name)
+                app.backend.delete_owned(resource["name"], resource.get("source"))
+                emit({"deleted": args.name})
+        return 0
+    except (LGMError, PlatformError, OSError, ValueError, KeyError) as error:
+        print("LGM:", error.code if isinstance(error, PlatformError) else str(error))
         return 2
-    print("Platform gate:", receipt.data["status"])
-    print("Receipt:", receipt.path)
-    if receipt.data.get("blocker"):
-        print("Blocked:", receipt.data["blocker"])
-    if receipt.data.get("error"):
-        print("Error:", receipt.data["error"])
-    print("Cleanup:", receipt.data["cleanup"])
-    for name, status in receipt.data["checks"].items():
-        print(f"  {name}: {status}")
-    return code
 
 
 if __name__ == "__main__":
