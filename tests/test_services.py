@@ -13,7 +13,13 @@ from lgm import fixture
 from lgm.agent import Runner
 from lgm.app import Application
 from lgm.common import LGMError
-from lgm.integrations import ConnectorError, Gateway, GatewaySprites, Retrieval
+from lgm.integrations import (
+    BoxMemory,
+    ConnectorError,
+    Gateway,
+    GatewaySprites,
+    Retrieval,
+)
 from lgm.memory import LocalMemory, MemoryManager
 from lgm.server import IncidentServer
 from lgm.sprites import PlatformError
@@ -159,6 +165,25 @@ class ConnectorTests(unittest.TestCase):
         self.assertEqual(request["connection_id"], "conn-box")
         self.assertEqual(request["headers"], {"Content-Type": "application/json"})
         self.assertNotIn("Authorization", json.dumps(request))
+
+    def test_box_uploads_use_the_same_connection_and_upload_routes(self):
+        gateway = Mock()
+        gateway.request.return_value = {"body": b'{"entries":[{"id":"42"}]}'}
+        box = BoxMemory(gateway, "conn-box", "7")
+        self.assertEqual(box.upload(record()), "42")
+        query, connection, method, path, body, headers = gateway.request.call_args.args
+        self.assertEqual((query, connection, method), ("box", "conn-box", "POST"))
+        self.assertEqual(path, "/upload/files/content")
+        self.assertLess(body.index(b'name="attributes"'), body.index(b'name="file"'))
+        self.assertIn(b'"parent": {"id": "7"}', body)
+        self.assertNotIn("If-Match", headers)
+        box.upload(record(), {"id": "42", "etag": "3"})
+        path, body, headers = gateway.request.call_args.args[3:]
+        self.assertEqual(path, "/upload/files/42/content")
+        self.assertEqual(headers["If-Match"], "3")
+        self.assertNotIn(b"parent", body)
+        with self.assertRaises(LGMError):
+            box.upload(record(), {"id": "../42"})
 
     def test_control_gateway_preserves_404_for_safe_cleanup(self):
         gateway = Mock()

@@ -162,18 +162,10 @@ class GatewaySprites(Sprites):
 class BoxMemory:
     kind = "box-experimental"
 
-    def __init__(
-        self,
-        gateway,
-        connection,
-        folder,
-        upload_connection=None,
-        upload_query="upload.box.com",
-    ):
+    def __init__(self, gateway, connection, folder):
         if not re.fullmatch(r"[0-9]+", str(folder)):
             raise LGMError("Set LGM_BOX_FOLDER_ID to the incident folder's numeric ID")
         self.gateway, self.connection, self.folder = gateway, connection, str(folder)
-        self.upload_connection, self.upload_query = upload_connection, upload_query
 
     def entries(self):
         entries, marker, seen = [], "", set()
@@ -243,10 +235,6 @@ class BoxMemory:
 
     def upload(self, record, entry=None):
         validate_record(record)
-        if not self.upload_connection:
-            raise LGMError(
-                "Configure a discovered Box upload gateway connection for upload.box.com; do not guess its gateway URL"
-            )
         boundary = "lgm" + uuid.uuid4().hex
         attributes = {"name": "lgm-" + record["id"] + ".json"}
         if not entry:
@@ -258,16 +246,17 @@ class BoxMemory:
             + json.dumps(record)
             + f"\r\n--{boundary}--\r\n"
         ).encode()
+        if entry and not re.fullmatch(r"[0-9]+", str(entry["id"])):
+            raise LGMError("Invalid Box file ID")
+        # The Box connector routes /upload/... to upload.box.com (verified live 30 Dec 2026).
         path = (
-            f"/api/2.0/files/{entry['id']}/content"
-            if entry
-            else "/api/2.0/files/content"
+            f"/upload/files/{entry['id']}/content" if entry else "/upload/files/content"
         )
         headers = {"Content-Type": "multipart/form-data; boundary=" + boundary}
         if entry and entry.get("etag"):
             headers["If-Match"] = entry["etag"]
         result = self.gateway.request(
-            self.upload_query, self.upload_connection, "POST", path, body, headers
+            "box", self.connection, "POST", path, body, headers
         )
         return json.loads(result["body"])["entries"][0]["id"]
 

@@ -97,8 +97,6 @@ class Application:
                 self.gateway,
                 self.settings.get("LGM_BOX_CONNECTION_ID", ""),
                 self.settings.get("LGM_BOX_FOLDER_ID", ""),
-                self.settings.get("LGM_BOX_UPLOAD_CONNECTION_ID"),
-                self.settings.get("LGM_BOX_UPLOAD_QUERY", "upload.box.com"),
             )
         self.memory = MemoryManager(self.store, self.authority)
         self.controller = Controller(self.store, self.backend, self.memory)
