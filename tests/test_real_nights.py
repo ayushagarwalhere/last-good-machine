@@ -105,6 +105,20 @@ class RealNights(unittest.TestCase):
         self.backend.perform(machine, {"kind": "write_file", "path": "installer/install.sh", "content": done})
         self.assertTrue(self.check(machine, "installer", "a")["passed"])
 
+    def test_rejection_names_the_nights_own_checks(self):
+        from lgm.controller import Controller
+        from lgm.drill import rejection
+        from lgm.memory import LocalMemory, MemoryManager
+        from lgm.store import Store
+
+        controller = Controller(Store(self.root + "/store"), self.backend, MemoryManager(Store(self.root + "/store"), LocalMemory(self.root + "/mem")))
+        machine = self.seed("shared-deps")
+        run = controller.start(machine, real_nights.contracts("shared-deps"), ["proj-a/app.py"], ["proj-b/poll.py"], "t", "test")
+        check = controller.checked(run, machine, "a", "test")
+        self.assertEqual(check["label"], "the task's own check")
+        candidate = {"proposal": {"op": "restore_file", "path": "x"}, "verification": [{"checks": {"a": check}}]}
+        self.assertIn("the task's own check fails", rejection(candidate))
+
     def test_unknown_night(self):
         with self.assertRaises(ValueError):
             real_nights.spec("nope")

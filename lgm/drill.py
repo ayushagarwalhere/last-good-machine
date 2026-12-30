@@ -25,7 +25,7 @@ def rejection(candidate):
     )
     checks = (candidate.get("verification") or [{}])[-1].get("checks", {})
     failing = [
-        PROJECTS[name] + " fails (" + ", ".join(c["name"] for c in check["cases"] if not c["passed"]) + ")"
+        check.get("label", PROJECTS[name]) + " fails (" + ", ".join(c["name"] for c in check["cases"] if not c["passed"]) + ")"
         for name, check in checks.items()
         if not check["passed"]
     ]

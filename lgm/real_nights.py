@@ -392,4 +392,5 @@ def spec(name):
 
 def contracts(name):
     night = spec(name)
-    return {"a": night["a"], "b": night["b"]}
+    # Labels name the checks in rejection reasons (the fixture's defaults talk about invoices).
+    return {"a": dict(night["a"], label="the task's own check"), "b": dict(night["b"], label="the bystander check")}

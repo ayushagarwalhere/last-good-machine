@@ -62,6 +62,8 @@ class Controller:
             created_at=now(),
             duration_ms=round((time.monotonic() - start) * 1000),
         )
+        if "label" in run["contracts"][name]:
+            result["label"] = run["contracts"][name]["label"]
         self.store.event(run["id"], "check", result)
         return result
 
@@ -858,7 +860,7 @@ class Controller:
                     if a["id"] in later and set(a.get("write_set", [])) & set(lost)
                 ]
                 problems = [
-                    PROJECTS[name]
+                    run["contracts"][name].get("label", PROJECTS[name])
                     + " fails ("
                     + ", ".join(c["name"] for c in check["cases"] if not c["passed"])
                     + ")"
