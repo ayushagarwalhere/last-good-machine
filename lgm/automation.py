@@ -35,8 +35,17 @@ def night_argv():
 
 def body():
     return {
-        "when": {"type": "cron", "expression": "30 1 * * *", "timezone": "Asia/Kolkata"},
-        "action": {"type": "exec", "timeout": 3600, "after": "sleep_if_woken", "argv": night_argv()},
+        "when": {
+            "type": "cron",
+            "expression": "30 1 * * *",
+            "timezone": "Asia/Kolkata",
+        },
+        "action": {
+            "type": "exec",
+            "timeout": 3600,
+            "after": "sleep_if_woken",
+            "argv": night_argv(),
+        },
         "enabled": True,
     }
 
@@ -55,7 +64,12 @@ def plan(action, sprite):
 def manage(api, action, sprite, dry_run=False):
     method, path, payload = plan(action, sprite)
     if dry_run:
-        return {"dry_run": True, "method": method, "url": API_URL + path, "body": payload}
+        return {
+            "dry_run": True,
+            "method": method,
+            "url": API_URL + path,
+            "body": payload,
+        }
     return (api.request(method, path, payload).body or {}).get("data") or {}
 
 
@@ -73,10 +87,17 @@ def desk_status(api, sprite):
     except PlatformError as error:
         if error.status != 404:
             raise
-        return {"installed": False, "next_run_ist": None, "last_exit_code": None, "last_triggered_at": None}
+        return {
+            "installed": False,
+            "next_run_ist": None,
+            "last_exit_code": None,
+            "last_triggered_at": None,
+        }
     return {
         "installed": True,
-        "next_run_ist": ist(data.get("next_run_at") or (data.get("next_runs") or [None])[0]),
+        "next_run_ist": ist(
+            data.get("next_run_at") or (data.get("next_runs") or [None])[0]
+        ),
         "last_exit_code": data.get("last_exit_code"),
         "last_triggered_at": ist(data.get("last_triggered_at")),
     }
@@ -120,16 +141,23 @@ def run_night(app, night, spend_path, estimate_usd):
         if ledger is not None:
             # shortcut: logs the estimate, not metered tokens; sum agent_message usage if the cap gets tight.
             ledger.setdefault("entries", []).append(
-                {"at": datetime.now(IST).isoformat(), "usd": estimate_usd, "run_id": run["id"]}
+                {
+                    "at": datetime.now(IST).isoformat(),
+                    "usd": estimate_usd,
+                    "run_id": run["id"],
+                }
             )
             atomic_json(Path(spend_path), ledger)
     # Runner already investigated and verified repairs; apply the newest verified one, as `lgm apply` would.
     verified = [
-        p for p in result.get("proposals", [])
+        p
+        for p in result.get("proposals", [])
         if p.get("status") == "verified" and not is_rewind(p)
     ]
     if result["phase"] != "healthy" and verified:
-        app.apply(run["id"], verified[-1]["id"])  # apply() also publishes the Box record
+        app.apply(
+            run["id"], verified[-1]["id"]
+        )  # apply() also publishes the Box record
         result = app.controller.load(run["id"])
     code = 0 if result["phase"] in {"healthy", "repaired"} else 1
     return code, f"run={run['id']} phase={result['phase']}"

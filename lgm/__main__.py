@@ -22,9 +22,12 @@ def sweep_labs(backend, older_than_minutes, delete=False, now_ms=None):
     found = []
     for sprite in body.get("sprites", []):
         name = sprite.get("name", "")
-        owners = [l for l in sprite.get("labels", []) if l.startswith("lgm/owned/")]
+        owners = [x for x in sprite.get("labels", []) if x.startswith("lgm/owned/")]
         created = sprite.get("created_at_ms") or (
-            datetime.fromisoformat(sprite["created_at"].replace("Z", "+00:00")).timestamp() * 1000
+            datetime.fromisoformat(
+                sprite["created_at"].replace("Z", "+00:00")
+            ).timestamp()
+            * 1000
             if sprite.get("created_at")
             else None
         )
@@ -69,8 +72,12 @@ def pat_down(api, names, out):
             )
         except (PlatformError, KeyError, TypeError, ValueError) as error:
             # A Sprite we could not search is never reported as clean.
-            reason = error.code if isinstance(error, PlatformError) else type(error).__name__
-            sprites.append({"name": name, "checked": False, "error": reason, "hits": None})
+            reason = (
+                error.code if isinstance(error, PlatformError) else type(error).__name__
+            )
+            sprites.append(
+                {"name": name, "checked": False, "error": reason, "hits": None}
+            )
     report = {"checked_at": now(), "sprites": sprites}
     atomic_json(out, report)
     return report
@@ -179,15 +186,22 @@ def arguments():
     sweep.add_argument("--older-than", type=float, default=10, help="minutes")
     sweep.add_argument("--delete", action="store_true")
     patdown = cloud_actions.add_parser(
-        "pat-down", help="count key-shaped strings on each LGM Sprite; caches counts for the site"
+        "pat-down",
+        help="count key-shaped strings on each LGM Sprite; caches counts for the site",
     )
-    patdown.add_argument("--sprite", action="append", help="repeat; default LGM_PATDOWN_SPRITES")
+    patdown.add_argument(
+        "--sprite", action="append", help="repeat; default LGM_PATDOWN_SPRITES"
+    )
     automation = cloud_actions.add_parser(
         "automation", help="nightly Sprites automation on the controller"
     )
     automation.add_argument("op", choices=("install", "status", "run"))
-    automation.add_argument("--sprite", help="default: LGM_CONTROLLER_SPRITE or lgm-controller-main")
-    automation.add_argument("--dry-run", action="store_true", help="print the request, send nothing")
+    automation.add_argument(
+        "--sprite", help="default: LGM_CONTROLLER_SPRITE or lgm-controller-main"
+    )
+    automation.add_argument(
+        "--dry-run", action="store_true", help="print the request, send nothing"
+    )
     night = commands.add_parser("night", help="one full night, end to end, no prompts")
     night.add_argument("--unattended", action="store_true", required=True)
     night.add_argument("--night", help="default: LGM_NIGHT or shared-config")
@@ -224,7 +238,13 @@ def main():
                 for n in settings.get("LGM_PATDOWN_SPRITES", "lgm,bench,lab").split(",")
                 if n.strip()
             ]
-            emit(pat_down(Sprites(settings["SPRITES_TOKEN"]), names, args.state.resolve() / PATDOWN_FILE))
+            emit(
+                pat_down(
+                    Sprites(settings["SPRITES_TOKEN"]),
+                    names,
+                    args.state.resolve() / PATDOWN_FILE,
+                )
+            )
             return 0
         if args.command == "cloud" and args.action == "create-controller":
             from .store import Store
@@ -275,12 +295,20 @@ def main():
         if args.command == "cloud" and args.action == "automation":
             from .automation import desk_status, manage
 
-            sprite = args.sprite or settings.get("LGM_CONTROLLER_SPRITE") or "lgm-controller-main"
+            sprite = (
+                args.sprite
+                or settings.get("LGM_CONTROLLER_SPRITE")
+                or "lgm-controller-main"
+            )
             if not args.dry_run and not settings.get("SPRITES_TOKEN"):
                 raise LGMError("Configure SPRITES_TOKEN locally")
             api = None if args.dry_run else Sprites(settings["SPRITES_TOKEN"])
             live_status = args.op == "status" and not args.dry_run
-            emit(desk_status(api, sprite) if live_status else manage(api, args.op, sprite, args.dry_run))
+            emit(
+                desk_status(api, sprite)
+                if live_status
+                else manage(api, args.op, sprite, args.dry_run)
+            )
             return 0
         from .app import Application
 
@@ -295,7 +323,9 @@ def main():
                     args.spend,
                     float(settings.get("LGM_NIGHT_ESTIMATE_USD", "0.20")),
                 )
-            except Exception as error:  # unattended: always leave a log line and a non-zero exit
+            except (
+                Exception
+            ) as error:  # unattended: always leave a log line and a non-zero exit
                 code = 2
                 detail = error.code if isinstance(error, PlatformError) else str(error)
                 summary = "failed: " + type(error).__name__ + ": " + detail[:300]

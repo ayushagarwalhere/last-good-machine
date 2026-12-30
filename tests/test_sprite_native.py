@@ -41,7 +41,13 @@ class FakeSprites:
 
     def __init__(self, inherit=True):
         self.inherit = inherit
-        self.sprites = {"bench": {"labels": ["lgm/owned/bench"], "status": "running", "policy": {"rules": []}}}
+        self.sprites = {
+            "bench": {
+                "labels": ["lgm/owned/bench"],
+                "status": "running",
+                "policy": {"rules": []},
+            }
+        }
         self.calls = []
         self.fork_errors = []  # PlatformErrors raised by the next fork calls
         self.audit = []
@@ -52,7 +58,11 @@ class FakeSprites:
         name = parts[2] if len(parts) > 2 else None
         tail = "/".join(parts[3:])
         if method == "POST" and path == "/sprites":
-            self.sprites[payload["name"]] = {"labels": payload["labels"], "status": "running", "policy": {"rules": []}}
+            self.sprites[payload["name"]] = {
+                "labels": payload["labels"],
+                "status": "running",
+                "policy": {"rules": []},
+            }
             return _r({"backend": "sprites_2"})
         if name not in self.sprites:
             raise PlatformError("http_error", 404)
@@ -98,9 +108,16 @@ class FakeSprites:
 def backend(api):
     root = Path(tempfile.mkdtemp())
     receipt = root / "receipt.json"
-    receipt.write_text(json.dumps(
-        {"status": "passed", "cleanup": "passed", "api_version": API_VERSION, "checks": {"a": "passed"}}
-    ))
+    receipt.write_text(
+        json.dumps(
+            {
+                "status": "passed",
+                "cleanup": "passed",
+                "api_version": API_VERSION,
+                "checks": {"a": "passed"},
+            }
+        )
+    )
     b = SpriteBackend(Store(root / "store"), "t", receipt, ["project-a"], api=api)
     b.store.put("cloud-checkpoint", "checkpoint-1", {"machine": "bench"})
     return b
@@ -134,7 +151,10 @@ class DenyAllTests(unittest.TestCase):
 class ForkPacingTests(unittest.TestCase):
     def test_busy_source_is_retried_with_backoff(self):
         api = FakeSprites()
-        api.fork_errors = [PlatformError("http_error", 409, "fork_source_busy"), PlatformError("http_error", 429)]
+        api.fork_errors = [
+            PlatformError("http_error", 409, "fork_source_busy"),
+            PlatformError("http_error", 429),
+        ]
         with patch.object(cloud.time, "sleep") as sleep:
             with backend(api).fork("checkpoint-1") as (lab, _):
                 self.assertIn(lab, api.sprites)
@@ -143,7 +163,10 @@ class ForkPacingTests(unittest.TestCase):
     def test_other_conflicts_are_not_retried(self):
         api = FakeSprites()
         api.fork_errors = [PlatformError("http_error", 409, "name_being_deleted")]
-        with self.assertRaises(PlatformError), patch.object(cloud.time, "sleep") as sleep:
+        with (
+            self.assertRaises(PlatformError),
+            patch.object(cloud.time, "sleep") as sleep,
+        ):
             with backend(api).fork("checkpoint-1"):
                 pass
         sleep.assert_not_called()
@@ -159,7 +182,10 @@ class ForkPacingTests(unittest.TestCase):
             waits.append(seconds)
             clock[0] += seconds
 
-        with patch.object(cloud.time, "monotonic", lambda: clock[0]), patch.object(cloud.time, "sleep", sleep):
+        with (
+            patch.object(cloud.time, "monotonic", lambda: clock[0]),
+            patch.object(cloud.time, "sleep", sleep),
+        ):
             for i in range(31):
                 b.fork_call("bench", "checkpoint-1", f"lab-{i}")
             b.fork_call("other", "checkpoint-1", "lab-other")
@@ -170,26 +196,54 @@ class AuditTests(unittest.TestCase):
     def test_denied_attempts_are_kept_as_run_evidence(self):
         api = FakeSprites()
         api.audit = [
-            {"type": "egress", "at_ms": 1798662000000, "authority": "example.org:443", "decision": "deny"},
-            {"type": "egress", "at_ms": 1798662001000, "authority": "pypi.org:443", "decision": "allow"},
+            {
+                "type": "egress",
+                "at_ms": 1798662000000,
+                "authority": "example.org:443",
+                "decision": "deny",
+            },
+            {
+                "type": "egress",
+                "at_ms": 1798662001000,
+                "authority": "pypi.org:443",
+                "decision": "allow",
+            },
             {"type": "egress", "at_ms": 1798662002000, "data": "not json"},
-            {"type": "egress_audit_status", "status": "complete", "since_ms": 1, "until_ms": 2},
+            {
+                "type": "egress_audit_status",
+                "status": "complete",
+                "since_ms": 1,
+                "until_ms": 2,
+            },
         ]
         b = backend(api)
         result = b.egress_audit("bench", 1798661000000, run_id="run-1")
         self.assertTrue(result["complete"])
         self.assertEqual(
             result["denied"],
-            [{"time": "2026-12-31T01:50:00+05:30", "domain": "example.org:443", "action": "deny"}],
+            [
+                {
+                    "time": "2026-12-31T01:50:00+05:30",
+                    "domain": "example.org:443",
+                    "action": "deny",
+                }
+            ],
         )
-        self.assertIn(("GET", "/sprites/bench/policy/network/audit?since_ms=1798661000000"), api.calls)
+        self.assertIn(
+            ("GET", "/sprites/bench/policy/network/audit?since_ms=1798661000000"),
+            api.calls,
+        )
         self.assertEqual(b.store.events("run-1")[0]["kind"], "egress-audit")
 
     def test_deny_without_timestamp_is_kept(self):
         api = FakeSprites()
-        api.audit = [{"type": "egress", "authority": "example.org:443", "decision": "deny"}]
+        api.audit = [
+            {"type": "egress", "authority": "example.org:443", "decision": "deny"}
+        ]
         denied = backend(api).egress_audit("bench", 0)["denied"]
-        self.assertEqual(denied, [{"time": None, "domain": "example.org:443", "action": "deny"}])
+        self.assertEqual(
+            denied, [{"time": None, "domain": "example.org:443", "action": "deny"}]
+        )
 
     def test_incomplete_range_is_flagged(self):
         self.assertFalse(backend(FakeSprites()).egress_audit("bench", 0)["complete"])
@@ -203,7 +257,13 @@ class AwakeAndRestoreTests(unittest.TestCase):
             with b.awake("bench"), b.awake("bench"):
                 raise RuntimeError
         lease = [c for c in api.calls if c[1] == "/sprites/bench/keep-awake"]
-        self.assertEqual(lease, [("POST", "/sprites/bench/keep-awake"), ("DELETE", "/sprites/bench/keep-awake")])
+        self.assertEqual(
+            lease,
+            [
+                ("POST", "/sprites/bench/keep-awake"),
+                ("DELETE", "/sprites/bench/keep-awake"),
+            ],
+        )
 
     def test_lease_failure_is_recorded_not_fatal(self):
         b = backend(FakeSprites())
@@ -213,7 +273,11 @@ class AwakeAndRestoreTests(unittest.TestCase):
 
     def test_controller_is_held_awake_during_lab_work(self):
         api = FakeSprites()
-        api.sprites["ctl"] = {"labels": [], "status": "running", "policy": {"rules": []}}
+        api.sprites["ctl"] = {
+            "labels": [],
+            "status": "running",
+            "policy": {"rules": []},
+        }
         b = backend(api)
         b.controller = "ctl"
         with b.fork("checkpoint-1"):
@@ -225,7 +289,9 @@ class AwakeAndRestoreTests(unittest.TestCase):
         api.sprites["bench"]["status"] = "suspended"
         backend(api).restore("bench", "checkpoint-1")
         exec_at = api.calls.index(("EXEC", "bench"))
-        restore_at = api.calls.index(("POST", "/sprites/bench/checkpoints/checkpoint-1/restore"))
+        restore_at = api.calls.index(
+            ("POST", "/sprites/bench/checkpoints/checkpoint-1/restore")
+        )
         self.assertLess(exec_at, restore_at)
 
     def test_running_sprite_is_not_execed(self):
@@ -255,20 +321,31 @@ class ClientTests(unittest.TestCase):
                 check_path(bad)
 
     def test_error_reason_keeps_only_machine_codes(self):
-        self.assertEqual(error_reason(b'{"code":"fork_source_busy","error":"secret"}'), "fork_source_busy")
-        self.assertEqual(error_reason(b'{"error":{"code":"name_being_deleted"}}'), "name_being_deleted")
+        self.assertEqual(
+            error_reason(b'{"code":"fork_source_busy","error":"secret"}'),
+            "fork_source_busy",
+        )
+        self.assertEqual(
+            error_reason(b'{"error":{"code":"name_being_deleted"}}'),
+            "name_being_deleted",
+        )
         self.assertIsNone(error_reason(b'{"code":"Has Spaces /etc/passwd"}'))
         self.assertIsNone(error_reason(b"<html>"))
 
     def test_control_routes(self):
         self.assertEqual(
-            control_route("POST", "/sprites/b/fork", {"id": "c", "new_sprite_name": "l"}),
+            control_route(
+                "POST", "/sprites/b/fork", {"id": "c", "new_sprite_name": "l"}
+            ),
             ("b", "fork", {"checkpoint_id": "c", "new_sprite_name": "l"}),
         )
         self.assertEqual(
-            control_route("POST", "/sprites/b/checkpoints/c-1/restore", {}), ("b", "restore", {"checkpoint_id": "c-1"})
+            control_route("POST", "/sprites/b/checkpoints/c-1/restore", {}),
+            ("b", "restore", {"checkpoint_id": "c-1"}),
         )
-        self.assertEqual(control_route("DELETE", "/sprites/l", None), ("l", "destroy", {}))
+        self.assertEqual(
+            control_route("DELETE", "/sprites/l", None), ("l", "destroy", {})
+        )
         self.assertEqual(
             control_route("POST", "/sprites/b/checkpoint", {"id": "c", "comment": "x"}),
             ("b", "checkpoint", {"checkpoint_id": "c"}),
@@ -277,9 +354,13 @@ class ClientTests(unittest.TestCase):
 
     def test_stream_caps_and_errors(self):
         client = Sprites("t")
-        body = b"".join(json.dumps({"type": "sprite", "n": i}).encode() + b"\n" for i in range(100))
+        body = b"".join(
+            json.dumps({"type": "sprite", "n": i}).encode() + b"\n" for i in range(100)
+        )
         with patch.object(client, "open", lambda *a: io.BytesIO(body)):
-            events = list(client.stream("/sprites/bench/changefeed?timeout_ms=1", max_bytes=100))
+            events = list(
+                client.stream("/sprites/bench/changefeed?timeout_ms=1", max_bytes=100)
+            )
         self.assertTrue(0 < len(events) < 100)
         with patch.object(client, "open", lambda *a: io.BytesIO(body)):
             self.assertEqual(len(list(client.stream("/sprites/bench/changefeed"))), 100)
@@ -294,7 +375,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        Handler.seen.append((self.path, body, self.headers.get("Host"), self.headers.get("Authorization")))
+        Handler.seen.append(
+            (
+                self.path,
+                body,
+                self.headers.get("Host"),
+                self.headers.get("Authorization"),
+            )
+        )
         busy, Handler.busy_once = Handler.busy_once, False
         payload = b'{"code":"fork_source_busy","error":"x"}' if busy else b'{"ok":true}'
         self.send_response(409 if busy else 200)
@@ -332,14 +420,31 @@ class SocketTransportTests(unittest.TestCase):
         api = SocketSprites(fallback=fallback)
         Handler.busy_once = True
         with self.assertRaises(PlatformError) as caught:
-            api.request("POST", "/sprites/bench/fork", {"id": "c", "new_sprite_name": "lab"})
-        self.assertEqual((caught.exception.status, caught.exception.reason), (409, "fork_source_busy"))
-        self.assertEqual(api.request("POST", "/sprites/bench/fork", {"id": "c", "new_sprite_name": "lab"}).body, {"ok": True})
+            api.request(
+                "POST", "/sprites/bench/fork", {"id": "c", "new_sprite_name": "lab"}
+            )
+        self.assertEqual(
+            (caught.exception.status, caught.exception.reason),
+            (409, "fork_source_busy"),
+        )
+        self.assertEqual(
+            api.request(
+                "POST", "/sprites/bench/fork", {"id": "c", "new_sprite_name": "lab"}
+            ).body,
+            {"ok": True},
+        )
         self.assertEqual(
             Handler.seen[-1],
-            ("/v1/sprites/bench/control/fork", {"checkpoint_id": "c", "new_sprite_name": "lab"}, "sprite", None),
+            (
+                "/v1/sprites/bench/control/fork",
+                {"checkpoint_id": "c", "new_sprite_name": "lab"},
+                "sprite",
+                None,
+            ),
         )
-        api.request("GET", "/sprites/bench/policy/network")  # non-lifecycle calls use the fallback
+        api.request(
+            "GET", "/sprites/bench/policy/network"
+        )  # non-lifecycle calls use the fallback
         self.assertEqual(fallback.calls, [("GET", "/sprites/bench/policy/network")])
 
     def test_unsupported_paths_never_reach_the_socket(self):

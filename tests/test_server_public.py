@@ -87,79 +87,146 @@ class RedactionAndHosts(PublicDesk):
         code, body = self.request("GET", "/api/public")
         self.assertEqual(code, 200)
         text = body.decode()
-        for leak in (TOKEN, CONNECTION, "conn-should-vanish", "box-file-1", "203.0.113.9", "C:\\\\Users", str(self.app.root)):
+        for leak in (
+            TOKEN,
+            CONNECTION,
+            "conn-should-vanish",
+            "box-file-1",
+            "203.0.113.9",
+            "C:\\\\Users",
+            str(self.app.root),
+        ):
             self.assertNotIn(leak, text)
         data = json.loads(body)
         self.assertEqual(data["featured"]["id"], "run-featured0001")
         self.assertEqual(data["featured"]["checkpoint"], "checkpoint-keep-me")
         self.assertEqual(data["evidence"], "sample-replay")
-        self.assertEqual(set(data["features"]), {"box", "pinecone", "deepgram", "claude", "workos"})
-        self.assertEqual(set(data["drill"]), {"enabled", "busy", "options", "left_this_hour"})
+        self.assertEqual(
+            set(data["features"]), {"box", "pinecone", "deepgram", "claude", "workos"}
+        )
+        self.assertEqual(
+            set(data["drill"]), {"enabled", "busy", "options", "left_this_hour"}
+        )
 
     def test_both_sprite_hosts_pass_and_others_fail(self):
         self.assertEqual(self.request("GET", "/api/session", host=SHORT)[0], 200)
         self.assertEqual(self.request("GET", "/api/session", host=LONG)[0], 200)
-        self.assertEqual(self.request("GET", "/api/session", host="evil.example")[0], 403)
+        self.assertEqual(
+            self.request("GET", "/api/session", host="evil.example")[0], 403
+        )
         ask = {"question": "What broke?"}
         long_origin = {"Origin": "https://" + LONG}
-        self.assertEqual(self.request("POST", "/api/public/ask", ask, LONG, long_origin)[0], 200)
+        self.assertEqual(
+            self.request("POST", "/api/public/ask", ask, LONG, long_origin)[0], 200
+        )
         evil = {"Origin": "https://evil.example"}
-        self.assertEqual(self.request("POST", "/api/public/ask", ask, SHORT, evil)[0], 403)
+        self.assertEqual(
+            self.request("POST", "/api/public/ask", ask, SHORT, evil)[0], 403
+        )
         # Token route also accepts the long host's origin.
         auth = dict(long_origin, Authorization="Bearer " + TOKEN)
-        self.assertEqual(self.request("GET", "/api/state", host=LONG, headers=auth)[0], 200)
+        self.assertEqual(
+            self.request("GET", "/api/state", host=LONG, headers=auth)[0], 200
+        )
 
     def test_token_only_routes_refuse_without_token(self):
-        for op in ("apply", "propose", "disable", "sample", "refresh", "investigate", "night_two", "publish", "index"):
+        for op in (
+            "apply",
+            "propose",
+            "disable",
+            "sample",
+            "refresh",
+            "investigate",
+            "night_two",
+            "publish",
+            "index",
+        ):
             code, _ = self.request("POST", "/api/jobs", {"operation": op, "data": {}})
             self.assertEqual(code, 403, op)
-            self.assertEqual(self.request("POST", "/api/public/" + op, {"x": 1})[0], 404, op)
+            self.assertEqual(
+                self.request("POST", "/api/public/" + op, {"x": 1})[0], 404, op
+            )
         for path in ("/api/state", "/api/runs/run-featured0001", "/api/jobs/job-1"):
             self.assertEqual(self.request("GET", path)[0], 401, path)
         wrong = {"Authorization": "Bearer " + "x" * 40}
-        self.assertEqual(self.request("POST", "/api/jobs", {"operation": "apply"}, headers=wrong)[0], 403)
+        self.assertEqual(
+            self.request("POST", "/api/jobs", {"operation": "apply"}, headers=wrong)[0],
+            403,
+        )
 
     def test_public_reads_answer_and_never_authorize_repair(self):
         code, body = self.request("POST", "/api/public/ask", {"question": "Why?"})
         self.assertEqual(code, 200)
         self.assertIn("answer", json.loads(body))
-        code, body = self.request("POST", "/api/public/search", {"query": "report helper"})
+        code, body = self.request(
+            "POST", "/api/public/search", {"query": "report helper"}
+        )
         self.assertEqual(code, 200)
-        self.assertTrue(all(r["authorizes_repair"] is False for r in json.loads(body)["results"]))
-        code, body = self.request("POST", "/api/public/guard", {"command": "rm .local/bin/lgm-report"})
+        self.assertTrue(
+            all(r["authorizes_repair"] is False for r in json.loads(body)["results"])
+        )
+        code, body = self.request(
+            "POST", "/api/public/guard", {"command": "rm .local/bin/lgm-report"}
+        )
         self.assertEqual(code, 200)
         self.assertFalse(json.loads(body)["executed"])
-        self.assertEqual(self.request("POST", "/api/public/ask", {"question": ""})[0], 400)
+        self.assertEqual(
+            self.request("POST", "/api/public/ask", {"question": ""})[0], 400
+        )
 
     def test_public_voice_caps_audio_server_side(self):
         self.app.speech = Mock()
         self.app.speech.transcribe.return_value = "What broke?"
         big = base64.b64encode(b"x" * (250 * 1024 + 1)).decode()
-        code, _ = self.request("POST", "/api/public/voice", {"audio": big, "content_type": "audio/webm"})
+        code, _ = self.request(
+            "POST", "/api/public/voice", {"audio": big, "content_type": "audio/webm"}
+        )
         self.assertEqual(code, 400)
         self.app.speech.transcribe_full.return_value = ("What broke?", 2.5)
         tiny = base64.b64encode(b"x" * 100).decode()
-        code, _ = self.request("POST", "/api/public/voice", {"audio": tiny, "content_type": "audio/webm"})
+        code, _ = self.request(
+            "POST", "/api/public/voice", {"audio": tiny, "content_type": "audio/webm"}
+        )
         self.assertEqual(code, 400)  # under 2 KB is noise, never billed
         small = base64.b64encode(b"x" * 3000).decode()
-        code, body = self.request("POST", "/api/public/voice", {"audio": small, "content_type": "audio/webm"})
+        code, body = self.request(
+            "POST", "/api/public/voice", {"audio": small, "content_type": "audio/webm"}
+        )
         self.assertEqual(code, 200)
         self.assertEqual(json.loads(body)["question"], "What broke?")
-        self.assertNotIn("audio", json.loads(body))  # spoken replies are off unless asked for
+        self.assertNotIn(
+            "audio", json.loads(body)
+        )  # spoken replies are off unless asked for
         self.app.speech.speak.assert_not_called()
         self.assertEqual(self.server.voice_seconds, 2.5)
 
     def test_live_receipts_file_is_served_when_present(self):
         code, _ = self.request("GET", "/live-receipts.json")
-        expected = 200 if (server_module.STATIC / "live-receipts.json").is_file() else 404
+        expected = (
+            200 if (server_module.STATIC / "live-receipts.json").is_file() else 404
+        )
         self.assertEqual(code, expected)
 
     def test_read_only_token_operations_skip_the_queue(self):
         release = threading.Event()
-        self.server.dispatch = Mock(side_effect=lambda op, data: release.wait(5) if op == "refresh" else {"ok": op})
+        self.server.dispatch = Mock(
+            side_effect=lambda op, data: (
+                release.wait(5) if op == "refresh" else {"ok": op}
+            )
+        )
         auth = {"Authorization": "Bearer " + TOKEN}
-        self.assertEqual(self.request("POST", "/api/jobs", {"operation": "refresh"}, headers=auth)[0], 202)
-        code, body = self.request("POST", "/api/jobs", {"operation": "ask", "data": {"question": "q"}}, headers=auth)
+        self.assertEqual(
+            self.request("POST", "/api/jobs", {"operation": "refresh"}, headers=auth)[
+                0
+            ],
+            202,
+        )
+        code, body = self.request(
+            "POST",
+            "/api/jobs",
+            {"operation": "ask", "data": {"question": "q"}},
+            headers=auth,
+        )
         release.set()
         self.assertEqual(code, 202)
         self.assertEqual(json.loads(body)["status"], "complete")
@@ -168,7 +235,9 @@ class RedactionAndHosts(PublicDesk):
 class RateLimits(unittest.TestCase):
     def test_client_and_global_windows(self):
         limiter = Limiter()
-        with patch.dict(server_module.LIMITS, {"ask": [("all", 3, 60), ("client", 2, 60)]}):
+        with patch.dict(
+            server_module.LIMITS, {"ask": [("all", 3, 60), ("client", 2, 60)]}
+        ):
             self.assertTrue(limiter.allow("ask", "a", at=0))
             self.assertTrue(limiter.allow("ask", "a", at=1))
             self.assertFalse(limiter.allow("ask", "a", at=2))  # per client
@@ -185,7 +254,9 @@ class RateLimits(unittest.TestCase):
 class HttpRateLimit(PublicDesk):
     def test_over_limit_returns_429(self):
         with patch.dict(server_module.LIMITS, {"ask": [("all", 1, 3600)]}):
-            self.assertEqual(self.request("POST", "/api/public/ask", {"question": "a"})[0], 200)
+            self.assertEqual(
+                self.request("POST", "/api/public/ask", {"question": "a"})[0], 200
+            )
             code, body = self.request("POST", "/api/public/ask", {"question": "b"})
         self.assertEqual(code, 429)
         self.assertIn("limit", json.loads(body)["error"])
@@ -208,15 +279,31 @@ class Drill(PublicDesk):
 
         def fake(root, option):
             gate.wait(5)
-            return {"id": "run-drill1", "phase": "repaired", "drill": {"option": option, "state_dir": str(root)}, "note": str(root) + "/x"}
+            return {
+                "id": "run-drill1",
+                "phase": "repaired",
+                "drill": {"option": option, "state_dir": str(root)},
+                "note": str(root) + "/x",
+            }
 
-        with patch.object(server_module, "run_drill", fake), patch.object(server_module, "DRILL_OPTIONS", OPTIONS):
-            self.assertEqual(self.request("POST", "/api/public/drill", {"option": "nope"})[0], 400)
-            code, body = self.request("POST", "/api/public/drill", {"option": "delete-helper"})
+        with (
+            patch.object(server_module, "run_drill", fake),
+            patch.object(server_module, "DRILL_OPTIONS", OPTIONS),
+        ):
+            self.assertEqual(
+                self.request("POST", "/api/public/drill", {"option": "nope"})[0], 400
+            )
+            code, body = self.request(
+                "POST", "/api/public/drill", {"option": "delete-helper"}
+            )
             self.assertEqual(code, 202)
             key = json.loads(body)["id"]
-            self.assertTrue(json.loads(self.request("GET", "/api/public")[1])["drill"]["busy"])
-            code, body = self.request("POST", "/api/public/drill", {"option": "delete-helper"})
+            self.assertTrue(
+                json.loads(self.request("GET", "/api/public")[1])["drill"]["busy"]
+            )
+            code, body = self.request(
+                "POST", "/api/public/drill", {"option": "delete-helper"}
+            )
             self.assertEqual(code, 409)
             self.assertEqual(json.loads(body)["watch"], key)
             gate.set()
@@ -230,7 +317,9 @@ class Drill(PublicDesk):
         if not server_module.run_drill:
             self.skipTest("lgm.drill not available")
         option = server_module.DRILL_OPTIONS[0]["id"]
-        key = json.loads(self.request("POST", "/api/public/drill", {"option": option})[1])["id"]
+        key = json.loads(
+            self.request("POST", "/api/public/drill", {"option": option})[1]
+        )["id"]
         for _ in range(600):
             data = json.loads(self.request("GET", "/api/public/drill/" + key)[1])
             if data["status"] not in {"queued", "running"}:
@@ -245,9 +334,19 @@ class DrillOff(PublicDesk):
     settings = {"LGM_DRILL_OFF": "1"}
 
     def test_kill_switch(self):
-        with patch.object(server_module, "run_drill", Mock()), patch.object(server_module, "DRILL_OPTIONS", OPTIONS):
-            self.assertFalse(json.loads(self.request("GET", "/api/public")[1])["drill"]["enabled"])
-            self.assertEqual(self.request("POST", "/api/public/drill", {"option": "delete-helper"})[0], 400)
+        with (
+            patch.object(server_module, "run_drill", Mock()),
+            patch.object(server_module, "DRILL_OPTIONS", OPTIONS),
+        ):
+            self.assertFalse(
+                json.loads(self.request("GET", "/api/public")[1])["drill"]["enabled"]
+            )
+            self.assertEqual(
+                self.request("POST", "/api/public/drill", {"option": "delete-helper"})[
+                    0
+                ],
+                400,
+            )
 
 
 class BoxViewAndBriefing(PublicDesk):
@@ -255,7 +354,12 @@ class BoxViewAndBriefing(PublicDesk):
         run = self.app.store.get("run", "run-featured0001")
         run["incident"] = {"id": "incident-abc123"}
         self.app.store.put("run", run["id"], run)
-        view = {"folder_url": "https://app.box.com/folder/1", "files": [], "guard": {}, "connection": CONNECTION}
+        view = {
+            "folder_url": "https://app.box.com/folder/1",
+            "files": [],
+            "guard": {},
+            "connection": CONNECTION,
+        }
         self.app.authority.public_view = Mock(return_value=view)
         self.request("GET", "/api/public")
         for _ in range(50):
@@ -272,18 +376,27 @@ class BoxViewAndBriefing(PublicDesk):
         path = self.app.briefing_path("incident-abc123")
         path.parent.mkdir(parents=True)
         path.write_bytes(b"ID3fake")
-        self.assertEqual(json.loads(self.request("GET", "/api/public")[1])["briefing"], "/api/public/briefing.mp3")
-        self.assertEqual(self.request("GET", "/api/public/briefing.mp3"), (200, b"ID3fake"))
+        self.assertEqual(
+            json.loads(self.request("GET", "/api/public")[1])["briefing"],
+            "/api/public/briefing.mp3",
+        )
+        self.assertEqual(
+            self.request("GET", "/api/public/briefing.mp3"), (200, b"ID3fake")
+        )
 
 
 class StartupRecovery(unittest.TestCase):
     def test_stale_jobs_and_locks_are_released_at_start(self):
         with tempfile.TemporaryDirectory() as temp:
             app = Application(Path(temp))
-            app.store.put("job", "job-stale1", {"id": "job-stale1", "status": "running"})
+            app.store.put(
+                "job", "job-stale1", {"id": "job-stale1", "status": "running"}
+            )
             app.store.put("job", "job-done1", {"id": "job-done1", "status": "complete"})
             with app.store.connect() as db:  # a lease left behind by a crashed process
-                db.execute("INSERT INTO locks VALUES('workbench','lease-dead','2026-12-30')")
+                db.execute(
+                    "INSERT INTO locks VALUES('workbench','lease-dead','2026-12-30')"
+                )
             self.assertTrue(app.store.locks())
             server = IncidentServer(("127.0.0.1", 0), app)
             server.server_close()
@@ -296,19 +409,39 @@ class LabSweep(unittest.TestCase):
     def test_lists_and_deletes_only_old_owned_labs(self):
         now_ms = 10_000_000
         sprites = [
-            {"name": "lgm-lab-old", "labels": ["lgm/owned/lgm-workbench-1"], "created_at_ms": now_ms - 30 * 60000},
-            {"name": "lgm-lab-new", "labels": ["lgm/owned/lgm-workbench-1"], "created_at_ms": now_ms - 60000},
+            {
+                "name": "lgm-lab-old",
+                "labels": ["lgm/owned/lgm-workbench-1"],
+                "created_at_ms": now_ms - 30 * 60000,
+            },
+            {
+                "name": "lgm-lab-new",
+                "labels": ["lgm/owned/lgm-workbench-1"],
+                "created_at_ms": now_ms - 60000,
+            },
             {"name": "lgm-lab-unlabelled", "labels": [], "created_at_ms": 0},
-            {"name": "lgm-controller-main", "labels": ["lgm/owned/x"], "created_at_ms": 0},
-            {"name": "lgm-lab-iso", "labels": ["lgm/owned/w2"], "created_at": "1970-01-01T00:00:00Z"},
+            {
+                "name": "lgm-controller-main",
+                "labels": ["lgm/owned/x"],
+                "created_at_ms": 0,
+            },
+            {
+                "name": "lgm-lab-iso",
+                "labels": ["lgm/owned/w2"],
+                "created_at": "1970-01-01T00:00:00Z",
+            },
         ]
         backend = Mock()
-        backend.api.request.return_value = Mock(body={"sprites": sprites, "has_more": False})
+        backend.api.request.return_value = Mock(
+            body={"sprites": sprites, "has_more": False}
+        )
         listed = sweep_labs(backend, 10, now_ms=now_ms)
-        self.assertEqual([l["name"] for l in listed["labs"]], ["lgm-lab-old", "lgm-lab-iso"])
+        self.assertEqual(
+            [lab["name"] for lab in listed["labs"]], ["lgm-lab-old", "lgm-lab-iso"]
+        )
         backend.delete_owned.assert_not_called()
         swept = sweep_labs(backend, 10, delete=True, now_ms=now_ms)
-        self.assertTrue(all(l["deleted"] for l in swept["labs"]))
+        self.assertTrue(all(lab["deleted"] for lab in swept["labs"]))
         backend.delete_owned.assert_any_call("lgm-lab-old", "lgm-workbench-1")
         backend.delete_owned.assert_any_call("lgm-lab-iso", "w2")
         self.assertEqual(backend.delete_owned.call_count, 2)

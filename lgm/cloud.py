@@ -8,8 +8,8 @@ from contextlib import contextmanager, nullcontext
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .common import LGMError, identifier, relative_path, valid_id
 from .backends import CASE_TIMEOUT
+from .common import LGMError, identifier, relative_path, valid_id
 from .guards import command_parts
 from .platform_gate import CONFIRM_ATTEMPTS, CONFIRM_DELAY_S, DENY_ALL
 from .sprites import API_VERSION, ARGS_TOTAL, PlatformError, Sprites, split_arg
@@ -46,7 +46,9 @@ class SpriteBackend:
         self.fork_times = {}  # source -> deque of recent fork start times
         self.leases = {}  # machine -> [depth, renewed_at]
         self.lease_errors = []
-        self.controller = None  # the Sprite running this code; held awake during lab work
+        self.controller = (
+            None  # the Sprite running this code; held awake during lab work
+        )
 
     def worker(self, machine, request):
         valid_id(machine)
@@ -92,7 +94,10 @@ class SpriteBackend:
         # fork_sprite), so every lab is born deny-all with no open window. Idea seen in
         # agarwal-tanmay-work/ask-me-later; we add the per-lab read-back, probe and audit.
         self.api.request("POST", f"/sprites/{machine}/policy/network", DENY_ALL)
-        if self.api.request("GET", f"/sprites/{machine}/policy/network").body != DENY_ALL:
+        if (
+            self.api.request("GET", f"/sprites/{machine}/policy/network").body
+            != DENY_ALL
+        ):
             raise LGMError("Workbench deny-all policy is unconfirmed")
 
     def read(self, machine, path):
@@ -115,7 +120,11 @@ class SpriteBackend:
                 self.scoped(path)
             if executable == "ls":
                 # Match the local backend: list the registered workspace files (a real bare ls hides .local).
-                return {"exit_status": 0, "stdout": "\n".join(self.manifest(machine)), "stderr": ""}
+                return {
+                    "exit_status": 0,
+                    "stdout": "\n".join(self.manifest(machine)),
+                    "stderr": "",
+                }
         return self.worker(machine, {"op": "perform", "action": action})
 
     def scoped(self, path):
@@ -131,7 +140,9 @@ class SpriteBackend:
 
     def check(self, machine, spec):
         self.scoped(spec["program"])
-        return self.worker(machine, {"op": "check", "spec": spec, "case_timeout": CASE_TIMEOUT})
+        return self.worker(
+            machine, {"op": "check", "spec": spec, "case_timeout": CASE_TIMEOUT}
+        )
 
     def checkpoint(self, machine, label=""):
         key = identifier("checkpoint")
@@ -180,12 +191,18 @@ class SpriteBackend:
             else:
                 # The in-Sprite control route answers without the fork stream: confirm the lab exists.
                 self.api.request("GET", "/sprites/" + lab)
-            inherited = self.api.request("GET", f"/sprites/{lab}/policy/network").body == DENY_ALL
+            inherited = (
+                self.api.request("GET", f"/sprites/{lab}/policy/network").body
+                == DENY_ALL
+            )
             if not inherited:
                 # Fallback for a workbench made before deny_all() existed, or a source whose
                 # policy changed: close the gap now, before any lab code runs.
                 self.api.request("POST", f"/sprites/{lab}/policy/network", DENY_ALL)
-                if self.api.request("GET", f"/sprites/{lab}/policy/network").body != DENY_ALL:
+                if (
+                    self.api.request("GET", f"/sprites/{lab}/policy/network").body
+                    != DENY_ALL
+                ):
                     raise LGMError("Lab deny-all policy is unconfirmed")
             self.isolation(lab)
             probe = (Path(__file__).parent / "probes/network.py").read_text(
@@ -256,7 +273,9 @@ class SpriteBackend:
         lease = self.leases.setdefault(machine, [0, 0.0])
         if lease[0] == 0 or time.monotonic() - lease[1] > 600:
             try:
-                self.api.request("POST", f"/sprites/{machine}/keep-awake", {"duration_ms": 900000})
+                self.api.request(
+                    "POST", f"/sprites/{machine}/keep-awake", {"duration_ms": 900000}
+                )
                 lease[1] = time.monotonic()
             except PlatformError as error:
                 # Best effort: a missing lease risks a nap, not wrong results; keep the reason.
@@ -271,7 +290,9 @@ class SpriteBackend:
                 try:
                     self.api.request("DELETE", f"/sprites/{machine}/keep-awake")
                 except PlatformError as error:
-                    self.lease_errors.append({"machine": machine, "status": error.status})
+                    self.lease_errors.append(
+                        {"machine": machine, "status": error.status}
+                    )
 
     def egress_audit(self, machine, since_ms, until_ms=None, run_id=None):
         """Fly-side record of refused egress (records land ~1 min late; read after that).
@@ -281,9 +302,12 @@ class SpriteBackend:
         query = f"?since_ms={int(since_ms)}" + (
             "" if until_ms is None else f"&until_ms={int(until_ms)}"
         )
-        events = self.api.request(
-            "GET", f"/sprites/{machine}/policy/network/audit{query}"
-        ).body or []
+        events = (
+            self.api.request(
+                "GET", f"/sprites/{machine}/policy/network/audit{query}"
+            ).body
+            or []
+        )
         denied = []
         for event in events:
             if event.get("type") != "egress":
@@ -298,7 +322,9 @@ class SpriteBackend:
                         if isinstance(event.get("at_ms"), (int, float))
                         else None
                     ),
-                    "domain": event.get("authority") or event.get("domain") or event.get("host"),
+                    "domain": event.get("authority")
+                    or event.get("domain")
+                    or event.get("host"),
                     "action": action,
                 }
             )
@@ -376,7 +402,10 @@ class SpriteBackend:
         with self.awake(machine):
             # Restoring a sleeping Sprite breaks it for ~2 min (lesson from
             # harshalranjhani/canary sprite-cage.ts): wake it with a no-op exec first.
-            if self.api.request("GET", "/sprites/" + machine).body.get("status") != "running":
+            if (
+                self.api.request("GET", "/sprites/" + machine).body.get("status")
+                != "running"
+            ):
                 self.api.exec_python(machine, "print('{}')")
             self.api.request(
                 "POST", f"/sprites/{machine}/checkpoints/{checkpoint}/restore", {}

@@ -43,7 +43,7 @@ class FakeBackend:
     @contextmanager
     def fork(self, checkpoint):
         self.forks += 1
-        lab = "lab-%d" % self.forks
+        lab = f"lab-{self.forks}"
         self.labs[lab] = int(checkpoint.split("-")[1]) >= self.culprit
         yield lab, {"kind": "fake"}
         del self.labs[lab]
@@ -60,25 +60,44 @@ class FakeBackend:
         if self.calls == self.flake_at:
             broken = True
             stdout = "report missing" if self.flake_like_regression else "timeout"
-        case = {"name": "b", "passed": not broken, "exit_status": int(broken), "stdout": stdout, "stderr": ""}
+        case = {
+            "name": "b",
+            "passed": not broken,
+            "exit_status": int(broken),
+            "stdout": stdout,
+            "stderr": "",
+        }
         return {"passed": not broken, "cases": [case]}
 
 
 def recorded_run(n, culprit, read_only=()):
     """A regression run with n post-baseline states; action `culprit` (1-based) breaks B."""
-    actions, states = [], [{"checkpoint": "cp-0", "action_id": None, "label": "Baseline"}]
+    actions, states = (
+        [],
+        [{"checkpoint": "cp-0", "action_id": None, "label": "Baseline"}],
+    )
     for i in range(1, n + 1):
         quiet = i in read_only and i != culprit
         action = {
-            "id": "action-%d" % i,
+            "id": f"action-{i}",
             "number": i,
-            "input": {"kind": "run_tests"} if quiet else {"kind": "write_file", "path": "f%d" % i, "breaks": i == culprit},
-            "write_set": [] if quiet else ["f%d" % i],
+            "input": {"kind": "run_tests"}
+            if quiet
+            else {"kind": "write_file", "path": f"f{i}", "breaks": i == culprit},
+            "write_set": [] if quiet else [f"f{i}"],
             "status": "complete",
         }
         actions.append(action)
-        states.append({"checkpoint": "cp-%d" % i, "action_id": action["id"], "label": "Action %d" % i})
-    broken = {"name": "b", "passed": False, "exit_status": 1, "stdout": "report missing", "stderr": ""}
+        states.append(
+            {"checkpoint": f"cp-{i}", "action_id": action["id"], "label": f"Action {i}"}
+        )
+    broken = {
+        "name": "b",
+        "passed": False,
+        "exit_status": 1,
+        "stdout": "report missing",
+        "stderr": "",
+    }
     return {
         "id": "run-bisect",
         "backend": "fake",
@@ -96,7 +115,10 @@ def investigate(n, culprit, read_only=(), **flake):
     run = recorded_run(n, culprit, read_only)
     store.put("run", run["id"], run)
     report = Controller(store, backend, None).investigate(run["id"], max_tests=128)
-    found = next((t["action_id"] for t in report["transitions"] if t["status"] == "reproduced"), None)
+    found = next(
+        (t["action_id"] for t in report["transitions"] if t["status"] == "reproduced"),
+        None,
+    )
     return report, found, backend
 
 
@@ -111,8 +133,12 @@ class BisectTests(unittest.TestCase):
         report, _, _ = investigate(7, 4)
         probes = report["probes"]
         self.assertEqual([p["order"] for p in probes], list(range(1, len(probes) + 1)))
-        self.assertEqual([p["role"] for p in probes][-3:], ["confirm_good", "confirm_bad", "replay"])
-        self.assertTrue(all(p["index"] not in (0, 7) for p in probes if p["role"] == "bisect"))
+        self.assertEqual(
+            [p["role"] for p in probes][-3:], ["confirm_good", "confirm_bad", "replay"]
+        )
+        self.assertTrue(
+            all(p["index"] not in (0, 7) for p in probes if p["role"] == "bisect")
+        )
         indexes = [o["index"] for o in report["observed"]]
         self.assertEqual(indexes, sorted(set(indexes)))
         for o in report["observed"]:
@@ -130,7 +156,9 @@ class BisectTests(unittest.TestCase):
     def test_flake_shaped_like_the_regression_is_still_caught(self):
         for flake_at in range(1, 8):
             with self.subTest(flake_at=flake_at):
-                report, found, _ = investigate(24, 17, flake_at=flake_at, flake_like_regression=True)
+                report, found, _ = investigate(
+                    24, 17, flake_at=flake_at, flake_like_regression=True
+                )
                 self.assertEqual(found, "action-17")
 
     def test_lab_that_never_reproduces_the_failure_is_unstable(self):
@@ -161,9 +189,13 @@ class BisectPropertyTests(unittest.TestCase):
             read_only = {i for i in range(1, n + 1) if rng.random() < 0.3}
             bound = math.ceil(math.log2(n)) + 4
             flake_at = rng.choice([None, rng.randint(1, bound)])
-            with self.subTest(n=n, culprit=culprit, flake_at=flake_at, read_only=sorted(read_only)):
-                report, found, backend = investigate(n, culprit, read_only, flake_at=flake_at)
-                self.assertEqual(found, "action-%d" % culprit)
+            with self.subTest(
+                n=n, culprit=culprit, flake_at=flake_at, read_only=sorted(read_only)
+            ):
+                report, found, backend = investigate(
+                    n, culprit, read_only, flake_at=flake_at
+                )
+                self.assertEqual(found, f"action-{culprit}")
                 self.assertEqual(report["status"], "reproduced")
                 self.assertLessEqual(report["tests_used"], bound)
                 self.assertEqual(backend.forks, report["tests_used"])
@@ -185,7 +217,9 @@ class OddStates(FakeBackend):
     def check(self, machine, spec):
         result = super().check(machine, spec)
         if self.at in self.odd and result["passed"]:
-            case = dict(result["cases"][0], passed=False, exit_status=124, stdout="timeout")
+            case = dict(
+                result["cases"][0], passed=False, exit_status=124, stdout="timeout"
+            )
             return {"passed": False, "cases": [case]}
         return result
 
@@ -194,7 +228,10 @@ def run_with(backend, n, culprit, read_only=(), **budget):
     store, run = FakeStore(), recorded_run(n, culprit, read_only)
     store.put("run", run["id"], run)
     report = Controller(store, backend, None).investigate(run["id"], **budget)
-    found = next((t["action_id"] for t in report["transitions"] if t["status"] == "reproduced"), None)
+    found = next(
+        (t["action_id"] for t in report["transitions"] if t["status"] == "reproduced"),
+        None,
+    )
     return report, found
 
 
@@ -208,11 +245,13 @@ class BisectSafetyProperties(unittest.TestCase):
             culprit = rng.randint(1, n)
             for max_tests in range(1, math.ceil(math.log2(n)) + 6):
                 with self.subTest(n=n, culprit=culprit, max_tests=max_tests):
-                    report, found = run_with(FakeBackend(culprit), n, culprit, max_tests=max_tests)
+                    report, found = run_with(
+                        FakeBackend(culprit), n, culprit, max_tests=max_tests
+                    )
                     self.assertLessEqual(report["tests_used"], max_tests)
                     self.assertIn(report["status"], {"reproduced", "incomplete"})
                     if report["status"] == "reproduced":
-                        self.assertEqual(found, "action-%d" % culprit)
+                        self.assertEqual(found, f"action-{culprit}")
                     else:
                         self.assertIsNone(found)
                         self.assertIn("Budget", report["reason"])
@@ -224,31 +263,48 @@ class BisectSafetyProperties(unittest.TestCase):
             culprit = rng.randint(1, n)
             odd = {i for i in range(0, n + 1) if rng.random() < 0.25}
             with self.subTest(n=n, culprit=culprit, odd=sorted(odd)):
-                report, found = run_with(OddStates(culprit, odd), n, culprit, max_tests=128)
-                self.assertIn(found, {None, "action-%d" % culprit})
+                report, found = run_with(
+                    OddStates(culprit, odd), n, culprit, max_tests=128
+                )
+                self.assertIn(found, {None, f"action-{culprit}"})
                 if found is None:
                     self.assertNotEqual(report["status"], "reproduced")
 
     def test_same_run_same_probes(self):
         first, _ = run_with(FakeBackend(9), 24, 9)
         second, _ = run_with(FakeBackend(9), 24, 9)
-        strip = lambda report: [(p["index"], p["role"], p["passed"]) for p in report["probes"]]  # noqa: E731
+        strip = lambda report: [
+            (p["index"], p["role"], p["passed"]) for p in report["probes"]
+        ]  # noqa: E731
         self.assertEqual(strip(first), strip(second))
 
     def test_culprit_at_either_end(self):
         for n in (1, 2, 9, 64):
             for culprit in {1, n}:
                 with self.subTest(n=n, culprit=culprit):
-                    self.assertEqual(run_with(FakeBackend(culprit), n, culprit)[1], "action-%d" % culprit)
+                    self.assertEqual(
+                        run_with(FakeBackend(culprit), n, culprit)[1],
+                        f"action-{culprit}",
+                    )
 
     def test_all_read_only_but_the_culprit_takes_one_bisect_free_path(self):
         n, culprit = 30, 17
-        report, found = run_with(FakeBackend(culprit), n, culprit, read_only=set(range(1, n + 1)))
+        report, found = run_with(
+            FakeBackend(culprit), n, culprit, read_only=set(range(1, n + 1))
+        )
         self.assertEqual(found, "action-17")
-        self.assertEqual({p["role"] for p in report["probes"]} & {"bisect", "linear"}, set())
+        self.assertEqual(
+            {p["role"] for p in report["probes"]} & {"bisect", "linear"}, set()
+        )
 
     def test_budget_arguments_are_validated(self):
-        for budget in ({"max_tests": 0}, {"max_tests": 129}, {"max_tests": 2.5}, {"seconds": 0}, {"seconds": 601}):
+        for budget in (
+            {"max_tests": 0},
+            {"max_tests": 129},
+            {"max_tests": 2.5},
+            {"seconds": 0},
+            {"seconds": 601},
+        ):
             with self.subTest(budget=budget):
                 with self.assertRaises(Exception) as caught:
                     run_with(FakeBackend(1), 3, 1, **budget)

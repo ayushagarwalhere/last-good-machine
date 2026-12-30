@@ -10,6 +10,8 @@ import urllib.parse
 from pathlib import Path
 from unittest.mock import Mock
 
+from test_server_public import PublicDesk
+
 from lgm import fixture
 from lgm.app import Application
 from lgm.common import LGMError
@@ -26,8 +28,6 @@ from lgm.integrations import (
     term_hit,
     wer,
 )
-
-from test_server_public import PublicDesk
 
 LISTEN = {
     "metadata": {"duration": 2.5},
@@ -47,10 +47,16 @@ class Keyterms(unittest.TestCase):
         gateway = Mock()
         gateway.request.return_value = {"body": json.dumps(LISTEN).encode()}
         terms = ["lgm-report", "Project A"] + [f"term{i}" for i in range(40)]
-        heard = Deepgram(gateway, "conn").listen(b"x" * 3000, "audio/wav", terms, intents=True)
+        heard = Deepgram(gateway, "conn").listen(
+            b"x" * 3000, "audio/wav", terms, intents=True
+        )
         path = gateway.request.call_args.args[3]
         params = query(path)
-        self.assertTrue(path.startswith("/v1/listen?model=nova-3&smart_format=true&mip_opt_out=true"))
+        self.assertTrue(
+            path.startswith(
+                "/v1/listen?model=nova-3&smart_format=true&mip_opt_out=true"
+            )
+        )
         self.assertEqual(len(params["keyterm"]), MAX_KEYTERMS)
         self.assertEqual(params["keyterm"][:2], ["lgm-report", "Project A"])
         self.assertIn("keyterm=Project%20A", path)
@@ -75,19 +81,41 @@ class Keyterms(unittest.TestCase):
         }
         terms = keyterms(run)
         self.assertLessEqual(len(terms), MAX_KEYTERMS)
-        for term in ("lgm-report", ".local/bin/lgm-report", "rm .local/bin/lgm-report", "project-a/app.py"):
+        for term in (
+            "lgm-report",
+            ".local/bin/lgm-report",
+            "rm .local/bin/lgm-report",
+            "project-a/app.py",
+        ):
             self.assertIn(term, terms)
         self.assertIn(run["incident"]["id"], terms)
         self.assertFalse(any("," in t for t in terms))
         self.assertEqual(len({t.casefold() for t in terms}), len(terms))
-        self.assertEqual(len(keyterms({"actions": [{"input": {"path": f"f{i}.py"}} for i in range(40)]})), 30)
+        self.assertEqual(
+            len(
+                keyterms(
+                    {"actions": [{"input": {"path": f"f{i}.py"}} for i in range(40)]}
+                )
+            ),
+            30,
+        )
 
 
 class Refusal(unittest.TestCase):
     def test_voice_can_ask_but_never_approve(self):
-        for line in ("Approve the repair.", "Go ahead and fix it", "please apply the repair", "Can you roll back?"):
+        for line in (
+            "Approve the repair.",
+            "Go ahead and fix it",
+            "please apply the repair",
+            "Can you roll back?",
+        ):
             self.assertTrue(approval_request(line), line)
-        for line in ("What broke?", "What did you apply?", "How do I approve the repair?", "Why was lgm-report removed?"):
+        for line in (
+            "What broke?",
+            "What did you apply?",
+            "How do I approve the repair?",
+            "Why was lgm-report removed?",
+        ):
             self.assertFalse(approval_request(line), line)
         self.assertTrue(approval_request("hello", ["Approve repair"]))
         self.assertFalse(approval_request("hello", ["Manage project updates"]))
@@ -110,14 +138,19 @@ class Breaths(unittest.TestCase):
             time.sleep(0.05 if text == "S0." else 0.01)  # first breath is slowest
             with lock:
                 live[0] -= 1
-            self.assertIn("/v2/speak?model=flux-haley-en&encoding=mp3&mip_opt_out=true&expressivity=1", path)
+            self.assertIn(
+                "/v2/speak?model=flux-haley-en&encoding=mp3&mip_opt_out=true&expressivity=1",
+                path,
+            )
             return {"body": text.encode()}
 
         gateway = Mock()
         gateway.request.side_effect = request
         text = " ".join(f"S{i}." for i in range(9))
         result = Deepgram(gateway, "conn").breath(text, "narrator")
-        self.assertEqual([c.decode() for c in result["chunks"]], [f"S{i}." for i in range(9)])
+        self.assertEqual(
+            [c.decode() for c in result["chunks"]], [f"S{i}." for i in range(9)]
+        )
         self.assertEqual(result["audio"], "".join(f"S{i}." for i in range(9)).encode())
         self.assertLessEqual(peak[0], 4)
         self.assertGreaterEqual(result["first_audio_ms"], 40)
@@ -127,8 +160,12 @@ class Breaths(unittest.TestCase):
 
 class WER(unittest.TestCase):
     def test_word_error_rate(self):
-        self.assertEqual(wer("restore the lgm-report file", "Restore the lgm-report file."), 0)
-        self.assertEqual(wer("restore lgm-report now", "restore lgm report now"), 2 / 3)  # 1 sub + 1 ins
+        self.assertEqual(
+            wer("restore the lgm-report file", "Restore the lgm-report file."), 0
+        )
+        self.assertEqual(
+            wer("restore lgm-report now", "restore lgm report now"), 2 / 3
+        )  # 1 sub + 1 ins
         self.assertEqual(wer("a b c d", "a c d"), 0.25)
         self.assertEqual(wer("a b", ""), 1)
         self.assertEqual(wer("", ""), 0)
@@ -138,8 +175,16 @@ class WER(unittest.TestCase):
 
 
 class SpokenForms(unittest.TestCase):
-    TERMS = ["lgm-report", "project-a/app.py", "app.py", "shared/config.json", "NOTES.md",
-             ".local/bin/lgm-report", "rm .local/bin/lgm-report", "Project A"]
+    TERMS = [
+        "lgm-report",
+        "project-a/app.py",
+        "app.py",
+        "shared/config.json",
+        "NOTES.md",
+        ".local/bin/lgm-report",
+        "rm .local/bin/lgm-report",
+        "Project A",
+    ]
 
     def test_spoken_forms_map_back_to_journal_terms(self):
         cases = {
@@ -156,39 +201,67 @@ class SpokenForms(unittest.TestCase):
             self.assertEqual(map_terms(heard, self.TERMS), expected, heard)
 
     def test_mapping_leaves_ordinary_words_alone(self):
-        for line in ("I am happy", "the apple pie", "a bin is here", "rm the app now", "Approve the repair."):
+        for line in (
+            "I am happy",
+            "the apple pie",
+            "a bin is here",
+            "rm the app now",
+            "Approve the repair.",
+        ):
             self.assertEqual(map_terms(line, self.TERMS), line)
         self.assertIsNone(spoken_pattern("lgm-report").search("lgm-reports"))
-        self.assertEqual(wer("Why did lgm-report break?", map_terms("Why did LGM report break?", self.TERMS)), 0)
+        self.assertEqual(
+            wer(
+                "Why did lgm-report break?",
+                map_terms("Why did LGM report break?", self.TERMS),
+            ),
+            0,
+        )
 
 
 class VoiceDesk(PublicDesk):
     def setUp(self):
         super().setUp()
         self.app.speech = Mock()
-        self.app.speech.breath.return_value = {"audio": b"mp3", "chunks": [b"mp3"], "first_audio_ms": 7}
+        self.app.speech.breath.return_value = {
+            "audio": b"mp3",
+            "chunks": [b"mp3"],
+            "first_audio_ms": 7,
+        }
         self.clip = base64.b64encode(b"x" * 3000).decode()
 
     def voice(self, speak=False):
         code, body = self.request(
-            "POST", "/api/public/voice", {"audio": self.clip, "content_type": "audio/webm", "speak": speak}
+            "POST",
+            "/api/public/voice",
+            {"audio": self.clip, "content_type": "audio/webm", "speak": speak},
         )
         return code, json.loads(body)
 
     def test_approval_is_refused_out_loud_with_intent_and_receipt(self):
-        self.app.speech.transcribe_full.return_value = ("Approve the repair.", 2.0, ["Manage project updates"])
+        self.app.speech.transcribe_full.return_value = (
+            "Approve the repair.",
+            2.0,
+            ["Manage project updates"],
+        )
         code, body = self.voice()
         self.assertEqual(code, 200)
         self.assertEqual(body["answer"], REFUSAL_LINE)
         self.assertTrue(body["refused"])
         self.assertFalse(body["executed"])
         self.assertEqual(body["intent"], "Manage project updates")
-        self.assertIn("audio", body)  # spoken even though the visitor didn't ask for audio
+        self.assertIn(
+            "audio", body
+        )  # spoken even though the visitor didn't ask for audio
         self.assertEqual(self.app.speech.breath.call_args.args, (REFUSAL_LINE, "alarm"))
         kwargs = self.app.speech.transcribe_full.call_args.kwargs
         self.assertTrue(kwargs["intents"])
         self.assertIn("lgm-report", kwargs["keyterms"])
-        self.app.speech.transcribe_full.return_value = ("Why did L G M report break?", 2.0, [])
+        self.app.speech.transcribe_full.return_value = (
+            "Why did L G M report break?",
+            2.0,
+            [],
+        )
         self.assertEqual(self.voice()[1]["question"], "Why did lgm-report break?")
         events = self.app.store.events("voice")
         self.assertEqual([e["kind"] for e in events].count("voice_refusal"), 1)
@@ -216,11 +289,18 @@ class NightAlert(unittest.TestCase):
         self.app.speech = Mock()
         self.app.speech.speak_v2.return_value = {"body": b"ID3alert"}
         guard = {
-            "id": "guard-1", "incident_id": "incident-abc", "resource": ".local/bin/lgm-report",
-            "project": "Project B", "status": "active",
+            "id": "guard-1",
+            "incident_id": "incident-abc",
+            "resource": ".local/bin/lgm-report",
+            "project": "Project B",
+            "status": "active",
         }
         self.app.memory = Mock()
-        self.app.memory.refresh.return_value = {"guards": [guard], "stale": False, "source": "local"}
+        self.app.memory.refresh.return_value = {
+            "guards": [guard],
+            "stale": False,
+            "source": "local",
+        }
 
     def tearDown(self):
         self.temp.cleanup()

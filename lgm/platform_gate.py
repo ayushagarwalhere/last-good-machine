@@ -189,7 +189,9 @@ class Gate:
 
         # Box failure does not discard independent checkpoint/network evidence.
         # The exec API rejects empty argv items, so the optional ID is only sent when set.
-        box = self.probe(self.controller, "connectors", "box", *[self.box_id] if self.box_id else [])
+        box = self.probe(
+            self.controller, "connectors", "box", *[self.box_id] if self.box_id else []
+        )
         safe_box = {
             key: box[key]
             for key in ("match", "http_status", "box_ok", "probe_error")

@@ -25,7 +25,10 @@ def rejection(candidate):
     )
     checks = (candidate.get("verification") or [{}])[-1].get("checks", {})
     failing = [
-        PROJECTS[name] + " fails (" + ", ".join(c["name"] for c in check["cases"] if not c["passed"]) + ")"
+        PROJECTS[name]
+        + " fails ("
+        + ", ".join(c["name"] for c in check["cases"] if not c["passed"])
+        + ")"
         for name, check in checks.items()
         if not check["passed"]
     ]
@@ -38,7 +41,9 @@ def recover(controller, run_id):
     if report["status"] != "reproduced":
         return controller.decline(
             run_id,
-            "No stable reproduced culprit (" + report["status"] + "); nothing was repaired",
+            "No stable reproduced culprit ("
+            + report["status"]
+            + "); nothing was repaired",
         )
     for target in ("start", "last_good"):
         controller.preview_rewind(run_id, target)
@@ -52,7 +57,11 @@ def recover(controller, run_id):
     return controller.decline(
         run_id,
         "No safe selective repair: "
-        + ("; ".join(reasons) if reasons else "the damage is outside the repair primitives"),
+        + (
+            "; ".join(reasons)
+            if reasons
+            else "the damage is outside the repair primitives"
+        ),
     )
 
 

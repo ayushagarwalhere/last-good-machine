@@ -16,9 +16,9 @@ from lgm.common import LGMError
 from lgm.integrations import (
     BoxMemory,
     ConnectorError,
+    Deepgram,
     Gateway,
     GatewaySprites,
-    Deepgram,
     PineconeMemory,
     Retrieval,
     morning_briefing,
@@ -88,7 +88,9 @@ class MemoryTests(unittest.TestCase):
     def test_pinecone_uses_connector_index_name_paths(self):
         gateway = Mock()
         gateway.json.return_value = {
-            "result": {"hits": [{"_id": "incident-sample", "_score": 0.4, "fields": {}}]}
+            "result": {
+                "hits": [{"_id": "incident-sample", "_score": 0.4, "fields": {}}]
+            }
         }
         memory = PineconeMemory(gateway, "conn", "lgm-incidents", "lgm")
         self.assertEqual(memory.search("gone")[0]["id"], "incident-sample")
@@ -97,9 +99,10 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(path, "/indexes/lgm-incidents/records/namespaces/lgm/search")
         with self.assertRaises(LGMError):
             PineconeMemory(gateway, "conn", "host.svc.pinecone.io/x")
-        result = Retrieval(Mock(list=Mock(return_value=[record()]), get=Mock(return_value=record())), memory).benchmark(
-            [{"query": "gone", "expected": ["incident-sample"]}]
-        )
+        result = Retrieval(
+            Mock(list=Mock(return_value=[record()]), get=Mock(return_value=record())),
+            memory,
+        ).benchmark([{"query": "gone", "expected": ["incident-sample"]}])
         self.assertEqual(result["totals"]["semantic_top1"], 1)
         self.assertEqual(result["totals"]["keyword_top1"], 0)
 
@@ -125,10 +128,23 @@ class FakeBox:
         if path.endswith("/versions?fields=id,created_at,modified_at,size"):
             raise ConnectorError("denied", 403)
         if "?fields=version_number" in path:
-            return {"version_number": str(len(self.versions[path.split("/")[3].split("?")[0]]))}
+            return {
+                "version_number": str(
+                    len(self.versions[path.split("/")[3].split("?")[0]])
+                )
+            }
         raise AssertionError(path)
 
-    def request(self, query, connection, method, path, body=None, headers=None, box_download=False):
+    def request(
+        self,
+        query,
+        connection,
+        method,
+        path,
+        body=None,
+        headers=None,
+        box_download=False,
+    ):
         if method == "GET" and path.endswith("/content"):
             return {"body": self.versions[path.split("/")[3]][-1]}
         attributes = json.loads(body.split(b"\r\n\r\n", 1)[1].split(b"\r\n--", 1)[0])
@@ -150,10 +166,15 @@ class BoxVisibleTests(unittest.TestCase):
         gateway = FakeBox()
         box = BoxMemory(gateway, "conn", "7")
         run = {
-            "actions": [{"id": "action-1", "input": {"command": "rm .local/bin/helper"}}],
+            "actions": [
+                {"id": "action-1", "input": {"command": "rm .local/bin/helper"}}
+            ],
             "proposals": [
                 {
-                    "proposal": {"op": "full_rewind_preview", "explanation": "Rewind to start"},
+                    "proposal": {
+                        "op": "full_rewind_preview",
+                        "explanation": "Rewind to start",
+                    },
                     "status": "rejected",
                     "reason": "Loses the upgrade",
                     "checks": {"a": {"passed": False}, "b": {"passed": True}},
@@ -168,11 +189,15 @@ class BoxVisibleTests(unittest.TestCase):
         )
         box.put(incident)
         view = box.publish_incident(incident, run)
-        self.assertEqual([f["name"] for f in view["files"]], ["incident.json", "summary.md"])
+        self.assertEqual(
+            [f["name"] for f in view["files"]], ["incident.json", "summary.md"]
+        )
         self.assertRegex(view["folder_url"], r"^https://app\.box\.com/folder/[0-9]+$")
         self.assertNotIn("conn", json.dumps(view))
         self.assertEqual(view["guard"]["versions_http_status"], 403)
-        summary = gateway.versions[view["files"][1]["url"].rsplit("/", 1)[1]][-1].decode()
+        summary = gateway.versions[view["files"][1]["url"].rsplit("/", 1)[1]][
+            -1
+        ].decode()
         self.assertIn("action 1: rm .local/bin/helper", summary)
         self.assertIn("**rejected**", summary)
         self.assertIn("It would break your invoice app's upgrade", summary)
@@ -182,7 +207,9 @@ class BoxVisibleTests(unittest.TestCase):
         view = box.public_view("incident-sample")
         self.assertEqual(view["guard"]["version_number"], "2")
         self.assertEqual(view["guard"]["versions"][-1]["guard"], "disabled")
-        summary = gateway.versions[view["files"][1]["url"].rsplit("/", 1)[1]][-1].decode()
+        summary = gateway.versions[view["files"][1]["url"].rsplit("/", 1)[1]][
+            -1
+        ].decode()
         self.assertIn("- Guard: disabled", summary)
         self.assertNotIn("- Guard: active", summary)
 
@@ -196,7 +223,9 @@ class BoxVisibleTests(unittest.TestCase):
         self.assertEqual(speech.speak.call_args.kwargs, {"bit_rate": 32000})
         self.assertRegex(result["box_url"], r"^https://app\.box\.com/file/[0-9]+$")
         folder = box.incident_folder("incident-sample")
-        self.assertEqual([e["name"] for e in gateway.items[folder["id"]]], ["briefing.mp3"])
+        self.assertEqual(
+            [e["name"] for e in gateway.items[folder["id"]]], ["briefing.mp3"]
+        )
         speech.speak.return_value = {"body": b"x" * 250001}
         with self.assertRaises(LGMError):
             morning_briefing(box, speech, record())
@@ -204,9 +233,13 @@ class BoxVisibleTests(unittest.TestCase):
     def test_deepgram_bit_rate_is_only_added_when_asked(self):
         gateway = Mock()
         Deepgram(gateway, "conn").speak("hi", bit_rate=32000)
-        self.assertTrue(gateway.request.call_args.args[3].endswith("&encoding=mp3&bit_rate=32000"))
+        self.assertTrue(
+            gateway.request.call_args.args[3].endswith("&encoding=mp3&bit_rate=32000")
+        )
         Deepgram(gateway, "conn").speak("hi")
-        self.assertEqual(gateway.request.call_args.args[3], "/v1/speak?model=aura-2-thalia-en")
+        self.assertEqual(
+            gateway.request.call_args.args[3], "/v1/speak?model=aura-2-thalia-en"
+        )
 
 
 class CutoffTests(unittest.TestCase):
@@ -216,7 +249,9 @@ class CutoffTests(unittest.TestCase):
             {"id": "incident-other", "score": 0.5 if q == "rank two" else 0.1},
             {"id": "incident-sample", "score": 0.45 if q == "rank two" else 0.05},
         ]
-        authority = Mock(list=Mock(return_value=[record()]), get=Mock(return_value=record()))
+        authority = Mock(
+            list=Mock(return_value=[record()]), get=Mock(return_value=record())
+        )
         retrieval = Retrieval(authority, semantic, min_score=0.3)
         self.assertTrue(retrieval.search("unrelated")["no_match"])
         result = retrieval.benchmark(

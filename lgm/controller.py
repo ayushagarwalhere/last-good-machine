@@ -49,7 +49,9 @@ class Controller:
 
     def timed(self, run, step, start):
         ms = round((time.monotonic() - start) * 1000)
-        run.setdefault("timings", []).append({"step": step, "duration_ms": ms, "at": now()})
+        run.setdefault("timings", []).append(
+            {"step": step, "duration_ms": ms, "at": now()}
+        )
         return ms
 
     def checked(self, run, machine, name, phase):
@@ -73,7 +75,13 @@ class Controller:
 
     def start(self, machine, *args, **kwargs):
         with self.store.lock("machine-" + digest(machine)[:24]):
-            closed = {"healthy", "repaired", "baseline_failed", "task_failed", "declined"}
+            closed = {
+                "healthy",
+                "repaired",
+                "baseline_failed",
+                "task_failed",
+                "declined",
+            }
             if any(
                 r["machine"] == machine and r["phase"] not in closed
                 for r in self.store.list("run")
@@ -182,7 +190,9 @@ class Controller:
                 run["environment_id"],
             )
             if self.retrieval:
-                decision = self.retrieval.review_action(decision, action, self.backend.kind)
+                decision = self.retrieval.review_action(
+                    decision, action, self.backend.kind
+                )
             record["guard"] = decision
             if decision["decision"] != "allow" and not override_reason:
                 record.update(
@@ -506,14 +516,16 @@ class Controller:
                         action = by_id[states[after]["action_id"]]["input"]
                         expected = symptom(seen[after]["check"])
                         replay = probe(before, "replay", action)
-                        if not replay["check"]["passed"] and symptom(
-                            replay["check"]
-                        ) != expected:  # an odd failure may be a flake: retest once
+                        if (
+                            not replay["check"]["passed"]
+                            and symptom(replay["check"]) != expected
+                        ):  # an odd failure may be a flake: retest once
                             replay = probe(before, "replay_repeat", action)
                         transition["replay"] = replay
-                        same = not replay["check"]["passed"] and symptom(
-                            replay["check"]
-                        ) == expected
+                        same = (
+                            not replay["check"]["passed"]
+                            and symptom(replay["check"]) == expected
+                        )
                         transition["status"] = "reproduced" if same else "unresolved"
                         if same or attempt:
                             break
@@ -797,7 +809,9 @@ class Controller:
             if run["phase"] not in {"investigated", "awaiting_approval"} or any(
                 p["proposal"]["op"] == REWINDS[target] for p in run["proposals"]
             ):
-                raise LGMError("Rewind preview is unavailable in this phase or was already tested")
+                raise LGMError(
+                    "Rewind preview is unavailable in this phase or was already tested"
+                )
             reproduced = [
                 t
                 for t in run["investigation"]["transitions"]
@@ -845,7 +859,9 @@ class Controller:
                     if p not in culprit_paths
                 ]
                 index = next(
-                    i for i, s in enumerate(run["states"]) if s["checkpoint"] == checkpoint
+                    i
+                    for i, s in enumerate(run["states"])
+                    if s["checkpoint"] == checkpoint
                 )
                 later = {s["action_id"] for s in run["states"][index + 1 :]}
                 lost_actions = [
@@ -892,7 +908,9 @@ class Controller:
         run = self.load(run_id)
         investigation = run.get("investigation") or {}
         reproduced = [
-            t for t in investigation.get("transitions", []) if t["status"] == "reproduced"
+            t
+            for t in investigation.get("transitions", [])
+            if t["status"] == "reproduced"
         ]
         if investigation.get("status") != "reproduced" or not reproduced:
             return []
@@ -921,7 +939,9 @@ class Controller:
                 before, after, final = (
                     leaves(
                         json.loads(
-                            base64.b64decode(self.backend.checkpoint_read(c, path)["content"])
+                            base64.b64decode(
+                                self.backend.checkpoint_read(c, path)["content"]
+                            )
                         )
                     )
                     for c in (
@@ -933,7 +953,12 @@ class Controller:
             except (LGMError, ValueError):
                 continue
             for keys, value in before.items():
-                if keys in after and keys in final and after[keys] != value and final[keys] == after[keys]:
+                if (
+                    keys in after
+                    and keys in final
+                    and after[keys] != value
+                    and final[keys] == after[keys]
+                ):
                     proposals.append(
                         {
                             "op": "patch_json",

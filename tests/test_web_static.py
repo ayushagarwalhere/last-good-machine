@@ -19,7 +19,9 @@ def test_no_external_assets():
     for url in re.findall(r'(?:src|href)="([^"]+)"', html):
         if re.match(r"^[a-z]+:", url) and not url.startswith("data:"):
             assert url.startswith(ALLOWED_EXTERNAL), url
-        assert not url.startswith("/"), "use relative URLs so the folder works as a static site: " + url
+        assert not url.startswith("/"), (
+            "use relative URLs so the folder works as a static site: " + url
+        )
     assert "@import" not in read("style.css")
     assert not re.search(r"url\(\s*['\"]?(https?:)?//", read("style.css"))
 

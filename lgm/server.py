@@ -49,14 +49,21 @@ LIMITS = {
     "search": [("all", 120, HOUR), ("client", 30, HOUR)],
     "guard": [("all", 120, HOUR), ("client", 30, HOUR)],
     "voice": [("all", 100, DAY), ("client", 10, DAY)],
-    "drill": [("all", 6, HOUR), ("all", 40, DAY)],  # peer IP is unreliable behind the Sprite proxy,
+    "drill": [
+        ("all", 6, HOUR),
+        ("all", 40, DAY),
+    ],  # peer IP is unreliable behind the Sprite proxy,
     "login": [("all", 120, HOUR), ("client", 20, HOUR)],
 }
-LIMIT_MESSAGE = "Public demo limit reached. The recorded night and its receipts stay available."
+LIMIT_MESSAGE = (
+    "Public demo limit reached. The recorded night and its receipts stay available."
+)
 # Deepgram spend caps per day across all visitors (prerecorded STT seconds, TTS characters).
 VOICE_SECONDS_PER_DAY, TTS_CHARS_PER_DAY = 15 * 60, 15000
 MIN_AUDIO = 2048
-VOICE_LIMIT_MESSAGE = "Today's voice minutes are used up. Here's the recorded morning briefing instead."
+VOICE_LIMIT_MESSAGE = (
+    "Today's voice minutes are used up. Here's the recorded morning briefing instead."
+)
 DROP_KEYS = re.compile(
     r"token|secret|password|api_?key|connection|authorization|cookie|client_?ip|remote_addr|^raw|provider_body|^headers$|^_box_record_id$|^state_dir$|^user_id$",
     re.I,
@@ -66,7 +73,9 @@ HOST_PATH = re.compile(
 )
 PUBLIC_OPERATIONS = INLINE | {"drill"}
 BOX_VIEW_SECONDS = 300
-BOX_NOTE = "Box links open only for the Box account owner; nothing in Box is shared publicly."
+BOX_NOTE = (
+    "Box links open only for the Box account owner; nothing in Box is shared publicly."
+)
 # Owner sign-in (WorkOS AuthKit, PKCE): a signed-in owner may approve or decline a repair and
 # answer the morning note (keep/undo, whose file is this), nothing else.
 OWNER_OPERATIONS = {"apply", "decline", "decide", "boundary"}
@@ -131,7 +140,12 @@ class Limiter:
         at = time.monotonic() if at is None else at
         with self.lock:
             return min(
-                limit - sum(1 for t in self.hits.get((operation, scope, window, ""), ()) if t > at - window)
+                limit
+                - sum(
+                    1
+                    for t in self.hits.get((operation, scope, window, ""), ())
+                    if t > at - window
+                )
                 for scope, limit, window in LIMITS[operation]
                 if scope == "all"
             )
@@ -175,7 +189,9 @@ class IncidentServer(ThreadingHTTPServer):
         self.featured_id = settings.get("LGM_FEATURED_RUN") or None
         self.drill_off = settings.get("LGM_DRILL_OFF") == "1"
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="lgm")
-        self.drill_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="lgm-drill")
+        self.drill_executor = ThreadPoolExecutor(
+            max_workers=1, thread_name_prefix="lgm-drill"
+        )
         self.queue_lock = threading.Lock()
         self.limiter = Limiter()
         self.drills = {}
@@ -188,7 +204,9 @@ class IncidentServer(ThreadingHTTPServer):
         # Survive Box gateway 500s and restarts: start from the last good view on disk.
         self.box_view = self.load_json(self.box_view_file)
         if self.box_view:
-            self.box_view["stale"] = True  # last good view from disk until the next successful read
+            self.box_view["stale"] = (
+                True  # last good view from disk until the next successful read
+            )
         self.voice_day, self.voice_seconds, self.tts_chars = None, 0.0, 0
         self.voice_lock = threading.Lock()
         # Audio tickets: TTS only for sha256 of lines LGM itself wrote, never visitor text.
@@ -196,7 +214,9 @@ class IncidentServer(ThreadingHTTPServer):
         self.headers_logged = False
         # PKCE state -> (verifier, expiry). Server-side only, so the verifier never reaches a browser.
         self.logins, self.login_lock = {}, threading.Lock()
-        self.session_key = hashlib.sha256(b"lgm-session|" + self.token.encode()).digest()
+        self.session_key = hashlib.sha256(
+            b"lgm-session|" + self.token.encode()
+        ).digest()
         self.owner_id = settings.get("LGM_OWNER_USER_ID") or None
         self.recover()
         super().__init__(address, Handler)
@@ -226,7 +246,9 @@ class IncidentServer(ThreadingHTTPServer):
         with self.health_lock:
             connectors = {k: dict(v) for k, v in self.health.items()}
         for name in ("box", "pinecone", "deepgram", "claude"):
-            connectors.setdefault(name, {"ok": None, "detail": "not used since the desk started"})
+            connectors.setdefault(
+                name, {"ok": None, "detail": "not used since the desk started"}
+            )
         return {
             "connectors": connectors,
             "features": features,
@@ -242,7 +264,10 @@ class IncidentServer(ThreadingHTTPServer):
             if day != self.voice_day:
                 self.voice_day, self.voice_seconds, self.tts_chars = day, 0.0, 0
             if check_only:
-                return self.voice_seconds < VOICE_SECONDS_PER_DAY and self.tts_chars < TTS_CHARS_PER_DAY
+                return (
+                    self.voice_seconds < VOICE_SECONDS_PER_DAY
+                    and self.tts_chars < TTS_CHARS_PER_DAY
+                )
             self.voice_seconds += seconds
             self.tts_chars += chars
             return True
@@ -332,7 +357,11 @@ class IncidentServer(ThreadingHTTPServer):
             return app.apply(run_id, data["proposal_id"], data.get("approved_by"))
         if operation == "decline":
             reason = data.get("reason") if isinstance(data.get("reason"), str) else ""
-            return app.decline(run_id, reason.strip() or "Declined by the owner", data.get("approved_by"))
+            return app.decline(
+                run_id,
+                reason.strip() or "Declined by the owner",
+                data.get("approved_by"),
+            )
         if operation == "audit_export":
             if not getattr(app, "workos", None):
                 raise LGMError("Connect the WorkOS connector first")
@@ -341,7 +370,9 @@ class IncidentServer(ThreadingHTTPServer):
             return app.memory.refresh()
         if operation == "disable":
             app.memory.disable(data["incident_id"])
-            self.box_view_at = 0  # the Box guard line changed; refresh the cached public view
+            self.box_view_at = (
+                0  # the Box guard line changed; refresh the cached public view
+            )
             return {"status": "disabled_at_authority", "refresh_required": True}
         if operation == "guard":
             return app.try_guard(data["command"], run_id)
@@ -380,17 +411,30 @@ class IncidentServer(ThreadingHTTPServer):
             terms = keyterms(run)
             full = getattr(app.speech, "transcribe_full", None)
             question, seconds, *heard = (
-                full(audio, data["content_type"], keyterms=terms, intents=True) if full
+                full(audio, data["content_type"], keyterms=terms, intents=True)
+                if full
                 else (app.speech.transcribe(audio, data["content_type"]), 0.0)
             )
-            question = map_terms(question, terms)  # "l g m report" -> lgm-report before answering
+            question = map_terms(
+                question, terms
+            )  # "l g m report" -> lgm-report before answering
             intents = list(heard[0]) if heard else []
             self.voice_budget(seconds=seconds)
             if approval_request(question, intents):
                 # Voice can ask, never approve: refuse out loud and keep a receipt.
-                receipt = {"question": question[:300], "intents": intents, "refused": True, "at": now()}
+                receipt = {
+                    "question": question[:300],
+                    "intents": intents,
+                    "refused": True,
+                    "at": now(),
+                }
                 app.store.event("voice", "voice_refusal", receipt)
-                response = dict(receipt, answer=REFUSAL_LINE, intent=intents[0] if intents else None, executed=False)
+                response = dict(
+                    receipt,
+                    answer=REFUSAL_LINE,
+                    intent=intents[0] if intents else None,
+                    executed=False,
+                )
                 response.update(self.spoken(REFUSAL_LINE, "alarm"))
                 return response
             response = dict(answer(run, question), intents=intents)
@@ -417,7 +461,11 @@ class IncidentServer(ThreadingHTTPServer):
             timing = {k: spoken.get(k) for k in ("first_audio_ms", "total_ms", "voice")}
             timing["breaths"] = len(spoken.get("chunks") or [])
             self.app.store.event("voice", "voice_tts", dict(timing, at=now()))
-        return dict(timing, audio=base64.b64encode(path.read_bytes()).decode(), audio_type="audio/mpeg")
+        return dict(
+            timing,
+            audio=base64.b64encode(path.read_bytes()).decode(),
+            audio_type="audio/mpeg",
+        )
 
     # Public read-only desk: no token, redacted, rate-limited, never the operator queue.
     def public(self, value):
@@ -440,8 +488,12 @@ class IncidentServer(ThreadingHTTPServer):
             def work():
                 try:
                     view = self.app.authority.public_view(incident["id"])
-                    self.box_view = dict(self.public(view), note=BOX_NOTE, refreshed_at=now())
-                    self.box_view_file.write_text(json.dumps(self.box_view), encoding="utf-8")
+                    self.box_view = dict(
+                        self.public(view), note=BOX_NOTE, refreshed_at=now()
+                    )
+                    self.box_view_file.write_text(
+                        json.dumps(self.box_view), encoding="utf-8"
+                    )
                     self.mark("box", True)
                 except Exception as error:
                     # keep the last good view, marked stale; try again after the next window
@@ -473,7 +525,9 @@ class IncidentServer(ThreadingHTTPServer):
             "box": self.box_summary(run),
             "briefing": "/api/public/briefing.mp3" if self.briefing_file(run) else None,
             # Read from the local count file, never a live WorkOS call per request.
-            "workos": self.app.workos.summary() if getattr(self.app, "workos", None) else None,
+            "workos": self.app.workos.summary()
+            if getattr(self.app, "workos", None)
+            else None,
             "sign_in": self.sign_in_ready(),
             # brief: {text, decision_options, asked_once: {path, question} | null}; ledger: see lgm/personal.py.
             "brief": self.public(self.app.brief(run)) if run else None,
@@ -496,7 +550,17 @@ class IncidentServer(ThreadingHTTPServer):
         if not path.is_file():
             return None
         data = json.loads(path.read_text(encoding="utf-8"))
-        keep = ("name", "checked", "files_scanned", "env_vars_scanned", "truncated", "patterns", "counts", "hits", "error")
+        keep = (
+            "name",
+            "checked",
+            "files_scanned",
+            "env_vars_scanned",
+            "truncated",
+            "patterns",
+            "counts",
+            "hits",
+            "error",
+        )
         return self.public(
             {
                 "checked_at": data["checked_at"],
@@ -515,7 +579,9 @@ class IncidentServer(ThreadingHTTPServer):
             for key in [k for k, (_, exp) in self.logins.items() if exp <= at]:
                 del self.logins[key]
             if len(self.logins) >= MAX_PENDING_LOGINS:
-                raise Limited("Too many sign-ins in progress. Try again in a few minutes.")
+                raise Limited(
+                    "Too many sign-ins in progress. Try again in a few minutes."
+                )
             self.logins[state] = (verifier, at + LOGIN_TTL)
         return self.app.workos.authorize_url(redirect_uri, state, challenge)
 
@@ -524,22 +590,45 @@ class IncidentServer(ThreadingHTTPServer):
         with self.login_lock:
             verifier, expires = self.logins.pop(state or "", (None, 0))
         if not verifier or expires <= time.monotonic() or not code:
-            raise LGMError("This sign-in link expired or was already used. Start again.")
+            raise LGMError(
+                "This sign-in link expired or was already used. Start again."
+            )
         user = self.app.workos.authenticate(code, verifier)
         if not self.owner_id:
-            print("WorkOS sign-in: set LGM_OWNER_USER_ID=" + user["id"] + " to trust this account", flush=True)
-            return None, f"Signed in, but this desk has no owner yet. Ask the operator to set LGM_OWNER_USER_ID={user['id']} and restart the desk."
+            print(
+                "WorkOS sign-in: set LGM_OWNER_USER_ID="
+                + user["id"]
+                + " to trust this account",
+                flush=True,
+            )
+            return (
+                None,
+                f"Signed in, but this desk has no owner yet. Ask the operator to set LGM_OWNER_USER_ID={user['id']} and restart the desk.",
+            )
         if not hmac.compare_digest(user["id"], self.owner_id):
-            return None, "You signed in, but this account isn't the owner of this desk. Nothing was changed."
+            return (
+                None,
+                "You signed in, but this account isn't the owner of this desk. Nothing was changed.",
+            )
         return user, None
 
     def session_cookie(self, user, at=None):
-        payload = base64.urlsafe_b64encode(json.dumps({
-            "uid": user["id"],
-            "name": user["first_name"][:60],
-            "exp": int((at or time.time()) + SESSION_TTL),
-        }).encode()).decode().rstrip("=")
-        signature = hmac.new(self.session_key, payload.encode(), hashlib.sha256).hexdigest()
+        payload = (
+            base64.urlsafe_b64encode(
+                json.dumps(
+                    {
+                        "uid": user["id"],
+                        "name": user["first_name"][:60],
+                        "exp": int((at or time.time()) + SESSION_TTL),
+                    }
+                ).encode()
+            )
+            .decode()
+            .rstrip("=")
+        )
+        signature = hmac.new(
+            self.session_key, payload.encode(), hashlib.sha256
+        ).hexdigest()
         return payload + "." + signature
 
     def session(self, cookie_header, at=None):
@@ -549,11 +638,15 @@ class IncidentServer(ThreadingHTTPServer):
             if name != SESSION_COOKIE or "." not in value:
                 continue
             payload, _, signature = value.rpartition(".")
-            expected = hmac.new(self.session_key, payload.encode(), hashlib.sha256).hexdigest()
+            expected = hmac.new(
+                self.session_key, payload.encode(), hashlib.sha256
+            ).hexdigest()
             if not hmac.compare_digest(signature, expected):
                 return None
             try:
-                data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+                data = json.loads(
+                    base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
+                )
             except ValueError:
                 return None
             if (
@@ -572,7 +665,9 @@ class IncidentServer(ThreadingHTTPServer):
     def public_operation(self, operation, data, client):
         if operation == "drill":
             return self.start_drill(data.get("option"), client)
-        field = {"ask": "question", "search": "query", "guard": "command"}.get(operation)
+        field = {"ask": "question", "search": "query", "guard": "command"}.get(
+            operation
+        )
         if field and not (
             isinstance(data.get(field), str) and 1 <= len(data[field].strip()) <= 500
         ):
@@ -587,16 +682,26 @@ class IncidentServer(ThreadingHTTPServer):
         if not run and operation != "search":
             raise LGMError("No recorded night is featured yet")
         if operation == "voice" and not self.voice_budget(check_only=True):
-            raise Limited(VOICE_LIMIT_MESSAGE, fallback_audio="/api/public/briefing.mp3")
+            raise Limited(
+                VOICE_LIMIT_MESSAGE, fallback_audio="/api/public/briefing.mp3"
+            )
         if not self.limiter.allow(operation, client):
             raise Limited(
                 LIMIT_MESSAGE,
-                fallback_audio="/api/public/briefing.mp3" if operation == "voice" else None,
+                fallback_audio="/api/public/briefing.mp3"
+                if operation == "voice"
+                else None,
             )
-        safe = {k: data[k] for k in ("question", "query", "command", "audio", "content_type", "speak") if k in data}
+        safe = {
+            k: data[k]
+            for k in ("question", "query", "command", "audio", "content_type", "speak")
+            if k in data
+        }
         connector = {"search": "pinecone", "voice": "deepgram"}.get(operation)
         try:
-            result = self.dispatch(operation, dict(safe, run_id=run["id"] if run else None))
+            result = self.dispatch(
+                operation, dict(safe, run_id=run["id"] if run else None)
+            )
         except Exception as error:
             if connector:
                 self.mark(connector, False, type(error).__name__)
@@ -608,7 +713,9 @@ class IncidentServer(ThreadingHTTPServer):
         if operation == "search":
             for hit in result.get("results", []):
                 hit["authorizes_repair"] = False
-        audio = result.pop("audio", None)  # base64 speech must not pass the path scrubber
+        audio = result.pop(
+            "audio", None
+        )  # base64 speech must not pass the path scrubber
         result = self.public(result)
         if audio:
             result["audio"] = audio
@@ -616,22 +723,41 @@ class IncidentServer(ThreadingHTTPServer):
 
     def start_drill(self, option, client):
         if not self.drill_enabled():
-            raise LGMError("The live drill is switched off. Watch the recorded night instead.")
+            raise LGMError(
+                "The live drill is switched off. Watch the recorded night instead."
+            )
         if option not in {o["id"] for o in DRILL_OPTIONS}:
             raise LGMError("Pick one of the listed drill options")
         with self.queue_lock:
-            running = [k for k, d in self.drills.items() if d["status"] in {"queued", "running"}]
+            running = [
+                k
+                for k, d in self.drills.items()
+                if d["status"] in {"queued", "running"}
+            ]
             if running:
-                raise Busy("Someone else is breaking it right now. Watch theirs.", watch=running[0])
+                raise Busy(
+                    "Someone else is breaking it right now. Watch theirs.",
+                    watch=running[0],
+                )
             if not self.limiter.allow("drill", client):
                 done = [d for d in self.drills.values() if d["status"] == "complete"]
                 last = max(done, key=lambda d: d.get("finished_at", ""), default=None)
                 raise Limited(
                     "You've used this hour's tries. Here's the last one.",
-                    cached=last and {k: last[k] for k in ("id", "status", "option", "result") if k in last},
+                    cached=last
+                    and {
+                        k: last[k]
+                        for k in ("id", "status", "option", "result")
+                        if k in last
+                    },
                 )
             key = identifier("drill")
-            drill = {"id": key, "status": "queued", "option": option, "started_at": now()}
+            drill = {
+                "id": key,
+                "status": "queued",
+                "option": option,
+                "started_at": now(),
+            }
             self.drills[key] = drill
             # shortcut: drill receipts live in memory (last 50), lost on restart; persist them if judges need history.
             for old in sorted(self.drills)[:-50]:
@@ -646,11 +772,15 @@ class IncidentServer(ThreadingHTTPServer):
                 state = run.get("drill", {}).get("state_dir")
                 stores = [Path(state)] if state else sorted(root.glob("drill-*"))
                 if stores:
-                    run = dict(run, events=Store(stores[0] / "controller").events(run["id"]))
+                    run = dict(
+                        run, events=Store(stores[0] / "controller").events(run["id"])
+                    )
                 drill["result"], status = self.public(run), "complete"
             except Exception as error:
                 status = "failed"
-                drill["error"] = str(error) if isinstance(error, LGMError) else "The drill failed"
+                drill["error"] = (
+                    str(error) if isinstance(error, LGMError) else "The drill failed"
+                )
             # Disposable copy: keep only the redacted receipt, never the files.
             shutil.rmtree(root, ignore_errors=True)
             drill["finished_at"] = now()
@@ -678,7 +808,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.server.headers_logged and not self.server.local:
             # Header NAMES only (never values), once, to confirm what the Sprite proxy adds.
             self.server.headers_logged = True
-            print("public request header names:", sorted(self.headers.keys()), flush=True)
+            print(
+                "public request header names:", sorted(self.headers.keys()), flush=True
+            )
         forwarded = self.headers.get("X-Forwarded-For", "")
         if forwarded and not self.server.local:
             return forwarded.split(",")[-1].strip() or self.client_address[0]
@@ -693,7 +825,11 @@ class Handler(BaseHTTPRequestHandler):
         return origin.lower() in {"https://" + h for h in self.server.public_hosts}
 
     def owner(self):
-        return self.server.session(self.headers.get("Cookie")) if self.same_origin() else None
+        return (
+            self.server.session(self.headers.get("Cookie"))
+            if self.same_origin()
+            else None
+        )
 
     def redirect(self, location, cookie=None):
         self.send_response(303 if cookie is not None else 302)
@@ -710,21 +846,24 @@ class Handler(BaseHTTPRequestHandler):
 
     def page(self, code, message):
         body = (
-            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Last Good Machine</title>"
-            "<link rel=\"stylesheet\" href=\"/style.css\"></head><body><main class=\"panel\"><h1>Owner sign-in</h1><p>"
+            '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Last Good Machine</title>'
+            '<link rel="stylesheet" href="/style.css"></head><body><main class="panel"><h1>Owner sign-in</h1><p>'
             + html.escape(message)
-            + "</p><p><a href=\"/\">Back to the desk</a></p></main></body></html>"
+            + '</p><p><a href="/">Back to the desk</a></p></main></body></html>'
         )
         return self.send(code, body.encode(), "text/html; charset=utf-8")
 
     def auth_get(self, path, query):
         if path == "/auth/me":
             user = self.owner()
-            return self.send(200, {
-                "sign_in": self.server.sign_in_ready(),
-                "signed_in": bool(user),
-                "name": user and user["name"],
-            })
+            return self.send(
+                200,
+                {
+                    "sign_in": self.server.sign_in_ready(),
+                    "signed_in": bool(user),
+                    "name": user and user["name"],
+                },
+            )
         if path == "/auth/logout":
             return self.redirect("/", "")
         if not self.server.sign_in_ready():
@@ -732,9 +871,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/auth/login":
             if not self.server.limiter.allow("login", self.client()):
                 return self.page(429, LIMIT_MESSAGE)
-            origin = self.server.public_origin or "http://" + self.headers.get("Host", "")
+            origin = self.server.public_origin or "http://" + self.headers.get(
+                "Host", ""
+            )
             try:
-                return self.redirect(self.server.start_login(origin.rstrip("/") + "/auth/callback"))
+                return self.redirect(
+                    self.server.start_login(origin.rstrip("/") + "/auth/callback")
+                )
             except Limited as error:
                 return self.page(429, str(error))
         if path == "/auth/callback":
@@ -748,7 +891,9 @@ class Handler(BaseHTTPRequestHandler):
             except LGMError as error:
                 return self.page(400, str(error))
             except Exception:
-                return self.page(502, "WorkOS could not confirm the sign-in. Try again in a minute.")
+                return self.page(
+                    502, "WorkOS could not confirm the sign-in. Try again in a minute."
+                )
             if not user:
                 return self.page(403, message)
             return self.redirect("/", self.server.session_cookie(user))
@@ -791,7 +936,11 @@ class Handler(BaseHTTPRequestHandler):
         if path in files:
             file, mime = files[path]
             return self.send(200, (STATIC / file).read_bytes(), mime)
-        static = {".json": "application/json", ".ttf": "font/ttf", ".txt": "text/plain; charset=utf-8"}
+        static = {
+            ".json": "application/json",
+            ".ttf": "font/ttf",
+            ".txt": "text/plain; charset=utf-8",
+        }
         name = path.lstrip("/")
         if (
             Path(name).suffix in static
@@ -799,7 +948,9 @@ class Handler(BaseHTTPRequestHandler):
             and (STATIC / name).is_file()
         ):
             # Fixed folder, no "..": replay.json, the OFL font and its licence.
-            return self.send(200, (STATIC / name).read_bytes(), static[Path(name).suffix])
+            return self.send(
+                200, (STATIC / name).read_bytes(), static[Path(name).suffix]
+            )
         if path == "/live-receipts.json":
             receipts = STATIC / "live-receipts.json"
             if receipts.is_file():
@@ -818,7 +969,9 @@ class Handler(BaseHTTPRequestHandler):
             except (OSError, ValueError, KeyError, TypeError):
                 return self.send(404, {"error": "The pat-down record is unreadable"})
             if not report:
-                return self.send(404, {"error": "Nobody has patted the Sprites down yet"})
+                return self.send(
+                    404, {"error": "Nobody has patted the Sprites down yet"}
+                )
             return self.send(200, report)
         if path == "/api/public/briefing.mp3":
             briefing = self.server.briefing_file(self.server.featured())
@@ -829,7 +982,14 @@ class Handler(BaseHTTPRequestHandler):
             drill = self.server.drills.get(path.rsplit("/", 1)[-1])
             if not drill:
                 return self.send(404, {"error": "Drill not found"})
-            return self.send(200, {k: drill[k] for k in ("id", "status", "option", "result", "error") if k in drill})
+            return self.send(
+                200,
+                {
+                    k: drill[k]
+                    for k in ("id", "status", "option", "result", "error")
+                    if k in drill
+                },
+            )
         if path == "/api/session":
             return self.send(
                 200,
@@ -877,8 +1037,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(409, {"error": str(error), **error.extra})
         except (LGMError, ValueError) as error:
             return self.send(400, {"error": str(error)})
-        except Exception as error:
-            return self.send(500, {"error": "That didn't work. Please try again in a minute."})
+        except Exception:
+            return self.send(
+                500, {"error": "That didn't work. Please try again in a minute."}
+            )
 
     def do_POST(self):
         # Read the body before any refusal so the client is not reset mid-send.
@@ -902,15 +1064,21 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(404, {"error": "Not found"})
         try:
             request = self.body(1000000)
-            if (
-                not isinstance(request.get("operation"), str)
-                or not isinstance(request.get("data", {}), dict)
+            if not isinstance(request.get("operation"), str) or not isinstance(
+                request.get("data", {}), dict
             ):
                 raise LGMError("Invalid operation request")
             if user and request["operation"] not in OWNER_OPERATIONS:
-                return self.send(403, {"error": "Owner sign-in can approve, decline or answer the morning note, nothing else"})
+                return self.send(
+                    403,
+                    {
+                        "error": "Owner sign-in can approve, decline or answer the morning note, nothing else"
+                    },
+                )
             # Who decided is set here, never taken from the request body.
-            data = {k: v for k, v in request.get("data", {}).items() if k != "approved_by"}
+            data = {
+                k: v for k, v in request.get("data", {}).items() if k != "approved_by"
+            }
             if request["operation"] in OWNER_OPERATIONS:
                 data["approved_by"] = (
                     {"user_id": user["uid"], "name": user["name"], "via": "workos"}

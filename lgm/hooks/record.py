@@ -7,7 +7,7 @@ through Sprites exec right after the call (see lgm/claude_code.py).
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 STATE = Path(__file__).resolve().parent
@@ -19,12 +19,15 @@ try:
         "tool_use_id": event.get("tool_use_id"),
         "tool_name": event.get("tool_name"),
         "tool_input": json.dumps(event.get("tool_input"))[:4000],
-        "response": (response if isinstance(response, str) else json.dumps(response))[:8000],
-        "failed": event.get("hook_event_name") == "PostToolUseFailure" or isinstance(response, str),
+        "response": (response if isinstance(response, str) else json.dumps(response))[
+            :8000
+        ],
+        "failed": event.get("hook_event_name") == "PostToolUseFailure"
+        or isinstance(response, str),
         "cwd": event.get("cwd"),
         "session_id": event.get("session_id"),
         "duration_ms": event.get("duration_ms"),
-        "at": datetime.now(timezone.utc).isoformat(),
+        "at": datetime.now(UTC).isoformat(),
     }
     with open(STATE / "spool.jsonl", "a", encoding="utf-8") as spool:
         spool.write(json.dumps(line) + "\n")

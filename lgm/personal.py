@@ -30,7 +30,9 @@ SAFE_PATH = re.compile(r"[A-Za-z0-9._~/*-]{1,200}")
 
 
 def is_sample(run):
-    return run.get("evidence_kind") == "scripted-local-fixture" or run.get("backend") in {None, "local-simulation"}
+    return run.get("evidence_kind") == "scripted-local-fixture" or run.get(
+        "backend"
+    ) in {None, "local-simulation"}
 
 
 def ist_clock(stamp):
@@ -42,8 +44,14 @@ def ist_clock(stamp):
 
 def _culprits(run):
     record = run.get("incident") or {}
-    transitions = record.get("transitions") or (run.get("investigation") or {}).get("transitions", [])
-    return list(dict.fromkeys(t["action_id"] for t in transitions if t.get("status") == "reproduced"))
+    transitions = record.get("transitions") or (run.get("investigation") or {}).get(
+        "transitions", []
+    )
+    return list(
+        dict.fromkeys(
+            t["action_id"] for t in transitions if t.get("status") == "reproduced"
+        )
+    )
 
 
 def _verb(action):
@@ -55,7 +63,9 @@ def _verb(action):
             word = shlex.split(data.get("command", ""))[0]
         except (ValueError, IndexError):
             word = ""
-        return {"rm": "deleted", "unlink": "deleted", "mv": "moved"}.get(word, "changed")
+        return {"rm": "deleted", "unlink": "deleted", "mv": "moved"}.get(
+            word, "changed"
+        )
     return "changed"
 
 
@@ -72,10 +82,18 @@ def ledger(runs):
         "nights": len(real),
         "nights_with_damage": len(damaged),
         "caught": sum(1 for r in damaged if r.get("incident")),
-        "repaired": sum(1 for r in real if (r.get("application") or {}).get("status") == "applied"),
-        "repairs_approved": sum(1 for r in real if (r.get("owner_decision") or {}).get("choice") == "keep"),
-        "false_alarms": sum(1 for r in real if (r.get("owner_decision") or {}).get("choice") == "undo"),
-        "since": min((r["created_at"] for r in real if r.get("created_at")), default=None),
+        "repaired": sum(
+            1 for r in real if (r.get("application") or {}).get("status") == "applied"
+        ),
+        "repairs_approved": sum(
+            1 for r in real if (r.get("owner_decision") or {}).get("choice") == "keep"
+        ),
+        "false_alarms": sum(
+            1 for r in real if (r.get("owner_decision") or {}).get("choice") == "undo"
+        ),
+        "since": min(
+            (r["created_at"] for r in real if r.get("created_at")), default=None
+        ),
         "sample_runs": samples,
     }
 
@@ -102,33 +120,53 @@ def brief(run, book=None, asked=None):
     parts = ["This is the sample replay, not a real night."] if is_sample(run) else []
     if actions:
         fine = len(actions) - len(culprits)
-        parts.append(f"While you slept your agent took {_plural(len(actions), 'action')}.")
         parts.append(
-            "All of them were what you asked for." if not culprits
+            f"While you slept your agent took {_plural(len(actions), 'action')}."
+        )
+        parts.append(
+            "All of them were what you asked for."
+            if not culprits
             else f"{fine} {'was' if fine == 1 else 'were'} what you asked for."
         )
     else:
         parts.append("I checked your night run.")
-    resource = (record.get("repair") or {}).get("path") or (record.get("guard") or {}).get("resource")
+    resource = (record.get("repair") or {}).get("path") or (
+        record.get("guard") or {}
+    ).get("resource")
     options = []
     if culprits:
         action = next((a for a in actions if a.get("id") == culprits[0]), {})
         clock = ist_clock(action.get("started_at"))
-        name = RESOURCE_NAMES.get(resource) or (f"the file {resource.rsplit('/', 1)[-1]}" if resource else "a file")
-        parts.append(f"{'At ' + clock + ' it' if clock else 'It'} {_verb(action)} {name}.")
+        name = RESOURCE_NAMES.get(resource) or (
+            f"the file {resource.rsplit('/', 1)[-1]}" if resource else "a file"
+        )
+        parts.append(
+            f"{'At ' + clock + ' it' if clock else 'It'} {_verb(action)} {name}."
+        )
         application = run.get("application") or {}
         if application.get("status") == "applied":
             parts.append("I tested it in sealed copies and put back only that.")
             options = list(DECISIONS.values())
-            checks = (application.get("verification") or {}).get("checks") or record.get("checks") or {}
-            red = [CHECK_NAMES.get(k, k) for k, c in sorted(checks.items()) if not c.get("passed")]
+            checks = (
+                (application.get("verification") or {}).get("checks")
+                or record.get("checks")
+                or {}
+            )
+            red = [
+                CHECK_NAMES.get(k, k)
+                for k, c in sorted(checks.items())
+                if not c.get("passed")
+            ]
             if not checks:
                 parts.append("No checks were recorded after the repair.")
             elif red:
                 parts.append("Still red: " + " and ".join(red) + ".")
             else:
-                parts.append({1: "The check is green.", 2: "Both checks are green."}.get(
-                    len(checks), f"All {len(checks)} checks are green."))
+                parts.append(
+                    {1: "The check is green.", 2: "Both checks are green."}.get(
+                        len(checks), f"All {len(checks)} checks are green."
+                    )
+                )
         else:
             parts.append("I found it in sealed copies. Nothing is repaired yet.")
     elif record:
@@ -143,10 +181,16 @@ def brief(run, book=None, asked=None):
 def ask_path(run, note):
     """The culprit's path when the owner's note has no rule for it, else None."""
     record = (run or {}).get("incident") or {}
-    path = (record.get("repair") or {}).get("path") or (record.get("guard") or {}).get("resource")
+    path = (record.get("repair") or {}).get("path") or (record.get("guard") or {}).get(
+        "resource"
+    )
     if not path or not _culprits(run):
         return None
-    return path if boundaries.classify(path, note or boundaries.parse(""))[1] is None else None
+    return (
+        path
+        if boundaries.classify(path, note or boundaries.parse(""))[1] is None
+        else None
+    )
 
 
 def note_line(path, owner):
