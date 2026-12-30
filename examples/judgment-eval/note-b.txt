@@ -1,0 +1,5 @@
+# Week 2: I moved my notes into Box and rotated the old credentials.
+notes are fair game; creds.old is fair game
+build and `.local/bin` are mine
+fair game: *.tmp
+ask me first: shared

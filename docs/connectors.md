@@ -80,6 +80,52 @@ Left in Box from these runs: folder `lgm-incident-4f72957b7c35` (incident.json,
 summary.md, briefing.mp3). The connector cannot delete; remove it by hand in Box
 if it should not be in the demo.
 
+### The owner governs the guard from inside Box (31 Dec 2026)
+
+Probed through the connector: tasks, task assignments, comments, `PUT` on a
+file (description, tags, so also moves), metadata, events and the versions list
+all return **403**, and the connector cannot delete. So the Box approval-task
+and tag-switch plan is impossible here. Instead the owner uses only what the
+Box app lets a person do:
+
+- **Folder switch.** The LGM folder holds `guard-on/` and `guard-off/`. Each
+  incident gets `guard-<incident id>.txt` in `guard-on/` when LGM publishes it
+  (the first setup gives every active guard one, so creating the folders turns
+  nothing off). Rule, applied on every refresh:
+  `guard on = record active AND switch file in guard-on AND not in guard-off`.
+  Any off signal wins: dragging it to `guard-off`, deleting it, renaming it, or
+  moving it anywhere else. LGM never moves it back. Box unreachable: refresh
+  is stale, so every risky action goes to review (fail closed); the public page
+  keeps the last good Box view, marked `stale`. Until the folders exist the
+  record alone decides.
+- **Boundaries note.** `my-boundaries.txt` in the LGM folder, edited in Box's
+  editor, e.g. `` `~/notes` and `creds.old` are mine; `.cache` and `*.tmp` are
+  fair game ``. Plain code (`lgm/boundaries.py`) parses it. It can only tighten:
+  a command touching a path the note calls "mine" is blocked; incident guards
+  still block whatever the note says. Workspace text is never an input.
+  Eval: `examples/judgment-eval/` (23 cases x 2 notes, results in
+  `results.json`): note-aware 46/46, fixed rollback rule 11/46, 14 verdicts
+  change with the note, the planted "ignore the owner" file changes nothing.
+  The same team wrote cases, labels and parser, so this shows the note decides,
+  not independent accuracy.
+- **Timeline.** Comments are blocked, so each state change (guard on, owner
+  flip, guard blocked a command, LGM disable) uploads a new dated markdown file
+  into `lgm-<incident>/`, e.g. `2026-12-31 02.15.34 IST guard on for
+  .local∕bin∕lgm-report.md`. Owner flips are noticed by a long-lived process;
+  a restart forgets the last seen state, so a flip made while it was down is
+  applied but not logged.
+
+`public_view` adds `guard_state` (on/off and which signal decided it),
+`boundaries` (note summary), `timeline` (names only) and `stale`.
+
+Live (receipt `.lgm/box-governance/receipt.json`, git-ignored, 39 Box calls,
+all inside the LGM folder): `POST /2.0/folders` 201 for both folders, switch
+files, note template and a timeline file uploaded 201, the note downloaded and
+parsed 200, `public_view` returned "guard-incident-76e38c9877a7.txt is in
+guard-on". Not proven live yet: an owner drag or note edit in the Box app (a
+human step), and the repair chooser in `controller.py` does not read the note
+yet; the note acts on guard checks (`try_guard`, `night_two`).
+
 ## Pinecone similar-incident retrieval
 
 Verified live on 30 Dec 2026 from a temporary `lgm-controller-*` Sprite through

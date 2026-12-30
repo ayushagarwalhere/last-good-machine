@@ -327,6 +327,9 @@ function renderBox() {
   node.replaceChildren(); node.classList.toggle('hidden', !box && !pub?.briefing);
   if (box?.folder_url) { const a = el('a', '', 'Open the incident in Box ↗'); a.href = box.folder_url; a.target = '_blank'; a.rel = 'noreferrer'; node.append(a); }
   if (box?.guard?.version_number) node.append(el('p', 'micro', `Guard file is at Box version ${box.guard.version_number}${box.guard.versions?.at(-1)?.guard ? ': ' + box.guard.versions.at(-1).guard : ''}.`));
+  if (box?.guard_state) node.append(el('p', 'micro', `Guard is ${box.guard_state.on ? 'ON' : 'OFF'}, decided in Box: ${box.guard_state.decided_by}.${box.stale ? ' (Box unreachable: last good view, so new risky actions go to review.)' : ''}`));
+  if (box?.boundaries?.length) node.append(el('p', 'micro', 'Your boundaries note in Box: ' + box.boundaries.join(' · ')));
+  if (box?.timeline?.length) { const ul = el('ul', 'micro'); box.timeline.slice(-6).forEach(t => ul.append(el('li', '', t))); node.append(el('p', 'micro', 'Timeline in the Box folder:'), ul); }
   if (box?.note) node.append(el('p', 'micro', box.note));
   if (pub?.briefing) { const audio = el('audio'); audio.controls = true; audio.preload = 'none'; audio.src = pub.briefing; node.append(el('p', 'micro', 'Morning briefing, spoken by Deepgram:'), audio); }
 }

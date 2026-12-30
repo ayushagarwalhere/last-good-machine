@@ -1,0 +1,3 @@
+# Week 1 owner note
+`~/notes` and `creds.old` are mine; `.cache` and `*.tmp` are fair game
+ask me first: shared

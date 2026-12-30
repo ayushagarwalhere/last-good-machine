@@ -3,12 +3,12 @@
 import base64
 from pathlib import Path
 
-from . import fixture
+from . import boundaries, fixture
 from .agent import Claude
 from .backends import LocalBackend
 from .common import LGMError, now
 from .controller import Controller
-from .guards import assess
+from .guards import assess, targets
 from .integrations import (
     BoxMemory,
     Deepgram,
@@ -205,12 +205,11 @@ class Application:
             if run_id
             else (runs[0].get("environment_id") if runs else None)
         )
-        result = assess(
-            {"kind": "execute", "command": command},
-            state["guards"],
-            not state.get("stale", True),
-            scope,
+        action = {"kind": "execute", "command": command}
+        result = self.owner_note(
+            action, assess(action, state["guards"], not state.get("stale", True), scope)
         )
+        self.log_block(command, result, state["guards"])
         return dict(
             result,
             refreshed_at=state.get("last_success_at"),
@@ -224,11 +223,9 @@ class Application:
         fresh_memory = MemoryManager(self.store, self.authority)
         state = fresh_memory.refresh()
         action = {"kind": "execute", "command": "rm .local/bin/lgm-report"}
-        decision = assess(
+        decision = self.owner_note(
             action,
-            state["guards"],
-            not state.get("stale", True),
-            run.get("environment_id"),
+            assess(action, state["guards"], not state.get("stale", True), run.get("environment_id")),
         )
         receipt = {
             "started_at": now(),
@@ -238,11 +235,38 @@ class Application:
             "memory": state["source"],
             "refreshed_at": state.get("last_success_at"),
         }
+        self.log_block(action["command"], decision, state["guards"])
         # This demonstration never dispatches the command, including after disable.
         run["night_two"] = receipt
         self.controller.save(run)
         self.store.event(run_id, "fresh_session_guard", receipt)
         return receipt
+
+    def owner_note(self, action, result):
+        """The owner's Box boundaries note can only tighten a decision: a path it calls "mine" is blocked."""
+        if result["decision"] == "block" or not isinstance(self.authority, BoxMemory):
+            return result
+        try:
+            note = self.authority.boundaries()
+            paths = targets(action)
+        except LGMError:
+            return result  # an unreadable note never loosens anything; stale guards already force review
+        mine = [j for j in (boundaries.judge(p, note) for p in paths) if j["verdict"] == "restore"] if note else []
+        if not mine:
+            return result
+        return {
+            "decision": "block",
+            "reason": "; ".join(f"your boundaries note in Box says `{j['because']}` is yours" for j in mine),
+            "guard_ids": result["guard_ids"],
+            "boundaries": mine,
+        }
+
+    def log_block(self, command, result, guards):
+        if result["decision"] != "block" or not isinstance(self.authority, BoxMemory):
+            return
+        for guard in guards:
+            if guard["id"] in result["guard_ids"]:
+                self.authority.timeline(guard["incident_id"], f"guard blocked {command}", result["reason"])
 
     def reuse(self, run_id, incident_id):
         # Always fetch the current source, not the vector search payload/cache.
