@@ -2,6 +2,7 @@
 # Deploy (or redeploy) the incident desk to the controller Sprite.
 # Local-sample mode only: no SPRITES_TOKEN or provider credential is copied.
 # Usage: sh scripts/deploy_controller.sh [--reseed]
+# LGM_DRY_RUN=1 skips local file writes (install.sh --dry-run also swaps FLY for a printer).
 set -eu
 # Stop Git Bash on Windows rewriting remote /home/... paths.
 export MSYS_NO_PATHCONV=1
@@ -31,10 +32,14 @@ case "$HOSTS$DRILL_OFF$FEATURED" in *[!A-Za-z0-9.,-]*) echo "bad LGM_PUBLIC_HOST
 
 # Code only: never .env, .lgm/ state, receipts or caches.
 BUNDLE=.lgm/deploy-bundle.tgz
-mkdir -p .lgm
-tar --exclude=__pycache__ -czf "$BUNDLE" lgm pyproject.toml examples README.md
+if [ "${LGM_DRY_RUN:-0}" = 1 ]; then
+  echo "+ tar --exclude=__pycache__ -czf $BUNDLE lgm pyproject.toml examples README.md" >&2
+else
+  mkdir -p .lgm
+  tar --exclude=__pycache__ -czf "$BUNDLE" lgm pyproject.toml examples README.md
+fi
 "$FLY" sprites file push -o "$ORG" -s "$SPRITE" "$BUNDLE" /home/sprite/lgm.tgz
-rm -f "$BUNDLE"
+[ "${LGM_DRY_RUN:-0}" = 1 ] || rm -f "$BUNDLE"
 on_sprite "rm -rf $APP.new && mkdir -p $APP.new && tar -xzf /home/sprite/lgm.tgz -C $APP.new && rm -rf $APP && mv $APP.new $APP && rm /home/sprite/lgm.tgz"
 
 # Connector IDs are not credentials; the gateway holds the keys. Only Deepgram for now.

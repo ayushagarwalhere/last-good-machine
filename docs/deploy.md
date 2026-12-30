@@ -414,3 +414,26 @@ wait behind a long job.
 Leaked labs (cloud mode only): `python -m lgm cloud sweep-labs --older-than 10`
 lists `lgm-lab-*` Sprites with an `lgm/owned/` label older than 10 minutes;
 add `--delete` to delete them and confirm they are gone.
+
+## 5. One-command install
+
+`scripts/install.sh` does sections 3 and 4 in one go and is safe to re-run:
+
+```sh
+sh scripts/install.sh --org personal --dry-run   # every step and API request, nothing changes
+SPRITES_TOKEN=... sh scripts/install.sh --org personal
+```
+
+1. Runs `scripts/deploy_controller.sh` (controller Sprite and incident desk).
+2. Creates the persistent bench `lgm-workbench-bench` through the Sprites API if
+   a GET says it is missing (labels `lgm/workbench`, `lgm/owned/lgm-workbench-bench`, private URL).
+3. Sets the bench's network policy to deny-all and reads it back. Labs forked
+   from it start deny-all.
+4. Runs `python -m lgm --state .lgm/cloud cloud automation install` for the nightly run.
+5. Prints the connectors to add in the dashboard (Box, Pinecone, Deepgram, Anthropic,
+   WorkOS as a Custom API) with the access policy: name prefix `lgm-controller`,
+   labels empty.
+
+The token comes from the environment or `.env`. It goes to curl on stdin, never in
+argv or output; the dry run shows `Bearer [redacted]`. Overrides: `LGM_FLY_ORG`,
+`LGM_CONTROLLER_SPRITE`, `LGM_BENCH_SPRITE`, `LGM_STATE`, `FLY`, `PYTHON`.
