@@ -295,13 +295,9 @@ def main():
         elif command == "publish":
             emit(c.retry_memory(args.run_id))
         elif command == "agent":
-            from .agent import Runner
+            from .claude_code import runner_for
 
-            if not app.claude:
-                raise LGMError(
-                    "Configure the Claude controller connector and model first"
-                )
-            emit(Runner(c, app.claude).run(args.run_id, args.task))
+            emit(runner_for(app, c).run(args.run_id, args.task))
         elif command == "export":
             path = args.output or args.state / "exports" / (args.run_id + ".json")
             atomic_json(path, app.view(args.run_id))
