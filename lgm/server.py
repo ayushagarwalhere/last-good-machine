@@ -459,6 +459,20 @@ class IncidentServer(ThreadingHTTPServer):
             },
         }
 
+    def patdown(self):
+        """The cached pat-down from `lgm cloud pat-down`; never runs a search per request."""
+        path = self.app.root / "patdown.json"
+        if not path.is_file():
+            return None
+        data = json.loads(path.read_text(encoding="utf-8"))
+        keep = ("name", "checked", "files_scanned", "env_vars_scanned", "truncated", "patterns", "counts", "hits", "error")
+        return self.public(
+            {
+                "checked_at": data["checked_at"],
+                "sprites": [{k: s[k] for k in keep if k in s} for s in data["sprites"]],
+            }
+        )
+
     def drill_enabled(self):
         return bool(run_drill and DRILL_OPTIONS and not self.drill_off)
 
@@ -640,6 +654,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(404, {"error": str(error)})
         if path == "/api/public/health":
             return self.send(200, self.server.public(self.server.health_summary()))
+        if path == "/api/public/patdown":
+            try:
+                report = self.server.patdown()
+            except (OSError, ValueError, KeyError, TypeError):
+                return self.send(404, {"error": "The pat-down record is unreadable"})
+            if not report:
+                return self.send(404, {"error": "Nobody has patted the Sprites down yet"})
+            return self.send(200, report)
         if path == "/api/public/briefing.mp3":
             briefing = self.server.briefing_file(self.server.featured())
             if not briefing:
