@@ -12,7 +12,7 @@ passed live; the other live gates remain unverified. Passing a live gate require
 | Recovery | Local sample and failure-path tests; experimental Sprite labs | Pending |
 | Memory | Local lifecycle tested; `BoxMemory` + fresh-session guard | **Core lifecycle passed live 30 Dec 2026** against Box via `lgm-controller-main` (record from the local scripted sample; override, failed refresh and Box-side delete not live; see `memory.md`) |
 | Presentation | Browser-checked incident desk and raw evidence drawer | Local sample only |
-| Expansion | Pinecone retrieval/reuse/benchmark and Deepgram HTTP clients | Pending providers |
+| Expansion | Pinecone retrieval/reuse/benchmark and Deepgram HTTP clients | Pinecone search live (docs/pinecone.md). **Deepgram voice passed live 30 Dec 2026** on `lgm-controller-main`: spoken question -> nova-3 transcript -> cited answer -> aura-2 audio (154 KB), via the in-Sprite gateway; the answer comes from the local sample run |
 
 The exit criteria below remain the real-account acceptance gates, not a claim that
 experimental integrations have already passed them. See `implementation.md`.

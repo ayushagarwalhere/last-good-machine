@@ -32,10 +32,14 @@ tar --exclude=__pycache__ -czf "$BUNDLE" lgm pyproject.toml examples README.md
 rm -f "$BUNDLE"
 on_sprite "rm -rf $APP.new && mkdir -p $APP.new && tar -xzf /home/sprite/lgm.tgz -C $APP.new && rm -rf $APP && mv $APP.new $APP && rm /home/sprite/lgm.tgz"
 
+# Connector IDs are not credentials; the gateway holds the keys. Only Deepgram for now.
+DEEPGRAM=$(sed -n 's/^LGM_DEEPGRAM_CONNECTION_ID=\([A-Za-z0-9_-]*\)$/\1/p' .env 2>/dev/null || true)
+
 # UI token is generated on the Sprite, kept in a 0600 env file, never printed.
 on_sprite "umask 077; T=\$(grep '^LGM_UI_TOKEN=' $ENVFILE 2>/dev/null | cut -d= -f2-); \
 [ \${#T} -ge 32 ] || T=\$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))'); \
-printf 'LGM_BACKEND=local\nLGM_PUBLIC_ORIGIN=%s\nLGM_UI_TOKEN=%s\n' '$URL' \"\$T\" > $ENVFILE"
+printf 'LGM_BACKEND=local\nLGM_CONTROLLER_LOCAL=1\nLGM_PUBLIC_ORIGIN=%s\nLGM_UI_TOKEN=%s\n' '$URL' \"\$T\" > $ENVFILE; \
+[ -z '$DEEPGRAM' ] || printf 'LGM_DEEPGRAM_CONNECTION_ID=%s\n' '$DEEPGRAM' >> $ENVFILE"
 
 # Seed the scripted local sample once (or again with --reseed).
 if [ "$RESEED" = "--reseed" ]; then on_sprite "rm -rf $STATE"; fi
