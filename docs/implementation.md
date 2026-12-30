@@ -14,7 +14,7 @@ cloud/provider behavior requires real-account validation and is not claimed pass
 | Two green checks | Two fresh final-state repair labs, then repeated application checks | A acceptance and B protection; positive and negative cases |
 | Stale proposal rejection | Final manifest binding and frozen controller phase | External tracked changes invalidate approval |
 | Application rollback | Fresh checkpoint, same material, rerun checks, restore on failure | Rollback failure freezes recovery |
-| Box authority | `BoxMemory`: pagination, current content, multipart upload/version, ETag disable | Experimental; no real Box call yet |
+| Box authority | `BoxMemory`: pagination, current content, multipart upload/version, ETag disable | Put, list, ETag disable verified live 30 Dec 2026 (`memory.md`) |
 | Guard lifecycle | `MemoryManager`, supported-form parser, fresh-session demo | Stale refresh requires review; disable/delete reflected after successful refresh |
 | Opaque commands | Require human review; not automatically executed in v1 | Custom executable paths, expansion, globs, pipelines, jobs are not classified safe |
 | Explicit override | CLI-only operator reason outside model tool schema | Unsupported program forms remain unsupported |
