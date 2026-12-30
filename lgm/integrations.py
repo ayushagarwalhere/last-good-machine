@@ -8,6 +8,7 @@ import sys
 import time
 import urllib.parse
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .common import LGMError, now, valid_id
@@ -765,6 +766,77 @@ class Retrieval:
         }
 
 
+# Flux /v2/speak characters, each verified to return 200 through the connector (31 Dec 2026).
+VOICES = {"narrator": "flux-haley-en", "alarm": "flux-wade-en", "darner": "flux-kit-en"}
+MAX_KEYTERMS = 30
+BREATHS_IN_PARALLEL = 4
+REFUSAL_LINE = "I can't approve repairs by voice. Type the repair token on the desk."
+BASE_KEYTERMS = ["lgm-report", "Last Good Machine", "Sprite", "checkpoint", "Project A", "Project B"]
+# Imperatives that would act on the machine. Questions ("what did you apply?") are not refused.
+APPROVAL = re.compile(
+    r"\b(approve|authori[sz]e|go ahead|apply (the |that |this )?(repair|fix|patch|it)"
+    r"|fix it|do it|ship it|run the repair|restore it|roll ?back|rewind|confirm (the )?repair)\b",
+    re.I,
+)
+QUESTION = re.compile(r"^\s*(what|why|when|who|which|where|did|was|were|is|does|has|how)\b", re.I)
+INTENT_APPROVAL = re.compile(r"approv|authori[sz]|consent|sign off", re.I)
+
+
+def keyterms(run):
+    """Up to 30 Deepgram keyterms from the run's own journal: files, commands, incident."""
+    terms = list(BASE_KEYTERMS)
+    for action in (run or {}).get("actions", []):
+        step = action.get("input", {})
+        if step.get("path"):
+            terms += [step["path"], step["path"].rsplit("/", 1)[-1]]
+        if " " in step.get("command", ""):  # skip bare words like "false"
+            terms.append(step["command"])
+    for path in (run or {}).get("repair_paths", []):
+        terms += [path, path.rsplit("/", 1)[-1]]
+    incident = (run or {}).get("incident") or {}
+    if incident.get("id"):
+        terms.append(incident["id"])
+    seen, out = set(), []
+    for term in terms:
+        term = " ".join(term.replace(",", " ").split())[:60]  # keyterms allow no commas
+        if term and term.casefold() not in seen:
+            seen.add(term.casefold())
+            out.append(term)
+    return out[:MAX_KEYTERMS]
+
+
+def approval_request(text, intents=()):
+    """Voice can ask, never approve: True when a spoken line asks LGM to act."""
+    asks = bool(APPROVAL.search(text or "")) and not QUESTION.match(text or "")
+    return asks or any(INTENT_APPROVAL.search(label) for label in intents)
+
+
+def breaths(text, limit=400):
+    """Sentences for parallel TTS; very long sentences are cut at the limit."""
+    parts = re.split(r"(?<=[.!?])\s+", " ".join((text or "").split()))
+    return [p[i:i + limit] for p in parts if p for i in range(0, len(p), limit)]
+
+
+def words(text):
+    # Hyphenated terms stay one token, so "lgm report" for "lgm-report" counts as errors.
+    return re.sub(r"[^\w\s'-]", " ", (text or "").casefold().replace("\u2019", "'")).split()
+
+
+def wer(reference, hypothesis):
+    """Word error rate: word-level edit distance / reference length."""
+    ref, hyp = words(reference), words(hypothesis)
+    row = list(range(len(hyp) + 1))
+    for i, r in enumerate(ref, 1):
+        prev, row[0] = row[0], i
+        for j, h in enumerate(hyp, 1):
+            prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (r != h))
+    return row[-1] / max(len(ref), 1)
+
+
+def term_hit(term, transcript):
+    return f" {' '.join(words(term))} " in f" {' '.join(words(transcript))} "
+
+
 class Deepgram:
     def __init__(self, gateway, connection):
         self.gateway, self.connection = gateway, connection
@@ -772,8 +844,12 @@ class Deepgram:
     def transcribe(self, audio, content_type):
         return self.transcribe_full(audio, content_type)[0]
 
-    def transcribe_full(self, audio, content_type):
-        """(transcript, audio seconds Deepgram billed) so the public desk can meter minutes."""
+    def transcribe_full(self, audio, content_type, keyterms=(), intents=False):
+        """(transcript, billed audio seconds, intent labels) so the desk can meter minutes."""
+        heard = self.listen(audio, content_type, keyterms, intents)
+        return heard["transcript"], heard["duration"], heard["intents"]
+
+    def listen(self, audio, content_type, keyterms=(), intents=False):
         if (
             not audio
             # Base64 twice in the Gateway (~1.8x) must stay under ARGS_TOTAL.
@@ -782,17 +858,59 @@ class Deepgram:
             not in {"audio/webm", "audio/ogg", "audio/wav", "audio/mpeg", "audio/mp4"}
         ):
             raise LGMError("Use a short prerecorded audio clip under 250 KB")
+        params = [("model", "nova-3"), ("smart_format", "true"), ("mip_opt_out", "true")]
+        params += [("keyterm", t) for t in list(keyterms)[:MAX_KEYTERMS]]
+        if intents:
+            params.append(("intents", "true"))
         result = self.gateway.request(
             "deepgram",
             self.connection,
             "POST",
-            "/v1/listen?model=nova-3&smart_format=true&mip_opt_out=true",
+            "/v1/listen?" + urllib.parse.urlencode(params, quote_via=urllib.parse.quote),
             audio,
             {"Content-Type": content_type},
         )
         body = json.loads(result["body"])
-        transcript = body["results"]["channels"][0]["alternatives"][0]["transcript"]
-        return transcript, float((body.get("metadata") or {}).get("duration") or 0)
+        results = body["results"]
+        labels = [
+            i["intent"]
+            for segment in (results.get("intents") or {}).get("segments", [])
+            for i in segment.get("intents", [])
+        ]
+        return {
+            "transcript": results["channels"][0]["alternatives"][0]["transcript"],
+            "duration": float((body.get("metadata") or {}).get("duration") or 0),
+            "intents": labels,
+        }
+
+    def speak_v2(self, text, voice="narrator"):
+        """One Flux line via /v2/speak with expressivity; voice is a VOICES character."""
+        return self.gateway.request(
+            "deepgram",
+            self.connection,
+            "POST",
+            f"/v2/speak?model={VOICES[voice]}&encoding=mp3&mip_opt_out=true&expressivity=1",
+            json.dumps({"text": text[:1800]}).encode(),
+            {"Content-Type": "application/json"},
+        )
+
+    def breath(self, text, voice="narrator"):
+        """Sentence chunks synthesized up to 4 at a time, returned in order, with time-to-first-audio."""
+        started, chunks = time.monotonic(), breaths(text)
+        if not chunks:
+            raise LGMError("Nothing to speak")
+        with ThreadPoolExecutor(max_workers=BREATHS_IN_PARALLEL) as pool:
+            futures = [pool.submit(self.speak_v2, c, voice) for c in chunks]
+            first = futures[0].result()["body"]  # playback can start once the first breath lands
+            first_ms = round((time.monotonic() - started) * 1000)
+            audio = [first] + [f.result()["body"] for f in futures[1:]]
+        return {
+            "chunks": audio,
+            "audio": b"".join(audio),  # mp3 frames concatenate into one playable file
+            "voice": VOICES[voice],
+            "first_audio_ms": first_ms,
+            "total_ms": round((time.monotonic() - started) * 1000),
+        }
 
     def speak(self, text, bit_rate=None):
         # bit_rate (mp3 only) keeps longer audio under the bounded upload size.

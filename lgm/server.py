@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from .common import LGMError, identifier, now
+from .integrations import REFUSAL_LINE, approval_request, keyterms
 from .questions import answer
 from .store import Store
 
@@ -30,6 +31,12 @@ except ImportError:  # the drill is optional; the public desk works without it
     run_drill, DRILL_OPTIONS = None, []
 
 STATIC = Path(__file__).parent / "web"
+
+
+def ticket(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
 # Read-only operations answer inline so they never wait behind a long queued job.
 INLINE = {"ask", "guard", "search", "voice"}
 MAX_AUDIO = 250 * 1024
@@ -175,6 +182,8 @@ class IncidentServer(ThreadingHTTPServer):
         self.box_view = self.load_json(self.box_view_file)
         self.voice_day, self.voice_seconds, self.tts_chars = None, 0.0, 0
         self.voice_lock = threading.Lock()
+        # Audio tickets: TTS only for sha256 of lines LGM itself wrote, never visitor text.
+        self.tickets = {ticket(REFUSAL_LINE)}
         self.headers_logged = False
         self.recover()
         super().__init__(address, Handler)
@@ -342,30 +351,46 @@ class IncidentServer(ThreadingHTTPServer):
             audio = base64.b64decode(data["audio"], validate=True)
             if not MIN_AUDIO <= len(audio) <= MAX_AUDIO:
                 raise LGMError("Voice clips must be between 2 KB and 250 KB")
+            run = app.store.get("run", run_id)
             full = getattr(app.speech, "transcribe_full", None)
-            question, seconds = (
-                full(audio, data["content_type"]) if full
+            question, seconds, *heard = (
+                full(audio, data["content_type"], keyterms=keyterms(run), intents=True) if full
                 else (app.speech.transcribe(audio, data["content_type"]), 0.0)
             )
+            intents = list(heard[0]) if heard else []
             self.voice_budget(seconds=seconds)
-            response = answer(app.store.get("run", run_id), question)
+            if approval_request(question, intents):
+                # Voice can ask, never approve: refuse out loud and keep a receipt.
+                receipt = {"question": question[:300], "intents": intents, "refused": True, "at": now()}
+                app.store.event("voice", "voice_refusal", receipt)
+                response = dict(receipt, answer=REFUSAL_LINE, intent=intents[0] if intents else None, executed=False)
+                response.update(self.spoken(REFUSAL_LINE, "alarm"))
+                return response
+            response = dict(answer(run, question), intents=intents)
             if data.get("speak") is True:
+                self.tickets.add(ticket(response["answer"]))
                 response.update(self.spoken(response["answer"]))
             return response
         raise LGMError("Unknown operation")
 
-    def spoken(self, text):
-        """TTS cached by a hash of the text, so repeated answers cost nothing."""
+    def spoken(self, text, voice="narrator"):
+        """Ticket-gated Flux TTS in parallel breaths, cached by voice + text hash."""
+        if ticket(text) not in self.tickets:
+            raise LGMError("Audio is only made for lines LGM already wrote")
         cache = self.app.root / "tts-cache"
-        path = cache / (hashlib.sha256(text.encode()).hexdigest()[:32] + ".mp3")
+        path = cache / (ticket(voice + "\n" + text)[:32] + ".mp3")
+        timing = {"cached": True}
         if not path.is_file():
             if not self.voice_budget(check_only=True):
                 return {"audio_note": VOICE_LIMIT_MESSAGE}
-            spoken = self.app.speech.speak(text)
+            spoken = self.app.speech.breath(text, voice)
             self.voice_budget(chars=len(text))
             cache.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(spoken["body"])
-        return {"audio": base64.b64encode(path.read_bytes()).decode(), "audio_type": "audio/mpeg"}
+            path.write_bytes(spoken["audio"])
+            timing = {k: spoken.get(k) for k in ("first_audio_ms", "total_ms", "voice")}
+            timing["breaths"] = len(spoken.get("chunks") or [])
+            self.app.store.event("voice", "voice_tts", dict(timing, at=now()))
+        return dict(timing, audio=base64.b64encode(path.read_bytes()).decode(), audio_type="audio/mpeg")
 
     # Public read-only desk: no token, redacted, rate-limited, never the operator queue.
     def public(self, value):

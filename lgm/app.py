@@ -1,12 +1,13 @@
 """Composition root shared by the CLI and incident website."""
 
 import base64
+import hashlib
 from pathlib import Path
 
 from . import fixture
 from .agent import Claude
 from .backends import LocalBackend
-from .common import LGMError, now
+from .common import LGMError, now, valid_id
 from .controller import Controller
 from .guards import assess
 from .integrations import (
@@ -148,7 +149,7 @@ class Application:
             recover(self.controller, run["id"])
             self.publish_box(run["id"])
             run = self.store.get("run", run["id"])
-            run["next_session"] = self.try_guard("rm .local/bin/lgm-report")
+            run["next_session"] = self.try_guard("rm .local/bin/lgm-report", alert=True)
             self.controller.save(run)
         return self.store.get("run", run["id"])
 
@@ -157,11 +158,19 @@ class Application:
         if self.backend.kind == "sprites-experimental":
             if not self.claude:
                 raise LGMError("Configure Claude to choose a cloud repair proposal")
-            return self.controller.verify_repair(run_id, self.claude.repair(run))
-        proposals = self.controller.selective_repairs(run_id)
-        if not proposals:
-            raise LGMError("No selective repair can be derived from this run's journal")
-        return self.controller.verify_repair(run_id, proposals[0])
+            proposal = self.controller.verify_repair(run_id, self.claude.repair(run))
+        else:
+            proposals = self.controller.selective_repairs(run_id)
+            if not proposals:
+                raise LGMError("No selective repair can be derived from this run's journal")
+            proposal = self.controller.verify_repair(run_id, proposals[0])
+        if proposal.get("status") == "verified":
+            path = proposal.get("proposal", {}).get("path", "one file")
+            proposal["night_alert"] = self.night_alert(
+                (run.get("incident") or {}).get("id") or run_id,
+                f"Night alert. I have a repair ready: restore {path}. It waits for your token.",
+            )
+        return proposal
 
     def apply(self, run_id, proposal_id):
         receipt = self.controller.apply(run_id, proposal_id)
@@ -197,7 +206,26 @@ class Application:
     def briefing_path(self, incident_id):
         return self.root / "briefings" / (incident_id + ".mp3")
 
-    def try_guard(self, command, run_id=None):
+    def night_alert(self, incident_id, sentence):
+        """One-sentence mp3 in the night-alarm voice, saved with the incident once (and in Box)."""
+        if not self.speech:
+            return None
+        name = "night-alert-" + hashlib.sha256(sentence.encode()).hexdigest()[:12] + ".mp3"
+        path = self.root / "alerts" / valid_id(incident_id) / name
+        if path.is_file():
+            return name
+        try:
+            audio = self.speech.speak_v2(sentence, "alarm")["body"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(audio)
+            if isinstance(self.authority, BoxMemory) and incident_id.startswith("incident-"):
+                folder = self.authority.incident_folder(incident_id, create=True)
+                self.authority.write_into(folder, name, audio, "audio/mpeg")
+        except (LGMError, OSError, KeyError):
+            pass  # the alert is optional; the guard or proposal stands without it
+        return name if path.is_file() else None
+
+    def try_guard(self, command, run_id=None, alert=False):
         state = self.memory.refresh()
         runs = self.store.list("run")
         scope = (
@@ -211,6 +239,13 @@ class Application:
             not state.get("stale", True),
             scope,
         )
+        if alert and result["decision"] == "block":
+            # Only the night run alerts; public guard checks never spend TTS.
+            guard = next(g for g in state["guards"] if g["id"] in result["guard_ids"])
+            result["night_alert"] = self.night_alert(
+                guard["incident_id"],
+                f"Night alert. I blocked {command}, because {guard['project']} still needs {guard['resource']}.",
+            )
         return dict(
             result,
             refreshed_at=state.get("last_success_at"),

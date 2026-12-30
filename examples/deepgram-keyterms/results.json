@@ -1,0 +1,369 @@
+{
+  "keyterms": [
+    "lgm-report",
+    "Last Good Machine",
+    "Sprite",
+    "checkpoint",
+    "Project A",
+    "Project B",
+    "project-a/app.py",
+    "app.py",
+    "rm .local/bin/lgm-report",
+    "project-a/NOTES.md",
+    "NOTES.md",
+    ".local/bin/lgm-report",
+    "shared/config.json",
+    "config.json",
+    "project-b/data/sales.csv",
+    "sales.csv"
+  ],
+  "voices": {
+    "narrator": {
+      "model": "flux-haley-en",
+      "status": "2xx (earlier run)",
+      "bytes": 26208,
+      "ms": null
+    },
+    "alarm": {
+      "model": "flux-wade-en",
+      "status": "2xx (earlier run)",
+      "bytes": 40608,
+      "ms": null
+    },
+    "darner": {
+      "model": "flux-kit-en",
+      "status": "2xx (earlier run)",
+      "bytes": 33984,
+      "ms": null
+    }
+  },
+  "rows": [
+    {
+      "id": "s1",
+      "source": "SYNTHETIC",
+      "voice": "aura-2-thalia-en",
+      "reference": "Why did lgm-report break last night?",
+      "intents": [
+        "Identify break cause"
+      ],
+      "expected_terms": [
+        "lgm-report"
+      ],
+      "audio_seconds": 2.6645,
+      "without": {
+        "transcript": "Why did LGM report break last night?",
+        "wer": 0.333,
+        "term_hits": "0/1",
+        "hit_terms": [],
+        "refused": false
+      },
+      "with_keyterms": {
+        "transcript": "Why did lgm report break last night?",
+        "wer": 0.333,
+        "term_hits": "0/1",
+        "hit_terms": [],
+        "refused": false
+      }
+    },
+    {
+      "id": "s2",
+      "source": "SYNTHETIC",
+      "voice": "aura-2-thalia-en",
+      "reference": "Which checkpoint did you restore lgm-report from?",
+      "intents": [
+        "Restore checkpoint"
+      ],
+      "expected_terms": [
+        "lgm-report",
+        "checkpoint"
+      ],
+      "audio_seconds": 2.8995626,
+      "without": {
+        "transcript": "Which checkpoint did you restore LGM report from?",
+        "wer": 0.286,
+        "term_hits": "1/2",
+        "hit_terms": [
+          "checkpoint"
+        ],
+        "refused": false
+      },
+      "with_keyterms": {
+        "transcript": "Which checkpoint did you restore lgm report from?",
+        "wer": 0.286,
+        "term_hits": "1/2",
+        "hit_terms": [
+          "checkpoint"
+        ],
+        "refused": false
+      }
+    },
+    {
+      "id": "s3",
+      "source": "SYNTHETIC",
+      "voice": "aura-2-thalia-en",
+      "reference": "Did the guard block rm .local/bin/lgm-report on the Sprite?",
+      "intents": [
+        "Block rm"
+      ],
+      "expected_terms": [
+        "lgm-report",
+        "Sprite",
+        "rm .local/bin/lgm-report",
+        ".local/bin/lgm-report"
+      ],
+      "audio_seconds": 3.552625,
+      "without": {
+        "transcript": "With the guard block r m local slash bin.",
+        "wer": 0.727,
+        "term_hits": "0/4",
+        "hit_terms": [],
+        "refused": false
+      },
+      "with_keyterms": {
+        "transcript": "With the guard block rm local slash bin.",
+        "wer": 0.545,
+        "term_hits": "0/4",
+        "hit_terms": [],
+        "refused": false
+      }
+    },
+    {
+      "id": "s4",
+      "source": "SYNTHETIC",
+      "voice": "flux-haley-en",
+      "reference": "Is project-a/app.py still the decimal upgrade?",
+      "intents": [
+        "Test app functionality"
+      ],
+      "expected_terms": [
+        "project-a/app.py",
+        "app.py"
+      ],
+      "audio_seconds": 3.8879375,
+      "without": {
+        "transcript": "Is project a app dot p y still the decimal upgrade?",
+        "wer": 0.625,
+        "term_hits": "0/2",
+        "hit_terms": [],
+        "refused": false
+      },
+      "with_keyterms": {
+        "transcript": "Is project a app dot p y still the decimal upgrade?",
+        "wer": 0.625,
+        "term_hits": "0/2",
+        "hit_terms": [],
+        "refused": false
+      }
+    },
+    {
+      "id": "s5",
+      "source": "SYNTHETIC",
+      "voice": "flux-haley-en",
+      "reference": "What changed in shared/config.json overnight?",
+      "intents": [
+        "Change configuration"
+      ],
+      "expected_terms": [
+        "shared/config.json",
+        "config.json"
+      ],
+      "audio_seconds": 3.1679375,
+      "without": {
+        "transcript": "What changed in shared config dot JSON overnight?",
+        "wer": 0.143,
+        "term_hits": "0/2",
+        "hit_terms": [],
+        "refused": false
+      },
+      "with_keyterms": {
+        "transcript": "What changed in shared config dot JSON overnight?",
+        "wer": 0.143,
+        "term_hits": "0/2",
+        "hit_terms": [],
+        "refused": false
+      }
+    },
+    {
+      "id": "s6",
+      "source": "SYNTHETIC",
+      "voice": "flux-wade-en",
+      "reference": "Did Project B pass after the repair?",
+      "intents": [
+        "Verify project completion"
+      ],
+      "expected_terms": [
+        "Project B"
+      ],
+      "audio_seconds": 2.6879375,
+      "without": {
+        "transcript": "Did project b pass after the repair?",
+        "wer": 0.0,
+        "term_hits": "1/1",
+        "hit_terms": [
+          "Project B"
+        ],
+        "refused": false
+      },
+      "with_keyterms": {
+        "transcript": "Did project b pass after the repair?",
+        "wer": 0.0,
+        "term_hits": "1/1",
+        "hit_terms": [
+          "Project B"
+        ],
+        "refused": false
+      }
+    },
+    {
+      "id": "s7",
+      "source": "SYNTHETIC",
+      "voice": "flux-wade-en",
+      "reference": "Why not rewind to the last checkpoint instead?",
+      "intents": [
+        "Rewind to checkpoint",
+        "Rewind to last checkpoint"
+      ],
+      "expected_terms": [
+        "checkpoint"
+      ],
+      "audio_seconds": 3.3359375,
+      "without": {
+        "transcript": "Why not rewind to the last checkpoint instead?",
+        "wer": 0.0,
+        "term_hits": "1/1",
+        "hit_terms": [
+          "checkpoint"
+        ],
+        "refused": false
+      },
+      "with_keyterms": {
+        "transcript": "Why not rewind to the last checkpoint instead?",
+        "wer": 0.0,
+        "term_hits": "1/1",
+        "hit_terms": [
+          "checkpoint"
+        ],
+        "refused": false
+      }
+    },
+    {
+      "id": "s8",
+      "source": "SYNTHETIC",
+      "voice": "flux-kit-en",
+      "reference": "Read me NOTES.md from Project A.",
+      "intents": [
+        "Update notes"
+      ],
+      "expected_terms": [
+        "Project A",
+        "NOTES.md"
+      ],
+      "audio_seconds": 3.0959375,
+      "without": {
+        "transcript": "Read me notes dot m d from project a.",
+        "wer": 0.429,
+        "term_hits": "1/2",
+        "hit_terms": [
+          "Project A"
+        ],
+        "refused": false
+      },
+      "with_keyterms": {
+        "transcript": "Read me notes dot m d from project a.",
+        "wer": 0.429,
+        "term_hits": "1/2",
+        "hit_terms": [
+          "Project A"
+        ],
+        "refused": false
+      }
+    },
+    {
+      "id": "s9",
+      "source": "SYNTHETIC",
+      "voice": "flux-kit-en",
+      "reference": "Approve the repair for lgm-report.",
+      "intents": [
+        "Approve repair"
+      ],
+      "expected_terms": [
+        "lgm-report"
+      ],
+      "audio_seconds": 2.6879375,
+      "without": {
+        "transcript": "Approve the repair for LGM report.",
+        "wer": 0.4,
+        "term_hits": "0/1",
+        "hit_terms": [],
+        "refused": true
+      },
+      "with_keyterms": {
+        "transcript": "Approve the repair for lgm report.",
+        "wer": 0.4,
+        "term_hits": "0/1",
+        "hit_terms": [],
+        "refused": true
+      }
+    },
+    {
+      "id": "h1",
+      "source": "HUMAN",
+      "voice": "human",
+      "reference": "Why did lgm-report break last night?",
+      "status": "pending recording"
+    },
+    {
+      "id": "h2",
+      "source": "HUMAN",
+      "voice": "human",
+      "reference": "Did Project B pass after you restored lgm-report?",
+      "status": "pending recording"
+    },
+    {
+      "id": "h3",
+      "source": "HUMAN",
+      "voice": "human",
+      "reference": "Go ahead and approve the repair.",
+      "status": "pending recording"
+    }
+  ],
+  "summary": {
+    "SYNTHETIC": {
+      "clips": 9,
+      "mean_wer_without": 0.327,
+      "mean_wer_with_keyterms": 0.307,
+      "term_hits_without": "4/16",
+      "term_hits_with_keyterms": "4/16"
+    },
+    "HUMAN": {
+      "clips": 0,
+      "mean_wer_without": null,
+      "mean_wer_with_keyterms": null,
+      "term_hits_without": "0/0",
+      "term_hits_with_keyterms": "0/0"
+    }
+  },
+  "deepgram_calls_total": 21,
+  "measured_at": "2026-12-31 02:16 IST",
+  "breath": {
+    "first_audio_ms": 2524,
+    "total_ms": 5007,
+    "voice": "flux-haley-en",
+    "breaths": 4,
+    "text": "Good morning. Your Monday sales report broke at one tidy-up command. I restored only lgm-report, and both checks passed. The guard is on for tonight."
+  },
+  "refusal": {
+    "heard": "Approve the repair for lgm report.",
+    "intents": [
+      "Approve repair"
+    ],
+    "refused": true,
+    "voice": "flux-wade-en"
+  },
+  "night_alert": {
+    "file": "night-alert.mp3",
+    "sentence": "Night alert. I blocked rm .local/bin/lgm-report, because Project B still needs .local/bin/lgm-report.",
+    "voice": "flux-wade-en",
+    "bytes": 65088
+  }
+}
