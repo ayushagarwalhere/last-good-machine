@@ -5,6 +5,11 @@ import base64
 import json
 from unittest.mock import Mock, patch
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))  # shares the PublicDesk fixture under unittest and pytest
+
 from lgm import server as server_module
 from lgm.integrations import Retrieval
 
