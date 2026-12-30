@@ -38,7 +38,7 @@ provider/control-plane connections below belong to the controller only.
 | --- | --- | --- |
 | Box | `LGM_BOX_CONNECTION_ID`, `LGM_BOX_FOLDER_ID` | Existing incident folder; list items, read JSON content, multipart create/version uploads with `If-Match` |
 | Claude | `LGM_CLAUDE_CONNECTION_ID`, `LGM_CLAUDE_QUERY`, `LGM_CLAUDE_MODEL` | A Claude Messages-compatible connector with an available model ID you choose |
-| Pinecone | `LGM_PINECONE_CONNECTION_ID`, `LGM_PINECONE_INDEX`, namespace | Existing legacy integrated-embedding record index mapped to `chunk_text`; index-host discovery and pinned `2025-10` record API |
+| Pinecone | `LGM_PINECONE_CONNECTION_ID`, `LGM_PINECONE_INDEX` (index **name**, e.g. `lgm-incidents`), namespace | Integrated-embedding index (`llama-text-embed-v2`, `chunk_text`); the connector resolves the host from `/indexes/NAME/records/namespaces/NS/{upsert,search}`, pinned `2025-10`. See `docs/pinecone.md` |
 | Deepgram | `LGM_DEEPGRAM_CONNECTION_ID` | HTTP `/v1/listen` and optionally `/v1/speak`; no realtime WebSocket dependency |
 | Native controller control plane | `LGM_CONTROL_CONNECTION_ID` | Custom API connector named/searchable as `sprites-api`, targeting `https://api.sprites.dev` |
 

@@ -18,6 +18,7 @@ from lgm.integrations import (
     ConnectorError,
     Gateway,
     GatewaySprites,
+    PineconeMemory,
     Retrieval,
 )
 from lgm.memory import LocalMemory, MemoryManager
@@ -81,6 +82,24 @@ class MemoryTests(unittest.TestCase):
         self.assertTrue(result["cases"][0]["keyword_hit"])
         self.assertIsNone(result["cases"][0]["semantic_hit"])
         self.assertFalse(result["semantic_configured"])
+
+    def test_pinecone_uses_connector_index_name_paths(self):
+        gateway = Mock()
+        gateway.json.return_value = {
+            "result": {"hits": [{"_id": "incident-sample", "_score": 0.4, "fields": {}}]}
+        }
+        memory = PineconeMemory(gateway, "conn", "lgm-incidents", "lgm")
+        self.assertEqual(memory.search("gone")[0]["id"], "incident-sample")
+        query, _, _, path = gateway.json.call_args.args[:4]
+        self.assertEqual(query, "pinecone")
+        self.assertEqual(path, "/indexes/lgm-incidents/records/namespaces/lgm/search")
+        with self.assertRaises(LGMError):
+            PineconeMemory(gateway, "conn", "host.svc.pinecone.io/x")
+        result = Retrieval(Mock(list=Mock(return_value=[record()]), get=Mock(return_value=record())), memory).benchmark(
+            [{"query": "gone", "expected": ["incident-sample"]}]
+        )
+        self.assertEqual(result["totals"]["semantic_top1"], 1)
+        self.assertEqual(result["totals"]["keyword_top1"], 0)
 
 
 class ModelTests(unittest.TestCase):

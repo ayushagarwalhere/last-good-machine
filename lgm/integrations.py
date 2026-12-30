@@ -307,13 +307,20 @@ def keyword_search(records, query, limit=5):
 
 
 class PineconeMemory:
-    """Legacy integrated-embedding record API, explicitly pinned to 2025-10."""
+    """Integrated-embedding record API, pinned to 2025-10.
 
-    def __init__(self, gateway, connection, index_host, namespace="lgm"):
-        if not re.fullmatch(r"[A-Za-z0-9.-]+\.pinecone\.io", index_host):
-            raise LGMError("Set the Pinecone index host, without a scheme or path")
-        self.gateway, self.connection, self.query = gateway, connection, index_host
-        self.base = "/records/namespaces/" + urllib.parse.quote(namespace, safe="")
+    Verified live 30 Dec 2026: the Fly Pinecone connector resolves the index host
+    itself from `/indexes/NAME/...`; it 403s `/indexes/NAME/namespaces/...` paths.
+    """
+
+    def __init__(self, gateway, connection, index_name, namespace="lgm"):
+        if not re.fullmatch(r"[a-z0-9]([a-z0-9-]{0,43}[a-z0-9])?", index_name):
+            raise LGMError("Set LGM_PINECONE_INDEX to the Pinecone index name")
+        self.gateway, self.connection, self.query = gateway, connection, "pinecone"
+        self.base = (
+            f"/indexes/{index_name}/records/namespaces/"
+            + urllib.parse.quote(namespace, safe="")
+        )
 
     def index(self, record):
         validate_record(record)
@@ -403,20 +410,29 @@ class Retrieval:
             keyword = keyword_search(records, case["query"])
             start = time.monotonic()
             semantic = self.search(case["query"])
+            found = semantic["results"] if self.semantic else None
             rows.append(
                 {
                     "query": case["query"],
                     "keyword_hit": bool(expected & {r["id"] for r in keyword}),
-                    "semantic_hit": bool(
-                        expected & {r["id"] for r in semantic["results"]}
-                    )
+                    "semantic_hit": bool(expected & {r["id"] for r in found})
+                    if self.semantic
+                    else None,
+                    # Top-5 over a tiny library is near-trivial; top-1 is the real test.
+                    "keyword_top1": bool(keyword) and keyword[0]["id"] in expected,
+                    "semantic_top1": bool(found) and found[0]["id"] in expected
                     if self.semantic
                     else None,
                     "search_ms": round((time.monotonic() - start) * 1000),
                 }
             )
+        totals = {
+            key: sum(1 for row in rows if row[key])
+            for key in ("keyword_hit", "keyword_top1", "semantic_hit", "semantic_top1")
+        }
         return {
             "cases": rows,
+            "totals": dict(totals, cases=len(rows)),
             "semantic_configured": self.semantic is not None,
             "recommendation": "Measure on a labeled library before expanding semantic retrieval",
         }

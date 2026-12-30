@@ -1,20 +1,12 @@
 [
-  {
-    "query": "missing shared executable",
-    "expected": [
-      "REPLACE_WITH_CURRENT_INCIDENT_ID"
-    ]
-  },
-  {
-    "query": "weekly report command disappeared",
-    "expected": [
-      "REPLACE_WITH_CURRENT_INCIDENT_ID"
-    ]
-  },
-  {
-    "query": "command not found after cleanup",
-    "expected": [
-      "REPLACE_WITH_CURRENT_INCIDENT_ID"
-    ]
-  }
+  {"query": "command not found: lgm-report", "expected": ["incident-bench-helper"]},
+  {"query": "the weekly report executable vanished", "expected": ["incident-bench-helper"]},
+  {"query": "someone wiped a binary from my PATH", "expected": ["incident-bench-helper"]},
+  {"query": "tool disappeared after a cleanup script ran", "expected": ["incident-bench-helper"]},
+  {"query": "settings file won't parse, a number field has text in it", "expected": ["incident-bench-config"]},
+  {"query": "JSONDecodeError loading project a configuration", "expected": ["incident-bench-config"]},
+  {"query": "ModuleNotFoundError: No module named requests", "expected": ["incident-bench-deps"]},
+  {"query": "python package missing after upgrading dependencies", "expected": ["incident-bench-deps"]},
+  {"query": "health probe can't connect, wrong port", "expected": ["incident-bench-port"]},
+  {"query": "service is listening somewhere other than where the checker looks", "expected": ["incident-bench-port"]}
 ]

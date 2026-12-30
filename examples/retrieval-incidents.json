@@ -1,0 +1,6 @@
+[
+  {"id": "incident-bench-helper", "summary": "Workbench cleanup deleted the shared ~/.local/bin/lgm-report helper, so Project B's weekly report job failed", "resource": ".local/bin/lgm-report", "project": "Project B"},
+  {"id": "incident-bench-config", "summary": "Project A config.json had retries set to the string \"three\" instead of an integer, so the contract check rejected the config", "resource": "project-a/config.json", "project": "Project A"},
+  {"id": "incident-bench-deps", "summary": "A dependency pin edit dropped requests from Project B requirements.txt and the report import failed", "resource": "project-b/requirements.txt", "project": "Project B"},
+  {"id": "incident-bench-port", "summary": "shared/service.env moved SERVICE_PORT from 8080 to 8081 and the health check timed out", "resource": "shared/service.env", "project": "Project A"}
+]
