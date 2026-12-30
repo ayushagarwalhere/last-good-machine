@@ -146,6 +146,17 @@ def arguments():
     )
     sweep.add_argument("--older-than", type=float, default=10, help="minutes")
     sweep.add_argument("--delete", action="store_true")
+    automation = cloud_actions.add_parser(
+        "automation", help="nightly Sprites automation on the controller"
+    )
+    automation.add_argument("op", choices=("install", "status", "run"))
+    automation.add_argument("--sprite", help="default: LGM_CONTROLLER_SPRITE or lgm-controller-main")
+    automation.add_argument("--dry-run", action="store_true", help="print the request, send nothing")
+    night = commands.add_parser("night", help="one full night, end to end, no prompts")
+    night.add_argument("--unattended", action="store_true", required=True)
+    night.add_argument("--night", help="default: LGM_NIGHT or shared-config")
+    night.add_argument("--log", type=Path, default=Path(".lgm/night.log"))
+    night.add_argument("--spend", type=Path, default=Path(".lgm/spend.json"))
     return parser.parse_args()
 
 
@@ -215,8 +226,36 @@ def main():
                 }
             )
             return 0
+        if args.command == "cloud" and args.action == "automation":
+            from .automation import desk_status, manage
+
+            sprite = args.sprite or settings.get("LGM_CONTROLLER_SPRITE") or "lgm-controller-main"
+            if not args.dry_run and not settings.get("SPRITES_TOKEN"):
+                raise LGMError("Configure SPRITES_TOKEN locally")
+            api = None if args.dry_run else Sprites(settings["SPRITES_TOKEN"])
+            live_status = args.op == "status" and not args.dry_run
+            emit(desk_status(api, sprite) if live_status else manage(api, args.op, sprite, args.dry_run))
+            return 0
         from .app import Application
 
+        if args.command == "night":
+            from .automation import run_night, write_log
+
+            name = args.night or settings.get("LGM_NIGHT") or "shared-config"
+            try:
+                code, summary = run_night(
+                    Application(args.state, settings),
+                    name,
+                    args.spend,
+                    float(settings.get("LGM_NIGHT_ESTIMATE_USD", "0.20")),
+                )
+            except Exception as error:  # unattended: always leave a log line and a non-zero exit
+                code = 2
+                detail = error.code if isinstance(error, PlatformError) else str(error)
+                summary = "failed: " + type(error).__name__ + ": " + detail[:300]
+            write_log(args.log, name, code, summary)
+            print("LGM night:", summary)
+            return code
         app = Application(args.state, settings)
         c = app.controller
         command = args.command

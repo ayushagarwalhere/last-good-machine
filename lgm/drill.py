@@ -10,6 +10,26 @@ from pathlib import Path
 from . import fixture
 from .app import Application
 from .common import identifier
+from .controller import PROJECTS
+
+
+def rejection(candidate):
+    """Plain reason a repair candidate was rejected, from its own lab checks."""
+    if candidate.get("reason"):
+        return candidate["reason"]
+    proposal = candidate["proposal"]
+    what = (
+        "Putting back " + ".".join(proposal["keys"]) + " in " + proposal["path"]
+        if proposal["op"] == "patch_json"
+        else "Restoring " + proposal["path"]
+    )
+    checks = (candidate.get("verification") or [{}])[-1].get("checks", {})
+    failing = [
+        PROJECTS[name] + " fails (" + ", ".join(c["name"] for c in check["cases"] if not c["passed"]) + ")"
+        for name, check in checks.items()
+        if not check["passed"]
+    ]
+    return what + ": " + ("; ".join(failing) if failing else "lab state did not match")
 
 
 def recover(controller, run_id):
@@ -28,7 +48,7 @@ def recover(controller, run_id):
         if candidate["status"] == "verified":
             controller.apply(run_id, candidate["id"])
             return controller.load(run_id)
-        reasons.append(candidate.get("reason") or proposal["op"] + " failed verification")
+        reasons.append(rejection(candidate))
     return controller.decline(
         run_id,
         "No safe selective repair: "
@@ -46,7 +66,7 @@ def record_night(app, actions, title="Drill night", night="sample"):
         )
     run = app.controller.start(
         machine,
-        fixture.contracts(False),
+        fixture.contracts(False, night),
         ["project-a/app.py"],
         fixture.REPAIR_PATHS,
         title,
