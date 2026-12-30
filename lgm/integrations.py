@@ -453,11 +453,12 @@ class Deepgram:
     def transcribe(self, audio, content_type):
         if (
             not audio
-            or len(audio) > 500000
+            # Base64 twice in the Gateway (~1.8x) must stay under ARGS_TOTAL.
+            or len(audio) > 250000
             or content_type
             not in {"audio/webm", "audio/ogg", "audio/wav", "audio/mpeg", "audio/mp4"}
         ):
-            raise LGMError("Use a short prerecorded audio clip under 500 KB")
+            raise LGMError("Use a short prerecorded audio clip under 250 KB")
         result = self.gateway.request(
             "deepgram",
             self.connection,

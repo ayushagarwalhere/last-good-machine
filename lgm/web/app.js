@@ -215,7 +215,7 @@ $('record').onclick = async () => {
       stream.getTracks().forEach(track => track.stop()); $('record').onclick = old; $('record').textContent = 'Record a short question';
       try {
         const blob = new Blob(chunks, {type: recorder.mimeType});
-        if (blob.size > 500000) throw new Error('Clip exceeds 500 KB; record a shorter question.');
+        if (blob.size > 250000) throw new Error('Clip exceeds 250 KB; record a shorter question.');
         const bytes = new Uint8Array(await blob.arrayBuffer()); let binary = ''; for (const byte of bytes) binary += String.fromCharCode(byte);
         await job('voice', {audio: btoa(binary), content_type: recorder.mimeType.split(';')[0], speak: $('speak').checked});
       } catch (error) { showError(error); }
