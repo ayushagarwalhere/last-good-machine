@@ -1,0 +1,51 @@
+{
+ "seq": 226,
+ "at": "2026-12-31T02:33:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "10509a1c2c1e1db0a3c1a24d944f0ff8854fb8c474cb1e1b4797dc7a93229510",
+ "request": {
+  "text": "OSError: cannot open resource",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1169,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    0.0061
+   ],
+   [
+    "incident-bench-port",
+    0.0041
+   ],
+   [
+    "incident-bench-locale",
+    0.004
+   ],
+   [
+    "incident-bench-helper",
+    0.0017
+   ],
+   [
+    "incident-bench-disk",
+    0.0016
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3474,
+   "rerank_units": 1
+  }
+ }
+}

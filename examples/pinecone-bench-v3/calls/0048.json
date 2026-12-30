@@ -1,0 +1,70 @@
+{
+ "seq": 48,
+ "at": "2026-12-31T02:21:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "e4ddfc14588d571ac77384f537d4ce944c106234b49e042391a94e9ef10c1969",
+ "request": {
+  "text": "Production payments fail because the application requests a key that the server does not recognize.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1262,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-api-key-name",
+    0.2934
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2325
+   ],
+   [
+    "incident-bench-config",
+    0.2267
+   ],
+   [
+    "incident-bench-dotenv",
+    0.209
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.1932
+   ],
+   [
+    "incident-bench-cert",
+    0.1909
+   ],
+   [
+    "incident-bench-node-version",
+    0.1897
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1851
+   ],
+   [
+    "incident-bench-schema",
+    0.1832
+   ],
+   [
+    "incident-bench-locale",
+    0.1645
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 3536
+  }
+ }
+}

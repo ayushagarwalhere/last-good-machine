@@ -1,0 +1,70 @@
+{
+ "seq": 209,
+ "at": "2026-12-31T02:33:24+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "09092579bac92bb7585c982376a091525d5ce5205a918acb6449fbd358e89422",
+ "request": {
+  "text": "NOT NULL constraint failed",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 3393,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    0.4752
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.228
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.2175
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2003
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.1976
+   ],
+   [
+    "incident-bench-moved-data",
+    0.1911
+   ],
+   [
+    "incident-bench-node-version",
+    0.1806
+   ],
+   [
+    "incident-bench-cert",
+    0.1794
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.1791
+   ],
+   [
+    "incident-bench-gitignore",
+    0.1776
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 7,
+   "read_units": 1,
+   "egress_bytes": 3535
+  }
+ }
+}

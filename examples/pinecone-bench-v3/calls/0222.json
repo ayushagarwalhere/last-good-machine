@@ -1,0 +1,51 @@
+{
+ "seq": 222,
+ "at": "2026-12-31T02:33:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "cd97d69add82ee6442c7f1e6e1af30e6eafa600cb3b826c3a79406b77437b952",
+ "request": {
+  "text": "FileNotFoundError: [Errno 2] No such file or directory: 'data/data.csv'",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 2486,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-moved-data",
+    0.5164
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.1622
+   ],
+   [
+    "incident-bench-locale",
+    0.003
+   ],
+   [
+    "incident-bench-venv",
+    0.0016
+   ],
+   [
+    "incident-bench-cert",
+    0.0015
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 22,
+   "read_units": 1,
+   "egress_bytes": 3495,
+   "rerank_units": 1
+  }
+ }
+}

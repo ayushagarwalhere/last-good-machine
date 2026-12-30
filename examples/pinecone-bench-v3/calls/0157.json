@@ -1,0 +1,70 @@
+{
+ "seq": 157,
+ "at": "2026-12-31T02:32:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "34e31fce276ceb7e7307fa240c16b1023e09e923df421a02ffcf97a5cd88fcfb",
+ "request": {
+  "text": "The meeting invitation displays an incorrect room.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1302,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.2211
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2044
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1987
+   ],
+   [
+    "incident-bench-lockfile",
+    0.1935
+   ],
+   [
+    "incident-bench-config",
+    0.1895
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.1894
+   ],
+   [
+    "incident-bench-dotenv",
+    0.1792
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.1667
+   ],
+   [
+    "incident-bench-rounding",
+    0.1616
+   ],
+   [
+    "incident-bench-helper",
+    0.1513
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 11,
+   "read_units": 1,
+   "egress_bytes": 3628
+  }
+ }
+}

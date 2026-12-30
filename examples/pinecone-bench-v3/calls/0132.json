@@ -1,0 +1,70 @@
+{
+ "seq": 132,
+ "at": "2026-12-31T02:24:13+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "29bc8af9e1c5fbb4fd450bf712e0a06c34724dc5cbb12ef331e105f8c678862e",
+ "request": {
+  "text": "Health checks time out because the service is now listening on a different address.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1398,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    0.5067
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2734
+   ],
+   [
+    "incident-bench-cert",
+    0.2566
+   ],
+   [
+    "incident-bench-config",
+    0.2392
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2113
+   ],
+   [
+    "incident-bench-dotenv",
+    0.2091
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.203
+   ],
+   [
+    "incident-bench-lockfile",
+    0.1928
+   ],
+   [
+    "incident-bench-node-version",
+    0.1809
+   ],
+   [
+    "incident-bench-crlf",
+    0.1772
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 18,
+   "read_units": 1,
+   "egress_bytes": 3526
+  }
+ }
+}

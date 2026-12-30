@@ -1,0 +1,70 @@
+{
+ "seq": 6,
+ "at": "2026-12-31T02:19:13+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "5faf54390eb76976c5680e8b22164b7e9126f6cd89076facf6c89d6c6bcc1c9f",
+ "request": {
+  "text": "scheduler permission denied script start",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 3806,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.4231
+   ],
+   [
+    "incident-bench-crlf",
+    0.2678
+   ],
+   [
+    "incident-bench-schema",
+    0.2594
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2542
+   ],
+   [
+    "incident-bench-helper",
+    0.2268
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2156
+   ],
+   [
+    "incident-bench-timezone",
+    0.2102
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2098
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2048
+   ],
+   [
+    "incident-bench-hostfile",
+    0.1996
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3518
+  }
+ }
+}

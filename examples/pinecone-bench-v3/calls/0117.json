@@ -1,0 +1,51 @@
+{
+ "seq": 117,
+ "at": "2026-12-31T02:23:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "903b62d50780e3cdde4d4d59467e2990fdc2698ac7134b01e5dd76011684dc00",
+ "request": {
+  "text": "The Monday morning sales report failed to execute this week.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1222,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    0.5715
+   ],
+   [
+    "incident-bench-helper",
+    0.1794
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0448
+   ],
+   [
+    "incident-bench-timezone",
+    0.009
+   ],
+   [
+    "incident-bench-chmod",
+    0.0038
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3562,
+   "rerank_units": 1
+  }
+ }
+}

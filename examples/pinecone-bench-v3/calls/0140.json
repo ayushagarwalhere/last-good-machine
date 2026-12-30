@@ -1,0 +1,22 @@
+{
+ "seq": 140,
+ "at": "2026-12-31T02:24:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "53bce8ce5013c1440df7bebefab01a37e8b53d310f74c598f2cdd9cfb2735725",
+ "request": {
+  "text": "A customer requests a refund for a duplicate subscription billing.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": null,
+ "error": null,
+ "ms": 18558,
+ "response": null
+}

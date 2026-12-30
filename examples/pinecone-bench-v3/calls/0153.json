@@ -1,0 +1,70 @@
+{
+ "seq": 153,
+ "at": "2026-12-31T02:32:08+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "c7353e9edf0ae30a3f61d9b2ce168fe9cecd6289aac9c137430a1e925893083e",
+ "request": {
+  "text": "The office printer consistently jams on alternate pages.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1324,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.1717
+   ],
+   [
+    "incident-bench-crlf",
+    0.1566
+   ],
+   [
+    "incident-bench-locale",
+    0.1501
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1397
+   ],
+   [
+    "incident-bench-template",
+    0.1317
+   ],
+   [
+    "incident-bench-fonts",
+    0.1306
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.1294
+   ],
+   [
+    "incident-bench-gitignore",
+    0.1263
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.1229
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.1213
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 12,
+   "read_units": 1,
+   "egress_bytes": 3563
+  }
+ }
+}

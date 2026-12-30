@@ -119,6 +119,7 @@ class Application:
         self.memory = MemoryManager(self.store, self.authority)
         self.controller = Controller(self.store, self.backend, self.memory)
         self.retrieval = Retrieval(self.authority, self.semantic)
+        self.controller.retrieval = self.retrieval
 
     def seed_sample(self, use_venvs=True, night="sample"):
         machine = self.backend.create()
@@ -241,6 +242,9 @@ class Application:
         action = {"kind": "execute", "command": command}
         result = self.owner_note(
             action, assess(action, state["guards"], not state.get("stale", True), scope)
+        )
+        result = self.retrieval.review_action(
+            result, {"kind": "execute", "command": command}, self.backend.kind
         )
         if alert and result["decision"] == "block":
             # Only the night run alerts; public guard checks never spend TTS.

@@ -1,0 +1,51 @@
+{
+ "seq": 89,
+ "at": "2026-12-31T02:22:55+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "a9047d022847b3226b2ce711e0a80719e621b142c067f5bc02f80524cac3ff32",
+ "request": {
+  "text": "The invoice background worker crashes and does not automatically restart.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1371,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    0.5546
+   ],
+   [
+    "incident-bench-schema",
+    0.0156
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0049
+   ],
+   [
+    "incident-bench-node-version",
+    0.0047
+   ],
+   [
+    "incident-bench-rounding",
+    0.0032
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3523,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "seq": 26,
+ "at": "2026-12-31T02:20:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "20031eef15547f8756d69e62c6cb598156213388332c026e078f759bf64b49fe",
+ "request": {
+  "text": "frame rate drop many enemies",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1847,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    0.1044
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.1017
+   ],
+   [
+    "incident-bench-fonts",
+    0.0939
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0927
+   ],
+   [
+    "incident-bench-port",
+    0.0777
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0712
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0706
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0699
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0654
+   ],
+   [
+    "incident-bench-deps",
+    0.0636
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3487
+  }
+ }
+}

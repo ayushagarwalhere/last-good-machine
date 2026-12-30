@@ -1,0 +1,70 @@
+{
+ "seq": 74,
+ "at": "2026-12-31T02:22:19+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "a1ac197091ae63b98bb2eae4c9a35de663523872fc21099b65b7737b8fa381fd",
+ "request": {
+  "text": "app uses local db after env file swap",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1313,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    0.501
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.3301
+   ],
+   [
+    "incident-bench-hostfile",
+    0.3279
+   ],
+   [
+    "incident-bench-port",
+    0.2943
+   ],
+   [
+    "incident-bench-locale",
+    0.2894
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2749
+   ],
+   [
+    "incident-bench-gitignore",
+    0.2632
+   ],
+   [
+    "incident-bench-node-version",
+    0.2595
+   ],
+   [
+    "incident-bench-venv",
+    0.2581
+   ],
+   [
+    "incident-bench-symlink",
+    0.2428
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 11,
+   "read_units": 1,
+   "egress_bytes": 3448
+  }
+ }
+}

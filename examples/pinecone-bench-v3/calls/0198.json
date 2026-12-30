@@ -1,0 +1,51 @@
+{
+ "seq": 198,
+ "at": "2026-12-31T02:33:07+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "ac4de914359252b0a51754edc1dc851d6b8ba39f4d4f1c0907365a43b605e674",
+ "request": {
+  "text": "TemplateSyntaxError: Encountered unknown tag",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1551,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    0.4213
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0012
+   ],
+   [
+    "incident-bench-node-version",
+    0.0009
+   ],
+   [
+    "incident-bench-schema",
+    0.0007
+   ],
+   [
+    "incident-bench-locale",
+    0.0006
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 12,
+   "read_units": 1,
+   "egress_bytes": 3536,
+   "rerank_units": 1
+  }
+ }
+}

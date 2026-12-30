@@ -1,0 +1,51 @@
+{
+ "seq": 220,
+ "at": "2026-12-31T02:33:38+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "141f94874a483fe14480dc0b55d6abbb391039addc0a6bb08e993720c6650523",
+ "request": {
+  "text": "INFO exited: libretime-liquidsoap (exit status 1; not expected)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1238,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.0005
+   ],
+   [
+    "incident-bench-chmod",
+    0.0004
+   ],
+   [
+    "incident-bench-symlink",
+    0.0003
+   ],
+   [
+    "incident-bench-port",
+    0.0003
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0002
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 20,
+   "read_units": 1,
+   "egress_bytes": 3499,
+   "rerank_units": 1
+  }
+ }
+}

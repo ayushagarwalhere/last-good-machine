@@ -1,0 +1,70 @@
+{
+ "seq": 64,
+ "at": "2026-12-31T02:22:03+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "92743cc5c9ff4c2775dac5526f9ae66c08e69d78e1089cb396067a4e784063e9",
+ "request": {
+  "text": "After an automated linting change, invoice totals are off by a single paisa.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1788,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-rounding",
+    0.5815
+   ],
+   [
+    "incident-bench-schema",
+    0.265
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.221
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2161
+   ],
+   [
+    "incident-bench-locale",
+    0.2125
+   ],
+   [
+    "incident-bench-node-version",
+    0.212
+   ],
+   [
+    "incident-bench-config",
+    0.2097
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.2055
+   ],
+   [
+    "incident-bench-timezone",
+    0.1916
+   ],
+   [
+    "incident-bench-large-file",
+    0.1901
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 20,
+   "read_units": 1,
+   "egress_bytes": 3569
+  }
+ }
+}

@@ -36,6 +36,7 @@ def is_rewind(candidate):
 class Controller:
     def __init__(self, store, backend, memory):
         self.store, self.backend, self.memory = store, backend, memory
+        self.retrieval = None  # set by Application: semantic guard (review only)
 
     def load(self, run_id):
         run = self.store.get("run", run_id)
@@ -180,6 +181,8 @@ class Controller:
                 not state.get("stale", True),
                 run["environment_id"],
             )
+            if self.retrieval:
+                decision = self.retrieval.review_action(decision, action, self.backend.kind)
             record["guard"] = decision
             if decision["decision"] != "allow" and not override_reason:
                 record.update(

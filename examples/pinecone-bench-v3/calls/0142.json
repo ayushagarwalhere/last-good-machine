@@ -1,0 +1,51 @@
+{
+ "seq": 142,
+ "at": "2026-12-31T02:31:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4bab74f2d5d91525e84d7b56856704ecc4baf99146527cf3eb116406d80f5be6",
+ "request": {
+  "text": "A customer requests a refund for a duplicate subscription billing.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 2057,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.0
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0
+   ],
+   [
+    "incident-bench-schema",
+    0.0
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3611,
+   "rerank_units": 1
+  }
+ }
+}

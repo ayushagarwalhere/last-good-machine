@@ -1,0 +1,70 @@
+{
+ "seq": 106,
+ "at": "2026-12-31T02:23:24+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "d9bc2b0fc3684c1290f99c735b2cfd461f7e25af9c94e6dfbbcff0f09253de65",
+ "request": {
+  "text": "https certificate verification failure after cleanup",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 3368,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    0.5421
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2937
+   ],
+   [
+    "incident-bench-symlink",
+    0.2897
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2819
+   ],
+   [
+    "incident-bench-helper",
+    0.2489
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2468
+   ],
+   [
+    "incident-bench-venv",
+    0.2306
+   ],
+   [
+    "incident-bench-disk",
+    0.2239
+   ],
+   [
+    "incident-bench-port",
+    0.2236
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.2143
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 9,
+   "read_units": 1,
+   "egress_bytes": 3489
+  }
+ }
+}

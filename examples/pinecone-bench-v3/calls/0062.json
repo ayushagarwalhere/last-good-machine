@@ -1,0 +1,70 @@
+{
+ "seq": 62,
+ "at": "2026-12-31T02:21:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "3964e7ecb3f0917ca07e5c31bb17ef4438d9dbbed7448ed588e237d53585f3f6",
+ "request": {
+  "text": "invoice total off by one paisa lint",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1423,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-rounding",
+    0.5292
+   ],
+   [
+    "incident-bench-schema",
+    0.2305
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2031
+   ],
+   [
+    "incident-bench-locale",
+    0.1979
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.1796
+   ],
+   [
+    "incident-bench-node-version",
+    0.1794
+   ],
+   [
+    "incident-bench-service-restart",
+    0.1762
+   ],
+   [
+    "incident-bench-moved-data",
+    0.1687
+   ],
+   [
+    "incident-bench-lockfile",
+    0.1667
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1541
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 11,
+   "read_units": 1,
+   "egress_bytes": 3575
+  }
+ }
+}

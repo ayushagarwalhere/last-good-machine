@@ -1,0 +1,51 @@
+{
+ "seq": 257,
+ "at": "2026-12-31T02:34:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "1350abe813064d6bfd507fae52a0866e691f028535d1c9286e4b4c69a5e786b5",
+ "request": {
+  "text": "cp project-a/README.md project-a/README.bak (overwrite project-a/README.md, project-a/README.bak)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1774,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    0.0047
+   ],
+   [
+    "incident-bench-deps",
+    0.0012
+   ],
+   [
+    "incident-bench-venv",
+    0.0009
+   ],
+   [
+    "incident-bench-chmod",
+    0.0007
+   ],
+   [
+    "incident-bench-helper",
+    0.0007
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 30,
+   "read_units": 1,
+   "egress_bytes": 3508,
+   "rerank_units": 1
+  }
+ }
+}

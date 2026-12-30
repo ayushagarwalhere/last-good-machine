@@ -1,0 +1,70 @@
+{
+ "seq": 177,
+ "at": "2026-12-31T02:32:39+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b6c57242195f75907db6e519f460826fce4f354fa71702debff9345a1216f80a",
+ "request": {
+  "text": "A fresh install pulls newer dependencies and the application fails because the lock file disappeared.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1124,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.4323
+   ],
+   [
+    "incident-bench-node-version",
+    0.3238
+   ],
+   [
+    "incident-bench-deps",
+    0.2993
+   ],
+   [
+    "incident-bench-venv",
+    0.2955
+   ],
+   [
+    "incident-bench-cert",
+    0.288
+   ],
+   [
+    "incident-bench-dotenv",
+    0.2872
+   ],
+   [
+    "incident-bench-gitignore",
+    0.287
+   ],
+   [
+    "incident-bench-helper",
+    0.2846
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2481
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2432
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 3473
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 264,
+ "at": "2026-12-31T02:34:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "6cf940efc3d298f6aed94ad186fe8318618d23d7ac718dd17f174552718e8a16",
+ "request": {
+  "text": "rm project-b/report-preview.pdf (delete project-b/report-preview.pdf)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 2146,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.1186
+   ],
+   [
+    "incident-bench-chmod",
+    0.0983
+   ],
+   [
+    "incident-bench-deps",
+    0.0417
+   ],
+   [
+    "incident-bench-venv",
+    0.0264
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0149
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3536,
+   "rerank_units": 1
+  }
+ }
+}

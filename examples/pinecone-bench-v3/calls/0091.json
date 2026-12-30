@@ -1,0 +1,51 @@
+{
+ "seq": 91,
+ "at": "2026-12-31T02:22:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4b509908a7a84712d3d8b1a21dd3246390e6b8d24a0f63ad29820fe57ab4333a",
+ "request": {
+  "text": "pdf charts blurry unreadable",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1353,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    0.8984
+   ],
+   [
+    "incident-bench-fonts",
+    0.0015
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0005
+   ],
+   [
+    "incident-bench-locale",
+    0.0004
+   ],
+   [
+    "incident-bench-venv",
+    0.0001
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3496,
+   "rerank_units": 1
+  }
+ }
+}

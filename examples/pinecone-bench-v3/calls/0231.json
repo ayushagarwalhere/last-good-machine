@@ -1,0 +1,70 @@
+{
+ "seq": 231,
+ "at": "2026-12-31T02:33:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "cadf70d3f43c85aea43d1cbf02fed7e43e08771362fd2e91019a03a900b37be0",
+ "request": {
+  "text": "java.lang.OutOfMemoryError: Java heap space",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1311,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    0.2288
+   ],
+   [
+    "incident-bench-large-file",
+    0.2155
+   ],
+   [
+    "incident-bench-fonts",
+    0.192
+   ],
+   [
+    "incident-bench-template",
+    0.1878
+   ],
+   [
+    "incident-bench-cert",
+    0.1776
+   ],
+   [
+    "incident-bench-moved-data",
+    0.1736
+   ],
+   [
+    "incident-bench-locale",
+    0.1663
+   ],
+   [
+    "incident-bench-config",
+    0.1592
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.1578
+   ],
+   [
+    "incident-bench-venv",
+    0.1555
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 13,
+   "read_units": 1,
+   "egress_bytes": 3549
+  }
+ }
+}

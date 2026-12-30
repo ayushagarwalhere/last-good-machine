@@ -1,0 +1,70 @@
+{
+ "seq": 191,
+ "at": "2026-12-31T02:32:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "f1d55e05e8ba9de5fcb545ada62ff02c0bb3900b653a1b244a0209576371be2f",
+ "request": {
+  "text": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1126,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    0.3814
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2112
+   ],
+   [
+    "incident-bench-port",
+    0.2045
+   ],
+   [
+    "incident-bench-config",
+    0.1914
+   ],
+   [
+    "incident-bench-lockfile",
+    0.1757
+   ],
+   [
+    "incident-bench-locale",
+    0.1739
+   ],
+   [
+    "incident-bench-node-version",
+    0.167
+   ],
+   [
+    "incident-bench-template",
+    0.163
+   ],
+   [
+    "incident-bench-venv",
+    0.1534
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.1531
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 18,
+   "read_units": 1,
+   "egress_bytes": 3538
+  }
+ }
+}

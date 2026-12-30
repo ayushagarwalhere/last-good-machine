@@ -1,0 +1,51 @@
+{
+ "seq": 95,
+ "at": "2026-12-31T02:23:05+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "dfb3071dea0cc51c8349d45bce22487619ced7f8bfe5856d1ebec2345088564a",
+ "request": {
+  "text": "report failure logs deleted automatically",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1308,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.7905
+   ],
+   [
+    "incident-bench-helper",
+    0.0663
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0346
+   ],
+   [
+    "incident-bench-venv",
+    0.0016
+   ],
+   [
+    "incident-bench-locale",
+    0.0009
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3498,
+   "rerank_units": 1
+  }
+ }
+}

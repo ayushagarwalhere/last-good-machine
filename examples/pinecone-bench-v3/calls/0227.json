@@ -1,0 +1,70 @@
+{
+ "seq": 227,
+ "at": "2026-12-31T02:33:48+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "eec8c57cca02df8f25883daab05dcb9420a33c7ad9d4b5e785e6ce80a106e05f",
+ "request": {
+  "text": "yaml.scanner.ScannerError: mapping values are not allowed here",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1205,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config-yaml-indent",
+    0.3475
+   ],
+   [
+    "incident-bench-config",
+    0.2522
+   ],
+   [
+    "incident-bench-template",
+    0.237
+   ],
+   [
+    "incident-bench-port",
+    0.2164
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2156
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2057
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.1963
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.1959
+   ],
+   [
+    "incident-bench-locale",
+    0.1935
+   ],
+   [
+    "incident-bench-cert",
+    0.1903
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3551
+  }
+ }
+}

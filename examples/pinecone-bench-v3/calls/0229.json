@@ -1,0 +1,70 @@
+{
+ "seq": 229,
+ "at": "2026-12-31T02:33:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4d0703bb29c34fc69913df0221fa671f6a5335e806a8bcd5eb80dd79d1b0c93a",
+ "request": {
+  "text": "CUDA out of memory",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1154,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    0.2181
+   ],
+   [
+    "incident-bench-disk",
+    0.2137
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.1792
+   ],
+   [
+    "incident-bench-large-file",
+    0.1751
+   ],
+   [
+    "incident-bench-cert",
+    0.1729
+   ],
+   [
+    "incident-bench-node-version",
+    0.172
+   ],
+   [
+    "incident-bench-fonts",
+    0.1529
+   ],
+   [
+    "incident-bench-venv",
+    0.1478
+   ],
+   [
+    "incident-bench-lockfile",
+    0.1455
+   ],
+   [
+    "incident-bench-port",
+    0.1448
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 7,
+   "read_units": 1,
+   "egress_bytes": 3424
+  }
+ }
+}

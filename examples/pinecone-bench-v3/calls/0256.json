@@ -1,0 +1,51 @@
+{
+ "seq": 256,
+ "at": "2026-12-31T02:34:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "db30f4e800f152b05cbdeeefcc486822964d84e3dd81f7d0aefb86faf75f73f9",
+ "request": {
+  "text": "mv project-b/notes.md project-b/docs/notes.md (move project-b/notes.md, project-b/docs/notes.md)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 2848,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    0.0216
+   ],
+   [
+    "incident-bench-helper",
+    0.011
+   ],
+   [
+    "incident-bench-venv",
+    0.0098
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0039
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0029
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 30,
+   "read_units": 1,
+   "egress_bytes": 3514,
+   "rerank_units": 1
+  }
+ }
+}

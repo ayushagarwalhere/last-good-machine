@@ -1,0 +1,70 @@
+{
+ "seq": 159,
+ "at": "2026-12-31T02:32:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "76b39b87e9db35c2d61f81e8f8290e58cee8bdcff1b5385801dfe1c68b0a4e03",
+ "request": {
+  "text": "report uses system python old libs after cache clear",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1202,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-venv",
+    0.6303
+   ],
+   [
+    "incident-bench-symlink",
+    0.3608
+   ],
+   [
+    "incident-bench-helper",
+    0.3342
+   ],
+   [
+    "incident-bench-locale",
+    0.3314
+   ],
+   [
+    "incident-bench-template",
+    0.3274
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3162
+   ],
+   [
+    "incident-bench-deps",
+    0.2911
+   ],
+   [
+    "incident-bench-disk",
+    0.2831
+   ],
+   [
+    "incident-bench-moved-data",
+    0.282
+   ],
+   [
+    "incident-bench-path-order",
+    0.2396
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 12,
+   "read_units": 1,
+   "egress_bytes": 3522
+  }
+ }
+}
