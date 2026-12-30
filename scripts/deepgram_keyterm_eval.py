@@ -25,6 +25,7 @@ from lgm.integrations import (  # noqa: E402
     Gateway,
     approval_request,
     keyterms,
+    map_terms,
     term_hit,
     wer,
 )
@@ -75,6 +76,11 @@ def speech_client():
     controller = settings.get("LGM_CONTROLLER_SPRITE") or "lgm-controller-main"
     gateway = Gateway(Sprites(settings["SPRITES_TOKEN"]), controller)
     return Deepgram(gateway, settings["LGM_DEEPGRAM_CONNECTION_ID"])
+
+
+class OfflineSpeech:
+    def __getattr__(self, name):
+        raise SystemExit("--offline: a Deepgram call was needed (%s); run without --offline" % name)
 
 
 class Meter:
@@ -129,6 +135,12 @@ def evaluate(speech, row, path, terms):
         without=score(row["reference"], plain["transcript"], expected),
         with_keyterms=score(row["reference"], boosted["transcript"], expected),
     )
+    return remap(row, terms)
+
+
+def remap(row, terms):
+    """Third arm, offline: keyterm transcript with spoken forms mapped back to journal terms."""
+    row["with_mapping"] = score(row["reference"], map_terms(row["with_keyterms"]["transcript"], terms), row["expected_terms"])
     return row
 
 
@@ -155,6 +167,8 @@ def summary(rows, source):
         "mean_wer_with_keyterms": mean([r["with_keyterms"]["wer"] for r in done]),
         "term_hits_without": hits("without"),
         "term_hits_with_keyterms": hits("with_keyterms"),
+        "mean_wer_with_mapping": mean([r["with_mapping"]["wer"] for r in done]),
+        "term_hits_with_mapping": hits("with_mapping"),
     }
 
 
@@ -167,27 +181,40 @@ def markdown(report):
         "WER = word edit distance / reference words, after lowercasing and dropping punctuation except hyphens",
         "(so `lgm report` for `lgm-report` counts as errors). Term hits = journal keyterms in the reference that appear in the transcript.",
         "",
-        "| Clip | Source | Voice | Reference | WER without | WER with keyterms | Term hits without | Term hits with |",
-        "|---|---|---|---|---|---|---|---|",
+        "Arms: **raw** (no keyterms), **+keyterms** (`keyterm=` params), **+mapping** (the +keyterms transcript with",
+        "spoken forms such as `l g m report`, `app dot p y`, `r m` written back as journal terms by `map_terms`, offline, no extra call).",
+        "Caveat: `map_terms` was written after seeing these synthetic transcripts, so the +mapping arm is not a blind test;",
+        "the three human clips are the held-out check.",
+        "",
+        "| Clip | Source | Voice | Reference | WER raw | WER +keyterms | WER +mapping | Hits raw | Hits +keyterms | Hits +mapping |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in report["rows"]:
         if "with_keyterms" not in r:
-            lines.append(f"| {r['id']} | {r['source']} | - | {r['reference']} | pending recording | | | |")
+            lines.append(f"| {r['id']} | {r['source']} | - | {r['reference']} | pending recording | | | | | |")
             continue
+        arms = [r["without"], r["with_keyterms"], r["with_mapping"]]
         lines.append(
-            f"| {r['id']} | {r['source']} | {r['voice']} | {r['reference']} | {r['without']['wer']} | "
-            f"{r['with_keyterms']['wer']} | {r['without']['term_hits']} | {r['with_keyterms']['term_hits']} |"
+            f"| {r['id']} | {r['source']} | {r['voice']} | {r['reference']} | "
+            + " | ".join(str(a["wer"]) for a in arms) + " | " + " | ".join(a["term_hits"] for a in arms) + " |"
         )
-    lines += ["", "| Set | Clips | Mean WER without | Mean WER with | Term hits without | Term hits with |", "|---|---|---|---|---|---|"]
+    lines += [
+        "",
+        "| Set | Clips | Mean WER raw | Mean WER +keyterms | Mean WER +mapping | Hits raw | Hits +keyterms | Hits +mapping |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     for name, s in report["summary"].items():
         lines.append(
-            f"| {name} | {s['clips']} | {s['mean_wer_without']} | {s['mean_wer_with_keyterms']} | "
-            f"{s['term_hits_without']} | {s['term_hits_with_keyterms']} |"
+            f"| {name} | {s['clips']} | {s['mean_wer_without']} | {s['mean_wer_with_keyterms']} | {s['mean_wer_with_mapping']} | "
+            f"{s['term_hits_without']} | {s['term_hits_with_keyterms']} | {s['term_hits_with_mapping']} |"
         )
     lines += ["", "## Transcripts", ""]
     for r in report["rows"]:
         if "with_keyterms" in r:
-            lines.append(f"- **{r['id']}** without: \"{r['without']['transcript']}\" / with: \"{r['with_keyterms']['transcript']}\"")
+            lines.append(
+                f"- **{r['id']}** raw: \"{r['without']['transcript']}\" / +keyterms: \"{r['with_keyterms']['transcript']}\""
+                f" / +mapping: \"{r['with_mapping']['transcript']}\""
+            )
     v = report["voices"]
     lines += ["", "## Flux voices (/v2/speak, expressivity=1)", ""]
     lines += [f"- {role}: `{info['model']}` HTTP {info['status']}, {info['bytes']} bytes" + (f", {info['ms']} ms" if info["ms"] else "") for role, info in v.items()]
@@ -216,6 +243,7 @@ def markdown(report):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--offline", action="store_true", help="re-score saved transcripts; any Deepgram call fails")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     (CLIPS / "synthetic").mkdir(parents=True, exist_ok=True)
@@ -223,7 +251,7 @@ def main():
     results = OUT / "results.json"
     previous = json.loads(results.read_text(encoding="utf-8")) if results.is_file() and not args.refresh else {}
     done = {r["id"]: r for r in previous.get("rows", []) if "with_keyterms" in r}
-    speech = Meter(speech_client())
+    speech = Meter(OfflineSpeech() if args.offline else speech_client())
     terms = keyterms(journal_run())
     report = dict(previous, keyterms=terms)
     calls_before = previous.get("deepgram_calls_total", 0)
@@ -255,12 +283,15 @@ def main():
         if "with_keyterms" not in row:
             evaluate(speech, row, synth(speech, clip_id, how, line), terms)
             save()
+        remap(row, terms)
     for clip_id, line in HUMAN:
         path = human_clip(clip_id)
         row = (done.get(clip_id) if path else None) or {"id": clip_id, "source": "HUMAN", "voice": "human", "reference": line}
         rows.append(row)
         if path and "with_keyterms" not in row:
             evaluate(speech, row, path, terms)
+        elif path:
+            remap(row, terms)
         elif not path:
             row["status"] = "pending recording"
         save()

@@ -1,0 +1,70 @@
+{
+ "seq": 173,
+ "at": "2026-12-31T02:32:34+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4c1402550954a9bb88d352873dba25bc615909f360229beee65a2096563d994d",
+ "request": {
+  "text": "Upgrading Node causes a native module to fail during compilation.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1195,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    0.4399
+   ],
+   [
+    "incident-bench-lockfile",
+    0.3549
+   ],
+   [
+    "incident-bench-locale",
+    0.283
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2783
+   ],
+   [
+    "incident-bench-crlf",
+    0.2694
+   ],
+   [
+    "incident-bench-cert",
+    0.2626
+   ],
+   [
+    "incident-bench-config",
+    0.2438
+   ],
+   [
+    "incident-bench-symlink",
+    0.2431
+   ],
+   [
+    "incident-bench-venv",
+    0.2333
+   ],
+   [
+    "incident-bench-template",
+    0.2314
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3506
+  }
+ }
+}

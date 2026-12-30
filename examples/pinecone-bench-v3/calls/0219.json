@@ -1,0 +1,70 @@
+{
+ "seq": 219,
+ "at": "2026-12-31T02:33:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "bf37dd5944fa19bb52346a63ee516964625b6ea0bf0d8f6498631af8a9233602",
+ "request": {
+  "text": "INFO exited: libretime-liquidsoap (exit status 1; not expected)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1246,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.2629
+   ],
+   [
+    "incident-bench-crlf",
+    0.2572
+   ],
+   [
+    "incident-bench-port",
+    0.2523
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2376
+   ],
+   [
+    "incident-bench-locale",
+    0.2311
+   ],
+   [
+    "incident-bench-chmod",
+    0.2292
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2224
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2222
+   ],
+   [
+    "incident-bench-symlink",
+    0.2134
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2107
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 20,
+   "read_units": 1,
+   "egress_bytes": 3499
+  }
+ }
+}

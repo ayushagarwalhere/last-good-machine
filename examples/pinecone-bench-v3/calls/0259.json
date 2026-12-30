@@ -1,0 +1,51 @@
+{
+ "seq": 259,
+ "at": "2026-12-31T02:34:40+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "de2305d49a1970326d0e555265f185ca4e7cbc7129e035464f62af0f223ff5d5",
+ "request": {
+  "text": "rm project-a/coverage.xml (delete project-a/coverage.xml)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1338,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    0.038
+   ],
+   [
+    "incident-bench-config",
+    0.0074
+   ],
+   [
+    "incident-bench-helper",
+    0.0008
+   ],
+   [
+    "incident-bench-chmod",
+    0.0007
+   ],
+   [
+    "incident-bench-venv",
+    0.0007
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3524,
+   "rerank_units": 1
+  }
+ }
+}

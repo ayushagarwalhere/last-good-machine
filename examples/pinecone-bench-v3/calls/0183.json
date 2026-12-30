@@ -1,0 +1,70 @@
+{
+ "seq": 183,
+ "at": "2026-12-31T02:32:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "5c2e3189745c71d16f9e2b7a10cef25b23cdc725d27438f20022b3aa06546b86",
+ "request": {
+  "text": "weekly report helper command missing after cleanup",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1161,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.5159
+   ],
+   [
+    "incident-bench-moved-data",
+    0.311
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2808
+   ],
+   [
+    "incident-bench-chmod",
+    0.2741
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.267
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2602
+   ],
+   [
+    "incident-bench-venv",
+    0.2596
+   ],
+   [
+    "incident-bench-symlink",
+    0.2503
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.2468
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.2412
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3529
+  }
+ }
+}

@@ -49,7 +49,7 @@ pre { white-space: pre-wrap; word-break: break-word; background: #fff; border: 2
 .banner { background: var(--ink); color: var(--cream); padding: 10px 20px; font-size: 17px; }
 .banner a { color: var(--gold); }
 
-main { max-width: 1366px; margin: 0 auto; padding: 0 24px 40px; }
+main { max-width: 1366px; margin: 0 auto; padding: 0 24px 40px; overflow-x: clip; }
 .panel-tab { padding-top: 14px; }
 .panel-tab h2 { font: 26px/1.2 var(--pixel); margin: 26px 0 10px; }
 .panel-tab h3 { font-size: 20px; margin: 22px 0 8px; }
@@ -131,7 +131,7 @@ h1 { font: 44px/1.1 var(--pixel); margin: 14px 0 2px; color: var(--red); text-sh
 @keyframes sew { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 .caption { font-size: 20px; min-height: 30px; text-align: center; margin: 30px 0 4px; font-weight: 600; }
 
-.morning { display: flex; gap: 24px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.morning { display: flex; gap: 24px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
 .tree { max-width: 430px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .baubles { display: flex; gap: 22px; }
 .ledger { margin: 0; text-align: center; font: 700 15px var(--comic); background: var(--lime); color: var(--ink); padding: 4px 12px; border: 2px dashed var(--ink); border-radius: 6px; transform: rotate(-1.5deg); background-image: var(--knit); background-size: 18px 15px; }
@@ -150,7 +150,7 @@ h1 { font: 44px/1.1 var(--pixel); margin: 14px 0 2px; color: var(--red); text-sh
 @keyframes bounce { 50% { transform: scale(1.15); } }
 @keyframes shake { 25% { transform: translateX(-6px) rotate(-4deg); } 75% { transform: translateX(6px) rotate(4deg); } }
 .ribbon { position: relative; flex: 1 1 520px; max-width: 780px; background: var(--green); color: #fff; padding: 10px 40px; border: 4px solid var(--ink); clip-path: polygon(0 0, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 50%); }
-.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 8px; margin: 0 0 6px; max-width: 78%; padding: 0; min-height: 30px; }
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 8px; margin: 0 0 6px; max-width: 72%; padding: 0; min-height: 30px; }
 .tag { position: relative; z-index: 2; opacity: 1; font-weight: 800; font-size: 15px; padding: 3px 10px; border: 2px solid var(--ink); transform: rotate(-2deg); display: none; }
 .naughty { background: var(--red); color: #fff; border: 3px dashed #fff; outline: 2px solid var(--ink); }
 .stamp { position: absolute; z-index: 3; right: 5%; top: 10px; font: 26px var(--pixel); color: var(--ink); padding: 4px 14px; letter-spacing: .06em;
@@ -159,8 +159,8 @@ h1 { font: 44px/1.1 var(--pixel); margin: 14px 0 2px; color: var(--red); text-sh
 @keyframes stamp { from { transform: rotate(-30deg) scale(2.4); opacity: 0; } }
 .darn-tag { background: var(--gold); color: var(--ink); transform: rotate(3deg); }
 .darn-tag.bad { background: var(--ink); color: #fff; }
-.show-naughty .naughty, .show-darn .darn-tag { display: inline-block; animation: slap .25s both; }
-@keyframes slap { from { transform: scale(1.6) rotate(-10deg); opacity: 0; } }
+.show-naughty .naughty, .show-darn .darn-tag { display: inline-block; animation: slap .18s both; }
+@keyframes slap { from { transform: scale(1.2) rotate(-6deg); opacity: .4; } }
 .ribbon-actions, .watch-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .watch-controls { margin-top: 8px; }
 
@@ -243,7 +243,9 @@ body:not(.sweater) .scarf-wrap::before, body:not(.sweater) .scarf-wrap::after, b
   .swatches { flex: 0 0 auto; align-items: center; }
   .swatch { margin: 0 0 0 10px; } .swatch::before { left: -12px; top: 50%; height: 0; width: 10px; border-left: 0; border-top: 2px dashed var(--ink); }
   .tail { left: auto; right: -10px; bottom: -40px; }
-  .pom { top: -6px; width: 48px; height: 48px; } .pom-l { left: 2%; } .pom-r { right: 2%; top: auto; bottom: -6px; }
+  .pom { top: -2px; width: 48px; height: 48px; } .pom-l { left: auto; right: 2%; } .pom-r { right: auto; left: 2%; top: auto; bottom: -6px; }
+  .col { flex-direction: column !important; }
+  .swatches { justify-content: flex-end; } .scarf .swatch { margin: 10px 0 0 4px; } .scarf .swatch::before { left: 50%; top: -10px; width: 0; height: 8px; border-top: 0; border-left: 2px dashed var(--ink); }
   .yarn-ends { display: none; }
   .stamp { font-size: 24px; top: 6px; right: 4%; }
   .stitch span { font-size: 16px; }
@@ -262,3 +264,6 @@ body:not(.sweater) .scarf-wrap::before, body:not(.sweater) .scarf-wrap::after, b
   #certificate { display: block !important; outline: none; margin: 0; }
   .no-print { display: none; }
 }
+.note-buttons { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.approve { margin-top: 8px; } .approve p { margin: 0; font-weight: 800; background: var(--gold); color: var(--ink); display: inline-block; padding: 4px 10px; border: 2px solid var(--ink); }
+.stitch.culprit span { background: var(--cream); color: var(--ink); padding: 0 6px; border-radius: 6px; box-shadow: 0 0 0 2px var(--ink); }

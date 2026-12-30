@@ -1,0 +1,70 @@
+{
+ "seq": 56,
+ "at": "2026-12-31T02:21:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "eeaf64f16f218ed777de928f57d575656bbe9a4e8fdad2b4d744f5ca777dfd5c",
+ "request": {
+  "text": "After reorganizing folders, the sales report cannot locate its input file.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1326,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-moved-data",
+    0.5381
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.4912
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.3285
+   ],
+   [
+    "incident-bench-helper",
+    0.3246
+   ],
+   [
+    "incident-bench-venv",
+    0.2953
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2719
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2614
+   ],
+   [
+    "incident-bench-disk",
+    0.2508
+   ],
+   [
+    "incident-bench-chmod",
+    0.2435
+   ],
+   [
+    "incident-bench-template",
+    0.2432
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 18,
+   "read_units": 1,
+   "egress_bytes": 3601
+  }
+ }
+}

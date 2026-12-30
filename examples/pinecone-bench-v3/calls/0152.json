@@ -1,0 +1,51 @@
+{
+ "seq": 152,
+ "at": "2026-12-31T02:32:07+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "7beeb2b8005a778d89754649209d7f6bb3cf2ca0d473e870380eb408de98c94b",
+ "request": {
+  "text": "printer jam every second page",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1239,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.0001
+   ],
+   [
+    "incident-bench-venv",
+    0.0
+   ],
+   [
+    "incident-bench-template",
+    0.0
+   ],
+   [
+    "incident-bench-helper",
+    0.0
+   ],
+   [
+    "incident-bench-fonts",
+    0.0
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3490,
+   "rerank_units": 1
+  }
+ }
+}

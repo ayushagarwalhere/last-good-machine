@@ -1,0 +1,51 @@
+{
+ "seq": 194,
+ "at": "2026-12-31T02:33:02+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "5e1dcdf328bec10d5a8ab8868664e77c26a02449fc21bc9523cf9bce330eb43c",
+ "request": {
+  "text": "sqlite3.OperationalError: database is locked",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1570,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    0.8531
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0046
+   ],
+   [
+    "incident-bench-disk",
+    0.0026
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0014
+   ],
+   [
+    "incident-bench-port",
+    0.0011
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 13,
+   "read_units": 1,
+   "egress_bytes": 3532,
+   "rerank_units": 1
+  }
+ }
+}

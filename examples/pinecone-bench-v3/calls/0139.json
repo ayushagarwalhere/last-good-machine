@@ -1,0 +1,51 @@
+{
+ "seq": 139,
+ "at": "2026-12-31T02:24:40+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "d8c725c8b6ff0d978cf8a14e88870c42aacb6bada11a9eb73d10946a13efac4e",
+ "request": {
+  "text": "duplicate subscription charge refund request",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 8221,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    0.0001
+   ],
+   [
+    "incident-bench-config",
+    0.0
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0
+   ],
+   [
+    "incident-bench-node-version",
+    0.0
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3592,
+   "rerank_units": 1
+  }
+ }
+}

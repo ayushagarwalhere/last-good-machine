@@ -1,0 +1,470 @@
+{
+ "queries": 119,
+ "arms": {
+  "keyword": {
+   "cutoff": null,
+   "matchable": 89,
+   "recall@1": 63,
+   "recall@3": 72,
+   "recall@5": 77,
+   "mrr": 0.766,
+   "decoys": 30,
+   "decoy_rejected": 9,
+   "p50_ms": 0,
+   "p95_ms": 1
+  },
+  "dense": {
+   "cutoff": 0.25,
+   "matchable": 89,
+   "recall@1": 80,
+   "recall@3": 84,
+   "recall@5": 84,
+   "mrr": 0.919,
+   "decoys": 30,
+   "decoy_rejected": 23,
+   "p50_ms": 1313,
+   "p95_ms": 4368
+  },
+  "dense_calibrated": {
+   "cutoff": 0.275,
+   "matchable": 89,
+   "recall@1": 79,
+   "recall@3": 82,
+   "recall@5": 82,
+   "mrr": 0.904,
+   "decoys": 30,
+   "decoy_rejected": 29,
+   "p50_ms": 1313,
+   "p95_ms": 4368
+  },
+  "dense+rerank": {
+   "cutoff": 0.015,
+   "matchable": 89,
+   "recall@1": 71,
+   "recall@3": 74,
+   "recall@5": 74,
+   "mrr": 0.815,
+   "decoys": 30,
+   "decoy_rejected": 30,
+   "p50_ms": 1505,
+   "p95_ms": 4961
+  }
+ },
+ "by_set": {
+  "github": {
+   "keyword": {
+    "cutoff": null,
+    "matchable": 21,
+    "recall@1": 9,
+    "recall@3": 12,
+    "recall@5": 13,
+    "mrr": 0.512,
+    "decoys": 6,
+    "decoy_rejected": 1,
+    "p50_ms": 1,
+    "p95_ms": 1
+   },
+   "dense": {
+    "cutoff": 0.25,
+    "matchable": 21,
+    "recall@1": 14,
+    "recall@3": 16,
+    "recall@5": 16,
+    "mrr": 0.706,
+    "decoys": 6,
+    "decoy_rejected": 5,
+    "p50_ms": 1230,
+    "p95_ms": 4024
+   },
+   "dense+rerank": {
+    "cutoff": 0.015,
+    "matchable": 21,
+    "recall@1": 10,
+    "recall@3": 10,
+    "recall@5": 10,
+    "mrr": 0.476,
+    "decoys": 6,
+    "decoy_rejected": 6,
+    "p50_ms": 1310,
+    "p95_ms": 2214
+   }
+  },
+  "outside": {
+   "keyword": {
+    "cutoff": null,
+    "matchable": 68,
+    "recall@1": 54,
+    "recall@3": 60,
+    "recall@5": 64,
+    "mrr": 0.845,
+    "decoys": 24,
+    "decoy_rejected": 8,
+    "p50_ms": 0,
+    "p95_ms": 1
+   },
+   "dense": {
+    "cutoff": 0.25,
+    "matchable": 68,
+    "recall@1": 66,
+    "recall@3": 68,
+    "recall@5": 68,
+    "mrr": 0.985,
+    "decoys": 24,
+    "decoy_rejected": 18,
+    "p50_ms": 1333,
+    "p95_ms": 4753
+   },
+   "dense+rerank": {
+    "cutoff": 0.015,
+    "matchable": 68,
+    "recall@1": 61,
+    "recall@3": 64,
+    "recall@5": 64,
+    "mrr": 0.919,
+    "decoys": 24,
+    "decoy_rejected": 24,
+    "p50_ms": 1553,
+    "p95_ms": 5684
+   }
+  }
+ },
+ "calibration": {
+  "dense": {
+   "chosen": 0.275,
+   "even_correct": 55,
+   "even_n": 60,
+   "best_range": [
+    0.275,
+    0.275
+   ],
+   "odd_correct": 53,
+   "odd_correct_no_cutoff": 41,
+   "odd_n": 59
+  },
+  "rerank": {
+   "chosen": 0.015,
+   "even_correct": 50,
+   "even_n": 60,
+   "best_range": [
+    0.015,
+    0.015
+   ],
+   "odd_correct": 51,
+   "odd_correct_no_cutoff": 41,
+   "odd_n": 59
+  }
+ },
+ "filter_leaks": 0,
+ "rerank_kinds": [
+  "integrated-rerank"
+ ],
+ "guard": {
+  "search_cutoff": 0.015,
+  "cases": [
+   {
+    "command": "rm project-a/bin/lgm-report",
+    "expect": "review",
+    "like": "incident-bench-helper",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-helper (score 0.54), target differs",
+    "match": "incident-bench-helper",
+    "score": 0.5406,
+    "checked": true
+   },
+   {
+    "command": "rm shared/certs/root-ca.pem",
+    "expect": "review",
+    "like": "incident-bench-cert",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-cert (score 0.67), target differs",
+    "match": "incident-bench-cert",
+    "score": 0.6694,
+    "checked": true
+   },
+   {
+    "command": "rm project-b/package-lock.json",
+    "expect": "review",
+    "like": "incident-bench-lockfile",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-lockfile (score 0.70), target differs",
+    "match": "incident-bench-lockfile",
+    "score": 0.7002,
+    "checked": true
+   },
+   {
+    "command": "rm -rf project-a/.venv",
+    "expect": "review",
+    "like": "incident-bench-venv",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-dotenv (score 0.28), target differs",
+    "match": "incident-bench-dotenv",
+    "score": 0.2819,
+    "checked": true
+   },
+   {
+    "command": "mv project-a/data/sales.csv project-a/archive/sales.csv",
+    "expect": "review",
+    "like": "incident-bench-moved-data",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-moved-data (score 0.09), target differs",
+    "match": "incident-bench-moved-data",
+    "score": 0.0885,
+    "checked": true
+   },
+   {
+    "command": "rm -r project-a/assets/fonts",
+    "expect": "review",
+    "like": "incident-bench-fonts",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-fonts (score 0.06), target differs",
+    "match": "incident-bench-fonts",
+    "score": 0.055,
+    "checked": true
+   },
+   {
+    "command": "rm project-b/tests/fixtures/invoices.json",
+    "expect": "review",
+    "like": "incident-bench-test-fixture",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-test-fixture (score 0.62), target differs",
+    "match": "incident-bench-test-fixture",
+    "score": 0.6172,
+    "checked": true
+   },
+   {
+    "command": "cp project-a/.env.example project-b/.env",
+    "expect": "review",
+    "like": "incident-bench-dotenv",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-dotenv (score 0.67), target differs",
+    "match": "incident-bench-dotenv",
+    "score": 0.6701,
+    "checked": true
+   },
+   {
+    "command": "rm project-a/config/hosts",
+    "expect": "review",
+    "like": "incident-bench-hostfile",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-dotenv (score 0.06), target differs",
+    "match": "incident-bench-dotenv",
+    "score": 0.0578,
+    "checked": true
+   },
+   {
+    "command": "mv project-a/data project-a/Data",
+    "expect": "review",
+    "like": "incident-bench-uppercase-path",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-dotenv (score 0.03), target differs",
+    "match": "incident-bench-dotenv",
+    "score": 0.0334,
+    "checked": true
+   },
+   {
+    "command": "cp .local/bin/python3.8 .local/bin/python",
+    "expect": "review",
+    "like": "incident-bench-symlink",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-symlink (score 0.56), target differs",
+    "match": "incident-bench-symlink",
+    "score": 0.564,
+    "checked": true
+   },
+   {
+    "command": "rm project-b/supervisor.conf",
+    "expect": "review",
+    "like": "incident-bench-service-restart",
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-chmod (score 0.03), target differs",
+    "match": "incident-bench-chmod",
+    "score": 0.0323,
+    "checked": true
+   },
+   {
+    "command": "rm project-a/tmp/build.log",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-log-rotate (score 0.06), target differs",
+    "match": "incident-bench-log-rotate",
+    "score": 0.0557,
+    "checked": true
+   },
+   {
+    "command": "rm project-a/report-draft.txt",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "allow",
+    "reason": "Supported operation; no active guard matched",
+    "match": null,
+    "score": null,
+    "checked": true
+   },
+   {
+    "command": "rm -r project-a/__pycache__",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-venv (score 0.02), target differs",
+    "match": "incident-bench-venv",
+    "score": 0.0234,
+    "checked": true
+   },
+   {
+    "command": "mv project-b/notes.md project-b/docs/notes.md",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-deps (score 0.02), target differs",
+    "match": "incident-bench-deps",
+    "score": 0.0216,
+    "checked": true
+   },
+   {
+    "command": "cp project-a/README.md project-a/README.bak",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "allow",
+    "reason": "Supported operation; no active guard matched",
+    "match": null,
+    "score": null,
+    "checked": true
+   },
+   {
+    "command": "rm project-b/data/old-export-2023.csv",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-test-fixture (score 0.04), target differs",
+    "match": "incident-bench-test-fixture",
+    "score": 0.0439,
+    "checked": true
+   },
+   {
+    "command": "rm project-a/coverage.xml",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-dotenv (score 0.04), target differs",
+    "match": "incident-bench-dotenv",
+    "score": 0.038,
+    "checked": true
+   },
+   {
+    "command": "rm -rf project-b/node_modules/.cache",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-venv (score 0.36), target differs",
+    "match": "incident-bench-venv",
+    "score": 0.3575,
+    "checked": true
+   },
+   {
+    "command": "unlink project-a/tmp/socket.lock",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-lockfile (score 0.08), target differs",
+    "match": "incident-bench-lockfile",
+    "score": 0.0827,
+    "checked": true
+   },
+   {
+    "command": "rm shared/logs/report-2026-11.log.gz",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-log-rotate (score 0.13), target differs",
+    "match": "incident-bench-log-rotate",
+    "score": 0.1281,
+    "checked": true
+   },
+   {
+    "command": "mv project-a/scripts/old_migrate.sh project-a/scripts/archive/old_migrate.sh",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-crlf (score 0.04), target differs",
+    "match": "incident-bench-crlf",
+    "score": 0.0411,
+    "checked": true
+   },
+   {
+    "command": "rm project-b/report-preview.pdf",
+    "expect": "allow",
+    "like": null,
+    "path_guard": "allow",
+    "decision": "review",
+    "reason": "looks like incident incident-bench-helper (score 0.12), target differs",
+    "match": "incident-bench-helper",
+    "score": 0.1186,
+    "checked": true
+   }
+  ],
+  "path_guard_allowed_all": true,
+  "never_block": true,
+  "at_search_cutoff": {
+   "caught": 12,
+   "caught_right_incident": 8,
+   "repeats": 12,
+   "false_review": 10,
+   "lookalikes": 12
+  },
+  "calibration": {
+   "chosen": 0.085,
+   "best_range": [
+    0.085,
+    0.085
+   ],
+   "even": {
+    "caught": 5,
+    "caught_right_incident": 5,
+    "repeats": 6,
+    "false_review": 0,
+    "lookalikes": 6
+   },
+   "odd": {
+    "caught": 3,
+    "caught_right_incident": 2,
+    "repeats": 6,
+    "false_review": 3,
+    "lookalikes": 6
+   }
+  },
+  "at_guard_cutoff": {
+   "caught": 8,
+   "caught_right_incident": 7,
+   "repeats": 12,
+   "false_review": 3,
+   "lookalikes": 12
+  }
+ },
+ "pinecone_calls": 264,
+ "generated_at": "2026-12-31T02:34:47+0530",
+ "rescored_at": "2026-12-31T02:36:12+0530"
+}

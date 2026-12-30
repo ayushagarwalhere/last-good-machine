@@ -1,0 +1,51 @@
+{
+ "seq": 35,
+ "at": "2026-12-31T02:21:06+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "bef69a659ab5ca5eda7c3f0c5c5069f9af993ac006b5e7a28e2993cbf66cb755",
+ "request": {
+  "text": "staging api hostname resolution failure",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 3084,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    0.823
+   ],
+   [
+    "incident-bench-cert",
+    0.0002
+   ],
+   [
+    "incident-bench-schema",
+    0.0002
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0001
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0001
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3561,
+   "rerank_units": 1
+  }
+ }
+}

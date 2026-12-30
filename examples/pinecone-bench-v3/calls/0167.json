@@ -1,0 +1,70 @@
+{
+ "seq": 167,
+ "at": "2026-12-31T02:32:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "1d91b7db3a375118d74e5d5d8c74309a8efd05d20d5aefd53871c66d819803fd",
+ "request": {
+  "text": "database migrations missing from commits",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1208,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-gitignore",
+    0.4682
+   ],
+   [
+    "incident-bench-large-file",
+    0.2699
+   ],
+   [
+    "incident-bench-crlf",
+    0.2674
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2669
+   ],
+   [
+    "incident-bench-schema",
+    0.2587
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.2545
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2362
+   ],
+   [
+    "incident-bench-dotenv",
+    0.2206
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.2184
+   ],
+   [
+    "incident-bench-node-version",
+    0.2172
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3524
+  }
+ }
+}

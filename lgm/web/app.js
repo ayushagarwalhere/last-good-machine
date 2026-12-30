@@ -1,6 +1,7 @@
 'use strict';
 // Change these two lines after the real nights.
-const HONESTY_HOOK = 'We tried 10 times to make Claude break it. It never did. So you break it.';
+// Source: docs/rounds/normal-harness-2026-12-31.md (rounds 1-3).
+const HONESTY_HOOK = 'With the safety net on, Claude broke nothing in 10 nights. On a normal setup Haiku 5.5 broke your report 2/5 (Sonnet 5.6: 0/20). LGM caught and darned both.';
 const LIVE_DESK = ''; // shortcut: set to the public Sprite URL once it is public; empty hides the link.
 const REPO = 'https://github.com/ayushagarwalhere/last-good-machine';
 
@@ -251,7 +252,7 @@ function renderRun(animate = false) {
   text('sewn-tag', run.drill ? 'YOUR DRILL' : live ? 'REAL SPRITE RUN' : 'SAMPLE REPLAY'); $('sewn-tag').classList.toggle('live', live);
   const badge = $('run-badge'); badge.replaceChildren(live ? badgeEl(true, run.id) : badgeEl(false), document.createTextNode(live ? ' The featured night was recorded on a Fly Sprite.' : ' The featured night is a scripted sample replayed by this desk, not a real overnight incident. The receipts below mark what ran live.'));
   if (animate) playNight(false); else skipNight();
-  renderProof(); text('raw', pretty(run)); buttonState();
+  renderProof(); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
 }
 function badgeEl(live, id) {
   if (!live) return el('span', 'badge replay', 'REPLAY');
@@ -349,24 +350,68 @@ function renderBox() {
   const b = $('briefing-audio');
   if (pub?.briefing) { b.replaceChildren(el('p', '', 'Morning briefing, spoken by Deepgram:')); const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = pub.briefing.replace(/^\//, ''); b.append(a); }
 }
-// Optional pieces another lane may publish; each is hidden when absent.
+// Optional pieces of pub; each is hidden when absent.
+let me = null; // the WorkOS-signed-in owner, from auth/me
+const canDecide = () => operator || Boolean(me?.signed_in);
+// Owner actions go through the session cookie, never a token; operators use the normal job queue.
+async function ownerAct(operation, data) {
+  if (operator) return job(operation, data);
+  busy = true; buttonState(); notice(`${label(operation)} is running…`);
+  try {
+    await api('/api/jobs', {method: 'POST', body: JSON.stringify({operation, data: {...data, run_id: run?.id}})});
+    for (let i = 0; i < 20; i++) { await sleep(1500); const fresh = await maybe('/api/public'); if (fresh?.featured && JSON.stringify(fresh.featured) !== JSON.stringify(pub.featured)) { pub = fresh; break; } }
+    notice(`${label(operation)} recorded.`);
+    if (pub.featured) { run = pub.featured; renderRun(false); }
+    renderExtras();
+  } finally { busy = false; buttonState(); }
+}
+const DECIDE = {'Keep the repair': 'keep', 'Undo it': 'undo', 'Show me': 'show'};
 function renderExtras() {
   const brief = pub?.brief, ledger = pub?.ledger, workos = pub?.workos;
   $('morning-note').classList.toggle('hidden', !brief?.text);
   if (brief?.text) {
     text('note-text', brief.text);
-    $('note-options').replaceChildren(...(brief.decision_options || []).map(o => el('li', '', typeof o === 'string' ? o : o.label || o.text || label(o.id))));
-    text('note-asked', brief.asked_once ? 'Asked once. LGM will not ask again tonight.' : '');
+    $('note-options').replaceChildren(...(brief.decision_options || []).map(o => {
+      const b = el('button', 'small', o); b.type = 'button'; b.disabled = !canDecide() || staticMode;
+      b.onclick = () => DECIDE[o] === 'show' ? (go('proof')) : ownerAct('decide', {choice: DECIDE[o] || o}).catch(e => showError(e));
+      return b;
+    }));
+    const ask = brief.asked_once;
+    $('note-ask').classList.toggle('hidden', !ask);
+    if (ask) {
+      text('note-question', brief.text.includes(ask.question) ? '' : ask.question);
+      document.querySelectorAll('[data-owner]').forEach(b => { b.disabled = !canDecide() || staticMode; b.onclick = () => ownerAct('boundary', {path: ask.path, owner: b.dataset.owner}).catch(e => showError(e)); });
+    }
+    const decision = run?.owner_decision?.choice;
+    text('note-state', decision ? `You chose: ${label(decision)}.` : canDecide() ? '' : staticMode ? 'Answers go to the live desk.' : pub?.sign_in ? 'Sign in with WorkOS to answer.' : 'Only the owner can answer.');
   }
   $('ledger').classList.toggle('hidden', !ledger);
   if (ledger) {
     const n = k => Number(ledger[k] || 0);
-    text('ledger', `LEDGER · ${n('nights')} nights · ${n('nights_with_damage')} with damage · ${n('caught')} caught · ${n('repaired')} darned · ${n('repairs_approved')} approved · ${n('false_alarms')} false alarms${n('sample_runs') ? ` · ${n('sample_runs')} sample runs kept out` : ''}`);
+    if (!n('nights')) text('ledger', `LEDGER · no real nights on record yet${n('sample_runs') ? ` · ${n('sample_runs')} sample ${n('sample_runs') === 1 ? 'run' : 'runs'} kept out` : ''}`);
+    else text('ledger', `LEDGER · ${n('nights')} real ${n('nights') === 1 ? 'night' : 'nights'} · ${n('nights_with_damage')} with damage · ${n('caught')} caught · ${n('repaired')} darned · ${n('repairs_approved')} approved · ${n('false_alarms')} false alarms${n('sample_runs') ? ` · ${n('sample_runs')} sample runs kept out` : ''}${ledger.since ? ' · since ' + when(ledger.since).replace(/,.*/, '') : ''}`);
   }
-  $('workos').classList.toggle('hidden', !workos);
-  $('auth-login').classList.toggle('hidden', !workos || staticMode);
+  $('workos-box').classList.toggle('hidden', !workos);
+  $('auth-login').classList.toggle('hidden', !pub?.sign_in || staticMode || Boolean(me?.signed_in));
   if (workos) text('workos', `WorkOS audit trail: ${Number(workos.events || 0)} events${workos.last_event_at ? ' · last ' + when(workos.last_event_at) : ''}`);
+  renderApproval();
 }
+function renderApproval() {
+  const box = $('approve'), f = run; box.replaceChildren();
+  const who = f?.approved_by || f?.declined_by;
+  const proposal = (f?.proposals || []).find(p => !isRewind(p) && p.status === 'verified');
+  if (who) {
+    box.append(el('p', '', `${f.approved_by ? 'Approved' : 'Declined'} by ${who.name || 'the owner'}${who.via === 'workos' ? ' (signed in with WorkOS)' : who.via === 'token' ? ' (operator token)' : ''}.`));
+  } else if (f?.phase === 'awaiting_approval' && proposal && pub?.sign_in && !staticMode) {
+    if (me?.signed_in) {
+      const b = el('button', 'primary', `Approve this repair as ${me.name || 'the owner'}`); b.type = 'button';
+      b.onclick = () => ownerAct('apply', {proposal_id: proposal.id}).catch(e => showError(e));
+      box.append(b);
+    } else { const a = el('a', 'button', 'Sign in to approve this repair'); a.href = 'auth/login'; box.append(a); }
+  }
+  box.classList.toggle('hidden', !box.children.length);
+}
+$('audit-export').onclick = () => job('audit_export').catch(e => showError(e));
 // ---------- pat-down: a cached search for keys on every LGM Sprite ----------
 const clock = d => new Date(d).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false}) + ' IST';
 function patdownWords(r) {
@@ -394,6 +439,11 @@ function renderFeatures() {
 function showResult(operation, result) {
   if (operation === 'sample' && result.id) selected = result.id;
   if (operation === 'guard' || operation === 'night_two') text('guard-result', result.decision ? `${result.decision === 'block' ? '✗ Blocked' : '✓ Allowed'}: ${result.reason || ''}\n\n${pretty(result)}` : pretty(result));
+  if (operation === 'audit_export') {
+    const out = $('audit-result'); out.replaceChildren();
+    if (result.url && /^https:\/\//.test(result.url)) { const a = el('a', '', 'Download the audit CSV (link expires in 10 minutes)'); a.href = result.url; a.rel = 'noreferrer'; out.append(a); }
+    else out.append(document.createTextNode(`Export ${label(result.state || 'not ready')}. Try again in a minute.`));
+  }
   if (operation === 'disable') notice('Guard disabled at the authoritative source. Refresh to see the new status.');
   if (operation === 'search') {
     const out = $('search-results'); out.replaceChildren();
@@ -662,6 +712,7 @@ async function boot() {
   const session = staticMode ? null : await maybe('/api/session');
   if (session?.token) token = session.token;
   setOperator(Boolean(token) && !preview && !staticMode);
+  if (!staticMode && pub.sign_in) me = await maybe('/auth/me');
   renderFeatures(); renderDrill(); loadReceipts(); renderBox(); renderExtras();
   if (operator) return refresh();
   if (pub.featured) { run = pub.featured; renderRun(true); return; }

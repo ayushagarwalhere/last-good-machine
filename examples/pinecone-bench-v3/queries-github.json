@@ -1,0 +1,236 @@
+{
+ "note": "Real error strings copied from public GitHub issues (source URL per row). The expected incident is our closest fixture for that failure mode; expected [] rows are unrelated real errors (decoys). Queries were found with `gh search issues` on 31 Dec 2026 and the issue text was checked to contain the string.",
+ "queries": [
+  {
+   "query": "/bin/sh^M: bad interpreter: No such file or directory",
+   "expected": [
+    "incident-bench-crlf"
+   ],
+   "source": "https://github.com/Chris2011/netbeans-plugin-collection/issues/47",
+   "issue_title": "[minifierbeans] [BUG] Unable to minify files \"bad interpreter: No such file or directory\"",
+   "line_in_issue": "/bin/bash: /Users/daniel/.netbeans/minifierbeans/custom-packages/postcss: /bin/sh^M: bad interpreter: No such file or directory"
+  },
+  {
+   "query": "ModuleNotFoundError: No module named 'requests'",
+   "expected": [
+    "incident-bench-deps"
+   ],
+   "source": "https://github.com/JoshBurke/Shutterfly-Album-Downloader/issues/16",
+   "issue_title": "no module named \"Requests\"",
+   "line_in_issue": "ModuleNotFoundError: No module named 'requests'"
+  },
+  {
+   "query": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired",
+   "expected": [
+    "incident-bench-cert"
+   ],
+   "source": "https://github.com/marieai/marie-ai/issues/227",
+   "issue_title": "Model loading failed due to  [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired",
+   "line_in_issue": "(Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)')))"
+  },
+  {
+   "query": "sqlite3.OperationalError: database is locked",
+   "expected": [
+    "incident-bench-sqlite-lock"
+   ],
+   "source": "https://github.com/pymedusa/Medusa/issues/10878",
+   "issue_title": "[APP SUBMITTED]: sqlite3.OperationalError: database is locked",
+   "line_in_issue": "sqlite3.OperationalError: database is locked"
+  },
+  {
+   "query": "UnicodeEncodeError: 'ascii' codec can't encode character",
+   "expected": [
+    "incident-bench-locale"
+   ],
+   "source": "https://github.com/xfguo/gitlab-commit-trello-comment/issues/6",
+   "issue_title": "UnicodeEncodeError: 'ascii' codec can't encode characters",
+   "line_in_issue": "UnicodeEncodeError: 'ascii' codec can't encode character"
+  },
+  {
+   "query": "TemplateSyntaxError: Encountered unknown tag",
+   "expected": [
+    "incident-bench-template"
+   ],
+   "source": "https://github.com/elapouya/python-docx-template/issues/644",
+   "issue_title": "{%p %} and similar tags fail when the expression contains % or }",
+   "line_in_issue": "Paragraph, row, cell and run tags (`{%p %}`, `{%tr %}`, `{%tc %}`, `{%r %}`) fail when their Jinja expression contains a `%` (for example modulo) or a `}` (for example a dict literal). Rendering raise"
+  },
+  {
+   "query": "remote: error: File plugins/com.sz.pdfkommentar/plugin.jpl is 104.31 MB; this exceeds GitHub's file size limit of 100.00 MB",
+   "expected": [
+    "incident-bench-large-file"
+   ],
+   "source": "https://github.com/civgineer/joplin-plugin-pdfkommentar/issues/1",
+   "issue_title": "Published plugin.jpl is 104 MB — breaks the joplin/plugins catalog push (GitHub 100 MB limit)",
+   "line_in_issue": "remote: error: File plugins/com.sz.pdfkommentar/plugin.jpl is 104.31 MB; this exceeds GitHub's file size limit of 100.00 MB"
+  },
+  {
+   "query": "No space left on device",
+   "expected": [
+    "incident-bench-disk"
+   ],
+   "source": "https://github.com/pshubert1/ArtCraft-Kasm/issues/2",
+   "issue_title": "No Space Left On Device",
+   "line_in_issue": "`buildx failed with: ERROR: failed to build: failed to solve: ResourceExhausted: failed to compute cache key: write /var/lib/buildkit/runc-overlayfs/snapshots/snapshots/10/fs/usr/share/code/code: no s"
+  },
+  {
+   "query": "the connection fails with a getaddrinfo ENOTFOUND error",
+   "expected": [
+    "incident-bench-hostfile"
+   ],
+   "source": "https://github.com/wundergraph/cosmo/issues/2451",
+   "issue_title": "ConnectError: [unavailable] getaddrinfo ENOTFOUND",
+   "line_in_issue": "As a result, the connection fails with a getaddrinfo ENOTFOUND error, preventing"
+  },
+  {
+   "query": "gyp ERR! build error",
+   "expected": [
+    "incident-bench-node-version"
+   ],
+   "source": "https://github.com/vampserv/node-poker-stack/issues/9",
+   "issue_title": "gyp ERR! build error",
+   "line_in_issue": "gyp ERR! build error"
+  },
+  {
+   "query": "smtplib.SMTPServerDisconnected: Connection unexpectedly closed",
+   "expected": [
+    "incident-bench-email-smtp"
+   ],
+   "source": "https://github.com/gcl858/OpenDataMonitor/issues/5",
+   "issue_title": "[auto-heal] SMTPServerDisconnected: Connection unexpectedly closed",
+   "line_in_issue": "smtplib.SMTPServerDisconnected: Connection unexpectedly closed"
+  },
+  {
+   "query": "NOT NULL constraint failed",
+   "expected": [
+    "incident-bench-schema"
+   ],
+   "source": "https://github.com/mofosyne/tagdrop/issues/72",
+   "issue_title": "crash sqlite NOT NULL constraint failed",
+   "line_in_issue": "1785483353.761 10248 18537 18563 E AndroidRuntime: android.database.sqlite.SQLiteConstraintException: NOT NULL constraint failed: drop_sources.lastFetchFailed (code 1299 SQLITE_CONSTRAINT_NOTNULL)"
+  },
+  {
+   "query": "bash: sudo: command not found",
+   "expected": [
+    "incident-bench-helper"
+   ],
+   "source": "https://github.com/ultradevx/oopsdex/issues/1097",
+   "issue_title": "Add error: sudo: command not found (Linux)",
+   "line_in_issue": "bash: sudo: command not found"
+  },
+  {
+   "query": "connect ECONNREFUSED 127.0.0.1:8080",
+   "expected": [
+    "incident-bench-port"
+   ],
+   "source": "https://github.com/postlight/headless-wp-starter/issues/240",
+   "issue_title": "Error: connect ECONNREFUSED 127.0.0.1:8080",
+   "line_in_issue": "connect ECONNREFUSED 127.0.0.1:8080"
+  },
+  {
+   "query": "npm ERR! code ERESOLVE",
+   "expected": [
+    "incident-bench-lockfile"
+   ],
+   "source": "https://github.com/lanternwillow775/p53/issues/116",
+   "issue_title": "npm ERR! code ERESOLVE npm ERR! ERESOLVE unable to resolve dependency tree",
+   "line_in_issue": "npm ERR! code ERESOLVE"
+  },
+  {
+   "query": "KeyError: 'STRIPE_SECRET_KEY'",
+   "expected": [
+    "incident-bench-api-key-name"
+   ],
+   "source": "https://github.com/gagan114662/hermes-agent/issues/138",
+   "issue_title": "[BUSINESS] Guided setup wizard — non-technical users cannot configure the agent without developer help",
+   "line_in_issue": "Instead of: `KeyError: 'STRIPE_SECRET_KEY'`"
+  },
+  {
+   "query": "INFO exited: libretime-liquidsoap (exit status 1; not expected)",
+   "expected": [
+    "incident-bench-service-restart"
+   ],
+   "source": "https://github.com/ned-kelly/docker-multicontainer-libretime/issues/24",
+   "issue_title": "libretime-liquidsoap (exit status 1; not expected)",
+   "line_in_issue": "2019-03-16 14:06:03,502 INFO exited: libretime-liquidsoap (exit status 1; not expected)"
+  },
+  {
+   "query": "FileNotFoundError: [Errno 2] No such file or directory: 'data/data.csv'",
+   "expected": [
+    "incident-bench-moved-data"
+   ],
+   "source": "https://github.com/Denario-AI/DenarioApp/issues/5",
+   "issue_title": "FileNotFoundError: [Errno 2] No such file or directory: '../data/data.csv'",
+   "line_in_issue": "but I think the main reason might be that FileNotFoundError: [Errno 2] No such file or directory: 'data/data.csv'"
+  },
+  {
+   "query": "PostgresError: password authentication failed for user \"raid_ledger\"",
+   "expected": [
+    "incident-bench-dotenv"
+   ],
+   "source": "https://github.com/sjdodge123/Raid-Ledger/issues/2424",
+   "issue_title": "PostgresError: password authentication failed for user \"raid_ledger\"",
+   "line_in_issue": "PostgresError: password authentication failed for user \"raid_ledger\""
+  },
+  {
+   "query": "OSError: cannot open resource",
+   "expected": [
+    "incident-bench-fonts"
+   ],
+   "source": "https://github.com/roboflow/supervision/issues/3517",
+   "issue_title": "[Bug]: copying or unpickling `RichLabelAnnotator` raises `OSError: cannot open resource`",
+   "line_in_issue": "OSError: cannot open resource"
+  },
+  {
+   "query": "yaml.scanner.ScannerError: mapping values are not allowed here",
+   "expected": [
+    "incident-bench-config-yaml-indent"
+   ],
+   "source": "https://github.com/de-jcup/eclipse-yaml-editor/issues/116",
+   "issue_title": "mapping values are not allowed here",
+   "line_in_issue": "Can you please identify where is the problem here and why I am having the error message \"yaml.scanner.ScannerError: mapping values are not allowed here\""
+  },
+  {
+   "query": "CUDA out of memory",
+   "expected": [],
+   "source": "https://github.com/ACE-Music/ACE-Music-V1-Flash/issues/368",
+   "issue_title": "CUDA out of memory",
+   "line_in_issue": "17:48:03.171 | ERROR   | engine | assignment failed: CUDA out of memory. Tried to allocate 2.17 GiB. GPU 0 has a total capacity of 12.00 GiB of which 1.42 GiB is free. Process 1548 has 17179869184.00 "
+  },
+  {
+   "query": "java.lang.OutOfMemoryError: Java heap space",
+   "expected": [],
+   "source": "https://github.com/obscure-com/ti_touchdb/issues/101",
+   "issue_title": "compilation error android",
+   "line_in_issue": "[ERROR] java.lang.OutOfMemoryError: Java heap space"
+  },
+  {
+   "query": "Segmentation fault (core dumped)",
+   "expected": [],
+   "source": "https://github.com/gnss-sdr/gnss-sdr/issues/1193",
+   "issue_title": "Segmentation fault(core dumped) while runing realtime signal source",
+   "line_in_issue": "I run the example .conf file in the gnss-sdr folder and try to get some results, however I only got this notice(\"segmentation fault (core dumped)\""
+  },
+  {
+   "query": "fatal: refusing to merge unrelated histories",
+   "expected": [],
+   "source": "https://github.com/ahmed82/Spring-Data-REST/issues/1",
+   "issue_title": "fatal: refusing to merge unrelated histories",
+   "line_in_issue": "fatal: refusing to merge unrelated histories"
+  },
+  {
+   "query": "error[E0382]: borrow of moved value",
+   "expected": [],
+   "source": "https://github.com/z00mggwp/neoldu/issues/5",
+   "issue_title": "Rust hatası: borrow of moved value (E0382)",
+   "line_in_issue": "`error[E0382]: borrow of moved value`. One new file under `neoldu/errors/`, no code needed. See CONTRIBUTING.md."
+  },
+  {
+   "query": "TypeError: Cannot read properties of undefined (reading 'map')",
+   "expected": [],
+   "source": "https://github.com/lostintangent/gistpad/issues/434",
+   "issue_title": "TypeError: Cannot read properties of undefined (reading 'map')",
+   "line_in_issue": "`TypeError: Cannot read properties of undefined (reading 'map')`"
+  }
+ ]
+}

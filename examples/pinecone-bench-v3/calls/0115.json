@@ -1,0 +1,51 @@
+{
+ "seq": 115,
+ "at": "2026-12-31T02:23:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "fd99a15564e682a0c9b74101477f24e4a89133ca6df2f0e2409fc3e647e5db4b",
+ "request": {
+  "text": "monday sales report did not run",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1453,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    0.4898
+   ],
+   [
+    "incident-bench-timezone",
+    0.2155
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0103
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0079
+   ],
+   [
+    "incident-bench-helper",
+    0.0034
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 9,
+   "read_units": 1,
+   "egress_bytes": 3574,
+   "rerank_units": 1
+  }
+ }
+}

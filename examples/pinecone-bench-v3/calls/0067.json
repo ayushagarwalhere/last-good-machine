@@ -1,0 +1,51 @@
+{
+ "seq": 67,
+ "at": "2026-12-31T02:22:08+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "bde698deccfccd016bbefbc5cad13b01f49e4ac96c9aa9f1c9a1c3608f21ffa7",
+ "request": {
+  "text": "mail server reject report email port change",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 2436,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    0.9928
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1028
+   ],
+   [
+    "incident-bench-port",
+    0.0046
+   ],
+   [
+    "incident-bench-deps",
+    0.0019
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0007
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3536,
+   "rerank_units": 1
+  }
+ }
+}

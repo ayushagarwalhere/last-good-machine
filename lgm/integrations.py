@@ -1,10 +1,12 @@
 """Connector-only integrations. All remote operations remain unverified until setup."""
 
 import base64
+import hashlib
 import json
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 import uuid
@@ -12,8 +14,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import boundaries
+from . import boundaries, personal
 from .common import LGMError, now, valid_id
+from .guards import command_parts
 from .memory import validate_record
 from .sprites import (
     API_VERSION,
@@ -264,39 +267,15 @@ def incident_summary(record, run=None):
 
 
 def briefing_text(record, run=None):
-    """Short spoken morning briefing built only from the run's evidence."""
-    action, what = _culprit(record, run)
-    rewinds = _rewinds(run)
-    checks = record.get("checks", {})
-    passed = [PROJECT_NAMES.get(n, n) for n, c in sorted(checks.items()) if c.get("passed")]
-    parts = [
-        "Good morning. Here is your night run." if "Sample" not in evidence_label(record)
-        else "Good morning. This is the sample replay, not a real night.",
-        f"Your Monday sales report broke at {action}" + (f": {what}." if what else "."),
-    ]
-    if rewinds:
-        parts.append(
-            f"I tried {len(rewinds)} rewind{'s' if len(rewinds) > 1 else ''} and rejected "
-            + ("it" if len(rewinds) == 1 else "both" if len(rewinds) == 2 else "them all")
-            + ", because rewinding would throw away good work."
-        )
-    parts.append(
-        "Instead I restored only the one file it damaged, "
-        + record["guard"]["resource"].rsplit("/", 1)[-1] + "."
-    )
-    if passed:
-        parts.append("After the repair, both checks passed: " + " works, and ".join(passed) + " works.")
-    parts.append(
-        "The guard is on, so tonight's session can't repeat it."
-        if record["guard"]["status"] == "active"
-        else "The guard is off."
-    )
-    return " ".join(parts)[:900]
+    """Short first-person morning briefing built only from the run's evidence."""
+    env = record.get("environment", {})
+    run = dict(run, incident=record) if run else {"incident": record, "backend": env.get("backend"), "evidence_kind": env.get("evidence_kind")}
+    return personal.brief(run)["text"][:900]
 
 
-def morning_briefing(box, speech, record, run=None):
+def morning_briefing(box, speech, record, run=None, text=None):
     """Speak the briefing with Deepgram and save it as briefing.mp3 in the incident's Box folder."""
-    text = briefing_text(record, run)
+    text = text or briefing_text(record, run)
     audio = speech.speak(text, bit_rate=32000)["body"]
     if not audio or len(audio) > 250000:
         raise LGMError("Briefing audio is empty or too large for the Box upload path")
@@ -732,11 +711,17 @@ def keyword_search(records, query, limit=5):
     return sorted(ranked, key=lambda item: (-item["score"], item["id"]))[:limit]
 
 
+RERANK_MODEL = "bge-reranker-v2-m3"
+PINECONE_FIELDS = ["incident_id", "box_record_id", "environment", "resource", "project", "op"]
+
+
 class PineconeMemory:
     """Integrated-embedding record API, pinned to 2025-10.
 
     Verified live 30 Dec 2026: the Fly Pinecone connector resolves the index host
     itself from `/indexes/NAME/...`; it 403s `/indexes/NAME/namespaces/...` paths.
+    Verified live 31 Dec 2026: integrated rerank + metadata filter in the same
+    records search call, and standalone `POST /rerank`, both 200 via the connector.
     """
 
     def __init__(self, gateway, connection, index_name, namespace="lgm"):
@@ -748,84 +733,214 @@ class PineconeMemory:
             + urllib.parse.quote(namespace, safe="")
         )
 
-    def index(self, record):
+    @staticmethod
+    def row(record, environment=None):
         validate_record(record)
-        text = {
+        return {
             "_id": record["id"],
             "incident_id": record["id"],
             "chunk_text": record["summary"],
             "box_record_id": record.get("_box_record_id", record["id"]),
-            "environment": record["environment"]["backend"],
+            "environment": environment or record["environment"]["backend"],
+            "resource": record["guard"]["resource"],
+            "project": record["guard"].get("project", ""),
+            "op": (record.get("repair") or {}).get("op", ""),
         }
+
+    def upsert(self, rows):
         return self.gateway.request(
             self.query,
             self.connection,
             "POST",
             self.base + "/upsert",
-            (json.dumps(text) + "\n").encode(),
+            "".join(json.dumps(row) + "\n" for row in rows).encode(),
             {
                 "Content-Type": "application/x-ndjson",
                 "X-Pinecone-Api-Version": "2025-10",
             },
         )
 
-    def search(self, query):
+    def index(self, record):
+        return self.upsert([self.row(record)])
+
+    def records_search(self, query, environment=None, rerank=True, top_k=10):
+        body = {
+            "query": {"inputs": {"text": query}, "top_k": top_k},
+            "fields": PINECONE_FIELDS + ["chunk_text"],
+        }
+        if environment:
+            body["query"]["filter"] = {"environment": {"$eq": environment}}
+        if rerank:
+            body["rerank"] = {
+                "model": RERANK_MODEL,
+                "rank_fields": ["chunk_text"],
+                "top_n": 5,
+            }
         result = self.gateway.json(
             self.query,
             self.connection,
             "POST",
             self.base + "/search",
+            body,
+            {"X-Pinecone-Api-Version": "2025-10"},
+        )
+        kind = "integrated-rerank" if rerank else "cosine"
+        return [
             {
-                "query": {"inputs": {"text": query}, "top_k": 5},
-                "fields": ["incident_id", "box_record_id", "environment"],
+                "id": hit.get("fields", {}).get("incident_id", hit.get("_id")),
+                "score": hit.get("_score", 0),
+                "kind": kind,
+                "text": hit.get("fields", {}).get("chunk_text", ""),
+            }
+            for hit in result["result"]["hits"]
+        ]
+
+    def rerank(self, query, hits):
+        result = self.gateway.json(
+            self.query,
+            self.connection,
+            "POST",
+            "/rerank",
+            {
+                "model": RERANK_MODEL,
+                "query": query,
+                "top_n": 5,
+                "return_documents": False,
+                "documents": [{"text": hit["text"]} for hit in hits],
             },
             {"X-Pinecone-Api-Version": "2025-10"},
         )
         return [
-            {
-                "id": hit["fields"].get("incident_id", hit.get("_id")),
-                "score": hit.get("_score", 0),
-            }
-            for hit in result["result"]["hits"]
+            dict(hits[item["index"]], score=item["score"], kind="standalone-rerank")
+            for item in sorted(result["data"], key=lambda item: -item["score"])
         ]
+
+    def search(self, query, environment=None, rerank=True):
+        """Hits, best first. Each hit's `kind` names its score: integrated-rerank,
+        standalone-rerank, or cosine (rerank off or both rerank paths failed)."""
+        if not rerank:
+            return self.records_search(query, environment, False)
+        try:
+            return self.records_search(query, environment, True)
+        except ConnectorError:
+            pass
+        hits = self.records_search(query, environment, False)
+        try:
+            return self.rerank(query, hits) if hits else hits
+        except (ConnectorError, KeyError, IndexError):
+            return [dict(hit, kind="cosine-fallback") for hit in hits]
 
 
 # Pinecone llama-text-embed-v2 cosine score below which a hit is "no similar
 # incident". Calibrated on half of examples/retrieval-cases-v2.json, tested on
 # the other half (docs/connectors.md, .lgm/pinecone-benchmark-v2.json).
 PINECONE_MIN_SCORE = 0.25
+# bge-reranker-v2-m3 score cutoff, chosen on the even-numbered v3 queries and
+# checked on the odd ones (scripts/pinecone_bench_v3.py,
+# examples/pinecone-bench-v3/results.json "calibration").
+RERANK_MIN_SCORE = 0.015
+# The semantic guard wants a strong hit, not "anything above noise": commands
+# read differently from symptoms. Chosen on the even-numbered cases of
+# examples/guard-cases.json, checked on the odd ones (results.json "guard").
+GUARD_MIN_SCORE = 0.085
+# What the semantic guard queries with: the command plus a plain verb for it.
+GUARD_VERBS = {
+    "rm": "delete",
+    "unlink": "delete",
+    "mv": "move",
+    "cp": "overwrite",
+    "install": "overwrite",
+    "delete_file": "delete",
+}
 
 
 class Retrieval:
-    def __init__(self, authority, semantic=None, min_score=PINECONE_MIN_SCORE):
-        self.authority, self.semantic, self.min_score = authority, semantic, min_score
+    def __init__(
+        self,
+        authority,
+        semantic=None,
+        min_score=PINECONE_MIN_SCORE,
+        rerank_min_score=RERANK_MIN_SCORE,
+        guard_min_score=GUARD_MIN_SCORE,
+    ):
+        self.authority, self.semantic = authority, semantic
+        self.min_score, self.rerank_min_score = min_score, rerank_min_score
+        self.guard_min_score = guard_min_score
 
-    def search(self, query, environment=None):
-        mode, note = ("pinecone" if self.semantic else "keyword"), None
+    def cutoff(self, kind):
+        return self.rerank_min_score if kind.endswith("rerank") else self.min_score
+
+    def search(self, query, environment=None, explain=True):
+        mode, note, kind, raw, cosine = (
+            ("pinecone" if self.semantic else "keyword"),
+            None,
+            "keyword",
+            [],
+            {},
+        )
         try:
-            hits = (
-                [h for h in self.semantic.search(query) if h["score"] >= self.min_score]
-                if self.semantic
-                else keyword_search(self.authority.list(), query)
-            )
+            if self.semantic:
+                raw = self.semantic.search(query, environment)
+                kind = raw[0].get("kind", "cosine") if raw else "none"
+                if explain and kind.endswith("rerank"):
+                    try:  # one cosine call, only to show how rerank moved things
+                        cosine = {
+                            h["id"]: (rank, h["score"])
+                            for rank, h in enumerate(
+                                self.semantic.search(query, environment, rerank=False), 1
+                            )
+                        }
+                    except Exception:
+                        cosine = {}
+                hits = raw
+            else:
+                hits = keyword_search(self.authority.list(), query)
         except Exception:
             if not self.semantic:
                 raise
             # Pinecone down must not take search down: answer from the Box records instead.
-            mode, note = "keyword-fallback", "Pinecone unavailable, keyword fallback"
+            mode, note, kind = "keyword-fallback", "Pinecone unavailable, keyword fallback", "keyword"
             hits = keyword_search(self.authority.list(), query)
-        current = []
-        for hit in hits:
+        cut = self.cutoff(kind) if mode == "pinecone" else None
+        current, rejected = [], []
+        for rank, hit in enumerate(hits, 1):
+            if cut is not None and hit["score"] < cut:
+                rejected.append(
+                    {"id": hit["id"], "rank": rank, "score": round(hit["score"], 4), "reason": "below cutoff"}
+                )
+                continue
             try:
                 record = self.authority.get(hit["id"])
             except LGMError:
+                rejected.append({"id": hit["id"], "rank": rank, "reason": "Box record missing"})
                 continue
-            if (
-                record["status"] != "applied"
-                or record["guard"]["status"] != "active"
-                or (environment and record["environment"]["backend"] != environment)
-            ):
+            reason = (
+                "record not applied"
+                if record["status"] != "applied"
+                else "guard not active"
+                if record["guard"]["status"] != "active"
+                else "other environment"
+                if environment and record["environment"]["backend"] != environment
+                else None
+            )
+            if reason:
+                rejected.append({"id": hit["id"], "rank": rank, "reason": reason})
                 continue
+            why = {
+                "score_kind": kind,
+                "rank": rank,
+                "score": round(hit["score"], 4),
+                "cutoff": cut,
+                "box_recheck": {
+                    "record_status": record["status"],
+                    "guard_status": record["guard"]["status"],
+                    "environment": record["environment"]["backend"],
+                    "checked_at": now(),
+                    "authorizes_repair": False,
+                },
+            }
+            if hit["id"] in cosine:
+                why.update(cosine_rank=cosine[hit["id"]][0], cosine_score=round(cosine[hit["id"]][1], 4))
             current.append(
                 {
                     "id": record["id"],
@@ -835,14 +950,74 @@ class Retrieval:
                     "environment": record["environment"],
                     "authoritative": True,
                     "authorizes_repair": False,
+                    "why_it_matched": why,
                 }
             )
         return {
             "provider": "pinecone-experimental" if mode == "pinecone" else "keyword",
             "mode": mode,
             "note": note,
+            "score_kind": kind,
+            "cutoff": cut,
+            "environment_filter": environment if mode == "pinecone" else None,
             "results": current,
+            "rejected": rejected[:5],
             "no_match": not current,
+        }
+
+    def review_action(self, decision, action, environment=None):
+        """Semantic guard: an allowed risky action that reads like a past incident
+        becomes "review" (never "block"). Pinecone errors fail open to the path guard."""
+        if decision.get("decision") != "allow" or not self.semantic:
+            return decision
+        if action.get("kind") == "execute":
+            try:
+                executable, paths = command_parts(action.get("command"))
+            except (LGMError, ValueError):
+                return decision
+            text = action["command"]
+        elif action.get("kind") == "delete_file":
+            executable, paths, text = "delete_file", [action.get("path")], f"delete {action.get('path')}"
+        else:
+            return decision
+        if executable not in GUARD_VERBS or not paths:
+            return decision
+        query = f"{text} ({GUARD_VERBS[executable]} {', '.join(map(str, paths))})"
+        try:
+            result = self.search(query, environment, explain=False)
+        except Exception:
+            result = {"mode": "error"}
+        if result.get("mode") != "pinecone":
+            return dict(
+                decision,
+                semantic={"checked": False, "note": "Pinecone unavailable, path-only guard"},
+            )
+        top = (result["results"] or [None])[0]
+        score = top["why_it_matched"]["score"] if top else None
+        strong = top and (
+            not top["why_it_matched"]["score_kind"].endswith("rerank")
+            or score >= self.guard_min_score
+        )
+        if not strong:
+            return dict(
+                decision,
+                semantic={
+                    "checked": True,
+                    "query": query,
+                    "match": None,
+                    "nearest": top and {"id": top["id"], "score": score},
+                },
+            )
+        return {
+            "decision": "review",
+            "reason": f"looks like incident {top['id']} (score {score:.2f}), target differs",
+            "guard_ids": [],
+            "semantic": {
+                "checked": True,
+                "query": query,
+                "match": top["id"],
+                "why_it_matched": top["why_it_matched"],
+            },
         }
 
     def benchmark(self, cases):
@@ -859,7 +1034,7 @@ class Retrieval:
             raw = self.semantic.search(case["query"]) if self.semantic else None
             elapsed = round((time.monotonic() - start) * 1000)
             found = (
-                [h["id"] for h in raw if h["score"] >= self.min_score]
+                [h["id"] for h in raw if h["score"] >= self.cutoff(h.get("kind", "cosine"))]
                 if self.semantic
                 else None
             )
@@ -967,6 +1142,35 @@ def wer(reference, hypothesis):
     return row[-1] / max(len(ref), 1)
 
 
+SPOKEN_SEPARATORS = {"-": "dash|hyphen", "/": "slash", ".": "dot|point", "_": "underscore"}
+
+
+def spoken_pattern(term):
+    """Regex for the ways speech-to-text writes a term: "l g m report", "app dot p y", "r m"."""
+    out = []
+    for piece in re.findall(r"[A-Za-z0-9]+|[^A-Za-z0-9]", term):
+        if piece.isalnum():
+            letters = r"\s*".join(map(re.escape, piece))  # short chunks may be spelled out
+            out.append(f"(?:{re.escape(piece)}|{letters})" if len(piece) <= 3 else re.escape(piece))
+        elif piece.isspace():
+            out.append(r"\s+")
+        else:
+            said = SPOKEN_SEPARATORS.get(piece)
+            sep = rf"(?:\s*(?:{said}|{re.escape(piece)})\s*|\s+)" if said else r"\s*"
+            # A separator at a word start (".local") is often not heard at all.
+            out.append(sep + "?" if said and (not out or out[-1] == r"\s+") else sep)
+    return re.compile(r"(?<![\w-])" + "".join(out) + r"(?![\w-])", re.I)
+
+
+def map_terms(transcript, terms):
+    """Write spoken forms of journal keyterms back as the terms (longest first)."""
+    text = transcript or ""
+    for term in sorted(terms, key=len, reverse=True):
+        if re.search(r"[^A-Za-z ]", term) or " " not in term and len(term) <= 3:
+            text = spoken_pattern(term).sub(term, text)
+    return text
+
+
 def term_hit(term, transcript):
     return f" {' '.join(words(term))} " in f" {' '.join(words(transcript))} "
 
@@ -1057,3 +1261,190 @@ class Deepgram:
             json.dumps({"text": text[:1800]}).encode(),
             {"Content-Type": "application/json"},
         )
+
+
+# WorkOS through a Fly Custom API connector: the gateway attaches the sk_ key, the Sprite never sees it.
+WORKOS_BASE = "https://api.workos.com"
+TEXT = {"type": "string"}
+AUDIT_SCHEMAS = {
+    "checkpoint.forked": "checkpoint",
+    "guard.blocked": "guard",
+    "repair.proposed": "repair",
+    "repair.approved": "repair",
+    "repair.declined": "run",
+}
+AUDIT_METADATA = ("run_id", "detail", "status", "count")
+AGENT = {"id": "lgm-controller", "type": "agent", "name": "Last Good Machine"}
+
+
+def pkce_pair():
+    verifier = base64.urlsafe_b64encode(uuid.uuid4().bytes + uuid.uuid4().bytes).rstrip(b"=").decode()
+    verifier += uuid.uuid4().hex  # 43 + 32 chars, inside RFC 7636's 43..128
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+    return verifier, challenge.rstrip(b"=").decode()
+
+
+def audit_events(kind, run_id, body, run=None):
+    """Map a controller journal event to WorkOS audit events: [(action, actor, target, metadata)]."""
+    body = body if isinstance(body, dict) else {}
+    meta = {"run_id": run_id}
+    if kind in {"investigation", "rewind_preview"}:
+        forks = body.get("tests_used") if kind == "investigation" else len(body.get("verification") or []) or 1
+        return [("checkpoint.forked", AGENT, {"id": body.get("id") or run_id, "type": "checkpoint"},
+                 dict(meta, detail=kind, status=str(body.get("status")), count=str(forks)))]
+    if kind == "action_not_executed" and body.get("status") == "blocked":
+        return [("guard.blocked", AGENT, {"id": body.get("id") or run_id, "type": "guard"},
+                 dict(meta, detail=str((body.get("input") or {}).get("command") or (body.get("input") or {}).get("path"))[:400]))]
+    if kind == "fresh_session_guard" and (body.get("guard") or {}).get("decision") == "block":
+        action = body.get("action") or {}
+        return [("guard.blocked", AGENT, {"id": run_id + "-night-two", "type": "guard"},
+                 dict(meta, detail=str(action.get("command"))[:400], status="fresh_session"))]
+    if kind == "repair_proposal":
+        return [("repair.proposed", AGENT, {"id": body.get("id") or run_id, "type": "repair"},
+                 dict(meta, detail=str((body.get("proposal") or {}).get("op")), status=str(body.get("status"))))]
+    approver = (run or {}).get("declined_by" if kind == "declined" else "approved_by") or {}
+    actor = {
+        "id": approver.get("user_id") or "operator-token",
+        "type": "user" if approver.get("user_id") else "operator",
+        "name": approver.get("name") or "Operator",
+    }
+    if kind == "application" and body.get("status") == "applied":
+        return [("repair.approved", actor, {"id": body.get("proposal_id") or run_id, "type": "repair"},
+                 dict(meta, detail="applied", status=approver.get("via") or "token"))]
+    if kind == "declined":
+        return [("repair.declined", actor, {"id": run_id, "type": "run"},
+                 dict(meta, detail=str(body.get("reason"))[:400]))]
+    return []
+
+
+def journal_time(body):
+    """The journal's own timestamp, so a replayed emit has the same body (WorkOS dedupes on key + body)."""
+    body = body if isinstance(body, dict) else {}
+    for key in ("finished_at", "created_at", "started_at", "at"):
+        try:
+            moment = datetime.fromisoformat(str(body[key])).astimezone(timezone.utc)
+            return moment.strftime("%Y-%m-%dT%H:%M:%S.") + f"{moment.microsecond // 1000:03d}Z"
+        except (KeyError, ValueError):
+            continue
+    return None
+
+
+class WorkOS:
+    def __init__(self, gateway, connection, organization_id, client_id=None, count_file=None, query="workos"):
+        self.gateway, self.connection, self.query = gateway, connection, query
+        self.organization_id, self.client_id = organization_id, client_id
+        self.count_file = Path(count_file) if count_file else None
+        self.lock = threading.Lock()
+        self.runner = None  # set to an executor's submit; None runs inline (tests, CLI)
+
+    def call(self, method, path, payload=None, headers=None):
+        return self.gateway.json(self.query, self.connection, method, path, payload, headers)
+
+    def create_schemas(self):
+        meta = {"type": "object", "properties": {k: TEXT for k in AUDIT_METADATA}}
+        return {
+            action: self.call(
+                "POST",
+                f"/audit_logs/actions/{action}/schemas",
+                {"targets": [{"type": target}], "metadata": meta},
+            ).get("version")
+            for action, target in AUDIT_SCHEMAS.items()
+        }
+
+    @staticmethod
+    def idempotency_key(run_id, action, target_id):
+        return hashlib.sha256(f"{run_id}|{action}|{target_id}".encode()).hexdigest()
+
+    def emit(self, action, actor, targets, metadata, occurred_at=None):
+        if action not in AUDIT_SCHEMAS:
+            raise LGMError("Unknown audit action")
+        meta = {k: str(v)[:500] for k, v in (metadata or {}).items() if k in AUDIT_METADATA and v is not None}
+        at = occurred_at or time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
+        self.call(
+            "POST",
+            "/audit_logs/events",
+            {
+                "organization_id": self.organization_id,
+                "event": {
+                    "action": action,
+                    "occurred_at": at,
+                    "version": 1,
+                    "actor": actor,
+                    "targets": targets,
+                    "context": {"location": "fly-sprite", "user_agent": "last-good-machine"},
+                    "metadata": meta,
+                },
+            },
+            {"Idempotency-Key": self.idempotency_key(meta.get("run_id", ""), action, targets[0]["id"])},
+        )
+        self.count(at)
+        return {"action": action, "occurred_at": at}
+
+    def count(self, at):
+        if not self.count_file:
+            return
+        with self.lock:
+            summary = self.summary()
+            summary = {"events": summary["events"] + 1, "last_event_at": at}
+            self.count_file.parent.mkdir(parents=True, exist_ok=True)
+            self.count_file.write_text(json.dumps(summary), encoding="utf-8")
+
+    def summary(self):
+        try:
+            return json.loads(self.count_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError, AttributeError):
+            return {"events": 0, "last_event_at": None}
+
+    def observe(self, store, run_id, kind, body):
+        """Store listener. Never raises: a WorkOS outage must not break the night."""
+        events = audit_events(kind, run_id, body, store.get("run", run_id) if kind in {"application", "declined"} else None) if run_id else []
+        for action, actor, target, meta in events:
+            def send(action=action, actor=actor, target=target, meta=meta, at=journal_time(body)):
+                try:
+                    receipt = self.emit(action, actor, [target], meta, at)
+                    store.event(run_id, "workos_audit", dict(receipt, status="sent"))
+                except Exception as error:
+                    store.event(run_id, "workos_audit", {"action": action, "status": "failed", "error": type(error).__name__, "at": now()})
+            if self.runner:
+                self.runner(send)
+            else:
+                send()
+
+    def export(self, days=30, wait=30):
+        end = time.time()
+        stamp = lambda t: time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(t))
+        made = self.call("POST", "/audit_logs/exports", {
+            "organization_id": self.organization_id,
+            "range_start": stamp(end - min(days, 30) * 86400),
+            "range_end": stamp(end),
+        })
+        result = made
+        for _ in range(max(1, wait // 2)):
+            if result.get("state") != "pending":
+                break
+            time.sleep(2)
+            result = self.call("GET", "/audit_logs/exports/" + urllib.parse.quote(made["id"], safe=""))
+        return {"state": result.get("state"), "url": result.get("url"), "created_at": made.get("created_at")}
+
+    def authorize_url(self, redirect_uri, state, challenge):
+        return WORKOS_BASE + "/user_management/authorize?" + urllib.parse.urlencode({
+            "client_id": self.client_id,
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "code_challenge": challenge,
+            "code_challenge_method": "S256",
+            "provider": "authkit",
+            "state": state,
+        })
+
+    def authenticate(self, code, verifier):
+        result = self.call("POST", "/user_management/authenticate", {
+            "client_id": self.client_id,
+            "grant_type": "authorization_code",
+            "code": code,
+            "code_verifier": verifier,
+        })
+        user = result.get("user") or {}
+        if not isinstance(user.get("id"), str):
+            raise LGMError("WorkOS returned no user")
+        return {"id": user["id"], "first_name": user.get("first_name") or user.get("email", "").split("@")[0] or "Owner"}

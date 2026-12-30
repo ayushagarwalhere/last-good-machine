@@ -1,0 +1,51 @@
+{
+ "seq": 51,
+ "at": "2026-12-31T02:21:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "25e8e9e3fbe5e791b98916720ebe8df4ea13d7d0dd14f10db4d24d80574211fb",
+ "request": {
+  "text": "laptop fan loud video call",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 3267,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    0.0
+   ],
+   [
+    "incident-bench-cert",
+    0.0
+   ],
+   [
+    "incident-bench-helper",
+    0.0
+   ],
+   [
+    "incident-bench-locale",
+    0.0
+   ],
+   [
+    "incident-bench-template",
+    0.0
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3462,
+   "rerank_units": 1
+  }
+ }
+}

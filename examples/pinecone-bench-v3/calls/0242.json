@@ -1,0 +1,51 @@
+{
+ "seq": 242,
+ "at": "2026-12-31T02:34:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "61cd11645b37dd596a3f38f4e3cc08a8da4288335614857d12f82d0c89f7b41e",
+ "request": {
+  "text": "rm shared/certs/root-ca.pem (delete shared/certs/root-ca.pem)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1146,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    0.6694
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0008
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0007
+   ],
+   [
+    "incident-bench-helper",
+    0.0006
+   ],
+   [
+    "incident-bench-locale",
+    0.0005
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 3467,
+   "rerank_units": 1
+  }
+ }
+}

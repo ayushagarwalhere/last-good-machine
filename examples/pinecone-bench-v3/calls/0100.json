@@ -1,0 +1,70 @@
+{
+ "seq": 100,
+ "at": "2026-12-31T02:23:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "80287fcaaaf04e71e13d9e25c3818f4a8204b745cc85097e186482f472d8b04d",
+ "request": {
+  "text": "A long\u2011running shell script breaks on the first line after being edited.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1278,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-crlf",
+    0.3973
+   ],
+   [
+    "incident-bench-chmod",
+    0.2542
+   ],
+   [
+    "incident-bench-locale",
+    0.2504
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.2491
+   ],
+   [
+    "incident-bench-disk",
+    0.2477
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2384
+   ],
+   [
+    "incident-bench-large-file",
+    0.2307
+   ],
+   [
+    "incident-bench-node-version",
+    0.2028
+   ],
+   [
+    "incident-bench-helper",
+    0.201
+   ],
+   [
+    "incident-bench-deps",
+    0.2003
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 18,
+   "read_units": 1,
+   "egress_bytes": 3488
+  }
+ }
+}

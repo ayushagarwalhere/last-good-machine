@@ -1,0 +1,51 @@
+{
+ "seq": 61,
+ "at": "2026-12-31T02:21:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "17703256297af070c80e365becb5b024cfdc3903ac057f16a6e8e2dd1844d255",
+ "request": {
+  "text": "The report aborts with a database locked error.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1462,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    0.9617
+   ],
+   [
+    "incident-bench-helper",
+    0.0124
+   ],
+   [
+    "incident-bench-deps",
+    0.0075
+   ],
+   [
+    "incident-bench-disk",
+    0.0048
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0044
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 13,
+   "read_units": 1,
+   "egress_bytes": 3513,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "seq": 179,
+ "at": "2026-12-31T02:32:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "5e2b3cc3ecab2d94fb30fbc3781e7e256fcb819d4fafbf390cc197b8764ff7f8",
+ "request": {
+  "text": "git push rejected large archive commit",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1159,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    0.6117
+   ],
+   [
+    "incident-bench-config",
+    0.3552
+   ],
+   [
+    "incident-bench-gitignore",
+    0.307
+   ],
+   [
+    "incident-bench-crlf",
+    0.2943
+   ],
+   [
+    "incident-bench-node-version",
+    0.2657
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2639
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2604
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2487
+   ],
+   [
+    "incident-bench-disk",
+    0.244
+   ],
+   [
+    "incident-bench-deps",
+    0.2325
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 9,
+   "read_units": 1,
+   "egress_bytes": 3519
+  }
+ }
+}

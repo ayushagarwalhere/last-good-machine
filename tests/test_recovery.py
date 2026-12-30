@@ -70,7 +70,7 @@ class RecoveryTests(unittest.TestCase):
             spec["cases"] = spec["cases"][:1]
         self.contracts = contracts
         self.patcher = patch(
-            "lgm.app.fixture.contracts", side_effect=lambda _: copy.deepcopy(contracts)
+            "lgm.app.fixture.contracts", side_effect=lambda *_: copy.deepcopy(contracts)
         )
         self.patcher.start()
         self.addCleanup(self.patcher.stop)
@@ -478,7 +478,7 @@ class GuardAndEvidenceTests(unittest.TestCase):
                 return {"id": key, "status": "applied", "guard": {"status": "disabled"}}
 
         class Search:
-            def search(self, query):
+            def search(self, query, *args, **kwargs):
                 return [
                     {"id": "incident-deleted", "score": 1},
                     {"id": "incident-disabled", "score": 0.9},

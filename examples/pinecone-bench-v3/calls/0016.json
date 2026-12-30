@@ -1,0 +1,70 @@
+{
+ "seq": 16,
+ "at": "2026-12-31T02:20:22+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "f40008d6af3b599b30a29cb8b71398024469c594d5b9b5b952c2439397676335",
+ "request": {
+  "text": "The hero banner appears distorted on ultrawide screens.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 4753,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    0.181
+   ],
+   [
+    "incident-bench-timezone",
+    0.1532
+   ],
+   [
+    "incident-bench-helper",
+    0.1388
+   ],
+   [
+    "incident-bench-fonts",
+    0.1363
+   ],
+   [
+    "incident-bench-locale",
+    0.134
+   ],
+   [
+    "incident-bench-node-version",
+    0.12
+   ],
+   [
+    "incident-bench-port",
+    0.1192
+   ],
+   [
+    "incident-bench-crlf",
+    0.1069
+   ],
+   [
+    "incident-bench-template",
+    0.106
+   ],
+   [
+    "incident-bench-lockfile",
+    0.1042
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3464
+  }
+ }
+}

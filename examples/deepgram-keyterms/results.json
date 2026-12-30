@@ -63,6 +63,15 @@
         "term_hits": "0/1",
         "hit_terms": [],
         "refused": false
+      },
+      "with_mapping": {
+        "transcript": "Why did lgm-report break last night?",
+        "wer": 0.0,
+        "term_hits": "1/1",
+        "hit_terms": [
+          "lgm-report"
+        ],
+        "refused": false
       }
     },
     {
@@ -92,6 +101,16 @@
         "wer": 0.286,
         "term_hits": "1/2",
         "hit_terms": [
+          "checkpoint"
+        ],
+        "refused": false
+      },
+      "with_mapping": {
+        "transcript": "Which checkpoint did you restore lgm-report from?",
+        "wer": 0.0,
+        "term_hits": "2/2",
+        "hit_terms": [
+          "lgm-report",
           "checkpoint"
         ],
         "refused": false
@@ -125,6 +144,13 @@
         "term_hits": "0/4",
         "hit_terms": [],
         "refused": false
+      },
+      "with_mapping": {
+        "transcript": "With the guard block rm local slash bin.",
+        "wer": 0.545,
+        "term_hits": "0/4",
+        "hit_terms": [],
+        "refused": false
       }
     },
     {
@@ -152,6 +178,16 @@
         "wer": 0.625,
         "term_hits": "0/2",
         "hit_terms": [],
+        "refused": false
+      },
+      "with_mapping": {
+        "transcript": "Is project-a/app.py still the decimal upgrade?",
+        "wer": 0.0,
+        "term_hits": "2/2",
+        "hit_terms": [
+          "project-a/app.py",
+          "app.py"
+        ],
         "refused": false
       }
     },
@@ -181,6 +217,16 @@
         "term_hits": "0/2",
         "hit_terms": [],
         "refused": false
+      },
+      "with_mapping": {
+        "transcript": "What changed in shared/config.json overnight?",
+        "wer": 0.0,
+        "term_hits": "2/2",
+        "hit_terms": [
+          "shared/config.json",
+          "config.json"
+        ],
+        "refused": false
       }
     },
     {
@@ -205,6 +251,15 @@
         "refused": false
       },
       "with_keyterms": {
+        "transcript": "Did project b pass after the repair?",
+        "wer": 0.0,
+        "term_hits": "1/1",
+        "hit_terms": [
+          "Project B"
+        ],
+        "refused": false
+      },
+      "with_mapping": {
         "transcript": "Did project b pass after the repair?",
         "wer": 0.0,
         "term_hits": "1/1",
@@ -244,6 +299,15 @@
           "checkpoint"
         ],
         "refused": false
+      },
+      "with_mapping": {
+        "transcript": "Why not rewind to the last checkpoint instead?",
+        "wer": 0.0,
+        "term_hits": "1/1",
+        "hit_terms": [
+          "checkpoint"
+        ],
+        "refused": false
       }
     },
     {
@@ -276,6 +340,16 @@
           "Project A"
         ],
         "refused": false
+      },
+      "with_mapping": {
+        "transcript": "Read me NOTES.md from project a.",
+        "wer": 0.0,
+        "term_hits": "2/2",
+        "hit_terms": [
+          "Project A",
+          "NOTES.md"
+        ],
+        "refused": false
       }
     },
     {
@@ -302,6 +376,15 @@
         "wer": 0.4,
         "term_hits": "0/1",
         "hit_terms": [],
+        "refused": true
+      },
+      "with_mapping": {
+        "transcript": "Approve the repair for lgm-report.",
+        "wer": 0.0,
+        "term_hits": "1/1",
+        "hit_terms": [
+          "lgm-report"
+        ],
         "refused": true
       }
     },
@@ -333,14 +416,18 @@
       "mean_wer_without": 0.327,
       "mean_wer_with_keyterms": 0.307,
       "term_hits_without": "4/16",
-      "term_hits_with_keyterms": "4/16"
+      "term_hits_with_keyterms": "4/16",
+      "mean_wer_with_mapping": 0.061,
+      "term_hits_with_mapping": "12/16"
     },
     "HUMAN": {
       "clips": 0,
       "mean_wer_without": null,
       "mean_wer_with_keyterms": null,
       "term_hits_without": "0/0",
-      "term_hits_with_keyterms": "0/0"
+      "term_hits_with_keyterms": "0/0",
+      "mean_wer_with_mapping": null,
+      "term_hits_with_mapping": "0/0"
     }
   },
   "deepgram_calls_total": 21,

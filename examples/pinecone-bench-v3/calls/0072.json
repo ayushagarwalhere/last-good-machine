@@ -1,0 +1,70 @@
+{
+ "seq": 72,
+ "at": "2026-12-31T02:22:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "f887c67d2cdc83dd20153a9ecfa7f20a6e2d1c706a2e07bf41f18015fdf2fdd6",
+ "request": {
+  "text": "After reformatting the config file, the report email is delivered to zero recipients.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1289,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config-yaml-indent",
+    0.528
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.4008
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.3452
+   ],
+   [
+    "incident-bench-moved-data",
+    0.32
+   ],
+   [
+    "incident-bench-helper",
+    0.3108
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.306
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3005
+   ],
+   [
+    "incident-bench-disk",
+    0.2913
+   ],
+   [
+    "incident-bench-venv",
+    0.2893
+   ],
+   [
+    "incident-bench-template",
+    0.287
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 20,
+   "read_units": 1,
+   "egress_bytes": 3636
+  }
+ }
+}

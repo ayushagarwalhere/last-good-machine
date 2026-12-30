@@ -47,8 +47,9 @@ Receipts: [`lgm/web/live-receipts.json`](lgm/web/live-receipts.json) (redacted; 
 | Connector | Its job | Live receipt |
 | --- | --- | --- |
 | Box | Memory: each incident and its guard live in your Box folder, and Box decides whether a guard is on | `incident-4f72957b7c35` (30 Dec) |
-| Pinecone | Finds the same mistake in other words, then rechecks the current Box record | `pinecone-benchmark-v2` (30 Dec) |
+| Pinecone | Finds the same mistake in other words, then rechecks the current Box record | [`examples/pinecone-bench-v3`](examples/pinecone-bench-v3/) (31 Dec) |
 | Deepgram | Ask out loud in the morning what happened. Voice can never approve a repair | `voice-live-20261230T211349` (30 Dec) |
+| WorkOS (Custom API connector) | Audit Logs for every fork, guard block, proposal, approval and decline; AuthKit owner sign-in to approve a repair. The `sk_` key stays in the Fly gateway | [`examples/workos/receipt.json`](examples/workos/receipt.json) (31 Dec) |
 | Anthropic | `claude-sonnet-5-6` ran the real nights | `run-1916443d545c`, `run-a6ed52d6fd09` |
 
 ## What's real and what isn't
@@ -62,7 +63,7 @@ Receipts: [`lgm/web/live-receipts.json`](lgm/web/live-receipts.json) (redacted; 
 | The agent | A small 4-tool runner ([`lgm/agent.py`](lgm/agent.py)), not Claude Code |
 | Public desk and its drill | **Local simulation** (`LGM_BACKEND=local`), not Sprites |
 | Box memory | Real Box calls; the incident record came from the scripted sample |
-| Pinecone | Real Pinecone. 56/68 right first vs keyword 36/68; decoys refused 8/9 vs 2/9, on **34 self-written fixture incidents** |
+| Pinecone | Real Pinecone, 119 queries (92 written by a non-Claude model, 27 real GitHub error strings). Right first: dense 80/89, dense+rerank 71/89, keyword 63/89; decoys refused 30/30 with rerank. Incidents are still **34 self-written fixtures** |
 | Deepgram | Real. Speak 2.9 s, listen 4.1 s; the answer cites the sample run |
 
 Every workbench and lab was deleted afterwards and returned 404. Full table:
@@ -90,7 +91,7 @@ it is not a sandbox and won't run a real model's code.
 - One writer at a time on the workbench, no background jobs.
 - Voice: up to 15 s recorded, 250 KB uploaded.
 - Sprite exec arguments: 8 KB per piece, 500 KB in total (measured live).
-- The Pinecone result is from 34 self-written incidents. It shows rewording helps, not that it holds on a large library.
+- The Pinecone incidents are 34 self-written fixtures; the queries are outside-written and real error strings. Rerank refuses every decoy but loses recall on terse error strings. It shows rewording helps, not that it holds on a large library.
 
 ## Docs
 

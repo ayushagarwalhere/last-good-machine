@@ -4,13 +4,14 @@ import base64
 import hashlib
 from pathlib import Path
 
-from . import boundaries, fixture
+from . import boundaries, fixture, personal
 from .agent import Claude
 from .backends import LocalBackend
 from .common import LGMError, now, valid_id
 from .controller import Controller
 from .guards import assess, targets
 from .integrations import (
+    BOUNDARIES_NOTE,
     BoxMemory,
     Deepgram,
     Gateway,
@@ -18,6 +19,7 @@ from .integrations import (
     InSpriteGateway,
     PineconeMemory,
     Retrieval,
+    WorkOS,
     morning_briefing,
 )
 from .memory import LocalMemory, MemoryManager
@@ -70,6 +72,22 @@ class Application:
                 self.speech = Deepgram(
                     self.gateway, self.settings["LGM_DEEPGRAM_CONNECTION_ID"]
                 )
+        self.workos = None
+        if self.gateway and self.settings.get("LGM_WORKOS_CONNECTION_ID"):
+            self.workos = WorkOS(
+                self.gateway,
+                self.settings["LGM_WORKOS_CONNECTION_ID"],
+                self.settings.get("LGM_WORKOS_ORG_ID", ""),
+                self.settings.get("LGM_WORKOS_CLIENT_ID"),
+                self.root / "workos-audit.json",
+                self.settings.get("LGM_WORKOS_QUERY", "workos"),
+            )
+            if self.settings.get("LGM_WORKOS_ORG_ID"):
+                from concurrent.futures import ThreadPoolExecutor
+
+                # One background sender: audit calls never hold the workbench lock.
+                self.workos.runner = ThreadPoolExecutor(1, thread_name_prefix="lgm-workos").submit
+                self.store.listeners.append(self.workos.observe)
         if self.settings.get("LGM_BACKEND") == "sprites":
             from .cloud import SpriteBackend
             from .sprites import SocketSprites
@@ -119,6 +137,7 @@ class Application:
         self.memory = MemoryManager(self.store, self.authority)
         self.controller = Controller(self.store, self.backend, self.memory)
         self.retrieval = Retrieval(self.authority, self.semantic)
+        self.controller.retrieval = self.retrieval
 
     def seed_sample(self, use_venvs=True, night="sample"):
         machine = self.backend.create()
@@ -132,7 +151,7 @@ class Application:
             self.backend.worker(machine, {"op": "environments"})
         return self.controller.start(
             machine,
-            fixture.contracts(use_venvs),
+            fixture.contracts(use_venvs, night),
             ["project-a/app.py"],
             fixture.REPAIR_PATHS,
             "The upgrade survived. The report didn't.",
@@ -177,8 +196,30 @@ class Application:
             )
         return proposal
 
-    def apply(self, run_id, proposal_id):
-        receipt = self.controller.apply(run_id, proposal_id)
+    def decided(self, run_id, field, who, work):
+        """Record who approved/declined before the controller acts; the audit listener reads it."""
+        if who:
+            run = self.store.get("run", run_id)
+            run[field] = dict(who, at=now())
+            self.controller.save(run)
+        try:
+            return work()
+        except Exception:
+            if who:
+                run = self.store.get("run", run_id)
+                run.pop(field, None)
+                self.controller.save(run)
+            raise
+
+    def decline(self, run_id, reason, declined_by=None):
+        return self.decided(
+            run_id, "declined_by", declined_by, lambda: self.controller.decline(run_id, reason)
+        )
+
+    def apply(self, run_id, proposal_id, approved_by=None):
+        receipt = self.decided(
+            run_id, "approved_by", approved_by, lambda: self.controller.apply(run_id, proposal_id)
+        )
         try:
             self.publish_box(run_id)
         except Exception:
@@ -186,7 +227,11 @@ class Application:
         return receipt
 
     def publish_box(self, run_id):
-        """Once per incident: readable Box folder, then the spoken morning briefing cached locally."""
+        """Once per incident: readable Box folder, then the morning brief as a Box note and in voice."""
+        try:
+            self.prepare_ask(run_id)
+        except LGMError:
+            pass  # an unreadable note only delays the question; it never blocks the record
         run = self.store.get("run", run_id)
         record = run.get("incident")
         if (
@@ -198,15 +243,123 @@ class Application:
         view = self.authority.publish_incident(record, run)
         run["box_folder"] = "published"
         self.controller.save(run)
-        if self.speech:
-            try:
-                briefing = morning_briefing(self.authority, self.speech, record, run)
-                path = self.briefing_path(record["id"])
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(briefing["audio"])
-            except LGMError:
-                pass  # the briefing is optional; the Box record already exists
+        run["delivery"] = personal.deliver(self.brief(run)["text"], self.delivery_backends(record, run))
+        self.controller.save(run)
         return view
+
+    def delivery_backends(self, record, run):
+        def box_note(text):
+            folder = self.authority.incident_folder(record["id"], create=True)
+            self.authority.write_into(folder, "morning-brief.txt", text.encode(), "text/plain")
+
+        def voice(text):
+            briefing = morning_briefing(self.authority, self.speech, record, run, text=text[:900])
+            path = self.briefing_path(record["id"])
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(briefing["audio"])
+
+        # Slack is not in the org's connector list yet; add "slack": fn here when it is.
+        return {"box-note": box_note, **({"voice": voice} if self.speech else {})}
+
+    # Personal agent: one owner, first person, every number from the journal.
+    def ledger(self):
+        return personal.ledger(self.store.list("run"))
+
+    def brief(self, run):
+        return personal.brief(run, self.ledger(), self.asked_once(run))
+
+    @staticmethod
+    def ask_key(path):
+        return "ask-" + hashlib.sha256(path.encode()).hexdigest()[:24]
+
+    def asked_once(self, run):
+        """The run's open question, until the owner answers it."""
+        asked = (run or {}).get("ask_once")
+        if not asked:
+            return None
+        try:
+            if self.store.get("ask", self.ask_key(asked["path"])).get("answer"):
+                return None
+        except LGMError:
+            pass
+        return asked
+
+    def local_note(self):
+        return self.root / BOUNDARIES_NOTE
+
+    def note_text(self):
+        if isinstance(self.authority, BoxMemory):
+            return self.authority.note_text()
+        path = self.local_note()
+        return path.read_text(encoding="utf-8") if path.is_file() else None
+
+    def prepare_ask(self, run_id):
+        """Decide once per run whether to ask; a path is asked about at most once, ever."""
+        run = self.store.get("run", run_id)
+        if "ask_once" in run or not run.get("incident"):
+            return run.get("ask_once")
+        text = self.note_text()
+        path = personal.ask_path(run, boundaries.parse(text) if text is not None else None)
+        asked = None
+        if path:
+            try:
+                self.store.get("ask", self.ask_key(path))  # asked on an earlier night: never again
+            except LGMError:
+                self.store.put("ask", self.ask_key(path), {"path": path, "run_id": run_id, "asked_at": now()})
+                asked = {"path": path, "question": personal.question(path)}
+        run["ask_once"] = asked
+        self.controller.save(run)
+        return asked
+
+    def answer_boundary(self, path, owner):
+        """Write the owner's answer into the boundaries note (Box, else a local file)."""
+        line = personal.note_line(path, owner)
+        saved = "local"
+        if isinstance(self.authority, BoxMemory):
+            try:
+                entry = next(
+                    (e for e in self.authority.items() if e.get("type") == "file" and e.get("name") == BOUNDARIES_NOTE),
+                    None,
+                )
+                text = self.authority.note_text([entry] if entry else [])
+                body = (text if text is not None else boundaries.TEMPLATE).rstrip("\n") + "\n" + line + "\n"
+                self.authority.save_file(BOUNDARIES_NOTE, body.encode(), "text/plain", entry=entry)
+                saved = "box"
+            except LGMError:
+                pass  # keep the answer locally; the store below still stops a second question
+        if saved == "local":
+            note = self.local_note()
+            text = note.read_text(encoding="utf-8") if note.is_file() else boundaries.TEMPLATE
+            note.parent.mkdir(parents=True, exist_ok=True)
+            note.write_text(text.rstrip("\n") + "\n" + line + "\n", encoding="utf-8")
+        key = self.ask_key(path)
+        try:
+            asked = self.store.get("ask", key)
+        except LGMError:
+            asked = {"path": path}
+        self.store.put("ask", key, dict(asked, answer=owner, line=line, answered_at=now(), saved_to=saved))
+        return {"path": path, "line": line, "saved_to": saved}
+
+    def decide(self, run_id, choice):
+        """The owner's answer to the brief: keep the repair, or undo it (restore the pre-repair checkpoint)."""
+        if choice not in personal.DECISIONS:
+            raise LGMError("Choose keep, undo or show")
+        run = self.store.get("run", run_id)
+        application = run.get("application") or {}
+        if application.get("status") != "applied":
+            raise LGMError("There is no applied repair to decide on")
+        if choice == "show":
+            return {"run_id": run_id, "show": self.view(run_id)}
+        if (run.get("owner_decision") or {}).get("choice") == "undo":
+            raise LGMError("The repair was already undone")
+        if choice == "undo":
+            with self.controller.workbench_lock(run_id):
+                self.backend.restore(run["machine"], application["before_checkpoint"])
+            run = self.store.get("run", run_id)
+        run["owner_decision"] = {"choice": choice, "at": now()}
+        self.controller.save(run)
+        self.store.event(run_id, "owner_decision", run["owner_decision"])
+        return run["owner_decision"]
 
     def briefing_path(self, incident_id):
         return self.root / "briefings" / (incident_id + ".mp3")
@@ -241,6 +394,9 @@ class Application:
         action = {"kind": "execute", "command": command}
         result = self.owner_note(
             action, assess(action, state["guards"], not state.get("stale", True), scope)
+        )
+        result = self.retrieval.review_action(
+            result, {"kind": "execute", "command": command}, self.backend.kind
         )
         if alert and result["decision"] == "block":
             # Only the night run alerts; public guard checks never spend TTS.
@@ -361,5 +517,6 @@ class Application:
                 "claude": self.claude is not None,
                 "pinecone": self.semantic is not None,
                 "deepgram": self.speech is not None,
+                "workos": self.workos is not None,
             },
         }

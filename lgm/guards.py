@@ -76,7 +76,7 @@ def targets(action):
     kind = action.get("kind")
     if kind == "claude_bash":
         return shell_paths(action.get("command"))
-    if kind in {"read_file", "check_projects"}:
+    if kind in {"read_file", "check_projects", "run_tests"}:
         return []
     if kind in {"write_file", "delete_file", "patch_json"}:
         return [relative_path(action.get("path"))]

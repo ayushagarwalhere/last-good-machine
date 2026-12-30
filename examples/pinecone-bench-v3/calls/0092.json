@@ -1,0 +1,70 @@
+{
+ "seq": 92,
+ "at": "2026-12-31T02:23:01+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "e16d864a01274998d181c1c61b48153839bec70e8b82fe4b32e827714b3802d5",
+ "request": {
+  "text": "Charts embedded in the report PDF appear blurry and illegible.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1340,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    0.4763
+   ],
+   [
+    "incident-bench-fonts",
+    0.2725
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2354
+   ],
+   [
+    "incident-bench-venv",
+    0.224
+   ],
+   [
+    "incident-bench-template",
+    0.2123
+   ],
+   [
+    "incident-bench-locale",
+    0.2053
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2051
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1935
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.1917
+   ],
+   [
+    "incident-bench-helper",
+    0.1891
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3539
+  }
+ }
+}
