@@ -7,6 +7,7 @@ views, rate-limited reads, and a disposable local drill. It never touches the fe
 import base64
 import hashlib
 import hmac
+import html
 import json
 import re
 import secrets
@@ -20,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from .common import LGMError, identifier, now
-from .integrations import REFUSAL_LINE, approval_request, keyterms, map_terms
+from .integrations import REFUSAL_LINE, approval_request, keyterms, map_terms, pkce_pair
 from .questions import answer
 from .store import Store
 
@@ -48,7 +49,8 @@ LIMITS = {
     "search": [("all", 120, HOUR), ("client", 30, HOUR)],
     "guard": [("all", 120, HOUR), ("client", 30, HOUR)],
     "voice": [("all", 100, DAY), ("client", 10, DAY)],
-    "drill": [("all", 6, HOUR), ("all", 40, DAY)]  # peer IP is unreliable behind the Sprite proxy,
+    "drill": [("all", 6, HOUR), ("all", 40, DAY)],  # peer IP is unreliable behind the Sprite proxy,
+    "login": [("all", 120, HOUR), ("client", 20, HOUR)],
 }
 LIMIT_MESSAGE = "Public demo limit reached. The recorded night and its receipts stay available."
 # Deepgram spend caps per day across all visitors (prerecorded STT seconds, TTS characters).
@@ -56,7 +58,7 @@ VOICE_SECONDS_PER_DAY, TTS_CHARS_PER_DAY = 15 * 60, 15000
 MIN_AUDIO = 2048
 VOICE_LIMIT_MESSAGE = "Today's voice minutes are used up. Here's the recorded morning briefing instead."
 DROP_KEYS = re.compile(
-    r"token|secret|password|api_?key|connection|authorization|cookie|client_?ip|remote_addr|^raw|provider_body|^headers$|^_box_record_id$|^state_dir$",
+    r"token|secret|password|api_?key|connection|authorization|cookie|client_?ip|remote_addr|^raw|provider_body|^headers$|^_box_record_id$|^state_dir$|^user_id$",
     re.I,
 )
 HOST_PATH = re.compile(
@@ -65,6 +67,10 @@ HOST_PATH = re.compile(
 PUBLIC_OPERATIONS = INLINE | {"drill"}
 BOX_VIEW_SECONDS = 300
 BOX_NOTE = "Box links open only for the Box account owner; nothing in Box is shared publicly."
+# Owner sign-in (WorkOS AuthKit, PKCE): a signed-in owner may approve or decline, nothing else.
+OWNER_OPERATIONS = {"apply", "decline"}
+LOGIN_TTL, SESSION_TTL, MAX_PENDING_LOGINS = 600, 12 * HOUR, 200
+SESSION_COOKIE = "lgm_session"
 
 
 class Limited(LGMError):
@@ -187,6 +193,10 @@ class IncidentServer(ThreadingHTTPServer):
         # Audio tickets: TTS only for sha256 of lines LGM itself wrote, never visitor text.
         self.tickets = {ticket(REFUSAL_LINE)}
         self.headers_logged = False
+        # PKCE state -> (verifier, expiry). Server-side only, so the verifier never reaches a browser.
+        self.logins, self.login_lock = {}, threading.Lock()
+        self.session_key = hashlib.sha256(b"lgm-session|" + self.token.encode()).digest()
+        self.owner_id = settings.get("LGM_OWNER_USER_ID") or None
         self.recover()
         super().__init__(address, Handler)
 
@@ -318,7 +328,14 @@ class IncidentServer(ThreadingHTTPServer):
                 else app.propose(run_id)
             )
         if operation == "apply":
-            return app.apply(run_id, data["proposal_id"])
+            return app.apply(run_id, data["proposal_id"], data.get("approved_by"))
+        if operation == "decline":
+            reason = data.get("reason") if isinstance(data.get("reason"), str) else ""
+            return app.decline(run_id, reason.strip() or "Declined by the owner", data.get("approved_by"))
+        if operation == "audit_export":
+            if not getattr(app, "workos", None):
+                raise LGMError("Connect the WorkOS connector first")
+            return app.workos.export()
         if operation == "refresh":
             return app.memory.refresh()
         if operation == "disable":
@@ -449,6 +466,9 @@ class IncidentServer(ThreadingHTTPServer):
             "evidence": "sprite-live" if live else "sample-replay",
             "box": self.box_summary(run),
             "briefing": "/api/public/briefing.mp3" if self.briefing_file(run) else None,
+            # Read from the local count file, never a live WorkOS call per request.
+            "workos": self.app.workos.summary() if getattr(self.app, "workos", None) else None,
+            "sign_in": self.sign_in_ready(),
             "features": {
                 "box": getattr(self.app.authority, "kind", "").startswith("box"),
                 **features,
@@ -460,6 +480,68 @@ class IncidentServer(ThreadingHTTPServer):
                 "left_this_hour": max(0, self.limiter.left("drill")),
             },
         }
+
+    def sign_in_ready(self):
+        workos = getattr(self.app, "workos", None)
+        return bool(workos and workos.client_id)
+
+    def start_login(self, redirect_uri):
+        verifier, challenge = pkce_pair()
+        state, at = secrets.token_urlsafe(24), time.monotonic()
+        with self.login_lock:
+            for key in [k for k, (_, exp) in self.logins.items() if exp <= at]:
+                del self.logins[key]
+            if len(self.logins) >= MAX_PENDING_LOGINS:
+                raise Limited("Too many sign-ins in progress. Try again in a few minutes.")
+            self.logins[state] = (verifier, at + LOGIN_TTL)
+        return self.app.workos.authorize_url(redirect_uri, state, challenge)
+
+    def finish_login(self, state, code):
+        """Returns (user, message). A cookie is issued only when user is the configured owner."""
+        with self.login_lock:
+            verifier, expires = self.logins.pop(state or "", (None, 0))
+        if not verifier or expires <= time.monotonic() or not code:
+            raise LGMError("This sign-in link expired or was already used. Start again.")
+        user = self.app.workos.authenticate(code, verifier)
+        if not self.owner_id:
+            print("WorkOS sign-in: set LGM_OWNER_USER_ID=" + user["id"] + " to trust this account", flush=True)
+            return None, f"Signed in, but this desk has no owner yet. Ask the operator to set LGM_OWNER_USER_ID={user['id']} and restart the desk."
+        if not hmac.compare_digest(user["id"], self.owner_id):
+            return None, "You signed in, but this account isn't the owner of this desk. Nothing was changed."
+        return user, None
+
+    def session_cookie(self, user, at=None):
+        payload = base64.urlsafe_b64encode(json.dumps({
+            "uid": user["id"],
+            "name": user["first_name"][:60],
+            "exp": int((at or time.time()) + SESSION_TTL),
+        }).encode()).decode().rstrip("=")
+        signature = hmac.new(self.session_key, payload.encode(), hashlib.sha256).hexdigest()
+        return payload + "." + signature
+
+    def session(self, cookie_header, at=None):
+        """The owner's session from a Cookie header, or None. Owner is re-checked on every use."""
+        for part in (cookie_header or "").split(";"):
+            name, _, value = part.strip().partition("=")
+            if name != SESSION_COOKIE or "." not in value:
+                continue
+            payload, _, signature = value.rpartition(".")
+            expected = hmac.new(self.session_key, payload.encode(), hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(signature, expected):
+                return None
+            try:
+                data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+            except ValueError:
+                return None
+            if (
+                not self.owner_id
+                or data.get("uid") != self.owner_id
+                or not isinstance(data.get("exp"), int)
+                or data["exp"] <= (at or time.time())
+            ):
+                return None
+            return data
+        return None
 
     def drill_enabled(self):
         return bool(run_drill and DRILL_OPTIONS and not self.drill_off)
@@ -587,6 +669,68 @@ class Handler(BaseHTTPRequestHandler):
             return origin == "http://" + self.headers.get("Host", "")
         return origin.lower() in {"https://" + h for h in self.server.public_hosts}
 
+    def owner(self):
+        return self.server.session(self.headers.get("Cookie")) if self.same_origin() else None
+
+    def redirect(self, location, cookie=None):
+        self.send_response(303 if cookie is not None else 302)
+        self.send_header("Location", location)
+        self.send_header("Content-Length", "0")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        if cookie is not None:
+            self.send_header(
+                "Set-Cookie",
+                f"{SESSION_COOKIE}={cookie}; Path=/; Max-Age={SESSION_TTL if cookie else 0}; Secure; HttpOnly; SameSite=Lax",
+            )
+        self.end_headers()
+
+    def page(self, code, message):
+        body = (
+            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Last Good Machine</title>"
+            "<link rel=\"stylesheet\" href=\"/style.css\"></head><body><main class=\"panel\"><h1>Owner sign-in</h1><p>"
+            + html.escape(message)
+            + "</p><p><a href=\"/\">Back to the desk</a></p></main></body></html>"
+        )
+        return self.send(code, body.encode(), "text/html; charset=utf-8")
+
+    def auth_get(self, path, query):
+        if path == "/auth/me":
+            user = self.owner()
+            return self.send(200, {
+                "sign_in": self.server.sign_in_ready(),
+                "signed_in": bool(user),
+                "name": user and user["name"],
+            })
+        if path == "/auth/logout":
+            return self.redirect("/", "")
+        if not self.server.sign_in_ready():
+            return self.page(404, "Owner sign-in is not configured on this desk.")
+        if path == "/auth/login":
+            if not self.server.limiter.allow("login", self.client()):
+                return self.page(429, LIMIT_MESSAGE)
+            origin = self.server.public_origin or "http://" + self.headers.get("Host", "")
+            try:
+                return self.redirect(self.server.start_login(origin.rstrip("/") + "/auth/callback"))
+            except Limited as error:
+                return self.page(429, str(error))
+        if path == "/auth/callback":
+            params = urllib.parse.parse_qs(query)
+            if params.get("error"):
+                return self.page(400, "Sign-in was cancelled. Nothing was changed.")
+            try:
+                user, message = self.server.finish_login(
+                    (params.get("state") or [""])[0], (params.get("code") or [""])[0]
+                )
+            except LGMError as error:
+                return self.page(400, str(error))
+            except Exception:
+                return self.page(502, "WorkOS could not confirm the sign-in. Try again in a minute.")
+            if not user:
+                return self.page(403, message)
+            return self.redirect("/", self.server.session_cookie(user))
+        return self.page(404, "Not found")
+
     def authorized(self):
         header = self.headers.get("Authorization", "")
         return self.same_origin() and hmac.compare_digest(
@@ -612,7 +756,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.host_ok():
             return self.send(403, {"error": "Unexpected host"})
-        path = urllib.parse.urlsplit(self.path).path
+        parts = urllib.parse.urlsplit(self.path)
+        path = parts.path
+        if path.startswith("/auth/"):
+            return self.auth_get(path, parts.query)
         files = {
             "/": ("index.html", "text/html; charset=utf-8"),
             "/style.css": ("style.css", "text/css; charset=utf-8"),
@@ -659,7 +806,8 @@ class Handler(BaseHTTPRequestHandler):
                 if self.server.local
                 else {"token_required": True},
             )
-        if not self.authorized():
+        token_ok = self.authorized()
+        if not token_ok and not (path.startswith("/api/jobs/") and self.owner()):
             return self.send(401, {"error": "API token required"})
         try:
             if path == "/api/state":
@@ -713,7 +861,11 @@ class Handler(BaseHTTPRequestHandler):
         path = urllib.parse.urlsplit(self.path).path
         if path.startswith("/api/public/"):
             return self.public_post(path.removeprefix("/api/public/"))
-        if not self.host_ok() or not self.authorized():
+        if not self.host_ok():
+            return self.send(403, {"error": "Authorized same-origin request required"})
+        token_ok = self.authorized()
+        user = None if token_ok else self.owner()
+        if not token_ok and not user:
             return self.send(403, {"error": "Authorized same-origin request required"})
         if path != "/api/jobs":
             return self.send(404, {"error": "Not found"})
@@ -724,7 +876,17 @@ class Handler(BaseHTTPRequestHandler):
                 or not isinstance(request.get("data", {}), dict)
             ):
                 raise LGMError("Invalid operation request")
-            job = self.server.job(request["operation"], request.get("data", {}))
+            if user and request["operation"] not in OWNER_OPERATIONS:
+                return self.send(403, {"error": "Owner sign-in can approve or decline a repair, nothing else"})
+            # Who decided is set here, never taken from the request body.
+            data = {k: v for k, v in request.get("data", {}).items() if k != "approved_by"}
+            if request["operation"] in OWNER_OPERATIONS:
+                data["approved_by"] = (
+                    {"user_id": user["uid"], "name": user["name"], "via": "workos"}
+                    if user
+                    else {"name": "Operator", "via": "token"}
+                )
+            job = self.server.job(request["operation"], data)
             return self.send(202, job)
         except (LGMError, ValueError) as error:
             return self.send(400, {"error": str(error)})

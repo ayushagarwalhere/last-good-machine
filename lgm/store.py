@@ -13,6 +13,7 @@ class Store:
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.path = self.root / "journal.sqlite3"
+        self.listeners = []  # called as listener(store, run_id, kind, body) after each journal event
         with self.connect() as db:
             db.executescript("""
                 PRAGMA journal_mode=WAL;
@@ -66,7 +67,13 @@ class Store:
                 "INSERT INTO events(run_id,kind,body,created) VALUES(?,?,?,?)",
                 (run_id, kind, json.dumps(body), now()),
             )
-            return f"event-{cursor.lastrowid}"
+            key = f"event-{cursor.lastrowid}"
+        for listener in self.listeners:
+            try:
+                listener(self, run_id, kind, body)
+            except Exception:
+                pass  # listeners (audit export) never break the journal
+        return key
 
     def events(self, run_id):
         with self.connect() as db:

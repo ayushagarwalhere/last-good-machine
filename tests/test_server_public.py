@@ -93,7 +93,7 @@ class RedactionAndHosts(PublicDesk):
         self.assertEqual(data["featured"]["id"], "run-featured0001")
         self.assertEqual(data["featured"]["checkpoint"], "checkpoint-keep-me")
         self.assertEqual(data["evidence"], "sample-replay")
-        self.assertEqual(set(data["features"]), {"box", "pinecone", "deepgram", "claude"})
+        self.assertEqual(set(data["features"]), {"box", "pinecone", "deepgram", "claude", "workos"})
         self.assertEqual(set(data["drill"]), {"enabled", "busy", "options", "left_this_hour"})
 
     def test_both_sprite_hosts_pass_and_others_fail(self):
