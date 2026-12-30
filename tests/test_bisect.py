@@ -273,9 +273,10 @@ class BisectSafetyProperties(unittest.TestCase):
     def test_same_run_same_probes(self):
         first, _ = run_with(FakeBackend(9), 24, 9)
         second, _ = run_with(FakeBackend(9), 24, 9)
-        strip = lambda report: [
-            (p["index"], p["role"], p["passed"]) for p in report["probes"]
-        ]  # noqa: E731
+
+        def strip(report):
+            return [(p["index"], p["role"], p["passed"]) for p in report["probes"]]
+
         self.assertEqual(strip(first), strip(second))
 
     def test_culprit_at_either_end(self):

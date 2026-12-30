@@ -350,6 +350,21 @@ class DrillOff(PublicDesk):
 
 
 class BoxViewAndBriefing(PublicDesk):
+    def test_box_view_loads_on_a_freshly_booted_machine(self):
+        run = self.app.store.get("run", "run-featured0001")
+        run["incident"] = {"id": "incident-abc123"}
+        self.app.store.put("run", run["id"], run)
+        self.app.authority.public_view = Mock(
+            return_value={"folder_url": "https://app.box.com/folder/1", "files": []}
+        )
+        with patch("lgm.server.time.monotonic", return_value=5.0):
+            self.server.box_summary(run)
+            for _ in range(400):
+                if self.server.box_view:
+                    break
+                time.sleep(0.01)
+        self.assertEqual(self.app.authority.public_view.call_count, 1)
+
     def test_box_view_is_cached_and_briefing_served(self):
         run = self.app.store.get("run", "run-featured0001")
         run["incident"] = {"id": "incident-abc123"}
@@ -362,7 +377,7 @@ class BoxViewAndBriefing(PublicDesk):
         }
         self.app.authority.public_view = Mock(return_value=view)
         self.request("GET", "/api/public")
-        for _ in range(50):
+        for _ in range(400):
             if self.server.box_view:
                 break
             time.sleep(0.05)

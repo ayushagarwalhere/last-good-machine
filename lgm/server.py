@@ -196,7 +196,7 @@ class IncidentServer(ThreadingHTTPServer):
         self.limiter = Limiter()
         self.drills = {}
         # Box public view costs ~6 Sprite execs: refreshed in the background, never per request.
-        self.box_view, self.box_view_at, self.box_refreshing = None, 0, False
+        self.box_view, self.box_view_at, self.box_refreshing = None, None, False
         self.box_view_file = app.root / "public-box-view.json"
         self.health_file = app.root / "public-health.json"
         self.health_lock = threading.Lock()
@@ -371,7 +371,7 @@ class IncidentServer(ThreadingHTTPServer):
         if operation == "disable":
             app.memory.disable(data["incident_id"])
             self.box_view_at = (
-                0  # the Box guard line changed; refresh the cached public view
+                None  # the Box guard line changed; refresh the cached public view
             )
             return {"status": "disabled_at_authority", "refresh_required": True}
         if operation == "guard":
@@ -481,7 +481,11 @@ class IncidentServer(ThreadingHTTPServer):
         incident = (run or {}).get("incident") or {}
         if not incident.get("id") or not hasattr(self.app.authority, "public_view"):
             return None
-        stale = time.monotonic() - self.box_view_at > BOX_VIEW_SECONDS
+        # None, not 0: monotonic() starts near 0 on a freshly booted machine
+        stale = (
+            self.box_view_at is None
+            or time.monotonic() - self.box_view_at > BOX_VIEW_SECONDS
+        )
         if stale and not self.box_refreshing:
             self.box_refreshing = True
 
