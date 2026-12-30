@@ -7,7 +7,7 @@ Fly/Sprites and Box setup**. Passing a live gate requires inspectable real recei
 
 | Gate | Implementation status | Live verification |
 | --- | --- | --- |
-| Platform | Runnable probe and conservative receipts | Blocked pending account setup |
+| Platform | Runnable probe and conservative receipts | **Passed live 30 Dec 2026** (run 85136a8bc1ae, all 10 checks and cleanup; receipt kept out of Git) |
 | Recording | SQLite journal, machine locks, explicit Claude tools, action cap | Pending |
 | Recovery | Local sample and failure-path tests; experimental Sprite labs | Pending |
 | Memory | Local lifecycle tested; Box connector client implemented | Pending Box |
