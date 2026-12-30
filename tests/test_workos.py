@@ -191,11 +191,17 @@ class OwnerSignIn(unittest.TestCase):
         session = cookie.split(";")[0]
         me = json.loads(self.call("GET", "/auth/me", headers={"Cookie": session})[1])
         self.assertEqual((me["signed_in"], me["name"]), (True, "Daksh"))
-        # A session can only approve/decline; everything else still needs the token.
+        # A session can approve/decline and answer the note; everything else still needs the token.
         r, _ = self.call("POST", "/api/jobs", {"operation": "sample"}, {"Cookie": session})
         self.assertEqual(r.status, 403)
         r, body = self.call("POST", "/api/jobs", {"operation": "decline", "data": {"run_id": "run-missing", "approved_by": {"name": "Mallory"}}}, {"Cookie": session})
         self.assertEqual(r.status, 202)
+        # ...and answer the morning note.
+        for operation, data in (("decide", {"run_id": "run-missing", "choice": "keep"}), ("boundary", {"path": "shared/x", "owner": "mine"})):
+            r, _ = self.call("POST", "/api/jobs", {"operation": operation, "data": data}, {"Cookie": session})
+            self.assertNotEqual(r.status, 403, operation)  # past the gate (400 here is the missing run)
+        r, _ = self.call("POST", "/api/jobs", {"operation": "audit_export"}, {"Cookie": session})
+        self.assertEqual(r.status, 403)
         r, _ = self.call("POST", "/api/jobs", {"operation": "apply"})
         self.assertEqual(r.status, 403)
         r, _ = self.call("POST", "/api/jobs", {"operation": "apply"}, {"Cookie": session, "Origin": "https://evil.example"})

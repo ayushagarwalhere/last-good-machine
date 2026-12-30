@@ -67,8 +67,9 @@ HOST_PATH = re.compile(
 PUBLIC_OPERATIONS = INLINE | {"drill"}
 BOX_VIEW_SECONDS = 300
 BOX_NOTE = "Box links open only for the Box account owner; nothing in Box is shared publicly."
-# Owner sign-in (WorkOS AuthKit, PKCE): a signed-in owner may approve or decline, nothing else.
-OWNER_OPERATIONS = {"apply", "decline"}
+# Owner sign-in (WorkOS AuthKit, PKCE): a signed-in owner may approve or decline a repair and
+# answer the morning note (keep/undo, whose file is this), nothing else.
+OWNER_OPERATIONS = {"apply", "decline", "decide", "boundary"}
 LOGIN_TTL, SESSION_TTL, MAX_PENDING_LOGINS = 600, 12 * HOUR, 200
 SESSION_COOKIE = "lgm_session"
 
@@ -489,6 +490,20 @@ class IncidentServer(ThreadingHTTPServer):
             },
         }
 
+    def patdown(self):
+        """The cached pat-down from `lgm cloud pat-down`; never runs a search per request."""
+        path = self.app.root / "patdown.json"
+        if not path.is_file():
+            return None
+        data = json.loads(path.read_text(encoding="utf-8"))
+        keep = ("name", "checked", "files_scanned", "env_vars_scanned", "truncated", "patterns", "counts", "hits", "error")
+        return self.public(
+            {
+                "checked_at": data["checked_at"],
+                "sprites": [{k: s[k] for k in keep if k in s} for s in data["sprites"]],
+            }
+        )
+
     def sign_in_ready(self):
         workos = getattr(self.app, "workos", None)
         return bool(workos and workos.client_id)
@@ -797,6 +812,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(404, {"error": str(error)})
         if path == "/api/public/health":
             return self.send(200, self.server.public(self.server.health_summary()))
+        if path == "/api/public/patdown":
+            try:
+                report = self.server.patdown()
+            except (OSError, ValueError, KeyError, TypeError):
+                return self.send(404, {"error": "The pat-down record is unreadable"})
+            if not report:
+                return self.send(404, {"error": "Nobody has patted the Sprites down yet"})
+            return self.send(200, report)
         if path == "/api/public/briefing.mp3":
             briefing = self.server.briefing_file(self.server.featured())
             if not briefing:
@@ -885,7 +908,7 @@ class Handler(BaseHTTPRequestHandler):
             ):
                 raise LGMError("Invalid operation request")
             if user and request["operation"] not in OWNER_OPERATIONS:
-                return self.send(403, {"error": "Owner sign-in can approve or decline a repair, nothing else"})
+                return self.send(403, {"error": "Owner sign-in can approve, decline or answer the morning note, nothing else"})
             # Who decided is set here, never taken from the request body.
             data = {k: v for k, v in request.get("data", {}).items() if k != "approved_by"}
             if request["operation"] in OWNER_OPERATIONS:

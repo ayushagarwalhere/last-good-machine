@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from . import fixture
-from .common import LGMError, atomic_json, identifier
+from .common import LGMError, atomic_json, identifier, now
 from .platform_gate import cleanup_receipt, load_settings, run_gate
 from .sprites import PlatformError, Sprites
 
@@ -42,6 +42,38 @@ def sweep_labs(backend, older_than_minutes, delete=False, now_ms=None):
         found.append(entry)
     # shortcut: one page (newest 50) only; paginate if the org ever holds more than 50 Sprites.
     return {"labs": found, "more_sprites_unlisted": bool(body.get("has_more"))}
+
+
+PATDOWN_FILE = "patdown.json"
+
+
+def pat_down(api, names, out):
+    """Count key-shaped strings on each Sprite (files + env). Records counts, never matched text."""
+    code = (Path(__file__).parent / "probes" / "patdown.py").read_text(encoding="utf-8")
+    sprites = []
+    for name in names:
+        try:
+            found = api.exec_python(name, code, timeout_ms=90000)
+            counts = {str(k): int(v) for k, v in found["counts"].items()}
+            sprites.append(
+                {
+                    "name": name,
+                    "checked": True,
+                    "files_scanned": int(found["files_scanned"]),
+                    "env_vars_scanned": int(found.get("env_vars_scanned", 0)),
+                    "truncated": bool(found.get("truncated")),
+                    "patterns": sorted(counts),
+                    "counts": counts,
+                    "hits": sum(counts.values()),
+                }
+            )
+        except (PlatformError, KeyError, TypeError, ValueError) as error:
+            # A Sprite we could not search is never reported as clean.
+            reason = error.code if isinstance(error, PlatformError) else type(error).__name__
+            sprites.append({"name": name, "checked": False, "error": reason, "hits": None})
+    report = {"checked_at": now(), "sprites": sprites}
+    atomic_json(out, report)
+    return report
 
 
 def arguments():
@@ -146,6 +178,10 @@ def arguments():
     )
     sweep.add_argument("--older-than", type=float, default=10, help="minutes")
     sweep.add_argument("--delete", action="store_true")
+    patdown = cloud_actions.add_parser(
+        "pat-down", help="count key-shaped strings on each LGM Sprite; caches counts for the site"
+    )
+    patdown.add_argument("--sprite", action="append", help="repeat; default LGM_PATDOWN_SPRITES")
     automation = cloud_actions.add_parser(
         "automation", help="nightly Sprites automation on the controller"
     )
@@ -180,6 +216,16 @@ def main():
                 }
             )
             return code
+        if args.command == "cloud" and args.action == "pat-down":
+            if not settings.get("SPRITES_TOKEN"):
+                raise LGMError("Configure SPRITES_TOKEN locally")
+            names = args.sprite or [
+                n.strip()
+                for n in settings.get("LGM_PATDOWN_SPRITES", "lgm,bench,lab").split(",")
+                if n.strip()
+            ]
+            emit(pat_down(Sprites(settings["SPRITES_TOKEN"]), names, args.state.resolve() / PATDOWN_FILE))
+            return 0
         if args.command == "cloud" and args.action == "create-controller":
             from .store import Store
 
