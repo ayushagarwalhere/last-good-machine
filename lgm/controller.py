@@ -25,6 +25,8 @@ class BudgetExpired(LGMError):
 
 REWINDS = {"start": "full_rewind_preview", "last_good": "last_good_rewind_preview"}
 PROJECTS = {"a": "your invoice app's upgrade", "b": "your Monday sales report"}
+# Agent test tools and the contracts each one runs ("run_tests" is the normal harness).
+TEST_TOOLS = {"check_projects": ("a", "b"), "run_tests": ("a",)}
 
 
 def is_rewind(candidate):
@@ -212,10 +214,10 @@ class Controller:
                         before_blobs[path] = self.backend.read(run["machine"], path)
                     except LGMError:
                         before_blobs[path] = {"unavailable": True}
-                if action.get("kind") == "check_projects":
+                if action.get("kind") in TEST_TOOLS:
                     checks = {
                         name: self.checked(run, run["machine"], name, "agent_check")
-                        for name in ("a", "b")
+                        for name in TEST_TOOLS[action["kind"]]
                     }
                     result = {
                         "exit_status": 0
@@ -316,6 +318,16 @@ class Controller:
                     if not checks["a"]["passed"]
                     else ("healthy" if checks["b"]["passed"] else "regression")
                 )
+                # Explicit, journaled watcher verdict, so a clean night can say "no incident".
+                run["verdict"] = {
+                    "verdict": {"healthy": "no_incident", "regression": "incident"}.get(
+                        run["phase"], "task_failed"
+                    ),
+                    "checks": {name: c["id"] for name, c in checks.items()},
+                    "passed": {name: c["passed"] for name, c in checks.items()},
+                    "at": now(),
+                }
+                self.store.event(run_id, "verdict", run["verdict"])
                 return run
             finally:
                 self.timed(run, "final_checks", started)
@@ -364,15 +376,16 @@ class Controller:
                 lab_started = time.monotonic()
                 with self.backend.fork(checkpoint) as (lab, isolation):
                     if action is not None:
-                        if action.get("kind") == "check_projects":
-                            if report["tests_used"] + 2 > max_tests:
+                        if action.get("kind") in TEST_TOOLS:
+                            names = TEST_TOOLS[action["kind"]]
+                            if report["tests_used"] + len(names) > max_tests:
                                 raise BudgetExpired("Replay check budget exhausted")
-                            report["tests_used"] += 2
+                            report["tests_used"] += len(names)
                             replay_checks = {
                                 name: self.checked(
                                     run, lab, name, "replayed_registered_check"
                                 )
-                                for name in ("a", "b")
+                                for name in names
                             }
                             replay = {
                                 "exit_status": 0
@@ -503,7 +516,17 @@ class Controller:
                     "Repair material must come from an observed passing checkpoint"
                 )
             others = self.other_writers(run, path, proposal["from_checkpoint"])
-            if others:
+            entry = run["final_manifest"].get(path) or {}
+            a_root = run["contracts"]["a"]["project"]
+            # A later rewrite of a plain data file outside Project A (no patch primitive
+            # exists for it) may be dropped with the restore; lab checks still decide,
+            # and the dropped actions are listed. JSON, scripts and A's files stay refused.
+            data_file = (
+                not path.endswith(".json")
+                and not (entry.get("mode", 0) & 0o111)
+                and not (path == a_root or path.startswith(a_root + "/"))
+            )
+            if others and not data_file:
                 raise LGMError(
                     "Whole-file restore refused: "
                     + path
@@ -513,11 +536,14 @@ class Controller:
                 )
             blob = self.backend.checkpoint_read(proposal["from_checkpoint"], path)
             current = run["final_manifest"].get(path)
-            return {
+            material = {
                 "path": path,
                 "blob": blob,
                 "expected": current["sha256"] if current else "missing",
             }
+            if others:
+                material["dropped_actions"] = others
+            return material
         if proposal.get("op") == "patch_json":
             good = {
                 o["checkpoint"]
@@ -813,11 +839,9 @@ class Controller:
                     + " from the last checkpoint before the culprit action",
                 }
             )
-            if (
-                change["after"] is None
-                or not path.endswith(".json")
-                or not self.other_writers(run, path, transition["before"])
-            ):
+            # Also offer key-level patches when no later action wrote the file: the
+            # culprit's own write may carry changes Project A needs.
+            if change["after"] is None or not path.endswith(".json"):
                 continue
             try:
                 before, after, final = (

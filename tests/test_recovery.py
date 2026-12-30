@@ -70,7 +70,7 @@ class RecoveryTests(unittest.TestCase):
             spec["cases"] = spec["cases"][:1]
         self.contracts = contracts
         self.patcher = patch(
-            "lgm.app.fixture.contracts", side_effect=lambda _: copy.deepcopy(contracts)
+            "lgm.app.fixture.contracts", side_effect=lambda *_: copy.deepcopy(contracts)
         )
         self.patcher.start()
         self.addCleanup(self.patcher.stop)

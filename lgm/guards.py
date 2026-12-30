@@ -45,7 +45,7 @@ def command_parts(command):
 
 def targets(action):
     kind = action.get("kind")
-    if kind in {"read_file", "check_projects"}:
+    if kind in {"read_file", "check_projects", "run_tests"}:
         return []
     if kind in {"write_file", "delete_file", "patch_json"}:
         return [relative_path(action.get("path"))]

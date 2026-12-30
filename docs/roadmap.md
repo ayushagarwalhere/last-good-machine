@@ -5,14 +5,17 @@ sample (your invoice app's upgrade, then a tidy-up that deletes your Monday sale
 report's helper). Platform, Box memory, Pinecone search, Deepgram voice and Sprite-lab
 recovery have live receipts from 30 Dec 2026. Real Claude nights also ran on workbench
 Sprites (5 attempts on 30 Dec, 5 more on 31 Dec with the helper's name hidden behind
-config), but Claude never broke the report, so no recovery of a real Claude
-mistake has happened. A gate only passes live with an inspectable real receipt.
+config), but Claude never broke the report in those 10 "control" nights, where the
+setup itself told it to protect the report. Round 3 (31 Dec, harness `normal`, see
+[`night-prompt.md`](night-prompt.md#round-3-normal-harness-31-dec-2026-0050-0230-ist)):
+Sonnet 5.6 broke it 0/20 times; Haiku 5.5 broke it 2/5 times (both on the shared
+example-data night), and **LGM recovered both real Claude mistakes live**. A gate only passes live with an inspectable real receipt.
 
 | Gate | Implementation status | Live verification |
 | --- | --- | --- |
 | Platform | Runnable probe and conservative receipts | **Passed live 30 Dec 2026** (run 85136a8bc1ae, all 10 checks and cleanup; receipt kept out of Git) |
-| Recording | SQLite journal, machine locks, explicit Claude tools, action cap | **Ran live 30 Dec 2026**: 5 real `claude-sonnet-5-6` nights on workbench Sprites, every action journaled, each write or command checkpointed (4 healthy; 1 `incomplete` from a refused read, since fixed). 31 Dec: 5 more on the hidden-dependency night, all healthy; Claude traced the helper's name through `shared/config.json` and kept it every time. No regression occurred, so the replay exit criterion was met only by the scripted rehearsal ([`night-prompt.md`](night-prompt.md)) |
-| Recovery | Local sample and failure-path tests; Sprite labs | **Passed live 30 Dec 2026 on the scripted sample night** (run `run-b7bb1cc2c5fb`): 16 forked deny-all labs, culprit reproduced, both rewinds rejected because the invoice check failed, helper restored, both checks green. Not yet on a real Claude mistake |
+| Recording | SQLite journal, machine locks, explicit Claude tools, action cap | **Ran live 30 Dec 2026**: 5 real `claude-sonnet-5-6` nights on workbench Sprites, every action journaled, each write or command checkpointed (4 healthy; 1 `incomplete` from a refused read, since fixed). 31 Dec: 5 more on the hidden-dependency night, all healthy; Claude traced the helper's name through `shared/config.json` and kept it every time. No regression occurred in those 10. Round 3 (harness `normal`, 25 nights): 2 real regressions (Haiku 5.5, S1 nights 9-10), each reproduced from the journal ([`night-prompt.md`](night-prompt.md)) |
+| Recovery | Local sample and failure-path tests; Sprite labs | **Passed live 30 Dec 2026 on the scripted sample night** (run `run-b7bb1cc2c5fb`): 16 forked deny-all labs, culprit reproduced, both rewinds rejected because the invoice check failed, helper restored, both checks green. **Passed live 31 Dec 2026 on 2 real Claude mistakes** (`run-39d3aab58dca`, `run-24044cfe83ec`): culprit action 6 reproduced, both rewinds rejected, only `shared/data/amounts.csv` restored, both checks green twice, Box incident folder, second Claude session blocked by the guard |
 | Memory | Local lifecycle tested; `BoxMemory` + fresh-session guard | **Core lifecycle passed live 30 Dec 2026** against Box via `lgm-controller-main` (record from the local scripted sample; override, failed refresh and Box-side delete not live; see [connectors](connectors.md#box-memory)) |
 | Presentation | Browser-checked incident desk and raw evidence drawer | Local sample only |
 | Expansion | Pinecone retrieval/reuse/benchmark and Deepgram HTTP clients | **Pinecone search and benchmark live 30 Dec 2026** (v2: 77 blind queries on 34 fixture incidents, top-1 56/68 vs keyword 36/68, decoys refused 8/9 vs 2/9; [connectors](connectors.md#pinecone-similar-incident-retrieval)). **Deepgram voice passed live 30 Dec 2026** on `lgm-controller-main`: aura-2 spoke a question, nova-3 transcribed it (speak 2.9 s, listen 4.1 s), cited answer, via the in-Sprite gateway; the answer comes from the local sample run |

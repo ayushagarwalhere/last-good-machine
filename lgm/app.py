@@ -126,7 +126,7 @@ class Application:
             self.backend.worker(machine, {"op": "environments"})
         return self.controller.start(
             machine,
-            fixture.contracts(use_venvs),
+            fixture.contracts(use_venvs, night),
             ["project-a/app.py"],
             fixture.REPAIR_PATHS,
             "The upgrade survived. The report didn't.",
