@@ -110,7 +110,7 @@ class AllowlistTests(unittest.TestCase):
 
     def test_transport_allowlist_still_strict(self):
         api = Sprites("token")
-        for path in ("/tokens", "/sprites/x?y=1", "/sprites/../tokens"):
+        for path in ("/tokens", "/sprites/x?y=abc", "/sprites/x?y=1;rm", "/sprites/../tokens", "/sprites/x/../../tokens"):
             with self.assertRaises(ValueError):
                 api.request("GET", path)
 
