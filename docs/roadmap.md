@@ -13,12 +13,12 @@ mistake has happened. A gate only passes live with an inspectable real receipt.
 | Platform | Runnable probe and conservative receipts | **Passed live 30 Dec 2026** (run 85136a8bc1ae, all 10 checks and cleanup; receipt kept out of Git) |
 | Recording | SQLite journal, machine locks, explicit Claude tools, action cap | **Ran live 30 Dec 2026**: 5 real `claude-sonnet-5-6` nights on workbench Sprites, every action journaled, each write or command checkpointed (4 healthy; 1 `incomplete` from a refused read, since fixed). 31 Dec: 5 more on the hidden-dependency night, all healthy; Claude traced the helper's name through `shared/config.json` and kept it every time. No regression occurred, so the replay exit criterion was met only by the scripted rehearsal ([`night-prompt.md`](night-prompt.md)) |
 | Recovery | Local sample and failure-path tests; Sprite labs | **Passed live 30 Dec 2026 on the scripted sample night** (run `run-b7bb1cc2c5fb`): 16 forked deny-all labs, culprit reproduced, both rewinds rejected because the invoice check failed, helper restored, both checks green. Not yet on a real Claude mistake |
-| Memory | Local lifecycle tested; `BoxMemory` + fresh-session guard | **Core lifecycle passed live 30 Dec 2026** against Box via `lgm-controller-main` (record from the local scripted sample; override, failed refresh and Box-side delete not live; see `memory.md`) |
+| Memory | Local lifecycle tested; `BoxMemory` + fresh-session guard | **Core lifecycle passed live 30 Dec 2026** against Box via `lgm-controller-main` (record from the local scripted sample; override, failed refresh and Box-side delete not live; see [connectors](connectors.md#box-memory)) |
 | Presentation | Browser-checked incident desk and raw evidence drawer | Local sample only |
-| Expansion | Pinecone retrieval/reuse/benchmark and Deepgram HTTP clients | **Pinecone search and benchmark live 30 Dec 2026** (v2: 77 blind queries on 34 fixture incidents, top-1 56/68 vs keyword 36/68, decoys refused 8/9 vs 2/9; `pinecone.md`). **Deepgram voice passed live 30 Dec 2026** on `lgm-controller-main`: aura-2 spoke a question, nova-3 transcribed it (speak 2.9 s, listen 4.1 s), cited answer, via the in-Sprite gateway; the answer comes from the local sample run |
+| Expansion | Pinecone retrieval/reuse/benchmark and Deepgram HTTP clients | **Pinecone search and benchmark live 30 Dec 2026** (v2: 77 blind queries on 34 fixture incidents, top-1 56/68 vs keyword 36/68, decoys refused 8/9 vs 2/9; [connectors](connectors.md#pinecone-similar-incident-retrieval)). **Deepgram voice passed live 30 Dec 2026** on `lgm-controller-main`: aura-2 spoke a question, nova-3 transcribed it (speak 2.9 s, listen 4.1 s), cited answer, via the in-Sprite gateway; the answer comes from the local sample run |
 
 The exit criteria below are the real-account acceptance gates. A row above only
-counts as passed where it says so. See `implementation.md`.
+counts as passed where it says so. See [how it works](how-it-works.md#implementation-map).
 
 ## 1. Platform
 
@@ -73,7 +73,7 @@ Exit: a fresh session enforces the current Box guard with visible receipts.
 - Knitted-scarf action timeline, two acceptance ornaments, optional animation.
 - Distinguish recorded overnight evidence, scripted fixtures, and live replay.
 
-Exit: the three-minute demo in `demo.md` can be delivered without unsupported claims.
+Exit: the three-minute demo below can be delivered without unsupported claims.
 
 ## 6. Expansion
 
@@ -82,3 +82,30 @@ Exit: the three-minute demo in `demo.md` can be delivered without unsupported cl
 - Keep disabled/deleted Box records inactive despite stale search entries.
 - Add Deepgram's one-button prerecorded incident question only if the earlier
   gates pass. Typed questions use the same evidence-based answer endpoint.
+
+## Three-minute demonstration
+
+The scripted local version is implemented and browser checked. The platform, Box
+memory, Pinecone and Deepgram gates passed live on 30 Dec 2026, and 10 real Claude
+nights ran without breaking the report, so the incident shown is still the scripted
+sample. Do not present it as organic overnight discovery. The runnable walkthrough
+is in [how it works](how-it-works.md#run-it-locally).
+
+| Time | What the viewer sees | Evidence |
+| --- | --- | --- |
+| 0:00–0:20 | Two projects, separate Python environments, shared sample helper, B passing | Environment paths, helper ownership, baseline check ID |
+| 0:20–0:45 | The scripted sample night ([`lgm/fixture.py`](../lgm/fixture.py)) upgrades A and deletes the helper during cleanup | Recorded transcript, action IDs, checkpoints, A acceptance result |
+| 0:45–1:20 | Live investigation visits saved states and replays the failing transition | Fresh lab IDs, observed policy and blocked-network probe, repeated checks |
+| 1:20–1:40 | A full rollback is rejected because it loses A's upgrade | Failed A acceptance and protected-source comparison |
+| 1:40–2:10 | Selective restoration earns two green checks while later useful changes remain | Declared diff, helper mode, repeated A/B checks, application receipt |
+| 2:10–2:35 | Box owns the incident; a fresh session blocks a recognized repeat | Box record, refreshed guard, blocked action and explanation |
+| 2:35–3:00 | Disable the Box guard, refresh, and inspect changed status and raw receipts | Refresh status, current record state, evidence drawer |
+
+If ready, briefly retrieve the same incident using different wording through
+Pinecone. Do not displace the two-check recovery proof to make room for stretch
+integrations. The UI's scarf is an action timeline: the repair mends one section
+while the later stitches remain.
+
+Label fixture runs and prerecorded segments explicitly. A real agent run may use
+a sample shared helper; describe the mechanism accurately without claiming organic
+discovery. Publish failures, incomplete investigations, and timing measurements.

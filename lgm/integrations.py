@@ -657,7 +657,7 @@ class PineconeMemory:
 
 # Pinecone llama-text-embed-v2 cosine score below which a hit is "no similar
 # incident". Calibrated on half of examples/retrieval-cases-v2.json, tested on
-# the other half (docs/pinecone.md, .lgm/pinecone-benchmark-v2.json).
+# the other half (docs/connectors.md, .lgm/pinecone-benchmark-v2.json).
 PINECONE_MIN_SCORE = 0.25
 
 

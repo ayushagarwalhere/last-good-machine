@@ -1,16 +1,98 @@
-# Pinecone similar-incident retrieval
+# Connectors
+
+Box, Pinecone and Deepgram are reached only from the controller Sprite. Workbenches and labs have none.
+
+## Box memory
+
+One run from a laptop through the Box connector on `lgm-controller-main`. The
+receipt is in `.lgm/memory-live/receipt.json` (git-ignored). Box folder
+`lgm-incidents` was created for this (`POST /2.0/folders` under parent 0, 201);
+its ID goes in `LGM_BOX_FOLDER_ID`.
+
+**The incident record came from the scripted local sample** (`local-simulation`
+backend, `evidence_kind: scripted-local-fixture`), not from a real overnight run
+or a Sprite lab. The uploaded record also carries a `label` saying so.
+
+### Proven live
+
+| Step | Result |
+| --- | --- |
+| `BoxMemory.put` (`POST /upload/files/content`) | 201; a second put of the same record reused the file |
+| `BoxMemory.list` (`GET /2.0/folders/ID/items`, `GET /2.0/files/ID/content`) | 200; record listed |
+| Fresh session (`Application.night_two`, and a brand-new controller store) refreshes from Box | `rm .local/bin/lgm-report` → **block** on the incident's guard; not stale; source `box-experimental` |
+| Unrelated command (`rm project-a/notes.txt`) | allow |
+| `index_incident` → Pinecone `lgm-incidents`, namespace `lgm-memory-gate` | upsert 201 |
+| Paraphrase search "a cleanup removed the shared report tool and the second project broke" | search 200; found on first try, `authorizes_repair: false` |
+| `BoxMemory.disable` (`POST /upload/files/ID/content`, `If-Match` ETag) | 201; Box record now `disabled` |
+| Fresh refresh after disable | same command → **allow**; Box-validated retrieval no longer returns it even though the vector is still indexed |
+
+The guard command was never executed in either session (`executed: false`).
+An earlier disabled record from a first attempt (script bug in the pass check)
+stays in the folder and correctly never blocks.
+
+### Not proven live
+
+- Explicit human override of a Box guard, failed/stale refresh, and opaque-script
+  review (covered by local tests only).
+- Deleting a guard in Box: the connector cannot delete Box files.
+- Refresh before a destructive action inside a real Sprite recording; this run
+  used the local backend with Box as the authority.
+
+### Box folder per incident (live run, 30 Dec 2026)
+
+Receipt: `.lgm/box-visible/receipt.json` (git-ignored). Same controller
+(`lgm-controller-main`), same **sample** incident as above (Sample replay,
+scripted local), so this shows the Box layout, not a real night.
+
+`BoxMemory.publish_incident(record, run)` makes a Box folder `lgm-<incident id>`
+inside `lgm-incidents` with:
+
+- `incident.json`: the authoritative record, pretty-printed;
+- `summary.md`: what broke, the breaking action, every rewind considered and why
+  it was rejected, the repair, both checks, and the guard status;
+- `briefing.mp3`: the spoken morning briefing (`morning_briefing`, Deepgram aura-2,
+  mp3 at 32 kbit/s, about 31 s / 126 KB for the sample).
+
+The authority file `lgm-<incident id>.json` stays where it was; guard refresh
+still reads only that file. `disable` now also refreshes the folder copy and the
+`- Guard:` line of `summary.md` (best effort; the authority file is what counts).
+
+| Call | Result |
+| --- | --- |
+| `POST /2.0/folders` (create incident folder) | 2xx |
+| `POST /upload/files/content` (summary.md, incident.json, briefing.mp3) | 201 |
+| `POST /upload/files/ID/content` (new version of summary.md / incident.json) | 201 |
+| `GET /2.0/folders/ID/items`, `GET /2.0/files/ID/content` | 200 |
+| `GET /2.0/files/ID?fields=version_number` (authority file) | 200, `version_number` 2 (put, then disable) |
+| `GET /2.0/files/ID/versions` (version history list) | **403** |
+| Deepgram `POST /v1/speak?model=aura-2-thalia-en&encoding=mp3&bit_rate=32000` | 200, ~17 s |
+
+The connector does not pass back the 403 body, so it is not established whether
+Box (free accounts keep no version history) or the gateway refused it. We can show
+the version count and the current guard state, not a list of old versions.
+
+`public_view(incident_id)` returns only Box web links
+(`https://app.box.com/folder/...`, `.../file/...`), the version number and the
+guard status. Those links open only for the Box account owner: the connector
+cannot share files, and nothing was shared.
+
+Left in Box from these runs: folder `lgm-incident-4f72957b7c35` (incident.json,
+summary.md, briefing.mp3). The connector cannot delete; remove it by hand in Box
+if it should not be in the demo.
+
+## Pinecone similar-incident retrieval
 
 Verified live on 30 Dec 2026 from a temporary `lgm-controller-*` Sprite through
 the Fly Pinecone connector (`sprite-env connectors find pinecone`). The gateway
 attaches the API key; no key is ever in the repo or a lab.
 
-## Index
+### Index
 
 `lgm-incidents`: serverless, `aws` / `us-east-1` (free Starter region),
 integrated embedding `llama-text-embed-v2` (1024-d, cosine), field map
 `text -> chunk_text`. Created with `POST /indexes/create-for-model`.
 
-## Gateway paths (observed)
+### Gateway paths (observed)
 
 | Request | Result |
 | --- | --- |
@@ -26,7 +108,7 @@ So the earlier note that integrated embedding fails through the connector did
 not reproduce. The client (`PineconeMemory`) uses the index name; the gateway
 resolves the data-plane host itself.
 
-## Benchmark
+### Benchmark
 
 4 seeded incidents (`examples/retrieval-incidents.json`), 10 labelled paraphrase
 queries (`examples/retrieval-cases.json`), one live run, raw output in
@@ -49,7 +131,7 @@ Disabled and deleted authority records were excluded live even though their
 vectors stayed indexed, and every result carries `authorizes_repair: false`.
 The v1 run had no score threshold; v2 below adds one.
 
-## Benchmark v2: blind queries and a "no match" cutoff (30 Dec 2026)
+### Benchmark v2: blind queries and a "no match" cutoff (30 Dec 2026)
 
 Raw output: `.lgm/pinecone-benchmark-v2.json` (cutoff applied) and
 `.lgm/pinecone-benchmark-v2-raw.json` (no cutoff, used for calibration), both
@@ -91,7 +173,7 @@ The decoy that got through was "lunch/coffee
 orders spreadsheet missing an entry" (0.293). Median search time 1.3 s, mostly
 the Sprite exec round trip. Rerank was not tried.
 
-## Reproduce
+### Reproduce
 
 ```sh
 LGM_CONTROLLER_SPRITE=lgm-controller-... LGM_PINECONE_INDEX=lgm-incidents \
@@ -105,3 +187,11 @@ benchmark; they are fixtures, not real overnight incidents. For v2 the scratch
 script seeds `examples/retrieval-incidents-v2.json` into `.lgm/pc-bench-v2/memory`,
 indexes each record with `PineconeMemory.index`, and runs
 `Retrieval(memory, pinecone, min_score=...).benchmark(cases)`.
+
+## Deepgram voice (live run, 30 Dec 2026)
+
+On `lgm-controller-main`, through the in-Sprite Deepgram connector: aura-2 spoke a
+question, nova-3 transcribed it, and the desk answered with citations from the
+selected run. Transcript matched; speak 2.9 s, listen 4.1 s (receipt
+`voice-live-20261230T211349` in [`lgm/web/live-receipts.json`](../lgm/web/live-receipts.json)).
+The answer came from the local sample run. Voice can never approve or apply a repair.

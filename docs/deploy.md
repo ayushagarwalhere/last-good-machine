@@ -1,4 +1,311 @@
-# Deploy the incident desk to the controller Sprite
+# Deploy and cloud setup
+
+In order: set up the platform gate, run the cloud runbook, then deploy the desk.
+
+## 1. Platform setup
+
+The live gate needs these accounts and connections. It passed on 30 Dec 2026
+(run `85136a8bc1ae`, see [roadmap](roadmap.md)). Do not paste tokens into chat or commit them to Git.
+
+### 1. Fly/Sprites
+
+1. Sign in or create your account at the [Fly dashboard](https://fly.io/dashboard/).
+   Complete any account, billing, or terms steps yourself.
+2. Create/select an organization that uses **Sprites 2**. The probe deliberately
+   refuses a Sprite whose API reports a different backend.
+3. In that organization's Sprites token page, create an organization token for the
+   API. The documented dashboard path is
+   `https://fly.io/dashboard/ORG/sprites/tokens`, replacing `ORG` with your slug.
+4. Copy `.env.example` to `.env` in this repository. Set `SPRITES_TOKEN` locally.
+   The real file is ignored by Git. The probe reads it without shell expansion;
+   environment variables override file values.
+
+The [official quickstart](https://docs.fly.io/sprites/quickstart) covers account
+requirements, organization selection, and token setup. No local CLI installation
+is needed for this HTTP verification probe.
+
+### 2. Box connector
+
+1. Create/sign in to a Box account if needed. Connect it in the same Fly
+   organization's Sprites connector settings.
+2. Restrict the Box connection to the **controller**: the probe's controller names
+   start with `lgm-controller-` and carry the label `lgm/controller`. Use the
+   platform's supported name/label policy controls. Workbench names start with
+   `lgm-workbench-`; lab names start with `lgm-lab-`. Neither may use Box or Pinecone.
+3. Review and save the access policy after OAuth. Do not assume completing OAuth
+   alone applies the intended Sprite restriction.
+4. Permit the read-only Box endpoint `GET /2.0/users/me` for this gate. Later memory
+   work will need additional reviewed endpoints, but is not exercised here.
+
+The [connector discovery guide](https://docs.fly.io/sprites/sprites-2/connectors)
+explains setup, policy review, and `connected`/`restricted`/`available` discovery.
+The probe uses `sprite-env connectors find box` inside its controller; it never
+hardcodes a gateway URL or sends a Box token into a guest.
+If Box discovery reports `available`, `restricted`, or `none`, the receipt remains
+blocked and the disposable resources are cleaned up. Configure the connector and
+rerun. If several Box accounts match, set `LGM_BOX_CONNECTION_ID` to the intended
+connection ID; the probe refuses a different selected account.
+
+### 3. Run and inspect
+
+```sh
+python -m lgm platform verify
+python -m lgm platform verify --live
+```
+
+`--live` explicitly opts into creating **three disposable, private-URL Sprites**
+and their usage charges. The probe creates its own controller and workbench, forks
+one durable lab, and cleans up all three. It does not modify existing Sprites or
+write Box files. Each operation has a timeout; a resource may remain after a
+timeout or forced process termination, so inspect cleanup status in the receipt.
+
+The command prints the ignored receipt path. Exit status `0` means the entire
+gate and cleanup passed; `2` means blocked; `1` means failed/incomplete. Local
+unit tests never prove the platform gate passed.
+
+After an interrupted run, retry cleanup using the exact printed receipt path:
+
+```sh
+python -m lgm platform cleanup .lgm/platform/RUN_ID/receipt.json
+```
+
+Cleanup verifies this run's unique ownership label before deleting anything and
+checks that each resource is absent afterward. Retry cleanup does not upgrade
+an incomplete investigation into a passed gate.
+
+Only after a real passing receipt should work continue to the recording gate.
+
+## 2. Platform verification probe
+
+The probe passed live on 30 Dec 2026 (run `85136a8bc1ae`, 10/10 checks and cleanup).
+Generated receipts stay local and git-ignored.
+
+### Experiment
+
+1. Use the versioned Sprites 2 HTTP API. Create uniquely named disposable
+   controller/workbench Sprites with private URLs and per-run ownership labels.
+2. Discover Box from inside the controller. Use its discovered gateway to request
+   Box's current-user endpoint. Record HTTP status, response validity, and an
+   allowlisted connection ID, excluding profile data and gateway URLs.
+3. Verify the workbench cannot use Box or Pinecone. Create an explicitly synthetic
+   helper fixture with executable mode `0755`; record outbound baseline probes.
+4. Create and confirm a checkpoint, then change the source file and mode to `0644`.
+5. Fork the checkpoint into a fresh durable lab. Compare inherited network policy
+   with the source policy and run the same fixed outbound baseline in the lab.
+6. Apply deny-all lab policy from the external API. Read it back, inspect connector
+   isolation, and run fixed fixture/network checks. Inspect policy again afterward.
+7. Confirm the lab has checkpoint bytes/mode while the source retains its later
+   change. All code at this gate is a fixed probe, not agent-generated/replayed code.
+8. Delete lab, workbench, and controller in that order, confirming absence.
+
+A passing receipt requires every named check and cleanup to pass. Missing Box
+setup does not prevent collecting independent Sprite evidence. Unknown response
+shapes, missing final exec events, errors inside HTTP-200 streams, truncated
+output, failed commands, mismatched ownership, and incomplete cleanup prevent a
+pass. Mutations are not automatically retried after ambiguous transport failures.
+
+### Receipts and limitations
+
+The local controller process keeps an atomic receipt under `.lgm/platform/RUN_ID/`.
+It saves operation intent before requests, completion/status metadata and elapsed
+time, requested checkpoint ID, probe-source hashes, resource ownership, named check
+results, and cleanup observations. Requests go to the fixed official API origin;
+redirects are refused to protect the bearer credential.
+
+The platform report excludes tokens, raw server errors, connector payloads, Box profile
+data, and arbitrary command output. Receipts are still private operational data;
+review them before sharing. This experiment is not the future durable action
+journal and does not implement the coding runner or recovery loop.
+
+Network evidence is deliberately narrow: the receipt pairs the observed deny-all
+policy with a successful baseline and failed subsequent attempts to resolve/reach
+`example.org` over HTTPS and connect to `1.1.1.1:443` over TCP. DNS/connection errors
+can also arise from outages. These observations support the gate but do not prove
+all possible network paths are blocked. Baseline failure makes the gate fail;
+a missing command or unexpected Python exception never counts as a blocked probe.
+The lab is deleted rather than having its isolation relaxed.
+
+The Box call is read-only connectivity evidence. It does not prove incident
+upload, guard refresh, or later write permissions. Gateway discovery/response
+shapes are implemented from official documentation and still require real-account
+validation. Do not build the production adapter on an unverified passing mock.
+
+### Protocol references
+
+- [Sprites 2 overview and version header](https://docs.fly.io/sprites/api/2026-12-01)
+- [Official versioned OpenAPI specification](https://api.sprites.dev/openapi.json?version=2026-12-01)
+- [Create a Sprite](https://docs.fly.io/sprites/api/2026-12-01/sprites/create-a-sprite)
+- [Run a command and final NDJSON event](https://docs.fly.io/sprites/api/2026-12-01/exec/run-a-command)
+- [Create a checkpoint](https://docs.fly.io/sprites/api/2026-12-01/checkpoints/create-a-checkpoint)
+- [Fork semantics and request fields](https://docs.fly.io/sprites/api/2026-12-01/checkpoints/fork-a-sprite-from-a-checkpoint)
+- [Host-enforced egress and deny-all policy](https://docs.fly.io/sprites/sprites-2/egress-policies)
+- [Discover and use connector gateways](https://docs.fly.io/sprites/sprites-2/connectors)
+- [Delete a Sprite](https://docs.fly.io/sprites/api/2026-12-01/sprites/delete-a-sprite)
+- [Box API and current-user connectivity check](https://developer.box.com/reference)
+
+## 3. Cloud runbook
+
+Gates count as passed only with a real receipt; see [roadmap](roadmap.md) for which have. Use a separate controller state directory
+for cloud work and keep the organization token on your desktop during setup.
+
+### Platform first
+
+Follow section 1 above, configure `.env`, and run:
+
+```sh
+python -m lgm platform verify --live
+```
+
+Set `LGM_PLATFORM_RECEIPT` to that run's actual passing receipt path. The runtime
+refuses a receipt whose checks, cleanup, or API version do not pass. A JSON file
+you fabricated for testing is not live verification evidence.
+
+Create the persistent controller from your desktop:
+
+```sh
+python -m lgm --state .lgm/cloud cloud create-controller
+```
+
+Set `LGM_CONTROLLER_SPRITE` to its printed name. This command creates a private-URL
+Sprite with `lgm/controller` and unique ownership labels. It does not create
+provider accounts, grant permissions, or make the URL public. Keep its resource
+receipt; controllers and runtime workbenches remain until operator deletion.
+
+### Controller-only connectors
+
+Use native connector discovery and the dashboard's actual policies. Names and
+gateway URLs must come from the platform, not examples in this document.
+All runtime workbenches and labs must have **zero accessible connectors**; all
+provider/control-plane connections below belong to the controller only.
+
+| Integration | Local configuration | Requirements |
+| --- | --- | --- |
+| Box | `LGM_BOX_CONNECTION_ID`, `LGM_BOX_FOLDER_ID` | Existing incident folder; list items, read JSON content, multipart create/version uploads with `If-Match` |
+| Claude | `LGM_CLAUDE_CONNECTION_ID`, `LGM_CLAUDE_QUERY`, `LGM_CLAUDE_MODEL` | A Claude Messages-compatible connector with an available model ID you choose |
+| Pinecone | `LGM_PINECONE_CONNECTION_ID`, `LGM_PINECONE_INDEX` (index **name**, e.g. `lgm-incidents`), namespace | Integrated-embedding index (`llama-text-embed-v2`, `chunk_text`); the connector resolves the host from `/indexes/NAME/records/namespaces/NS/{upsert,search}`, pinned `2025-10`. See [connectors](connectors.md#pinecone-similar-incident-retrieval) |
+| Deepgram | `LGM_DEEPGRAM_CONNECTION_ID` | HTTP `/v1/listen` and optionally `/v1/speak`; no realtime WebSocket dependency |
+| Native controller control plane | `LGM_CONTROL_CONNECTION_ID` | Custom API connector named/searchable as `sprites-api`, targeting `https://api.sprites.dev` |
+
+One Box connector handles reads and uploads. Reads use `$GATEWAY/2.0/...`;
+uploads use the connector's upload routes `$GATEWAY/upload/files/content` (create)
+and `$GATEWAY/upload/files/FILE_ID/content` (new version, sent with `If-Match`),
+as given by the connector's own usage snippet. `POST $GATEWAY/2.0/files/content`
+is rejected by the connector with 403. The Box connector cannot delete files.
+Never place Box/Pinecone/model/speech keys in workbench or lab files.
+
+The Box folder stores one compact `lgm-incident-INCIDENT_ID.json` per successfully
+applied incident. It contains the guard, checks, resource, repair and preconditions.
+Deleting or disabling this record changes behavior after the next successful
+refresh. A changed existing record is never overwritten by a publication retry.
+The raw transcript stays in controller SQLite and is available through the UI/export.
+
+### Desktop-driven development
+
+Set `LGM_BACKEND=sprites` plus the controller, real receipt, Box connection ID,
+folder, and Claude settings in your desktop `.env`. Then:
+
+```sh
+python -m lgm --state .lgm/cloud seed
+python -m lgm --state .lgm/cloud agent RUN_ID --task 'Upgrade Project A to accept decimal amounts while preserving validation and the other project.'
+python -m lgm --state .lgm/cloud serve --port 8765
+```
+
+`seed` creates a sample workbench with separate environments and a shared helper,
+but does not script a breakage. Claude's actual read/write/execute/check tools are
+serialized by the controller. If the task completes and B fails, the runner
+automatically investigates and tests up to three model-chosen structured repair
+proposals. It stops for human application; it never claims a regression occurred
+when the checks did not observe one. `apply RUN_ID PROPOSAL_ID` and the explicit
+UI application button are the approval routes.
+
+For controller-owned custom fixtures, adapt `examples/sample-run.json` and run
+`lgm init-run CONFIG.json`. Check definitions and expected cases remain in the
+controller journal. Supported checks invoke relative Python CLI programs with
+registered cases, expected stdout, and expected exit status. JSON-value repair
+uses an explicit object-key path and expected current value.
+
+Custom programs/model-generated code run only in cloud mode. Automatic shell
+execution is restricted to recognized fixed system binaries; arbitrary Python
+scripts, expansions, pipelines and background jobs require review and remain
+unsupported by the automatic v1 command dispatcher. Models can edit project
+files and invoke `check_projects` to exercise the fixed contracts.
+
+### Run the controller on its Sprite
+
+The native path avoids copying an organization API token into the controller VM:
+
+1. Complete desktop platform verification and retain its redacted receipt.
+2. Configure a controller-only Custom API connector named `sprites-api`, targeting
+   `https://api.sprites.dev`. Store its organization bearer credential in the
+   gateway and restrict its allowed routes/methods to the required Sprite APIs.
+3. Put the repository code and genuine receipt on the controller. Configure
+   `LGM_CONTROLLER_LOCAL=1`, `LGM_CONTROL_CONNECTION_ID`, `LGM_BACKEND=sprites`,
+   provider connection IDs, Box folder, and receipt path. **Do not copy
+   `SPRITES_TOKEN` or provider credentials into the VM.**
+4. Run `python3 -m lgm --state /home/sprite/lgm-controller-state ...` from the
+   repository directory. Native discovery uses `sprite-env`; control-plane calls
+   also travel through its discovered gateway.
+5. To serve the incident desk, set a random 32+ character `LGM_UI_TOKEN` and the
+   actual private HTTPS `LGM_PUBLIC_ORIGIN` discovered from Fly. Run
+   `python3 -m lgm --state /home/sprite/lgm-controller-state serve --host 0.0.0.0 --port 8080`
+   as the controller's registered HTTP service, using Fly's documented service
+   registration workflow. Preserve private URL authentication. The UI asks for
+   its own token; it never embeds that token in a public page.
+
+The controller's journal/check definitions are on a different Sprite from the
+workbench being checkpointed/restored. No service grant or provider connection is
+needed by a lab. The runtime verifies deny-all egress policy, connector isolation,
+and specific blocked-network probes before replay/check execution, and destroys
+the lab afterward.
+
+### Memory, search and speech
+
+```sh
+python -m lgm --state .lgm/cloud publish RUN_ID
+python -m lgm --state .lgm/cloud guard refresh
+python -m lgm --state .lgm/cloud guard check 'rm .local/bin/lgm-report'
+python -m lgm --state .lgm/cloud index INCIDENT_ID
+python -m lgm --state .lgm/cloud search 'weekly report executable disappeared'
+python -m lgm --state .lgm/cloud reuse CURRENT_RUN_ID PRIOR_INCIDENT_ID
+python -m lgm --state .lgm/cloud benchmark examples/retrieval-cases.json
+```
+
+Replace template expected IDs with actual incident IDs before benchmarking.
+Pinecone returns candidates; current Box records, contract fingerprints, resource
+scope, and known-good material determine eligibility. `reuse` always verifies in
+fresh labs and never applies automatically. A disabled or deleted Box record is
+excluded even when its vector remains indexed. With a tiny library, keep keyword
+search if measured semantic retrieval adds no value.
+
+In the UI, Deepgram records at most 15 seconds and accepts at most 250 KB. The same
+answer function handles typed and transcribed questions, cites only selected-run
+evidence, and cannot approve or execute repairs. Spoken output is optional.
+
+### Cleanup and limits
+
+```sh
+python -m lgm --state .lgm/cloud cloud resources
+python -m lgm --state .lgm/cloud cloud delete OWNED_RESOURCE_NAME
+```
+
+Deletion checks the resource's ownership label and confirms absence. Failed or
+ambiguous create/fork operations retain intent records for operator cleanup.
+Inspect every non-deleted resource after an interrupted run. Labs are disposable;
+workbenches/controller and their checkpoint storage incur charges until deleted.
+
+The registered filesystem prefixes bound manifest checks. `.venv` and
+`__pycache__` are excluded; structured writes into them are unsupported. Worker
+request arguments are bounded (100,000 encoded characters, typically around 50 KB
+of text per write), file reads and
+provider responses are capped, and incomplete/truncated output never qualifies
+as success. This is selective repair of declared resources, not a universal
+filesystem audit or proof that arbitrary background jobs cannot exist.
+
+Provider calls, multipart routing, model availability, and live cleanup all need
+real-account validation. Keep the local implementation results and live gate
+results separate in any submission.
+
+## 4. Deploy the incident desk
 
 `scripts/deploy_controller.sh` puts the incident desk on the Sprite
 `lgm-controller-main` (org `personal`) in **local-sample mode**
@@ -27,12 +334,12 @@ What it does, every run:
    `python3 -m lgm --state ... --env-file ... serve --host 0.0.0.0 --port 8080`,
    then restarts it so new code loads.
 
-## Redeploy after code changes
+### Redeploy after code changes
 
 Run the script again. Code is replaced, the token and journal are kept, and the
 service restarts. Use `--reseed` only when the sample state itself must change.
 
-## Access
+### Access
 
 - The URL stays private (`auth: sprite`, admins only). Check with
   `fly sprites url -o personal -s lgm-controller-main`.
@@ -43,7 +350,7 @@ service restarts. Use `--reseed` only when the sample state itself must change.
   The server rejects any other Host header.
 - Logs: `fly sprites services logs -o personal -s lgm-controller-main http --no-tail`.
 
-## Public mode (for judges)
+### Public mode (for judges)
 
 The server has a public read-only desk that needs no token. It is only reachable
 from outside once the owner makes the URL public:
