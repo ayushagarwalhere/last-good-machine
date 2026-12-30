@@ -137,10 +137,17 @@ class RedactionAndHosts(PublicDesk):
         big = base64.b64encode(b"x" * (250 * 1024 + 1)).decode()
         code, _ = self.request("POST", "/api/public/voice", {"audio": big, "content_type": "audio/webm"})
         self.assertEqual(code, 400)
-        small = base64.b64encode(b"x" * 100).decode()
+        self.app.speech.transcribe_full.return_value = ("What broke?", 2.5)
+        tiny = base64.b64encode(b"x" * 100).decode()
+        code, _ = self.request("POST", "/api/public/voice", {"audio": tiny, "content_type": "audio/webm"})
+        self.assertEqual(code, 400)  # under 2 KB is noise, never billed
+        small = base64.b64encode(b"x" * 3000).decode()
         code, body = self.request("POST", "/api/public/voice", {"audio": small, "content_type": "audio/webm"})
         self.assertEqual(code, 200)
         self.assertEqual(json.loads(body)["question"], "What broke?")
+        self.assertNotIn("audio", json.loads(body))  # spoken replies are off unless asked for
+        self.app.speech.speak.assert_not_called()
+        self.assertEqual(self.server.voice_seconds, 2.5)
 
     def test_live_receipts_file_is_served_when_present(self):
         code, _ = self.request("GET", "/live-receipts.json")
@@ -209,7 +216,9 @@ class Drill(PublicDesk):
             self.assertEqual(code, 202)
             key = json.loads(body)["id"]
             self.assertTrue(json.loads(self.request("GET", "/api/public")[1])["drill"]["busy"])
-            self.assertEqual(self.request("POST", "/api/public/drill", {"option": "delete-helper"})[0], 400)
+            code, body = self.request("POST", "/api/public/drill", {"option": "delete-helper"})
+            self.assertEqual(code, 409)
+            self.assertEqual(json.loads(body)["watch"], key)
             gate.set()
             data = self.poll(key)
         self.assertEqual(data["status"], "complete")

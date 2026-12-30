@@ -5,6 +5,7 @@ views, rate-limited reads, and a disposable local drill. It never touches the fe
 """
 
 import base64
+import hashlib
 import hmac
 import json
 import re
@@ -33,15 +34,20 @@ STATIC = Path(__file__).parent / "web"
 INLINE = {"ask", "guard", "search", "voice"}
 MAX_AUDIO = 250 * 1024
 HOUR, DAY = 3600, 86400
-# (scope, limit, window seconds). "client" is the TCP peer, never a request header.
+# (scope, limit, window seconds). "client" is the rightmost X-Forwarded-For entry (appended by
+# the Sprite proxy, so a visitor can't spoof it), else the TCP peer.
 LIMITS = {
-    "ask": [("all", 240, HOUR), ("client", 60, HOUR)],
+    "ask": [("all", 1000, HOUR), ("client", 120, HOUR)],  # local and free
     "search": [("all", 120, HOUR), ("client", 30, HOUR)],
     "guard": [("all", 120, HOUR), ("client", 30, HOUR)],
-    "voice": [("all", 60, DAY), ("client", 15, DAY)],
+    "voice": [("all", 100, DAY), ("client", 10, DAY)],
     "drill": [("all", 6, HOUR), ("all", 40, DAY)]  # peer IP is unreliable behind the Sprite proxy,
 }
 LIMIT_MESSAGE = "Public demo limit reached. The recorded night and its receipts stay available."
+# Deepgram spend caps per day across all visitors (prerecorded STT seconds, TTS characters).
+VOICE_SECONDS_PER_DAY, TTS_CHARS_PER_DAY = 15 * 60, 15000
+MIN_AUDIO = 2048
+VOICE_LIMIT_MESSAGE = "Today's voice minutes are used up. Here's the recorded morning briefing instead."
 DROP_KEYS = re.compile(
     r"token|secret|password|api_?key|connection|authorization|cookie|client_?ip|remote_addr|^raw|provider_body|^headers$|^_box_record_id$|^state_dir$",
     re.I,
@@ -55,7 +61,15 @@ BOX_NOTE = "Box links open only for the Box account owner; nothing in Box is sha
 
 
 class Limited(LGMError):
-    pass
+    def __init__(self, message, **extra):
+        super().__init__(message)
+        self.extra = {k: v for k, v in extra.items() if v}
+
+
+class Busy(LGMError):
+    def __init__(self, message, **extra):
+        super().__init__(message)
+        self.extra = extra
 
 
 SECRET_SETTING = re.compile(r"(TOKEN|KEY|SECRET|PASSWORD|CONNECTION_ID)$")
@@ -153,8 +167,63 @@ class IncidentServer(ThreadingHTTPServer):
         self.drills = {}
         # Box public view costs ~6 Sprite execs: refreshed in the background, never per request.
         self.box_view, self.box_view_at, self.box_refreshing = None, 0, False
+        self.box_view_file = app.root / "public-box-view.json"
+        self.health_file = app.root / "public-health.json"
+        self.health_lock = threading.Lock()
+        self.health = self.load_json(self.health_file) or {}
+        # Survive Box gateway 500s and restarts: start from the last good view on disk.
+        self.box_view = self.load_json(self.box_view_file)
+        self.voice_day, self.voice_seconds, self.tts_chars = None, 0.0, 0
+        self.voice_lock = threading.Lock()
+        self.headers_logged = False
         self.recover()
         super().__init__(address, Handler)
+
+    @staticmethod
+    def load_json(path):
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    def mark(self, connector, ok, detail=None):
+        """Remember each connector's last success/failure; /api/public/health reads only this."""
+        with self.health_lock:
+            entry = self.health.setdefault(connector, {})
+            entry["ok"] = ok
+            entry["last_success" if ok else "last_error"] = now()
+            if detail:
+                entry["detail"] = detail
+            try:
+                self.health_file.write_text(json.dumps(self.health), encoding="utf-8")
+            except OSError:
+                pass
+
+    def health_summary(self):
+        features = self.app.status()["features"]
+        with self.health_lock:
+            connectors = {k: dict(v) for k, v in self.health.items()}
+        for name in ("box", "pinecone", "deepgram", "claude"):
+            connectors.setdefault(name, {"ok": None, "detail": "not used since the desk started"})
+        return {
+            "connectors": connectors,
+            "features": features,
+            "featured_run": bool(self.featured()),
+            "drill_enabled": self.drill_enabled(),
+            "generated_at": now(),
+        }
+
+    def voice_budget(self, seconds=0.0, chars=0, check_only=False):
+        """Daily Deepgram meter. Returns False when the day's cap is reached."""
+        with self.voice_lock:
+            day = time.strftime("%Y-%m-%d")
+            if day != self.voice_day:
+                self.voice_day, self.voice_seconds, self.tts_chars = day, 0.0, 0
+            if check_only:
+                return self.voice_seconds < VOICE_SECONDS_PER_DAY and self.tts_chars < TTS_CHARS_PER_DAY
+            self.voice_seconds += seconds
+            self.tts_chars += chars
+            return True
 
     def recover(self):
         # One server process owns this journal, so at start every queued/running job and lease is stale.
@@ -271,16 +340,32 @@ class IncidentServer(ThreadingHTTPServer):
                     "Connect Deepgram on the controller first. Typed questions work now."
                 )
             audio = base64.b64decode(data["audio"], validate=True)
-            if not 0 < len(audio) <= MAX_AUDIO:
-                raise LGMError("Voice clips must be under 250 KB")
-            question = app.speech.transcribe(audio, data["content_type"])
+            if not MIN_AUDIO <= len(audio) <= MAX_AUDIO:
+                raise LGMError("Voice clips must be between 2 KB and 250 KB")
+            full = getattr(app.speech, "transcribe_full", None)
+            question, seconds = (
+                full(audio, data["content_type"]) if full
+                else (app.speech.transcribe(audio, data["content_type"]), 0.0)
+            )
+            self.voice_budget(seconds=seconds)
             response = answer(app.store.get("run", run_id), question)
-            if data.get("speak"):
-                spoken = app.speech.speak(response["answer"])
-                response["audio"] = base64.b64encode(spoken["body"]).decode()
-                response["audio_type"] = spoken["content_type"]
+            if data.get("speak") is True:
+                response.update(self.spoken(response["answer"]))
             return response
         raise LGMError("Unknown operation")
+
+    def spoken(self, text):
+        """TTS cached by a hash of the text, so repeated answers cost nothing."""
+        cache = self.app.root / "tts-cache"
+        path = cache / (hashlib.sha256(text.encode()).hexdigest()[:32] + ".mp3")
+        if not path.is_file():
+            if not self.voice_budget(check_only=True):
+                return {"audio_note": VOICE_LIMIT_MESSAGE}
+            spoken = self.app.speech.speak(text)
+            self.voice_budget(chars=len(text))
+            cache.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(spoken["body"])
+        return {"audio": base64.b64encode(path.read_bytes()).decode(), "audio_type": "audio/mpeg"}
 
     # Public read-only desk: no token, redacted, rate-limited, never the operator queue.
     def public(self, value):
@@ -303,9 +388,12 @@ class IncidentServer(ThreadingHTTPServer):
             def work():
                 try:
                     view = self.app.authority.public_view(incident["id"])
-                    self.box_view = dict(self.public(view), note=BOX_NOTE)
-                except Exception:
-                    pass  # keep the last good view; try again after the next window
+                    self.box_view = dict(self.public(view), note=BOX_NOTE, refreshed_at=now())
+                    self.box_view_file.write_text(json.dumps(self.box_view), encoding="utf-8")
+                    self.mark("box", True)
+                except Exception as error:
+                    # keep the last good view; try again after the next window
+                    self.mark("box", False, type(error).__name__)
                 finally:
                     self.box_view_at, self.box_refreshing = time.monotonic(), False
 
@@ -362,10 +450,25 @@ class IncidentServer(ThreadingHTTPServer):
         run = self.featured()
         if not run and operation != "search":
             raise LGMError("No recorded night is featured yet")
+        if operation == "voice" and not self.voice_budget(check_only=True):
+            raise Limited(VOICE_LIMIT_MESSAGE, fallback_audio="/api/public/briefing.mp3")
         if not self.limiter.allow(operation, client):
-            raise Limited(LIMIT_MESSAGE)
+            raise Limited(
+                LIMIT_MESSAGE,
+                fallback_audio="/api/public/briefing.mp3" if operation == "voice" else None,
+            )
         safe = {k: data[k] for k in ("question", "query", "command", "audio", "content_type", "speak") if k in data}
-        result = self.dispatch(operation, dict(safe, run_id=run["id"] if run else None))
+        connector = {"search": "pinecone", "voice": "deepgram"}.get(operation)
+        try:
+            result = self.dispatch(operation, dict(safe, run_id=run["id"] if run else None))
+        except Exception as error:
+            if connector:
+                self.mark(connector, False, type(error).__name__)
+            raise
+        if operation == "search" and self.app.semantic:
+            self.mark("pinecone", result.get("mode") == "pinecone", result.get("note"))
+        elif operation == "voice":
+            self.mark("deepgram", True)
         if operation == "search":
             for hit in result.get("results", []):
                 hit["authorizes_repair"] = False
@@ -381,10 +484,16 @@ class IncidentServer(ThreadingHTTPServer):
         if option not in {o["id"] for o in DRILL_OPTIONS}:
             raise LGMError("Pick one of the listed drill options")
         with self.queue_lock:
-            if any(d["status"] in {"queued", "running"} for d in self.drills.values()):
-                raise LGMError("A drill is already running. Watch it, then try yours.")
+            running = [k for k, d in self.drills.items() if d["status"] in {"queued", "running"}]
+            if running:
+                raise Busy("Someone else is breaking it right now. Watch theirs.", watch=running[0])
             if not self.limiter.allow("drill", client):
-                raise Limited(LIMIT_MESSAGE)
+                done = [d for d in self.drills.values() if d["status"] == "complete"]
+                last = max(done, key=lambda d: d.get("finished_at", ""), default=None)
+                raise Limited(
+                    "You've used this hour's tries. Here's the last one.",
+                    cached=last and {k: last[k] for k in ("id", "status", "option", "result") if k in last},
+                )
             key = identifier("drill")
             drill = {"id": key, "status": "queued", "option": option, "started_at": now()}
             self.drills[key] = drill
@@ -428,6 +537,16 @@ class Handler(BaseHTTPRequestHandler):
                 f"localhost:{self.server.server_port}",
             }
         return host in self.server.public_hosts
+
+    def client(self):
+        if not self.server.headers_logged and not self.server.local:
+            # Header NAMES only (never values), once, to confirm what the Sprite proxy adds.
+            self.server.headers_logged = True
+            print("public request header names:", sorted(self.headers.keys()), flush=True)
+        forwarded = self.headers.get("X-Forwarded-For", "")
+        if forwarded and not self.server.local:
+            return forwarded.split(",")[-1].strip() or self.client_address[0]
+        return self.client_address[0]
 
     def same_origin(self):
         origin = self.headers.get("Origin")
@@ -481,6 +600,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, self.server.public_summary())
             except LGMError as error:
                 return self.send(404, {"error": str(error)})
+        if path == "/api/public/health":
+            return self.send(200, self.server.public(self.server.health_summary()))
         if path == "/api/public/briefing.mp3":
             briefing = self.server.briefing_file(self.server.featured())
             if not briefing:
@@ -529,14 +650,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(404, {"error": "Not found"})
         try:
             data = self.body(400000)
-            result = self.server.public_operation(operation, data, self.client_address[0])
+            result = self.server.public_operation(operation, data, self.client())
             return self.send(202 if operation == "drill" else 200, result)
         except Limited as error:
-            return self.send(429, {"error": str(error)})
+            return self.send(429, {"error": str(error), **error.extra})
+        except Busy as error:
+            return self.send(409, {"error": str(error), **error.extra})
         except (LGMError, ValueError) as error:
             return self.send(400, {"error": str(error)})
         except Exception as error:
-            return self.send(500, {"error": "Operation failed: " + type(error).__name__})
+            return self.send(500, {"error": "That didn't work. Please try again in a minute."})
 
     def do_POST(self):
         # Read the body before any refusal so the client is not reset mid-send.

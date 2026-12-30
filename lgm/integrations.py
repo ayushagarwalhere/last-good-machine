@@ -666,11 +666,19 @@ class Retrieval:
         self.authority, self.semantic, self.min_score = authority, semantic, min_score
 
     def search(self, query, environment=None):
-        hits = (
-            [h for h in self.semantic.search(query) if h["score"] >= self.min_score]
-            if self.semantic
-            else keyword_search(self.authority.list(), query)
-        )
+        mode, note = ("pinecone" if self.semantic else "keyword"), None
+        try:
+            hits = (
+                [h for h in self.semantic.search(query) if h["score"] >= self.min_score]
+                if self.semantic
+                else keyword_search(self.authority.list(), query)
+            )
+        except Exception:
+            if not self.semantic:
+                raise
+            # Pinecone down must not take search down: answer from the Box records instead.
+            mode, note = "keyword-fallback", "Pinecone unavailable, keyword fallback"
+            hits = keyword_search(self.authority.list(), query)
         current = []
         for hit in hits:
             try:
@@ -695,7 +703,9 @@ class Retrieval:
                 }
             )
         return {
-            "provider": "pinecone-experimental" if self.semantic else "keyword",
+            "provider": "pinecone-experimental" if mode == "pinecone" else "keyword",
+            "mode": mode,
+            "note": note,
             "results": current,
             "no_match": not current,
         }
@@ -760,6 +770,10 @@ class Deepgram:
         self.gateway, self.connection = gateway, connection
 
     def transcribe(self, audio, content_type):
+        return self.transcribe_full(audio, content_type)[0]
+
+    def transcribe_full(self, audio, content_type):
+        """(transcript, audio seconds Deepgram billed) so the public desk can meter minutes."""
         if (
             not audio
             # Base64 twice in the Gateway (~1.8x) must stay under ARGS_TOTAL.
@@ -772,13 +786,13 @@ class Deepgram:
             "deepgram",
             self.connection,
             "POST",
-            "/v1/listen?model=nova-3&smart_format=true",
+            "/v1/listen?model=nova-3&smart_format=true&mip_opt_out=true",
             audio,
             {"Content-Type": content_type},
         )
-        return json.loads(result["body"])["results"]["channels"][0]["alternatives"][0][
-            "transcript"
-        ]
+        body = json.loads(result["body"])
+        transcript = body["results"]["channels"][0]["alternatives"][0]["transcript"]
+        return transcript, float((body.get("metadata") or {}).get("duration") or 0)
 
     def speak(self, text, bit_rate=None):
         # bit_rate (mp3 only) keeps longer audio under the bounded upload size.
