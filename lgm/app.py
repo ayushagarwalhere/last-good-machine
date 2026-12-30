@@ -71,6 +71,7 @@ class Application:
                 )
         if self.settings.get("LGM_BACKEND") == "sprites":
             from .cloud import SpriteBackend
+            from .sprites import SocketSprites
 
             if native and not self.settings.get("LGM_CONTROL_CONNECTION_ID"):
                 raise LGMError(
@@ -94,6 +95,10 @@ class Application:
                 if native
                 else None,
             )
+            if native and self.settings.get("LGM_CONTROL_SOCKET") == "1" and SocketSprites.available():
+                # Opt-in until the control route is verified live: lifecycle calls over the socket.
+                self.backend.api = SocketSprites(fallback=self.backend.api)
+            self.backend.controller = self.settings.get("LGM_CONTROLLER_SPRITE")
             self.authority = BoxMemory(
                 self.gateway,
                 self.settings.get("LGM_BOX_CONNECTION_ID", ""),
