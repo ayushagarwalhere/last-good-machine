@@ -12,7 +12,15 @@ from pathlib import Path
 
 from .common import LGMError, now, valid_id
 from .memory import validate_record
-from .sprites import API_VERSION, PlatformError, Response, Sprites, decode_response
+from .sprites import (
+    API_VERSION,
+    ARGS_TOTAL,
+    PlatformError,
+    Response,
+    Sprites,
+    decode_response,
+    split_arg,
+)
 
 
 class ConnectorError(LGMError):
@@ -56,9 +64,9 @@ class Gateway:
             "box_download": box_download,
         }
         encoded = base64.b64encode(json.dumps(request).encode()).decode()
-        if len(encoded) > 1000000:
+        if len(encoded) > ARGS_TOTAL:
             raise LGMError("Connector payload exceeds the bounded request limit")
-        args = [encoded[i : i + 60000] for i in range(0, len(encoded), 60000)]
+        args = split_arg(encoded)
         result = self.execute(args)
         if (
             result.get("error")

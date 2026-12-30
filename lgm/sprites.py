@@ -57,6 +57,17 @@ def decode_response(raw, content_type):
         raise PlatformError("invalid_response") from error
 
 
+# Measured live 30 Dec 2026: exec rejects an argv item over 8 KiB; 512 KB in total passed, 1 MB failed.
+ARG_PIECE = 8000
+ARGS_TOTAL = 500000
+
+
+def split_arg(text):
+    if len(text) > ARGS_TOTAL:
+        raise ValueError("Exec arguments exceed the measured total limit")
+    return [text[i : i + ARG_PIECE] for i in range(0, len(text), ARG_PIECE)]
+
+
 class Sprites:
     def __init__(self, token):
         self._token = token

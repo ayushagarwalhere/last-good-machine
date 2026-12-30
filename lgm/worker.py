@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
-request = json.loads(base64.b64decode(sys.argv[1]))
+request = json.loads(base64.b64decode("".join(sys.argv[1:])))
 root = Path.home()
 
 

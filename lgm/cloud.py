@@ -9,7 +9,7 @@ from pathlib import Path
 from .common import LGMError, identifier, relative_path, valid_id
 from .guards import command_parts
 from .platform_gate import CONFIRM_ATTEMPTS, CONFIRM_DELAY_S, DENY_ALL
-from .sprites import API_VERSION, PlatformError, Sprites
+from .sprites import API_VERSION, ARGS_TOTAL, PlatformError, Sprites, split_arg
 
 
 class SpriteBackend:
@@ -39,10 +39,10 @@ class SpriteBackend:
     def worker(self, machine, request):
         valid_id(machine)
         encoded = base64.b64encode(json.dumps(request).encode()).decode()
-        if len(encoded) > 100000:
+        if len(encoded) > ARGS_TOTAL:
             raise LGMError("Cloud worker request exceeds the bounded argument size")
         result = self.api.exec_python(
-            machine, self.code, encoded, max_output_bytes=1600000
+            machine, self.code, *split_arg(encoded), max_output_bytes=1600000
         )
         if result.get("worker_error") and request.get("op") != "perform":
             raise LGMError("Sprite worker failed: " + result["worker_error"])
