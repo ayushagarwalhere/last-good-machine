@@ -23,6 +23,11 @@ fi
 URL=$("$FLY" sprites url -o "$ORG" -s "$SPRITE" --json |
   sed -n 's/.*"url": *"\([^"]*\)".*/\1/p')
 case "$URL" in https://*) ;; *) echo "no HTTPS Sprite URL: $URL" >&2; exit 1 ;; esac
+# Fly serves the http service on the short URL above and on SERVICE--SPRITE--default--ORG.
+HOSTS=${LGM_PUBLIC_HOSTS:-http--$SPRITE--default--$ORG.sprites.app}
+DRILL_OFF=${LGM_DRILL_OFF:-0}
+FEATURED=${LGM_FEATURED_RUN:-}
+case "$HOSTS$DRILL_OFF$FEATURED" in *[!A-Za-z0-9.,-]*) echo "bad LGM_PUBLIC_HOSTS/LGM_DRILL_OFF" >&2; exit 1 ;; esac
 
 # Code only: never .env, .lgm/ state, receipts or caches.
 BUNDLE=.lgm/deploy-bundle.tgz
@@ -33,13 +38,15 @@ rm -f "$BUNDLE"
 on_sprite "rm -rf $APP.new && mkdir -p $APP.new && tar -xzf /home/sprite/lgm.tgz -C $APP.new && rm -rf $APP && mv $APP.new $APP && rm /home/sprite/lgm.tgz"
 
 # Connector IDs are not credentials; the gateway holds the keys. Only Deepgram for now.
-DEEPGRAM=$(sed -n 's/^LGM_DEEPGRAM_CONNECTION_ID=\([A-Za-z0-9_-]*\)$/\1/p' .env 2>/dev/null || true)
+# Connector IDs, folder and index names only; the gateway holds every key.
+IDS=$(grep -E '^LGM_(DEEPGRAM_CONNECTION_ID|BOX_CONNECTION_ID|BOX_FOLDER_ID|PINECONE_CONNECTION_ID|PINECONE_INDEX)=[A-Za-z0-9_.-]+$' .env 2>/dev/null | tr '\n' ' ' || true)
 
 # UI token is generated on the Sprite, kept in a 0600 env file, never printed.
 on_sprite "umask 077; T=\$(grep '^LGM_UI_TOKEN=' $ENVFILE 2>/dev/null | cut -d= -f2-); \
 [ \${#T} -ge 32 ] || T=\$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))'); \
-printf 'LGM_BACKEND=local\nLGM_CONTROLLER_LOCAL=1\nLGM_PUBLIC_ORIGIN=%s\nLGM_UI_TOKEN=%s\n' '$URL' \"\$T\" > $ENVFILE; \
-[ -z '$DEEPGRAM' ] || printf 'LGM_DEEPGRAM_CONNECTION_ID=%s\n' '$DEEPGRAM' >> $ENVFILE"
+printf 'LGM_BACKEND=local\nLGM_CONTROLLER_LOCAL=1\nLGM_PUBLIC_ORIGIN=%s\nLGM_PUBLIC_HOSTS=%s\nLGM_DRILL_OFF=%s\nLGM_UI_TOKEN=%s\n' '$URL' '$HOSTS' '$DRILL_OFF' \"\$T\" > $ENVFILE; \
+for kv in $IDS; do printf '%s\n' \"\$kv\" >> $ENVFILE; done; \
+[ -z '$FEATURED' ] || printf 'LGM_FEATURED_RUN=%s\n' '$FEATURED' >> $ENVFILE"
 
 # Seed the scripted local sample once (or again with --reseed).
 if [ "$RESEED" = "--reseed" ]; then on_sprite "rm -rf $STATE"; fi
@@ -50,5 +57,5 @@ on_sprite "[ -d $STATE ] || (cd $APP && python3 -m lgm --state $STATE --env-file
   -- python3 -m lgm --state "$STATE" --env-file "$ENVFILE" serve --host 0.0.0.0 --port 8080
 "$FLY" sprites services restart -o "$ORG" -s "$SPRITE" http >/dev/null 2>&1 || true
 
-echo "Deployed $SPRITE at $URL (URL auth unchanged)."
+echo "Deployed $SPRITE at $URL (URL auth unchanged). Hosts: $URL, $HOSTS. Drill off: $DRILL_OFF."
 echo "UI token: $FLY sprites exec -o $ORG -s $SPRITE -- grep LGM_UI_TOKEN $ENVFILE"

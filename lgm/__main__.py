@@ -1,6 +1,8 @@
 import argparse
 import base64
 import json
+import time
+from datetime import datetime
 from pathlib import Path
 
 from .common import LGMError, atomic_json, identifier
@@ -10,6 +12,35 @@ from .sprites import PlatformError, Sprites
 
 def emit(value):
     print(json.dumps(value, indent=2))
+
+
+def sweep_labs(backend, older_than_minutes, delete=False, now_ms=None):
+    """List (and with delete=True remove) leaked lgm-lab-* Sprites older than N minutes."""
+    now_ms = time.time() * 1000 if now_ms is None else now_ms
+    body = backend.api.request("GET", "/sprites").body or {}
+    found = []
+    for sprite in body.get("sprites", []):
+        name = sprite.get("name", "")
+        owners = [l for l in sprite.get("labels", []) if l.startswith("lgm/owned/")]
+        created = sprite.get("created_at_ms") or (
+            datetime.fromisoformat(sprite["created_at"].replace("Z", "+00:00")).timestamp() * 1000
+            if sprite.get("created_at")
+            else None
+        )
+        # Unknown age or no ownership label: never touch it.
+        if not name.startswith("lgm-lab-") or not owners or created is None:
+            continue
+        age = (now_ms - created) / 60000
+        if age < older_than_minutes:
+            continue
+        entry = {"name": name, "age_minutes": round(age, 1), "deleted": False}
+        if delete:
+            # delete_owned re-checks the label and confirms the Sprite is gone.
+            backend.delete_owned(name, owners[0].removeprefix("lgm/owned/"))
+            entry["deleted"] = True
+        found.append(entry)
+    # shortcut: one page (newest 50) only; paginate if the org ever holds more than 50 Sprites.
+    return {"labs": found, "more_sprites_unlisted": bool(body.get("has_more"))}
 
 
 def arguments():
@@ -107,6 +138,11 @@ def arguments():
     cloud_actions.add_parser("resources")
     delete = cloud_actions.add_parser("delete")
     delete.add_argument("name")
+    sweep = cloud_actions.add_parser(
+        "sweep-labs", help="list leaked lgm-lab-* Sprites; --delete removes them"
+    )
+    sweep.add_argument("--older-than", type=float, default=10, help="minutes")
+    sweep.add_argument("--delete", action="store_true")
     return parser.parse_args()
 
 
@@ -321,6 +357,9 @@ def main():
             else:
                 if app.backend.kind != "sprites-experimental":
                     raise LGMError("Cloud deletion requires cloud mode")
+                if args.action == "sweep-labs":
+                    emit(sweep_labs(app.backend, args.older_than, args.delete))
+                    return 0
                 resource = app.store.get("cloud-resource", args.name)
                 app.backend.delete_owned(resource["name"], resource.get("source"))
                 emit({"deleted": args.name})

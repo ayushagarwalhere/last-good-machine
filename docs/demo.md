@@ -1,8 +1,9 @@
 # Three-minute demonstration
 
 The scripted local version is implemented and browser checked. This remains the
-target for a real cloud demonstration: no successful live platform receipt or real
-Claude coding-agent run exists yet. Do not present the local sample as organic
+target for a real cloud demonstration. The platform, Box memory, Pinecone and
+Deepgram gates passed live on 30 Dec 2026 (see `roadmap.md`), but no real Claude
+coding-agent night has run yet. Do not present the local sample as organic
 overnight discovery. See `local-demo.md` for the runnable walkthrough.
 
 | Time | What the viewer sees | Evidence |

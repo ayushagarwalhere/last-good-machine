@@ -133,7 +133,7 @@ fresh labs and never applies automatically. A disabled or deleted Box record is
 excluded even when its vector remains indexed. With a tiny library, keep keyword
 search if measured semantic retrieval adds no value.
 
-In the UI, Deepgram records at most 15 seconds and accepts at most 500 KB. The same
+In the UI, Deepgram records at most 15 seconds and accepts at most 250 KB. The same
 answer function handles typed and transcribed questions, cites only selected-run
 evidence, and cannot approve or execute repairs. Spoken output is optional.
 

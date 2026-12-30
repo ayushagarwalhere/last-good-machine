@@ -1,114 +1,116 @@
 # Last Good Machine
 
-**Keep the useful work. Repair the regression. Remember the incident.**
+**Your personal night-shift guardian on a Fly Sprite.** While you sleep, it watches
+the coding agent working on your Sprite. When the agent breaks something you didn't
+ask it to touch, it repairs only that, keeps the work you asked for, and blocks the
+same damage next time.
 
-Last Good Machine records a bounded coding-agent run, finds reproducible
-regressions, and verifies a selective repair while preserving the requested task.
-It has to earn two green checks: **Project A's upgrade still works** and
-**Project B's protected check works again**.
+**Live demo:** <PUBLIC_URL> (no login; the featured night is a labelled sample replay)
 
-The revised scope is implemented: controller journal, serialized recording,
-checkpoint investigation and replay, file/config repair, verified application and
-rollback, incident memory, scoped guards, an incident website, and optional
-connector integrations. A complete local sample runs now.
+![The knitted scarf: stitch 4 drops, gets darned in yellow, both checks go green](docs/media/hero.gif)
 
-**Live Sprites, Box, Claude, Pinecone, and Deepgram integrations remain experimental
-and unverified pending account setup.** The local sample is explicitly scripted.
-It never claims cloud isolation or an organically discovered agent incident.
+Your night run: the agent upgrades **your invoice app** (amounts with cents), and its
+tidy-up **deletes your Monday sales report's helper**. Rewinding the Sprite brings the
+report back but throws away the upgrade. Last Good Machine finds the one action that
+did it, restores only that file, and proves both still work.
 
-## Run locally
+| | Invoice upgrade | Monday report |
+| --- | --- | --- |
+| Rewind the Sprite | ✗ lost | ✓ back |
+| Last Good Machine | ✓ kept | ✓ back |
 
-Python 3.11+; no runtime dependencies or cloud accounts required.
+## What ran live on Sprites
+
+All on 30 Dec 2026, times in IST. Raw receipts stay out of Git because they hold
+connection details; the IDs below match them.
+
+| Gate | What ran | Result | Receipt |
+| --- | --- | --- | --- |
+| Platform | Created 3 disposable Sprites, checkpointed one, forked the checkpoint into a lab, set the lab's network to deny-all, called Box from the controller, then deleted all 3 | 10/10 checks and cleanup passed (20:04–20:05) | run `85136a8bc1ae`, checkpoint `lgm-gate-85136a8bc1ae` |
+| Memory (Box) | On `lgm-controller-main`: saved the incident to Box; a fresh session refreshed from Box and blocked `rm .local/bin/lgm-report`; after the guard was switched off in Box, the next refresh let it through | Passed (20:39–20:41). The incident came from the local sample | `incident-4f72957b7c35`, `guard-7ec9ef3ec3a8` |
+| Similar incidents (Pinecone) | 77 blind queries (68 matchable, 9 unrelated decoys) against 34 seeded fixture incidents, through the Pinecone connector on `lgm-controller-main`, with a 0.25 no-match cutoff | Right incident ranked first: Pinecone 56/68, keyword search 36/68. Decoys answered "no similar incident": 8/9 vs 2/9 | `pinecone-benchmark-v2.json`, namespace `lgm-bench-v2` ([details](docs/pinecone.md)) |
+| Voice (Deepgram) | On `lgm-controller-main`: aura-2 spoke a question, nova-3 transcribed it, the desk answered with citations | Transcript matched; speak 2.9 s, listen 4.1 s (21:13) | `voice-live` receipt |
+
+Not run live yet: a real Claude night on the workbench Sprite, and a full recovery
+inside Sprite labs. Until those land, the featured night is the sample.
+
+## Honesty note
+
+The sample night is scripted. The task was written so this mistake is possible: it
+ends with a vague tidy-up step that never names the report's helper. The sample's steps are in
+[`lgm/fixture.py`](lgm/fixture.py), and the exact prompt for the real Claude night is
+in [`docs/night-prompt.md`](docs/night-prompt.md). The investigation still finds the
+culprit by testing the saved checkpoints, not by reading a label.
+
+The "next session" block is a fresh controller session checking the guard against
+Box, not a second Claude session.
+
+## Why this needs Sprites
+
+- **A checkpoint after every action.** The controller saves the workbench Sprite after
+  each write or shell command, so every point in the night can be tested later.
+- **Forks you throw away.** Each saved state is forked into a fresh lab Sprite,
+  checked, and deleted. Your real workbench is never rewound to hunt for the bug.
+- **Labs with the network off.** A lab gets a deny-all egress policy, read back
+  before any check runs. In the platform receipt, DNS and raw IP were both refused
+  inside the lab.
+- **Connectors stay on the controller.** Box, Pinecone and Deepgram are reached
+  through the controller Sprite. The receipt shows the workbench and the lab could
+  reach none of them, so a misbehaving agent can't edit your memory.
+
+A plain VM gives you whole-disk snapshots, not a fork per action that starts in
+seconds. Git only sees tracked files in one repo, and the report's helper lives in
+`~/.local/bin`, outside both projects. Claude Code's own undo has the same gap: "A
+file that only Bash commands changed isn't tracked"
+([docs](https://code.claude.com/docs/en/checkpointing)).
+
+It happens for real. In [claude-code#33850](https://github.com/anthropics/claude-code/issues/33850)
+an agent fixing review comments ran `git reset --hard` and wiped two days of another
+task's uncommitted work.
+
+## Connectors
+
+| Connector | Its job |
+| --- | --- |
+| Box | Your guardian's memory. Each incident and its guard live in your Box folder, and Box decides whether a guard is on |
+| Pinecone | Recognises the same mistake in other words, then rechecks the current Box record before it counts |
+| Deepgram | Lets you ask out loud in the morning what happened last night. Voice can never approve a repair |
+
+## Run it locally
+
+Python 3.11+, no dependencies, no cloud accounts.
 
 ```sh
 python -m lgm demo
-python -m lgm serve --port 8765
-```
-
-Open [the incident desk](http://127.0.0.1:8765). The demo records the sample,
-investigates it, rejects a full rewind, verifies and applies a selective repair,
-and demonstrates a repeat-command guard. For the interactive walkthrough, start
-the website in a fresh state directory and click **Run the sample night**:
-
-```sh
 python -m lgm --state .lgm/interactive serve --port 8765
 ```
 
-A learned active guard blocks the mistake on later sample nights. Disable it at
-the authoritative memory source and refresh to demonstrate the lifecycle.
-
-Local mode runs trusted fixture programs and interprets a small set of commands;
-it is not a host/network sandbox and will not run a real model's code. The two
-sample projects use separate Python environments. Windows executable modes are
-simulated in controller metadata; POSIX hosts also exercise the real helper mode.
-
-## The sample
-
-Two Python projects have separate environments but share `.local/bin/lgm-report`.
-The runner upgrades A's amount validator to support decimals, accidentally deletes
-B's helper, and adds useful notes afterward. LGM tests each saved state, repeats
-the passing/failing boundary, and replays the recorded deletion. A full rewind
-fails A's new acceptance cases. Restoring only the helper preserves the upgrade
-and notes while B's report works again.
-
-The incident desk shows the knitted action timeline, both checks, rejected and
-accepted repairs, raw receipts, guard status, fresh-session guard checks, incident
-search, and typed questions with action/check citations. Deepgram adds a short
-recorded question and optional spoken answer after configuration. Voice cannot
-approve a repair.
-
-## Cloud setup later
-
-1. Follow [Sprite/Box platform setup](docs/platform-setup.md).
-2. Run `python -m lgm platform verify --live` and inspect its real receipt.
-3. Follow the [cloud runbook](docs/cloud-runbook.md) for controller-only gateways,
-   the bounded Claude runner, Box incident uploads, Pinecone, and Deepgram.
-
-The platform gate creates and deletes three disposable Sprites. Runtime cloud
-workbenches/controller resources persist until explicitly cleaned up. Usage and
-storage charges apply. `.env`, receipts, journal, and generated evidence are
-ignored by Git.
-
-## Checks
+Open http://127.0.0.1:8765 and click **Run the sample night**. Tests:
 
 ```sh
-python -m unittest discover -s tests -v
-python -m pip install -e ".[dev]"
-python -m ruff check lgm tests
-python -m ruff format --check lgm tests
+python -m unittest discover -s tests -q
 node --check lgm/web/app.js
 ```
 
-GitHub Actions runs tests and syntax/style checks on Windows and Linux, Python
-3.11 and 3.13. Unit doubles are never treated as live platform evidence.
+Cloud setup: [platform setup](docs/platform-setup.md), the
+[cloud runbook](docs/cloud-runbook.md), then [deploy](docs/deploy.md). Local mode
+runs trusted sample programs. It is not a sandbox and won't run a real model's code.
 
-## Architecture and scope
+## Limits
 
-| Component | Responsibility |
-| --- | --- |
-| Controller | Immutable check definitions, SQLite action journal, locks, Claude loop, investigation, repair approval, incident website |
-| Workbench Sprite | Both projects and declared shared resources; serialized actions |
-| Disposable lab Sprite | Fresh checkpoint testing/replay; observed deny-all policy; destroyed after use |
-| Box | Authoritative applied incident records and refreshable guard status |
-| Pinecone | Optional similar-incident candidates, always rechecked against current Box records |
+- At most 24 actions per night and 3 repair proposals per incident.
+- Repairs restore a deleted file or specific JSON values. Anything else is declined.
+- Commands the guard can't parse (scripts, pipelines, globs) go to review and never run.
+- The guard blocks writes to the same file in the same environment. It won't catch
+  every other way of breaking the report.
+- One writer at a time on the workbench, and no background jobs.
+- Voice: up to 15 s recorded, 250 KB uploaded.
+- Sprite exec arguments: 8 KB per piece, 500 KB in total (measured live).
+- The Pinecone result is from 4 self-written incidents. It shows rewording helps,
+  not that it holds on a large library.
 
-The local simulator substitutes filesystem copies and local incident files.
-The native Sprite controller uses discovered gateways, including a restricted
-control-plane connector, so provider/organization API credentials need not live
-in its filesystem. Desktop cloud development can use a local organization token.
+More: [recovery contract](docs/recovery.md), [build gates](docs/roadmap.md),
+[product scope](docs/product.md), [Box memory](docs/memory.md),
+[Pinecone](docs/pinecone.md).
 
-Version one caps runs at 24 actions and incidents at three repair proposals.
-Only deleted scoped files and specific JSON object values are repair primitives.
-Opaque commands require review and remain outside automatic execution. No
-concurrent workbench writers or persistent background jobs are supported.
-Cloud state comparison covers the registered filesystem prefixes, not an audit
-of every machine file. Repairs themselves use validated structured operations.
-
-Universal agent adapters, arbitrary package repair, strace pruning, binary search,
-multi-agent concurrency, Pushover, WorkOS/team administration, and a separate
-challenge playground remain outside the revised submission scope.
-
-See the [feature map](docs/implementation.md), [local walkthrough](docs/local-demo.md),
-[recovery contract](docs/recovery.md), [build gates](docs/roadmap.md),
-[demo script](docs/demo.md), and [supplied revised brief](docs/revised-brief.txt).
-Claims follow receipts: “reproduced transition” and “verified against these checks.”
+MIT licensed, see [LICENSE](LICENSE).

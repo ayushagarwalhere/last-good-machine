@@ -17,6 +17,7 @@ from .integrations import (
     InSpriteGateway,
     PineconeMemory,
     Retrieval,
+    morning_briefing,
 )
 from .memory import LocalMemory, MemoryManager
 from .sprites import Sprites
@@ -98,6 +99,17 @@ class Application:
                 self.settings.get("LGM_BOX_CONNECTION_ID", ""),
                 self.settings.get("LGM_BOX_FOLDER_ID", ""),
             )
+        elif (
+            self.gateway
+            and self.settings.get("LGM_BOX_CONNECTION_ID")
+            and self.settings.get("LGM_BOX_FOLDER_ID")
+        ):
+            # Sample replay with real memory: the incident and guard live in Box (Memory gate, verified live).
+            self.authority = BoxMemory(
+                self.gateway,
+                self.settings["LGM_BOX_CONNECTION_ID"],
+                self.settings["LGM_BOX_FOLDER_ID"],
+            )
         self.memory = MemoryManager(self.store, self.authority)
         self.controller = Controller(self.store, self.backend, self.memory)
         self.retrieval = Retrieval(self.authority, self.semantic)
@@ -116,7 +128,7 @@ class Application:
             machine,
             fixture.contracts(use_venvs),
             ["project-a/app.py"],
-            [".local/bin/lgm-report", "shared/config.json"],
+            fixture.REPAIR_PATHS,
             "The upgrade survived. The report didn't.",
             "scripted-local-fixture"
             if self.backend.kind == "local-simulation"
@@ -131,11 +143,10 @@ class Application:
             self.controller.act(run["id"], action)
         run = self.controller.finish(run["id"])
         if full and run["phase"] == "regression":
-            self.controller.investigate(run["id"])
-            self.controller.preview_rewind(run["id"])
-            proposal = self.propose(run["id"])
-            if proposal["status"] == "verified":
-                self.controller.apply(run["id"], proposal["id"])
+            from .drill import recover  # drill imports this module
+
+            recover(self.controller, run["id"])
+            self.publish_box(run["id"])
             run = self.store.get("run", run["id"])
             run["next_session"] = self.try_guard("rm .local/bin/lgm-report")
             self.controller.save(run)
@@ -147,19 +158,44 @@ class Application:
             if not self.claude:
                 raise LGMError("Configure Claude to choose a cloud repair proposal")
             return self.controller.verify_repair(run_id, self.claude.repair(run))
-        observations = run.get("investigation", {}).get("observed", [])
-        for observation in reversed(observations):
-            if observation["check"]["passed"]:
-                return self.controller.verify_repair(
-                    run_id,
-                    {
-                        "op": "restore_file",
-                        "path": ".local/bin/lgm-report",
-                        "from_checkpoint": observation["checkpoint"],
-                        "explanation": "Restore only the deleted shared sample helper, preserving the completed decimal upgrade and later notes.",
-                    },
-                )
-        raise LGMError("No passing checkpoint is available for sample repair material")
+        proposals = self.controller.selective_repairs(run_id)
+        if not proposals:
+            raise LGMError("No selective repair can be derived from this run's journal")
+        return self.controller.verify_repair(run_id, proposals[0])
+
+    def apply(self, run_id, proposal_id):
+        receipt = self.controller.apply(run_id, proposal_id)
+        try:
+            self.publish_box(run_id)
+        except Exception:
+            pass  # the repair is applied either way; the "publish" operation retries the Box folder
+        return receipt
+
+    def publish_box(self, run_id):
+        """Once per incident: readable Box folder, then the spoken morning briefing cached locally."""
+        run = self.store.get("run", run_id)
+        record = run.get("incident")
+        if (
+            not isinstance(self.authority, BoxMemory)
+            or run.get("memory_status") != "published"
+            or run.get("box_folder")
+        ):
+            return None
+        view = self.authority.publish_incident(record, run)
+        run["box_folder"] = "published"
+        self.controller.save(run)
+        if self.speech:
+            try:
+                briefing = morning_briefing(self.authority, self.speech, record, run)
+                path = self.briefing_path(record["id"])
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(briefing["audio"])
+            except LGMError:
+                pass  # the briefing is optional; the Box record already exists
+        return view
+
+    def briefing_path(self, incident_id):
+        return self.root / "briefings" / (incident_id + ".mp3")
 
     def try_guard(self, command, run_id=None):
         state = self.memory.refresh()

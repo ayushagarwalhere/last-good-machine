@@ -1,7 +1,7 @@
 # Implementation map
 
-All remaining code was authorized before cloud setup. Local behavior is tested;
-cloud/provider behavior requires real-account validation and is not claimed passed.
+All remaining code was authorized before cloud setup. Local behavior is tested.
+Cloud/provider rows say which parts passed live; anything not marked live is not claimed.
 
 | Revised requirement | Implementation | Evidence/status |
 | --- | --- | --- |
@@ -18,13 +18,13 @@ cloud/provider behavior requires real-account validation and is not claimed pass
 | Guard lifecycle | `MemoryManager`, supported-form parser, fresh-session demo | Stale refresh requires review; disable/delete reflected after successful refresh |
 | Opaque commands | Require human review; not automatically executed in v1 | Custom executable paths, expansion, globs, pipelines, jobs are not classified safe |
 | Explicit override | CLI-only operator reason outside model tool schema | Unsupported program forms remain unsupported |
-| Pinecone experience | Version-pinned integrated-text upsert/search; authoritative refetch | Experimental; disabled/deleted stale hits excluded; no search-authorized repair |
+| Pinecone experience | Version-pinned integrated-text upsert/search; authoritative refetch | Search and benchmark live 30 Dec 2026 (`pinecone.md`); disabled/deleted stale hits excluded; no search-authorized repair |
 | Eligible prior repair | Contract/material match, current known-good source, normal fresh-lab verification | `reuse` never applies automatically |
 | Keyword comparison | Labeled benchmark input, actual search timing, no invented semantic result | `examples/retrieval-cases.json` is a template, not a result |
 | Incident UI | Knitted scarf stitches, mismatch ornaments, evidence drawer, explicit stage controls | Browser checked with real local receipts |
-| Deepgram | Short prerecorded HTTP STT, evidence-only answer, optional HTTP TTS | Experimental, needs connector; voice has no approval route |
+| Deepgram | Short prerecorded HTTP STT, evidence-only answer, optional HTTP TTS | Passed live 30 Dec 2026 on `lgm-controller-main` (see `roadmap.md`); voice has no approval route |
 | Controller credential boundary | Desktop org token stays local; native controller uses gateway for control plane/providers | Workbench/lab must have zero accessible connectors in runtime cloud mode |
-| Platform gate | Existing Sprite/Box probe | Blocked until setup; mocks never pass this gate |
+| Platform gate | Existing Sprite/Box probe | Passed live 30 Dec 2026, run `85136a8bc1ae`; mocks never pass this gate |
 
 ## Boundaries
 

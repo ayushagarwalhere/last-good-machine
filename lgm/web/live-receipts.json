@@ -1,0 +1,34 @@
+[
+  {
+    "gate": "platform",
+    "what": "3 disposable Sprites: checkpoint, fork into a lab, deny-all lab network, Box call from the controller, then all deleted",
+    "result": "10/10 checks and cleanup passed",
+    "date": "2026-12-30T20:04:10+05:30",
+    "receipt_id": "85136a8bc1ae",
+    "evidence": "sprite-live"
+  },
+  {
+    "gate": "memory",
+    "what": "Box on lgm-controller-main: incident saved, fresh session blocked the repeat, guard switched off in Box and the next refresh allowed it",
+    "result": "passed (incident record came from the local sample)",
+    "date": "2026-12-30T20:39:38+05:30",
+    "receipt_id": "incident-4f72957b7c35",
+    "evidence": "sprite-live"
+  },
+  {
+    "gate": "pinecone",
+    "what": "77 blind queries (68 matchable, 9 decoys) against 34 seeded fixture incidents through the Pinecone connector on lgm-controller-main, with a 0.25 no-match cutoff",
+    "result": "right incident first: Pinecone 56/68, keyword 36/68; decoys refused: 8/9 vs 2/9",
+    "date": "2026-12-30T22:25:00+05:30",
+    "receipt_id": "pinecone-benchmark-v2",
+    "evidence": "sprite-live"
+  },
+  {
+    "gate": "deepgram",
+    "what": "Voice on lgm-controller-main: aura-2 spoke a question, nova-3 transcribed it, cited answer",
+    "result": "transcript matched; speak 2.9 s, listen 4.1 s",
+    "date": "2026-12-30T21:13:49+05:30",
+    "receipt_id": "voice-live-20261230T211349",
+    "evidence": "sprite-live"
+  }
+]

@@ -1,9 +1,11 @@
 # Build gates
 
-The user authorized implementation of later stages before cloud setup. The local
-recording/recovery/memory/UI paths now run end to end. Experimental Sprite and
-provider integrations are coded. Platform passed live and Memory's core lifecycle
-passed live; the other live gates remain unverified. Passing a live gate requires inspectable real receipts.
+The local recording, recovery, memory and UI paths run end to end on the scripted
+sample (your invoice app's upgrade, then a tidy-up that deletes your Monday sales
+report's helper). Four gates have live receipts from 30 Dec 2026: Platform, Box
+memory, Pinecone search and Deepgram voice. Recording and Recovery have not run
+live: no real Claude night has happened yet. A gate only passes live with an
+inspectable real receipt.
 
 | Gate | Implementation status | Live verification |
 | --- | --- | --- |
@@ -12,10 +14,10 @@ passed live; the other live gates remain unverified. Passing a live gate require
 | Recovery | Local sample and failure-path tests; experimental Sprite labs | Pending |
 | Memory | Local lifecycle tested; `BoxMemory` + fresh-session guard | **Core lifecycle passed live 30 Dec 2026** against Box via `lgm-controller-main` (record from the local scripted sample; override, failed refresh and Box-side delete not live; see `memory.md`) |
 | Presentation | Browser-checked incident desk and raw evidence drawer | Local sample only |
-| Expansion | Pinecone retrieval/reuse/benchmark and Deepgram HTTP clients | Pinecone search live (docs/pinecone.md). **Deepgram voice passed live 30 Dec 2026** on `lgm-controller-main`: spoken question -> nova-3 transcript -> cited answer -> aura-2 audio (154 KB), via the in-Sprite gateway; the answer comes from the local sample run |
+| Expansion | Pinecone retrieval/reuse/benchmark and Deepgram HTTP clients | **Pinecone search and benchmark live 30 Dec 2026** (v2: 77 blind queries on 34 fixture incidents, top-1 56/68 vs keyword 36/68, decoys refused 8/9 vs 2/9; `pinecone.md`). **Deepgram voice passed live 30 Dec 2026** on `lgm-controller-main`: aura-2 spoke a question, nova-3 transcribed it (speak 2.9 s, listen 4.1 s), cited answer, via the in-Sprite gateway; the answer comes from the local sample run |
 
-The exit criteria below remain the real-account acceptance gates, not a claim that
-experimental integrations have already passed them. See `implementation.md`.
+The exit criteria below are the real-account acceptance gates. A row above only
+counts as passed where it says so. See `implementation.md`.
 
 ## 1. Platform
 
@@ -49,7 +51,8 @@ Exit: a short history can be replayed consistently with action/checkpoint receip
   write-set. Verify both contracts, source preservation, and repeated checks.
 - Apply with a lock, state binding, fresh checkpoint, and failure rollback.
 
-Exit: one supported repair preserves A and repairs B with complete evidence.
+Exit: one supported repair keeps the invoice upgrade (A) and brings back the Monday
+report (B), with complete evidence.
 Also exercise unstable checks, incomplete recording, stale proposals, failed
 application, path escape, mode preservation, and undeclared changes.
 

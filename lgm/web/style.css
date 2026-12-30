@@ -20,7 +20,7 @@ body.sweater .stitch{background:#1f7a45 var(--knit);border-top:6px solid #fff;bo
 body.sweater .stitch.read,body.sweater .stitch.untested{background-color:#4f5a55}
 body.sweater .stitch.failed{background:#c8102e radial-gradient(circle at 50% 40%,#2b0006 0 14px,transparent 15px) no-repeat;border-top-style:dashed;border-bottom:6px dotted #fff;transform:translateY(10px) rotate(-3deg)}
 body.sweater .stitch.failed b::after{content:" dropped";font-size:11px;letter-spacing:.06em}
-body.sweater .stitch.mended{transform:none;background:#a3001b repeating-linear-gradient(45deg,#ffd23f 0 3px,transparent 3px 11px),repeating-linear-gradient(-45deg,#ffd23f 0 3px,transparent 3px 11px);border:6px solid #ffd23f}
+body.sweater .stitch.mended{transform:none;background:repeating-linear-gradient(45deg,#ffd23f 0 3px,transparent 3px 11px),repeating-linear-gradient(-45deg,#ffd23f 0 3px,transparent 3px 11px) #a3001b;border:6px solid #ffd23f}
 body.sweater .stitch.mended b::after{content:" darned ✚"}body.sweater .stitch.mended span,body.sweater .stitch.mended em{background:#3a0c12;padding:1px 4px;border-radius:3px}
 body.sweater .stitch.repair{background:#ffd23f var(--knit);color:#3a0c12;text-shadow:none;border:6px dashed #c8102e;border-radius:50% 50% 14px 14px}
 body.sweater .two-checks{border:0;display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0}body.sweater .two-checks>p{grid-column:1/-1}
@@ -34,3 +34,49 @@ body.sweater .ornament.pass>span{color:#1f7a45}body.sweater .ornament.fail>span{
 .hero>*{min-width:0}body.sweater .ornament{width:100%;max-width:230px;justify-self:center;padding:30px 14px 14px}body.sweater .ornament strong{font-size:18px;line-height:1.2}body.sweater .ornament small{font-size:8px}
 body.sweater .ornament p{display:none}body.sweater .ornament>div{max-width:82%}body.sweater .two-checks{row-gap:34px}
 @media(max-width:680px){body.sweater .scarf{padding:22px 12px}body.sweater .scarf::before,body.sweater .scarf::after{display:none}}
+
+/* v2: public first screen, drill, receipts */
+body:not(.operator) .op-only{display:none!important}
+a.button{display:inline-block;font-weight:650;font-size:12px;line-height:1.35;text-decoration:none;border:1px solid #c6b8a5;color:var(--ink);background:var(--cream);padding:12px 17px;border-radius:5px}a.button.primary{background:var(--green);border-color:var(--green);color:#fffaf0}a.button.primary:hover{background:#173f30}
+h1{font-size:clamp(34px,3.6vw,54px)}
+.connectors,.versus,.receipts-list,.drill-steps{list-style:none;padding:0;margin:0}
+.connectors{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}.chip{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:30px;padding:4px 11px;background:#eee5d4;color:var(--muted)}.chip.on{background:#e3eee5;border-color:var(--green);color:#1d4a39}.chip.off{background:transparent;border-style:dashed;order:1}
+.versus{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.versus li{display:flex;flex-direction:column;border:2px solid var(--red);border-radius:6px;padding:7px 12px;background:#f6e2df;color:#7f2230;min-width:0}.versus li.win{border-color:var(--green);background:#e3eee5;color:#1d4a39}.versus strong{font-size:11px;letter-spacing:.06em;text-transform:uppercase}.versus span{font-size:16px;font-weight:800}
+.evidence-badge{padding:5px 10px;margin:0 0 6px}.evidence-badge span:empty{display:none}
+.compare-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.receipts-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.receipts-list li{border-left:3px solid var(--green);background:#edf1e7;padding:10px 13px;min-width:0;overflow-wrap:anywhere}.receipts-list strong{display:block;font-size:13px}.receipts-list small{display:block;font-size:10px;color:var(--muted)}.receipts-list p{font-size:12px;margin:6px 0}.receipts-list a{font-size:11px;color:var(--ink)}
+.drill-panel .intro{max-width:640px}fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:11px;color:var(--muted);margin-bottom:8px;padding:0}
+.drill-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.drill-option{display:flex;gap:10px;align-items:center;margin:0;border:2px solid var(--line);border-radius:6px;padding:12px;background:#fffdf8;color:var(--ink);font-size:13px;font-weight:650;cursor:pointer}.drill-option:has(input:checked){border-color:var(--green);background:#e3eee5}.drill-option:focus-within{outline:3px solid var(--gold);outline-offset:2px}.drill-option input{width:18px;height:18px;flex-shrink:0;accent-color:var(--green)}
+.drill-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:14px}
+.drill-progress{margin-top:18px}.drill-steps li{font-size:13px;padding:6px 0 6px 28px;position:relative;color:var(--muted)}.drill-steps li::before{content:"○";position:absolute;left:4px}.drill-steps li.done{color:var(--green)}.drill-steps li.done::before{content:"✓"}.drill-steps li.now{color:var(--ink);font-weight:700}.drill-steps li.now::before{content:"◐";animation:spin 1.2s linear infinite;display:inline-block}.drill-steps li.failed{color:var(--red)}@keyframes spin{to{transform:rotate(360deg)}}
+.drill-result{margin-top:18px}.drill-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.drill-card{border:2px solid var(--line);border-radius:6px;padding:12px;min-width:0;overflow-wrap:anywhere}.drill-card.found{border-color:var(--green);background:#e3eee5}.drill-card small{display:block;font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted)}.drill-card strong{font-size:15px}
+.footer-links{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.link-button{background:none;border:0;padding:0;text-decoration:underline;color:var(--ink);font-size:10px}
+.swatch.gold{background:var(--gold)}
+.scarf{flex-wrap:wrap;overflow-x:visible;row-gap:6px}.stitch{flex:1 1 105px}
+@media(max-width:680px){.stitch{max-width:none}.drill-pair{grid-template-columns:1fr}.footer-links{align-items:flex-start}.hero-actions a.button{width:100%;text-align:center}h1{font-size:30px}}
+
+/* v2 sweater: the journal is the knit */
+body.sweater header{position:relative}
+body.sweater header::after{content:"";position:absolute;left:0;right:0;bottom:-26px;height:18px;z-index:2;pointer-events:none;background:linear-gradient(#3a0c12,#3a0c12) 0 2px/100% 2px no-repeat,radial-gradient(circle at 50% 60%,#ff4d4d 0 5px,transparent 6px) 0 0/54px 18px,radial-gradient(circle at 50% 60%,#ffe14d 0 5px,transparent 6px) 18px 0/54px 18px,radial-gradient(circle at 50% 60%,#4dff88 0 5px,transparent 6px) 36px 0/54px 18px}
+@media(prefers-reduced-motion:no-preference){body.sweater header::after{animation:twinkle 1.6s steps(2) infinite}@keyframes twinkle{50%{filter:brightness(.55) hue-rotate(60deg)}}}
+body.sweater .panel{position:relative;padding-top:56px;overflow:hidden}
+body.sweater .panel::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:#c8102e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M15 4l6 11-6 11-6-11z' fill='%23fff'/%3E%3Cpath d='M15 10l3 5-3 5-3-5z' fill='%231f5f3a'/%3E%3Ccircle cx='2' cy='15' r='2' fill='%23ffd23f'/%3E%3Ccircle cx='28' cy='15' r='2' fill='%23ffd23f'/%3E%3C/svg%3E") repeat-x;border-bottom:4px solid #ffd23f}
+body.sweater .chip{border:2px solid #fff;outline:2px dashed #c8102e;outline-offset:-6px;padding:6px 14px;background:#ffd23f;color:#3a0c12}body.sweater .chip.on{background:#1f7a45;color:#fff;outline-color:#ffd23f}body.sweater .chip.off{background:#eee5d4;color:#3a0c12}
+body.sweater .versus li{border:3px dashed #c8102e;border-radius:4px 18px 4px 18px;background:#fff;color:#a3001b;transform:rotate(-1.5deg);box-shadow:3px 3px 0 #c8102e}body.sweater .versus li.win{border-color:#1f7a45;color:#1f5f3a;transform:rotate(1.5deg);box-shadow:3px 3px 0 #ffd23f,6px 6px 0 #1f7a45}
+body.sweater .fix::before{display:block;width:max-content;max-width:100%;margin:-4px 0 10px;padding:3px 10px;font-size:11px;font-weight:900;letter-spacing:.1em;border-radius:3px}body.sweater .fix.rejected::before{content:"NAUGHTY LIST ✗";background:#2b2b2b;color:#fff}body.sweater .fix.accepted::before{content:"NICE LIST ★";background:#ffd23f;color:#3a0c12}body.sweater .fix.accepted{border:5px double #1f7a45;box-shadow:0 0 0 4px #ffd23f}
+body.sweater .stitch span,body.sweater .stitch em{background:#00000059;padding:1px 4px;border-radius:3px;opacity:1}
+body.sweater .stitch.failed:not(.culprit) b::after{content:" laddered"}
+body.sweater .stitch.culprit{background:#c8102e radial-gradient(ellipse at 50% 22%,#140003 0 18px,#5a0010 19px 23px,transparent 24px) no-repeat;outline:0;border-top:6px dashed #fff;border-bottom:6px dotted #fff;transform:translateY(8px) rotate(-3deg)}
+body.sweater .stitch.culprit::after{content:"";position:absolute;right:10px;bottom:-30px;width:18px;height:38px;border:3px solid #fff;border-color:transparent #fff #fff transparent;border-radius:0 0 18px 0;transform:rotate(18deg)}
+body.sweater .stitch.culprit b::after{content:" dropped stitch"}
+body.sweater .stitch.culprit.mended{background:repeating-linear-gradient(45deg,#ffd23f 0 3px,transparent 3px 11px),repeating-linear-gradient(-45deg,#ffd23f 0 3px,transparent 3px 11px) #a3001b;border:6px solid #ffd23f;transform:none;box-shadow:0 0 0 3px #a3001b,0 0 18px #ffd23f}
+body.sweater .stitch.culprit.mended::after{display:none}body.sweater .stitch.culprit.mended b::after{content:" darned in gold ✚"}
+body.sweater .stitch.mended:not(.culprit){background:#1f7a45 var(--knit);border:6px solid #ffd23f;border-left:0;border-right:0;transform:none}body.sweater .stitch.mended:not(.culprit) b::after{content:" re-knit"}
+body.sweater .stitch b::after{font-size:11px;letter-spacing:.06em}
+body.sweater .drill-option{border:3px dashed #c8102e;background:#fff;border-radius:4px 16px 4px 16px}body.sweater .drill-option:has(input:checked){background:#ffd23f;border-style:solid;color:#3a0c12}body.sweater .drill-card.found{background:#1f7a45;color:#fff;border:4px solid #ffd23f}body.sweater .drill-card.found small{color:#fff}
+body.sweater a.button.primary,body.sweater button.primary{background:#c8102e;border:3px solid #ffd23f;color:#fff;box-shadow:0 4px 0 #7a1020}body.sweater a.button.primary:hover,body.sweater button.primary:hover:not(:disabled){background:#a3001b}
+body.sweater .evidence-badge{border-style:dashed}
+@media(max-width:680px){body.sweater .panel{padding-top:48px}body.sweater .stitch.culprit{transform:none}body.sweater header::after{bottom:-24px}}
+
+.box-view { margin-top: 1rem; display: grid; gap: .5rem; }
+.box-view audio { width: 100%; }
