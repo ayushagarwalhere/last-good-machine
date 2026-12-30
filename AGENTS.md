@@ -4,6 +4,7 @@
   in `docs/`. The earlier proposal is superseded.
 - Do not add `Co-authored-by` trailers or AI co-author attribution to commits.
   Preserve the user's configured Git identity.
+- Use short, casual commit messages.
 - Follow the build gates in order. Do not invent Sprite CLI syntax or connector
   URLs. Verify platform behavior against official documentation and a real account
   before implementing an adapter around it.

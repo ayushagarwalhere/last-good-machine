@@ -9,9 +9,34 @@ The result must earn two green checks:
 - **Project A:** the requested upgrade still works.
 - **Project B:** the protected project works again.
 
-This repository starts from the **revised proposal**. It currently contains the
-product specification and implementation plan; cloud integrations and recovery
-are not implemented or verified yet.
+This repository follows the **revised proposal**. The first implementation is a
+Python platform-verification probe with local protocol and failure-path tests.
+**The live Sprite/Box gate is blocked pending account setup.** Recovery and the
+coding runner come after that gate passes.
+
+## Start here
+
+Python 3.11+ is required. The probe uses only the standard library.
+
+```sh
+python -m lgm platform verify
+python -m unittest discover -s tests -v
+```
+
+The first command writes a local preflight receipt. It creates no cloud resources.
+Follow [platform setup](docs/platform-setup.md) to configure your Sprites 2
+organization and controller-only Box connection, then run:
+
+```sh
+python -m lgm platform verify --live
+```
+
+The live run creates three disposable Sprites, tests checkpoint/fork behavior,
+file bytes and mode, source preservation, egress observations, connector isolation,
+and a read-only Box call from the controller. It then deletes its Sprites and
+confirms absence. Usage charges apply to the live run.
+Receipts stay under ignored `.lgm/platform/`; a failed or blocked gate never counts
+as a live pass. See [probe details and limits](docs/platform-probe.md).
 
 ## The first demonstration
 

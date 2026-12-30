@@ -1,6 +1,7 @@
 # Three-minute demonstration
 
-This is a target script. No recorded agent run or platform evidence exists yet.
+This is a target script. The platform probe exists, but no successful live platform
+receipt or recorded coding-agent run exists yet.
 
 | Time | What the viewer sees | Evidence |
 | --- | --- | --- |

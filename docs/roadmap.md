@@ -1,7 +1,8 @@
 # Build gates
 
-All gates are pending. Documentation is the current repository foundation.
-Passing a gate requires inspectable receipts, not a mocked success response.
+The platform probe is implemented with local protocol/failure-path tests. Its live
+gate is **blocked pending Fly/Sprites and Box account setup**. Later gates remain
+pending. Passing a gate requires inspectable receipts, not a mocked success response.
 
 ## 1. Platform
 
