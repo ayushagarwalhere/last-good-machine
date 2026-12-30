@@ -167,6 +167,146 @@ class GatewaySprites(Sprites):
         )
 
 
+def box_link(kind, item_id):
+    if kind not in {"file", "folder"} or not re.fullmatch(r"[0-9]+", str(item_id)):
+        raise LGMError("Invalid Box link")
+    return f"https://app.box.com/{kind}/{item_id}"
+
+
+PROJECT_NAMES = {"a": "your invoice app's upgrade", "b": "your Monday sales report"}
+
+CHECK_NAMES = {
+    "a": "Your invoice app's upgrade still works",
+    "b": "Your Monday sales report works again",
+}
+
+
+def evidence_label(record):
+    kind = record["environment"].get("evidence_kind", "")
+    if kind == "scripted-local-fixture" or record["environment"].get("backend") == "local-simulation":
+        return "Sample replay (scripted, local)"
+    return f"Recorded run ({record['environment'].get('backend', 'unknown backend')})"
+
+
+def guard_line(record):
+    guard = record["guard"]
+    if guard["status"] == "active":
+        return f"active (future sessions are blocked from changing `{guard['resource']}` without a reason)"
+    return f"disabled (future sessions may change `{guard['resource']}` again)"
+
+
+def _culprit(record, run):
+    action_id = next((t["action_id"] for t in record.get("transitions", [])), None)
+    if not run or not action_id:
+        return action_id, None
+    for number, action in enumerate(run.get("actions", []), 1):
+        if action.get("id") == action_id:
+            data = action.get("input", {})
+            what = data.get("description") or data.get("command") or data.get("path")
+            return f"action {number}", what
+    return action_id, None
+
+
+def _rewinds(run):
+    return [
+        p
+        for p in (run or {}).get("proposals", [])
+        if "rewind" in str(p.get("proposal", {}).get("op", ""))
+    ]
+
+
+def incident_summary(record, run=None):
+    """Human-readable summary.md for the incident's Box folder."""
+    action, what = _culprit(record, run)
+    lines = [
+        "# What happened in your night run",
+        "",
+        f"Evidence: {evidence_label(record)}. Incident `{record['id']}`, written {record.get('created_at', 'unknown')}.",
+        "",
+        "## What broke",
+        record["summary"],
+        f"The breaking step was {action}" + (f": {what}." if what else "."),
+        "",
+        "## Rewinds considered",
+    ]
+    rewinds = _rewinds(run)
+    for rewind in rewinds:
+        failed = [
+            PROJECT_NAMES.get(name, name)
+            for name, check in (rewind.get("checks") or {}).items()
+            if not check.get("passed")
+        ]
+        lines.append(
+            f"- {rewind['proposal'].get('explanation') or rewind['proposal']['op']}: "
+            f"**{rewind.get('status', 'unknown')}**. {rewind.get('reason', '').rstrip('.')}."
+            + (f" It would break {' and '.join(failed)}." if failed else "")
+        )
+    if not rewinds:
+        lines.append("- None recorded for this run.")
+    repair = record["repair"]
+    lines += [
+        "",
+        "## The repair",
+        f"`{repair.get('op')}` on `{repair.get('path', record['guard']['resource'])}`"
+        + (f": {repair['explanation']}" if repair.get("explanation") else ""),
+        "",
+        "## Checks after the repair",
+    ]
+    lines += [
+        f"- {CHECK_NAMES.get(name, name)}: {'passed' if check.get('passed') else 'FAILED'}"
+        for name, check in sorted(record.get("checks", {}).items())
+    ] or ["- No checks recorded."]
+    lines += ["", "## Guard", "- Guard: " + guard_line(record), ""]
+    return "\n".join(lines)
+
+
+def briefing_text(record, run=None):
+    """Short spoken morning briefing built only from the run's evidence."""
+    action, what = _culprit(record, run)
+    rewinds = _rewinds(run)
+    checks = record.get("checks", {})
+    passed = [PROJECT_NAMES.get(n, n) for n, c in sorted(checks.items()) if c.get("passed")]
+    parts = [
+        "Good morning. Here is your night run." if "Sample" not in evidence_label(record)
+        else "Good morning. This is the sample replay, not a real night.",
+        f"Your Monday sales report broke at {action}" + (f": {what}." if what else "."),
+    ]
+    if rewinds:
+        parts.append(
+            f"I tried {len(rewinds)} rewind{'s' if len(rewinds) > 1 else ''} and rejected "
+            + ("it" if len(rewinds) == 1 else "both" if len(rewinds) == 2 else "them all")
+            + ", because rewinding would throw away good work."
+        )
+    parts.append(
+        "Instead I restored only the one file it damaged, "
+        + record["guard"]["resource"].rsplit("/", 1)[-1] + "."
+    )
+    if passed:
+        parts.append("After the repair, both checks passed: " + " works, and ".join(passed) + " works.")
+    parts.append(
+        "The guard is on, so tonight's session can't repeat it."
+        if record["guard"]["status"] == "active"
+        else "The guard is off."
+    )
+    return " ".join(parts)[:900]
+
+
+def morning_briefing(box, speech, record, run=None):
+    """Speak the briefing with Deepgram and save it as briefing.mp3 in the incident's Box folder."""
+    text = briefing_text(record, run)
+    audio = speech.speak(text, bit_rate=32000)["body"]
+    if not audio or len(audio) > 250000:
+        raise LGMError("Briefing audio is empty or too large for the Box upload path")
+    folder = box.incident_folder(record["id"], create=True)
+    file_id = box.write_into(folder, "briefing.mp3", audio, "audio/mpeg")
+    return {
+        "text": text,
+        "audio": audio,
+        "audio_type": "audio/mpeg",
+        "box_url": box_link("file", file_id),
+    }
+
+
 class BoxMemory:
     kind = "box-experimental"
 
@@ -175,7 +315,10 @@ class BoxMemory:
             raise LGMError("Set LGM_BOX_FOLDER_ID to the incident folder's numeric ID")
         self.gateway, self.connection, self.folder = gateway, connection, str(folder)
 
-    def entries(self):
+    def items(self, folder=None):
+        folder = str(folder or self.folder)
+        if not re.fullmatch(r"[0-9]+", folder):
+            raise LGMError("Invalid Box folder ID")
         entries, marker, seen = [], "", set()
         pages = 0
         while True:
@@ -194,15 +337,9 @@ class BoxMemory:
                 "box",
                 self.connection,
                 "GET",
-                f"/2.0/folders/{self.folder}/items?{query}",
+                f"/2.0/folders/{folder}/items?{query}",
             )
-            entries.extend(
-                e
-                for e in page["entries"]
-                if e.get("type") == "file"
-                and e.get("name", "").startswith("lgm-incident-")
-                and e["name"].endswith(".json")
-            )
+            entries.extend(page["entries"])
             marker = page.get("next_marker")
             if not marker:
                 return entries
@@ -211,6 +348,15 @@ class BoxMemory:
                     "Box pagination did not finish within the incident limit"
                 )
             seen.add(marker)
+
+    def entries(self):
+        return [
+            e
+            for e in self.items()
+            if e.get("type") == "file"
+            and e.get("name", "").startswith("lgm-incident-")
+            and e["name"].endswith(".json")
+        ]
 
     def fetch(self, entry):
         if not re.fullmatch(r"[0-9]+", str(entry["id"])):
@@ -243,19 +389,26 @@ class BoxMemory:
 
     def upload(self, record, entry=None):
         validate_record(record)
-        boundary = "lgm" + uuid.uuid4().hex
-        attributes = {"name": "lgm-" + record["id"] + ".json"}
+        return self.save_file(
+            "lgm-" + record["id"] + ".json",
+            json.dumps(record).encode(),
+            "application/json",
+            entry=entry,
+        )
+
+    def save_file(self, name, data, content_type, folder=None, entry=None):
+        """Create a file, or upload a new version of `entry` (Box keeps the old one)."""
+        if entry and not re.fullmatch(r"[0-9]+", str(entry["id"])):
+            raise LGMError("Invalid Box file ID")
+        attributes = {"name": name}
         if not entry:
-            attributes["parent"] = {"id": self.folder}
+            attributes["parent"] = {"id": str(folder or self.folder)}
+        boundary = "lgm" + uuid.uuid4().hex
         body = (
             f'--{boundary}\r\nContent-Disposition: form-data; name="attributes"\r\nContent-Type: application/json\r\n\r\n'
             + json.dumps(attributes)
-            + f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="incident.json"\r\nContent-Type: application/json\r\n\r\n'
-            + json.dumps(record)
-            + f"\r\n--{boundary}--\r\n"
-        ).encode()
-        if entry and not re.fullmatch(r"[0-9]+", str(entry["id"])):
-            raise LGMError("Invalid Box file ID")
+            + f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\nContent-Type: {content_type}\r\n\r\n'
+        ).encode() + data + f"\r\n--{boundary}--\r\n".encode()
         # The Box connector routes /upload/... to upload.box.com (verified live 30 Dec 2026).
         path = (
             f"/upload/files/{entry['id']}/content" if entry else "/upload/files/content"
@@ -267,6 +420,117 @@ class BoxMemory:
             "box", self.connection, "POST", path, body, headers
         )
         return json.loads(result["body"])["entries"][0]["id"]
+
+    def incident_folder(self, incident_id, create=False):
+        name = "lgm-" + valid_id(incident_id)
+        found = next(
+            (e for e in self.items() if e.get("type") == "folder" and e["name"] == name),
+            None,
+        )
+        if found or not create:
+            return found
+        made = self.gateway.json(
+            "box",
+            self.connection,
+            "POST",
+            "/2.0/folders",
+            {"name": name, "parent": {"id": self.folder}},
+        )
+        return {"id": made["id"], "name": name, "type": "folder"}
+
+    def write_into(self, folder, name, data, content_type):
+        entry = next(
+            (e for e in self.items(folder["id"]) if e.get("type") == "file" and e["name"] == name),
+            None,
+        )
+        return self.save_file(name, data, content_type, folder["id"], entry)
+
+    def publish_incident(self, record, run=None):
+        """Readable per-incident Box folder: incident.json + summary.md."""
+        validate_record(record)
+        folder = self.incident_folder(record["id"], create=True)
+        self.write_into(
+            folder, "incident.json", json.dumps(record, indent=2).encode(), "application/json"
+        )
+        self.write_into(
+            folder, "summary.md", incident_summary(record, run).encode(), "text/markdown"
+        )
+        return self.public_view(record["id"])
+
+    def versions(self, file_id):
+        """Box version history of one file; returns (http_status, versions)."""
+        if not re.fullmatch(r"[0-9]+", str(file_id)):
+            raise LGMError("Invalid Box file ID")
+        try:
+            page = self.gateway.json(
+                "box",
+                self.connection,
+                "GET",
+                f"/2.0/files/{file_id}/versions?fields=id,created_at,modified_at,size",
+            )
+        except ConnectorError as error:
+            return error.status, []
+        return 200, page.get("entries", [])
+
+    def guard_history(self, incident_id):
+        """Guard status per Box version of the authority file, oldest first."""
+        entry = next(
+            (e for e in self.entries() if e["name"] == "lgm-" + valid_id(incident_id) + ".json"),
+            None,
+        )
+        if not entry:
+            raise LGMError("Box incident is missing")
+        status, older = self.versions(entry["id"])
+        history = []
+        for version in sorted(older, key=lambda v: v.get("created_at") or "")[-5:]:
+            if not re.fullmatch(r"[0-9]+", str(version.get("id"))):
+                continue
+            body = self.gateway.request(
+                "box",
+                self.connection,
+                "GET",
+                f"/2.0/files/{entry['id']}/content?version={version['id']}",
+                box_download=True,
+            )["body"]
+            history.append(
+                {
+                    "at": version.get("created_at"),
+                    "guard": json.loads(body)["guard"]["status"],
+                }
+            )
+        info = self.gateway.json(
+            "box", self.connection, "GET", f"/2.0/files/{entry['id']}?fields=version_number"
+        )
+        current = self.fetch(entry)
+        history.append(
+            {"at": current.get("updated_at") or current.get("created_at"), "guard": current["guard"]["status"], "current": True}
+        )
+        return {
+            "url": box_link("file", entry["id"]),
+            # Box counts every upload (the disable included) even when it won't list them.
+            "version_number": info.get("version_number"),
+            "versions_http_status": status,
+            "versions": history,
+        }
+
+    def public_view(self, incident_id):
+        """What the public page may show: Box web links and guard history, no raw IDs."""
+        folder = self.incident_folder(incident_id)
+        files = (
+            [
+                {"name": e["name"], "url": box_link("file", e["id"])}
+                for e in self.items(folder["id"])
+                if e.get("type") == "file"
+            ]
+            if folder
+            else []
+        )
+        return {
+            "folder_url": box_link("folder", folder["id"]) if folder else None,
+            "files": sorted(files, key=lambda f: f["name"]),
+            "guard": self.guard_history(incident_id),
+            "note": "Box links open for the Box account owner; the folder is not shared publicly.",
+        }
 
     def put(self, record):
         entry = next(
@@ -300,7 +564,26 @@ class BoxMemory:
         record = self.fetch(entry)
         record["guard"]["status"] = "disabled"
         record["updated_at"] = now()
-        return self.upload(record, entry)
+        file_id = self.upload(record, entry)
+        try:  # Keep the readable folder in step; the authority file above is what counts.
+            folder = self.incident_folder(key)
+            if folder:
+                self.write_into(
+                    folder, "incident.json", json.dumps(record, indent=2).encode(), "application/json"
+                )
+                summary = next(
+                    (e for e in self.items(folder["id"]) if e["name"] == "summary.md"), None
+                )
+                if summary:
+                    text = self.gateway.request(
+                        "box", self.connection, "GET",
+                        f"/2.0/files/{summary['id']}/content", box_download=True,
+                    )["body"].decode()
+                    text = re.sub(r"(?m)^- Guard: .*$", "- Guard: " + guard_line(record), text)
+                    self.write_into(folder, "summary.md", text.encode(), "text/markdown")
+        except (LGMError, KeyError, ValueError):
+            pass
+        return file_id
 
 
 def keyword_search(records, query, limit=5):
@@ -372,13 +655,19 @@ class PineconeMemory:
         ]
 
 
+# Pinecone llama-text-embed-v2 cosine score below which a hit is "no similar
+# incident". Calibrated on half of examples/retrieval-cases-v2.json, tested on
+# the other half (docs/pinecone.md, .lgm/pinecone-benchmark-v2.json).
+PINECONE_MIN_SCORE = 0.25
+
+
 class Retrieval:
-    def __init__(self, authority, semantic=None):
-        self.authority, self.semantic = authority, semantic
+    def __init__(self, authority, semantic=None, min_score=PINECONE_MIN_SCORE):
+        self.authority, self.semantic, self.min_score = authority, semantic, min_score
 
     def search(self, query, environment=None):
         hits = (
-            self.semantic.search(query)
+            [h for h in self.semantic.search(query) if h["score"] >= self.min_score]
             if self.semantic
             else keyword_search(self.authority.list(), query)
         )
@@ -408,41 +697,61 @@ class Retrieval:
         return {
             "provider": "pinecone-experimental" if self.semantic else "keyword",
             "results": current,
+            "no_match": not current,
         }
 
     def benchmark(self, cases):
+        """Top-1/top-5/MRR per method. A case with expected [] passes only on no results.
+
+        Raw semantic hits (before the cutoff) are kept so the cutoff can be calibrated.
+        """
         rows = []
         records = self.authority.list()
         for case in cases:
             expected = set(case["expected"])
-            keyword = keyword_search(records, case["query"])
+            keyword = [r["id"] for r in keyword_search(records, case["query"])]
             start = time.monotonic()
-            semantic = self.search(case["query"])
-            found = semantic["results"] if self.semantic else None
-            rows.append(
-                {
-                    "query": case["query"],
-                    "keyword_hit": bool(expected & {r["id"] for r in keyword}),
-                    "semantic_hit": bool(expected & {r["id"] for r in found})
-                    if self.semantic
-                    else None,
-                    # Top-5 over a tiny library is near-trivial; top-1 is the real test.
-                    "keyword_top1": bool(keyword) and keyword[0]["id"] in expected,
-                    "semantic_top1": bool(found) and found[0]["id"] in expected
-                    if self.semantic
-                    else None,
-                    "search_ms": round((time.monotonic() - start) * 1000),
-                }
+            raw = self.semantic.search(case["query"]) if self.semantic else None
+            elapsed = round((time.monotonic() - start) * 1000)
+            found = (
+                [h["id"] for h in raw if h["score"] >= self.min_score]
+                if self.semantic
+                else None
             )
+            row = {"query": case["query"], "expected": sorted(expected), "search_ms": elapsed}
+            for name, ids in (("keyword", keyword), ("semantic", found)):
+                if ids is None:
+                    row.update({f"{name}_hit": None, f"{name}_top1": None, f"{name}_rr": None})
+                    continue
+                rank = next((i + 1 for i, x in enumerate(ids) if x in expected), None)
+                row[f"{name}_hit"] = bool(rank) if expected else not ids
+                row[f"{name}_top1"] = rank == 1 if expected else not ids
+                row[f"{name}_rr"] = (1 / rank if rank else 0.0) if expected else None
+            if raw is not None:
+                row["semantic_raw"] = [
+                    {"id": h["id"], "score": round(h["score"], 4)} for h in raw
+                ]
+            rows.append(row)
+
+        def mrr(key):
+            values = [r[key] for r in rows if r[key] is not None]
+            return round(sum(values) / len(values), 3) if values else None
+
         totals = {
             key: sum(1 for row in rows if row[key])
             for key in ("keyword_hit", "keyword_top1", "semantic_hit", "semantic_top1")
         }
         return {
             "cases": rows,
-            "totals": dict(totals, cases=len(rows)),
+            "totals": dict(
+                totals,
+                cases=len(rows),
+                no_match_cases=sum(1 for c in cases if not c["expected"]),
+                keyword_mrr=mrr("keyword_rr"),
+                semantic_mrr=mrr("semantic_rr") if self.semantic else None,
+            ),
             "semantic_configured": self.semantic is not None,
-            "recommendation": "Measure on a labeled library before expanding semantic retrieval",
+            "min_score": self.min_score if self.semantic else None,
         }
 
 
@@ -471,12 +780,14 @@ class Deepgram:
             "transcript"
         ]
 
-    def speak(self, text):
+    def speak(self, text, bit_rate=None):
+        # bit_rate (mp3 only) keeps longer audio under the bounded upload size.
+        rate = f"&encoding=mp3&bit_rate={int(bit_rate)}" if bit_rate else ""
         return self.gateway.request(
             "deepgram",
             self.connection,
             "POST",
-            "/v1/speak?model=aura-2-thalia-en",
+            "/v1/speak?model=aura-2-thalia-en" + rate,
             json.dumps({"text": text[:1800]}).encode(),
             {"Content-Type": "application/json"},
         )

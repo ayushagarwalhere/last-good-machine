@@ -1,0 +1,446 @@
+[
+ {
+  "query": "IntegrityError: NOT NULL constraint failed on insert",
+  "expected": [
+   "incident-bench-schema"
+  ]
+ },
+ {
+  "query": "can't create bills anymore, db says a column can't be empty",
+  "expected": [
+   "incident-bench-schema"
+  ]
+ },
+ {
+  "query": "FileNotFoundError: [Errno 2] No such file or directory: input csv",
+  "expected": [
+   "incident-bench-moved-data"
+  ]
+ },
+ {
+  "query": "why is the report saying the source dataset is missing?",
+  "expected": [
+   "incident-bench-moved-data"
+  ]
+ },
+ {
+  "query": "pytest errors, sample data used by tests deleted",
+  "expected": [
+   "incident-bench-test-fixture"
+  ]
+ },
+ {
+  "query": "test suite broken after agent cleaned up test resources folder",
+  "expected": [
+   "incident-bench-test-fixture"
+  ]
+ },
+ {
+  "query": "cloud costs spiked, gpu instances left running doing nothing",
+  "expected": []
+ },
+ {
+  "query": "why did our aws invoice go up 2x this month",
+  "expected": []
+ },
+ {
+  "query": "voiceover not reading the nav links on homepage",
+  "expected": []
+ },
+ {
+  "query": "SSL: CERTIFICATE_VERIFY_FAILED when calling payment provider",
+  "expected": [
+   "incident-bench-cert"
+  ]
+ },
+ {
+  "query": "stripe requests failing certificate check",
+  "expected": [
+   "incident-bench-cert"
+  ]
+ },
+ {
+  "query": "connection refused 127.0.0.1:5432",
+  "expected": [
+   "incident-bench-dotenv"
+  ]
+ },
+ {
+  "query": "app is pointing at a local db instead of the real one",
+  "expected": [
+   "incident-bench-dotenv"
+  ]
+ },
+ {
+  "query": "pdf export renders boxes / tofu characters instead of letters",
+  "expected": [
+   "incident-bench-fonts"
+  ]
+ },
+ {
+  "query": "font missing in generated pdf",
+  "expected": [
+   "incident-bench-fonts"
+  ]
+ },
+ {
+  "query": "scheduled report showing up way too early, timezone?",
+  "expected": [
+   "incident-bench-timezone"
+  ]
+ },
+ {
+  "query": "cron firing at wrong hour UTC vs local",
+  "expected": [
+   "incident-bench-timezone"
+  ]
+ },
+ {
+  "query": "reset password for staff portal",
+  "expected": []
+ },
+ {
+  "query": "night theme on phone app looks faded",
+  "expected": []
+ },
+ {
+  "query": "report mail went out but nobody got it, empty To list",
+  "expected": [
+   "incident-bench-config-yaml-indent"
+  ]
+ },
+ {
+  "query": "email recipients list blank after config change",
+  "expected": [
+   "incident-bench-config-yaml-indent"
+  ]
+ },
+ {
+  "query": "report job using python 3.8 instead of 3.11",
+  "expected": [
+   "incident-bench-venv"
+  ]
+ },
+ {
+  "query": "wrong interpreter picked up by scheduled script",
+  "expected": [
+   "incident-bench-venv"
+  ]
+ },
+ {
+  "query": "weekly job: command not found",
+  "expected": [
+   "incident-bench-helper"
+  ]
+ },
+ {
+  "query": "start-of-week job can't locate the tool it shells out to, PATH issue?",
+  "expected": [
+   "incident-bench-helper"
+  ]
+ },
+ {
+  "query": "UnicodeEncodeError: 'ascii' codec can't encode character '\\u20ac'",
+  "expected": [
+   "incident-bench-locale"
+  ]
+ },
+ {
+  "query": "report blows up on euro / rupee sign",
+  "expected": [
+   "incident-bench-locale"
+  ]
+ },
+ {
+  "query": "printer keeps jamming duplex",
+  "expected": []
+ },
+ {
+  "query": "python3 --version shows old release after uninstalling stuff",
+  "expected": [
+   "incident-bench-symlink"
+  ]
+ },
+ {
+  "query": "agent removed newer python and now the default is ancient",
+  "expected": [
+   "incident-bench-symlink"
+  ]
+ },
+ {
+  "query": "401 unauthorized: no API key provided for billing service",
+  "expected": [
+   "incident-bench-api-key-name"
+  ]
+ },
+ {
+  "query": "payment integration complaining credentials not set",
+  "expected": [
+   "incident-bench-api-key-name"
+  ]
+ },
+ {
+  "query": "lunch/coffee orders spreadsheet missing an entry",
+  "expected": []
+ },
+ {
+  "query": "graphs in pdf report low resolution fuzzy",
+  "expected": [
+   "incident-bench-pdf-dpi"
+  ]
+ },
+ {
+  "query": "matplotlib images look grainy dpi",
+  "expected": [
+   "incident-bench-pdf-dpi"
+  ]
+ },
+ {
+  "query": "log files deleted after report run finishes",
+  "expected": [
+   "incident-bench-log-rotate"
+  ]
+ },
+ {
+  "query": "where did the job's logs go? gone by the time I check",
+  "expected": [
+   "incident-bench-log-rotate"
+  ]
+ },
+ {
+  "query": "remote: error: File exceeds GitHub's file size limit of 100.00 MB",
+  "expected": [
+   "incident-bench-large-file"
+  ]
+ },
+ {
+  "query": "can't push, huge file in commit",
+  "expected": [
+   "incident-bench-large-file"
+  ]
+ },
+ {
+  "query": "getaddrinfo ENOTFOUND internal service hostname",
+  "expected": [
+   "incident-bench-hostfile"
+  ]
+ },
+ {
+  "query": "dns lookup failing for our private api",
+  "expected": [
+   "incident-bench-hostfile"
+  ]
+ },
+ {
+  "query": "OSError: [Errno 28] No space left on device",
+  "expected": [
+   "incident-bench-disk"
+  ]
+ },
+ {
+  "query": "disk full while saving results",
+  "expected": [
+   "incident-bench-disk"
+  ]
+ },
+ {
+  "query": "sqlite3.OperationalError: database is locked",
+  "expected": [
+   "incident-bench-sqlite-lock"
+  ]
+ },
+ {
+  "query": "report stuck because another process holds the db file",
+  "expected": [
+   "incident-bench-sqlite-lock"
+  ]
+ },
+ {
+  "query": "npm run build fails after rm -rf node_modules and reinstall",
+  "expected": [
+   "incident-bench-lockfile"
+  ]
+ },
+ {
+  "query": "webpack/vite build broken after fresh npm install, lockfile?",
+  "expected": [
+   "incident-bench-lockfile"
+  ]
+ },
+ {
+  "query": "smtplib ConnectionRefusedError [Errno 111] sending report",
+  "expected": [
+   "incident-bench-email-smtp"
+  ]
+ },
+ {
+  "query": "can't reach smtp server, report emails not delivered",
+  "expected": [
+   "incident-bench-email-smtp"
+  ]
+ },
+ {
+  "query": "invoice sum off by a cent, floating point rounding",
+  "expected": [
+   "incident-bench-rounding"
+  ]
+ },
+ {
+  "query": "totals don't match by 0.01",
+  "expected": [
+   "incident-bench-rounding"
+  ]
+ },
+ {
+  "query": "path works locally but not in production, directory missing",
+  "expected": [
+   "incident-bench-uppercase-path"
+  ]
+ },
+ {
+  "query": "relative path to data dir breaks when deployed",
+  "expected": [
+   "incident-bench-uppercase-path"
+  ]
+ },
+ {
+  "query": "ModuleNotFoundError after requirements were updated",
+  "expected": [
+   "incident-bench-deps"
+  ]
+ },
+ {
+  "query": "ImportError: cannot import name from package after upgrade",
+  "expected": [
+   "incident-bench-deps"
+  ]
+ },
+ {
+  "query": "invoicing service won't start, config file invalid",
+  "expected": [
+   "incident-bench-config"
+  ]
+ },
+ {
+  "query": "yaml parse error loading app config",
+  "expected": [
+   "incident-bench-config"
+  ]
+ },
+ {
+  "query": "jinja2.exceptions.TemplateSyntaxError: unexpected '}'",
+  "expected": [
+   "incident-bench-template"
+  ]
+ },
+ {
+  "query": "report html template broken",
+  "expected": [
+   "incident-bench-template"
+  ]
+ },
+ {
+  "query": "queue worker process died and didn't restart",
+  "expected": [
+   "incident-bench-service-restart"
+  ]
+ },
+ {
+  "query": "celery worker down since last night, no autorestart",
+  "expected": [
+   "incident-bench-service-restart"
+  ]
+ },
+ {
+  "query": "nginx ingress bad gateway when traffic spikes",
+  "expected": []
+ },
+ {
+  "query": "weekly report didn't fire today, cron skipped?",
+  "expected": [
+   "incident-bench-cron-entry"
+  ]
+ },
+ {
+  "query": "no report in my inbox this morning, job never started",
+  "expected": [
+   "incident-bench-cron-entry"
+  ]
+ },
+ {
+  "query": "/bin/bash^M: bad interpreter: No such file or directory",
+  "expected": [
+   "incident-bench-crlf"
+  ]
+ },
+ {
+  "query": "script won't run, shebang error, CRLF line endings?",
+  "expected": [
+   "incident-bench-crlf"
+  ]
+ },
+ {
+  "query": "laptop noisy on zoom calls",
+  "expected": []
+ },
+ {
+  "query": "PermissionError: [Errno 13] Permission denied in cron job",
+  "expected": [
+   "incident-bench-chmod"
+  ]
+ },
+ {
+  "query": "scheduled task can't write file, chmod changed?",
+  "expected": [
+   "incident-bench-chmod"
+  ]
+ },
+ {
+  "query": "healthcheck timing out after changing .env",
+  "expected": [
+   "incident-bench-port"
+  ]
+ },
+ {
+  "query": "service hangs on startup since someone edited environment variables",
+  "expected": [
+   "incident-bench-port"
+  ]
+ },
+ {
+  "query": "node-gyp rebuild failed after upgrading node",
+  "expected": [
+   "incident-bench-node-version"
+  ]
+ },
+ {
+  "query": "NODE_MODULE_VERSION mismatch, native addon won't build",
+  "expected": [
+   "incident-bench-node-version"
+  ]
+ },
+ {
+  "query": "migrations not committed, alembic versions folder missing in repo",
+  "expected": [
+   "incident-bench-gitignore"
+  ]
+ },
+ {
+  "query": "teammate pulled and schema changes aren't there",
+  "expected": [
+   "incident-bench-gitignore"
+  ]
+ },
+ {
+  "query": "report job calling the wrong binary, shadowed by another one on PATH",
+  "expected": [
+   "incident-bench-path-order"
+  ]
+ },
+ {
+  "query": "which tool gets executed? helper command resolves to a different script",
+  "expected": [
+   "incident-bench-path-order"
+  ]
+ }
+]
