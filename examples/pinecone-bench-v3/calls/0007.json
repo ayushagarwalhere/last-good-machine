@@ -1,0 +1,51 @@
+{
+ "seq": 7,
+ "at": "2026-12-31T02:19:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "d9d4279865eea6bc042b85682ce1ce4e77ce4544113a980d0c17065e5c73f8d4",
+ "request": {
+  "text": "scheduler permission denied script start",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 3340,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.0536
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0002
+   ],
+   [
+    "incident-bench-crlf",
+    0.0001
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0001
+   ],
+   [
+    "incident-bench-schema",
+    0.0001
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3518,
+   "rerank_units": 1
+  }
+ }
+}

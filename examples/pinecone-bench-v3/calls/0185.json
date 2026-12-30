@@ -1,0 +1,70 @@
+{
+ "seq": 185,
+ "at": "2026-12-31T02:32:50+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "1b568ee0dea4a414d99ea05d5342c55a769c74523d36261a00847bcbfc4a8f9f",
+ "request": {
+  "text": "After last night's cleanup, the weekly report job cannot find its helper command.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1262,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.528
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.326
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3195
+   ],
+   [
+    "incident-bench-moved-data",
+    0.3139
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.3034
+   ],
+   [
+    "incident-bench-venv",
+    0.2986
+   ],
+   [
+    "incident-bench-chmod",
+    0.2957
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2884
+   ],
+   [
+    "incident-bench-timezone",
+    0.2751
+   ],
+   [
+    "incident-bench-template",
+    0.2707
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 3614
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 146,
+ "at": "2026-12-31T02:32:00+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "29bacac3e7f1ccd872f7166818ab0dc192b2448dead7406f627bd4f02e011eac",
+ "request": {
+  "text": "Slack channel alerts arrive several minutes late.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1265,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.0003
+   ],
+   [
+    "incident-bench-port",
+    0.0
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0
+   ],
+   [
+    "incident-bench-node-version",
+    0.0
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 11,
+   "read_units": 1,
+   "egress_bytes": 3557,
+   "rerank_units": 1
+  }
+ }
+}

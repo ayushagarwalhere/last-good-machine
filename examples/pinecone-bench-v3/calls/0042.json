@@ -1,0 +1,70 @@
+{
+ "seq": 42,
+ "at": "2026-12-31T02:21:18+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "2f34366a5d051b4dcda46d0e57320fbc0ec245011cd894d2c0028b0ead1b7c9a",
+ "request": {
+  "text": "monday report early delivery",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1259,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.2757
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.1639
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1407
+   ],
+   [
+    "incident-bench-helper",
+    0.126
+   ],
+   [
+    "incident-bench-path-order",
+    0.1117
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.1001
+   ],
+   [
+    "incident-bench-chmod",
+    0.097
+   ],
+   [
+    "incident-bench-disk",
+    0.0887
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0863
+   ],
+   [
+    "incident-bench-deps",
+    0.0848
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 7,
+   "read_units": 1,
+   "egress_bytes": 3542
+  }
+ }
+}

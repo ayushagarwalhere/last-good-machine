@@ -1,0 +1,51 @@
+{
+ "seq": 234,
+ "at": "2026-12-31T02:34:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "9c31127089e8da8b0fcd7c7f4358fa50f47614ecba69d0f45c7452f5dc7fecc7",
+ "request": {
+  "text": "Segmentation fault (core dumped)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1195,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.0005
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0005
+   ],
+   [
+    "incident-bench-cert",
+    0.0004
+   ],
+   [
+    "incident-bench-helper",
+    0.0004
+   ],
+   [
+    "incident-bench-disk",
+    0.0003
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3482,
+   "rerank_units": 1
+  }
+ }
+}

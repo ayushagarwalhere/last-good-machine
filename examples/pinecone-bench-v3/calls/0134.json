@@ -1,0 +1,70 @@
+{
+ "seq": 134,
+ "at": "2026-12-31T02:24:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "a4178894e80c18beccebe38b6217f0dcae03fb152b413eb63dc348e4c781e7a6",
+ "request": {
+  "text": "dark mode button labels unreadable mobile app",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1405,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    0.2409
+   ],
+   [
+    "incident-bench-node-version",
+    0.236
+   ],
+   [
+    "incident-bench-locale",
+    0.1849
+   ],
+   [
+    "incident-bench-fonts",
+    0.1803
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.1642
+   ],
+   [
+    "incident-bench-hostfile",
+    0.1493
+   ],
+   [
+    "incident-bench-moved-data",
+    0.148
+   ],
+   [
+    "incident-bench-template",
+    0.1429
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1384
+   ],
+   [
+    "incident-bench-helper",
+    0.129
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 11,
+   "read_units": 1,
+   "egress_bytes": 3537
+  }
+ }
+}

@@ -479,7 +479,7 @@ class GuardAndEvidenceTests(unittest.TestCase):
                 return {"id": key, "status": "applied", "guard": {"status": "disabled"}}
 
         class Search:
-            def search(self, query):
+            def search(self, query, *args, **kwargs):
                 return [
                     {"id": "incident-deleted", "score": 1},
                     {"id": "incident-disabled", "score": 0.9},

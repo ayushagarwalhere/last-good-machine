@@ -1,0 +1,70 @@
+{
+ "seq": 215,
+ "at": "2026-12-31T02:33:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "3d5e8885542334a96984ad32719ec2a100c749b3ff0b54abe8656ad9fdf78b43",
+ "request": {
+  "text": "npm ERR! code ERESOLVE",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1182,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.3312
+   ],
+   [
+    "incident-bench-node-version",
+    0.321
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2141
+   ],
+   [
+    "incident-bench-template",
+    0.1999
+   ],
+   [
+    "incident-bench-deps",
+    0.1923
+   ],
+   [
+    "incident-bench-helper",
+    0.186
+   ],
+   [
+    "incident-bench-config",
+    0.1856
+   ],
+   [
+    "incident-bench-locale",
+    0.1837
+   ],
+   [
+    "incident-bench-venv",
+    0.1808
+   ],
+   [
+    "incident-bench-cert",
+    0.1791
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3505
+  }
+ }
+}

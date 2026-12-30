@@ -1,0 +1,51 @@
+{
+ "seq": 144,
+ "at": "2026-12-31T02:31:57+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "ea48269f37bd06c424d9d986ad908b91e6b6309a906a7a6e71ecba0f26fd41b7",
+ "request": {
+  "text": "slack notifications delayed minutes",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1560,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.0015
+   ],
+   [
+    "incident-bench-port",
+    0.0007
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0002
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0001
+   ],
+   [
+    "incident-bench-node-version",
+    0.0001
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 7,
+   "read_units": 1,
+   "egress_bytes": 3551,
+   "rerank_units": 1
+  }
+ }
+}

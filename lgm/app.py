@@ -113,6 +113,7 @@ class Application:
         self.memory = MemoryManager(self.store, self.authority)
         self.controller = Controller(self.store, self.backend, self.memory)
         self.retrieval = Retrieval(self.authority, self.semantic)
+        self.controller.retrieval = self.retrieval
 
     def seed_sample(self, use_venvs=True, night="sample"):
         machine = self.backend.create()
@@ -210,6 +211,9 @@ class Application:
             state["guards"],
             not state.get("stale", True),
             scope,
+        )
+        result = self.retrieval.review_action(
+            result, {"kind": "execute", "command": command}, self.backend.kind
         )
         return dict(
             result,

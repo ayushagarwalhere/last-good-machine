@@ -1,0 +1,51 @@
+{
+ "seq": 148,
+ "at": "2026-12-31T02:32:02+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "3382121a2bf2ffec4b091990e217530aaaa265fccc5f8c0405b71edfcad51d48",
+ "request": {
+  "text": "invoice creation fails column not null violation",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1240,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    0.8901
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0088
+   ],
+   [
+    "incident-bench-node-version",
+    0.005
+   ],
+   [
+    "incident-bench-rounding",
+    0.0021
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0016
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3553,
+   "rerank_units": 1
+  }
+ }
+}

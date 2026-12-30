@@ -1,0 +1,70 @@
+{
+ "seq": 110,
+ "at": "2026-12-31T02:23:38+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "9898f23d44970c544bff0a49c6a9c61f5d87b8249deb89b233dd87b025ea7c85",
+ "request": {
+  "text": "lunch order spreadsheet missing entry",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1704,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-moved-data",
+    0.268
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2664
+   ],
+   [
+    "incident-bench-schema",
+    0.2335
+   ],
+   [
+    "incident-bench-helper",
+    0.2197
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2069
+   ],
+   [
+    "incident-bench-hostfile",
+    0.1956
+   ],
+   [
+    "incident-bench-deps",
+    0.1836
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.1826
+   ],
+   [
+    "incident-bench-venv",
+    0.1632
+   ],
+   [
+    "incident-bench-chmod",
+    0.1621
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3544
+  }
+ }
+}

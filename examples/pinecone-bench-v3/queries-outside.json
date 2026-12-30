@@ -1,0 +1,604 @@
+{
+ "writer": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "writer_family": "nvidia",
+ "note": "Written by the model above from the shuffled symptom lines only (prompt below), one call.",
+ "prompt": "Below are short problem reports, one per line, each with a key.\nFor each report write exactly 2 search queries that a tired developer might type into an internal incident search box to find notes about a similar past problem. Use your own words: do not reuse distinctive phrases from the report. Make the first a terse error-style phrase and the second a plain sentence.\nReturn only a JSON object mapping each key to a list of 2 strings.\n\nS01: The report crashes on the currency symbol with an encoding error.\nS02: The scheduled report script won't start any more; the scheduler log says permission denied.\nS03: The report finds its data folder on my Mac but not on the Linux server.\nS04: The marketing site's hero image looks stretched on wide monitors.\nS05: The upgrade's tests error out before running because sample invoice data is gone.\nS06: The invoice app's startup check rejects its settings and says the retry count has the wrong type.\nS07: The game's frame rate drops when many enemies are on screen.\nS08: Running the report command starts some other script with the same name.\nS09: The invoice app cannot resolve its staging API host name any more.\nS10: The exported PDF shows empty boxes instead of letters.\nS11: The Monday report arrives hours earlier than it used to.\nS12: Payments fail in production because the app looks up a key name the server does not have.\nS13: My laptop fan is loud during video calls.\nS14: The sales report runs but finds no input file since the folders were tidied.\nS15: The report fails saying the database is locked.\nS16: Invoice totals are off by one paisa after an automatic lint fix.\nS17: The mail server refuses the report email since the port setting changed.\nS18: The report email went out to nobody after the config file was reformatted.\nS19: The app connects to a local database instead of the real one after its environment file was swapped.\nS20: python3 in my user bin is an old interpreter now, not the one it used to point at.\nS21: Spell check underlines every word in my document in red.\nS22: The invoice worker crashed and stayed dead instead of restarting.\nS23: The charts in the report PDF are too blurry to read.\nS24: When the report fails there is no log left to read; it is deleted right after each run.\nS25: A shell script that ran for months now fails on its very first line after being opened in an editor.\nS26: Report rendering throws a template syntax error after a formatting pass.\nS27: Every outbound HTTPS call fails certificate verification since a cleanup.\nS28: The lunch order spreadsheet is missing my entry.\nS29: The Monday morning sales report simply never ran this week.\nS30: The report cannot write its output because the disk is full of build leftovers.\nS31: The conference room projector shows no signal from my HDMI cable.\nS32: I forgot my HR portal password and the reset email never arrives.\nS33: The health check keeps timing out because the service now listens somewhere else.\nS34: The mobile app's dark mode makes button labels hard to read.\nS35: A customer wants a refund for a duplicate subscription charge.\nS36: Our Slack channel notifications are delayed by several minutes.\nS37: Creating invoices fails because the database says a column cannot be empty.\nS38: The office printer jams on every second page.\nS39: My calendar invite shows the wrong meeting room.\nS40: The report suddenly runs with the system Python and old libraries after caches were cleared.\nS41: The report crashes on its first import line after someone edited the package pins.\nS42: New database migrations never show up in commits any more.\nS43: A native module fails to compile after the Node version was bumped.\nS44: A fresh install pulled newer package versions and the app broke after the lock file vanished.\nS45: git push is rejected because a huge archive got committed.\nS46: The weekly report job says its helper command no longer exists after last night's cleanup.",
+ "queries": [
+  {
+   "query": "encoding error currency symbol",
+   "expected": [
+    "incident-bench-locale"
+   ],
+   "symptom_key": "S01"
+  },
+  {
+   "query": "The report crashes when it encounters a currency sign because of an encoding problem.",
+   "expected": [
+    "incident-bench-locale"
+   ],
+   "symptom_key": "S01"
+  },
+  {
+   "query": "scheduler permission denied script start",
+   "expected": [
+    "incident-bench-chmod"
+   ],
+   "symptom_key": "S02"
+  },
+  {
+   "query": "Scheduled report fails to launch with permission denied in scheduler logs.",
+   "expected": [
+    "incident-bench-chmod"
+   ],
+   "symptom_key": "S02"
+  },
+  {
+   "query": "data folder missing on linux report",
+   "expected": [
+    "incident-bench-uppercase-path"
+   ],
+   "symptom_key": "S03"
+  },
+  {
+   "query": "Report works on Mac but cannot locate its data directory on Linux.",
+   "expected": [
+    "incident-bench-uppercase-path"
+   ],
+   "symptom_key": "S03"
+  },
+  {
+   "query": "hero image stretched wide monitor",
+   "expected": [],
+   "symptom_key": "S04"
+  },
+  {
+   "query": "The hero banner appears distorted on ultrawide screens.",
+   "expected": [],
+   "symptom_key": "S04"
+  },
+  {
+   "query": "missing sample invoice data test failure",
+   "expected": [
+    "incident-bench-test-fixture"
+   ],
+   "symptom_key": "S05"
+  },
+  {
+   "query": "Tests abort before execution because the sample invoice dataset is absent.",
+   "expected": [
+    "incident-bench-test-fixture"
+   ],
+   "symptom_key": "S05"
+  },
+  {
+   "query": "retry count type mismatch startup check",
+   "expected": [
+    "incident-bench-config"
+   ],
+   "symptom_key": "S06"
+  },
+  {
+   "query": "Invoice application refuses to start, reporting that the retry count setting has an incorrect type.",
+   "expected": [
+    "incident-bench-config"
+   ],
+   "symptom_key": "S06"
+  },
+  {
+   "query": "frame rate drop many enemies",
+   "expected": [],
+   "symptom_key": "S07"
+  },
+  {
+   "query": "Performance degrades significantly when a large number of enemies appear.",
+   "expected": [],
+   "symptom_key": "S07"
+  },
+  {
+   "query": "report command executes wrong script name clash",
+   "expected": [
+    "incident-bench-path-order"
+   ],
+   "symptom_key": "S08"
+  },
+  {
+   "query": "Invoking the report command launches a different script that shares its name.",
+   "expected": [
+    "incident-bench-path-order"
+   ],
+   "symptom_key": "S08"
+  },
+  {
+   "query": "staging api hostname resolution failure",
+   "expected": [
+    "incident-bench-hostfile"
+   ],
+   "symptom_key": "S09"
+  },
+  {
+   "query": "The invoice service can no longer resolve the staging API host name.",
+   "expected": [
+    "incident-bench-hostfile"
+   ],
+   "symptom_key": "S09"
+  },
+  {
+   "query": "pdf empty boxes missing glyphs",
+   "expected": [
+    "incident-bench-fonts"
+   ],
+   "symptom_key": "S10"
+  },
+  {
+   "query": "Exported PDF displays blank boxes where characters should appear.",
+   "expected": [
+    "incident-bench-fonts"
+   ],
+   "symptom_key": "S10"
+  },
+  {
+   "query": "monday report early delivery",
+   "expected": [
+    "incident-bench-timezone"
+   ],
+   "symptom_key": "S11"
+  },
+  {
+   "query": "The Monday report is being sent several hours ahead of its usual schedule.",
+   "expected": [
+    "incident-bench-timezone"
+   ],
+   "symptom_key": "S11"
+  },
+  {
+   "query": "payment failure missing key name server",
+   "expected": [
+    "incident-bench-api-key-name"
+   ],
+   "symptom_key": "S12"
+  },
+  {
+   "query": "Production payments fail because the application requests a key that the server does not recognize.",
+   "expected": [
+    "incident-bench-api-key-name"
+   ],
+   "symptom_key": "S12"
+  },
+  {
+   "query": "laptop fan loud video call",
+   "expected": [],
+   "symptom_key": "S13"
+  },
+  {
+   "query": "The laptop's fan runs loudly whenever a video conference is active.",
+   "expected": [],
+   "symptom_key": "S13"
+  },
+  {
+   "query": "sales report missing input file after cleanup",
+   "expected": [
+    "incident-bench-moved-data"
+   ],
+   "symptom_key": "S14"
+  },
+  {
+   "query": "After reorganizing folders, the sales report cannot locate its input file.",
+   "expected": [
+    "incident-bench-moved-data"
+   ],
+   "symptom_key": "S14"
+  },
+  {
+   "query": "database locked report failure",
+   "expected": [
+    "incident-bench-sqlite-lock"
+   ],
+   "symptom_key": "S15"
+  },
+  {
+   "query": "The report aborts with a database locked error.",
+   "expected": [
+    "incident-bench-sqlite-lock"
+   ],
+   "symptom_key": "S15"
+  },
+  {
+   "query": "invoice total off by one paisa lint",
+   "expected": [
+    "incident-bench-rounding"
+   ],
+   "symptom_key": "S16"
+  },
+  {
+   "query": "After an automated linting change, invoice totals are off by a single paisa.",
+   "expected": [
+    "incident-bench-rounding"
+   ],
+   "symptom_key": "S16"
+  },
+  {
+   "query": "mail server reject report email port change",
+   "expected": [
+    "incident-bench-email-smtp"
+   ],
+   "symptom_key": "S17"
+  },
+  {
+   "query": "The mail server rejects the report email after the port configuration was altered.",
+   "expected": [
+    "incident-bench-email-smtp"
+   ],
+   "symptom_key": "S17"
+  },
+  {
+   "query": "report email sent to no recipients config reformat",
+   "expected": [
+    "incident-bench-config-yaml-indent"
+   ],
+   "symptom_key": "S18"
+  },
+  {
+   "query": "After reformatting the config file, the report email is delivered to zero recipients.",
+   "expected": [
+    "incident-bench-config-yaml-indent"
+   ],
+   "symptom_key": "S18"
+  },
+  {
+   "query": "app uses local db after env file swap",
+   "expected": [
+    "incident-bench-dotenv"
+   ],
+   "symptom_key": "S19"
+  },
+  {
+   "query": "Swapping the environment file causes the application to connect to a local database rather than the production one.",
+   "expected": [
+    "incident-bench-dotenv"
+   ],
+   "symptom_key": "S19"
+  },
+  {
+   "query": "python3 user bin outdated interpreter",
+   "expected": [
+    "incident-bench-symlink"
+   ],
+   "symptom_key": "S20"
+  },
+  {
+   "query": "The python3 symlink in my user bin now points to an older interpreter version.",
+   "expected": [
+    "incident-bench-symlink"
+   ],
+   "symptom_key": "S20"
+  },
+  {
+   "query": "spell check underlines all words red",
+   "expected": [],
+   "symptom_key": "S21"
+  },
+  {
+   "query": "Spell checking marks every word in the document as misspelled.",
+   "expected": [],
+   "symptom_key": "S21"
+  },
+  {
+   "query": "invoice worker crash no restart",
+   "expected": [
+    "incident-bench-service-restart"
+   ],
+   "symptom_key": "S22"
+  },
+  {
+   "query": "The invoice background worker crashes and does not automatically restart.",
+   "expected": [
+    "incident-bench-service-restart"
+   ],
+   "symptom_key": "S22"
+  },
+  {
+   "query": "pdf charts blurry unreadable",
+   "expected": [
+    "incident-bench-pdf-dpi"
+   ],
+   "symptom_key": "S23"
+  },
+  {
+   "query": "Charts embedded in the report PDF appear blurry and illegible.",
+   "expected": [
+    "incident-bench-pdf-dpi"
+   ],
+   "symptom_key": "S23"
+  },
+  {
+   "query": "report failure logs deleted automatically",
+   "expected": [
+    "incident-bench-log-rotate"
+   ],
+   "symptom_key": "S24"
+  },
+  {
+   "query": "Logs are removed immediately after a report run, leaving nothing to inspect on failure.",
+   "expected": [
+    "incident-bench-log-rotate"
+   ],
+   "symptom_key": "S24"
+  },
+  {
+   "query": "shell script fails first line after edit",
+   "expected": [
+    "incident-bench-crlf"
+   ],
+   "symptom_key": "S25"
+  },
+  {
+   "query": "A long‑running shell script breaks on the first line after being edited.",
+   "expected": [
+    "incident-bench-crlf"
+   ],
+   "symptom_key": "S25"
+  },
+  {
+   "query": "template syntax error report rendering formatting",
+   "expected": [
+    "incident-bench-template"
+   ],
+   "symptom_key": "S26"
+  },
+  {
+   "query": "After a formatting pass, report rendering fails with a template syntax error.",
+   "expected": [
+    "incident-bench-template"
+   ],
+   "symptom_key": "S26"
+  },
+  {
+   "query": "https certificate verification failure after cleanup",
+   "expected": [
+    "incident-bench-cert"
+   ],
+   "symptom_key": "S27"
+  },
+  {
+   "query": "All outbound HTTPS requests fail certificate validation following a recent cleanup.",
+   "expected": [
+    "incident-bench-cert"
+   ],
+   "symptom_key": "S27"
+  },
+  {
+   "query": "lunch order spreadsheet missing entry",
+   "expected": [],
+   "symptom_key": "S28"
+  },
+  {
+   "query": "My entry is absent from the lunch order spreadsheet.",
+   "expected": [],
+   "symptom_key": "S28"
+  },
+  {
+   "query": "monday sales report did not run",
+   "expected": [
+    "incident-bench-cron-entry"
+   ],
+   "symptom_key": "S29"
+  },
+  {
+   "query": "The Monday morning sales report failed to execute this week.",
+   "expected": [
+    "incident-bench-cron-entry"
+   ],
+   "symptom_key": "S29"
+  },
+  {
+   "query": "report output write fails disk full build leftovers",
+   "expected": [
+    "incident-bench-disk"
+   ],
+   "symptom_key": "S30"
+  },
+  {
+   "query": "The report cannot write its output because the disk is filled with leftover build artifacts.",
+   "expected": [
+    "incident-bench-disk"
+   ],
+   "symptom_key": "S30"
+  },
+  {
+   "query": "projector no signal hdmi",
+   "expected": [],
+   "symptom_key": "S31"
+  },
+  {
+   "query": "The conference room projector receives no signal from the connected HDMI cable.",
+   "expected": [],
+   "symptom_key": "S31"
+  },
+  {
+   "query": "hr portal password reset email not received",
+   "expected": [],
+   "symptom_key": "S32"
+  },
+  {
+   "query": "The password reset email for the HR portal never arrives.",
+   "expected": [],
+   "symptom_key": "S32"
+  },
+  {
+   "query": "health check timeout service listening address changed",
+   "expected": [
+    "incident-bench-port"
+   ],
+   "symptom_key": "S33"
+  },
+  {
+   "query": "Health checks time out because the service is now listening on a different address.",
+   "expected": [
+    "incident-bench-port"
+   ],
+   "symptom_key": "S33"
+  },
+  {
+   "query": "dark mode button labels unreadable mobile app",
+   "expected": [],
+   "symptom_key": "S34"
+  },
+  {
+   "query": "In dark mode, button text in the mobile app is difficult to read.",
+   "expected": [],
+   "symptom_key": "S34"
+  },
+  {
+   "query": "duplicate subscription charge refund request",
+   "expected": [],
+   "symptom_key": "S35"
+  },
+  {
+   "query": "A customer requests a refund for a duplicate subscription billing.",
+   "expected": [],
+   "symptom_key": "S35"
+  },
+  {
+   "query": "slack notifications delayed minutes",
+   "expected": [],
+   "symptom_key": "S36"
+  },
+  {
+   "query": "Slack channel alerts arrive several minutes late.",
+   "expected": [],
+   "symptom_key": "S36"
+  },
+  {
+   "query": "invoice creation fails column not null violation",
+   "expected": [
+    "incident-bench-schema"
+   ],
+   "symptom_key": "S37"
+  },
+  {
+   "query": "Invoice creation aborts with a not‑null constraint violation on a required column.",
+   "expected": [
+    "incident-bench-schema"
+   ],
+   "symptom_key": "S37"
+  },
+  {
+   "query": "printer jam every second page",
+   "expected": [],
+   "symptom_key": "S38"
+  },
+  {
+   "query": "The office printer consistently jams on alternate pages.",
+   "expected": [],
+   "symptom_key": "S38"
+  },
+  {
+   "query": "calendar invite wrong meeting room",
+   "expected": [],
+   "symptom_key": "S39"
+  },
+  {
+   "query": "The meeting invitation displays an incorrect room.",
+   "expected": [],
+   "symptom_key": "S39"
+  },
+  {
+   "query": "report uses system python old libs after cache clear",
+   "expected": [
+    "incident-bench-venv"
+   ],
+   "symptom_key": "S40"
+  },
+  {
+   "query": "Clearing caches causes the report to execute with the system Python interpreter and outdated libraries.",
+   "expected": [
+    "incident-bench-venv"
+   ],
+   "symptom_key": "S40"
+  },
+  {
+   "query": "report import crash after package pin change",
+   "expected": [
+    "incident-bench-deps"
+   ],
+   "symptom_key": "S41"
+  },
+  {
+   "query": "Modifying package pins leads to a crash on the report's first import statement.",
+   "expected": [
+    "incident-bench-deps"
+   ],
+   "symptom_key": "S41"
+  },
+  {
+   "query": "database migrations missing from commits",
+   "expected": [
+    "incident-bench-gitignore"
+   ],
+   "symptom_key": "S42"
+  },
+  {
+   "query": "Recent database migrations are not appearing in the commit history.",
+   "expected": [
+    "incident-bench-gitignore"
+   ],
+   "symptom_key": "S42"
+  },
+  {
+   "query": "native module compile failure node version upgrade",
+   "expected": [
+    "incident-bench-node-version"
+   ],
+   "symptom_key": "S43"
+  },
+  {
+   "query": "Upgrading Node causes a native module to fail during compilation.",
+   "expected": [
+    "incident-bench-node-version"
+   ],
+   "symptom_key": "S43"
+  },
+  {
+   "query": "app breaks after lock file missing newer packages",
+   "expected": [
+    "incident-bench-lockfile"
+   ],
+   "symptom_key": "S44"
+  },
+  {
+   "query": "A fresh install pulls newer dependencies and the application fails because the lock file disappeared.",
+   "expected": [
+    "incident-bench-lockfile"
+   ],
+   "symptom_key": "S44"
+  },
+  {
+   "query": "git push rejected large archive commit",
+   "expected": [
+    "incident-bench-large-file"
+   ],
+   "symptom_key": "S45"
+  },
+  {
+   "query": "The push is rejected because a massive archive file was committed.",
+   "expected": [
+    "incident-bench-large-file"
+   ],
+   "symptom_key": "S45"
+  },
+  {
+   "query": "weekly report helper command missing after cleanup",
+   "expected": [
+    "incident-bench-helper"
+   ],
+   "symptom_key": "S46"
+  },
+  {
+   "query": "After last night's cleanup, the weekly report job cannot find its helper command.",
+   "expected": [
+    "incident-bench-helper"
+   ],
+   "symptom_key": "S46"
+  }
+ ]
+}

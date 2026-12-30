@@ -171,7 +171,81 @@ the `.nvmrc` one, and a few short error strings (`connection refused
 127.0.0.1:5432`, `getaddrinfo ENOTFOUND`) scored low for everything.
 The decoy that got through was "lunch/coffee
 orders spreadsheet missing an entry" (0.293). Median search time 1.3 s, mostly
-the Sprite exec round trip. Rerank was not tried.
+the Sprite exec round trip. Rerank was not tried in v2; see v3 below.
+
+### Benchmark v3: rerank, filter pushdown, outside queries, real errors (31 Dec 2026)
+
+Script: `scripts/pinecone_bench_v3.py`. Results, per-query rows and one digest
+JSON per Pinecone call (264 calls) are committed in
+[`examples/pinecone-bench-v3/`](../examples/pinecone-bench-v3/) (`results.json`,
+`table.md`, `per-query.json`, `calls/`). Live through the connector on
+`lgm-controller-main`, namespace `lgm-bench-v3`, `X-Pinecone-Api-Version: 2025-10`.
+
+**Search call.** One records search now carries the environment filter and
+integrated rerank (`bge-reranker-v2-m3`, top_k 10 -> top_n 5). If the connector
+rejects that, `PineconeMemory.search` falls back to cosine search plus
+standalone `POST /rerank`, then to cosine only; every hit says which
+(`kind`), and cosine-only hits are judged by the cosine cutoff. Upserts now
+carry `resource`, `project` and `op`. Two copies of incidents were upserted
+under another environment: they never came back (0 filter leaks in 238
+searches).
+
+**Queries (119).** 92 written by `nvidia/nemotron-3-ultra-550b-a55b:free`
+(OpenRouter, a non-Claude family) from 46 shuffled symptom lines only
+(`symptoms.json`, `queries-outside.json`; 68 should match, 24 come from 12
+decoy lines). 27 real error strings copied from public GitHub issues, URL per
+row (`queries-github.json`; 21 mapped to our nearest fixture, 6 unrelated
+decoys). Incidents are still the 34 self-written fixtures.
+
+**Cutoffs.** `_score` becomes the rerank score, which is bimodal (a match is
+0.4-1.0, the rest near 0.001), so the 0.25 cosine cutoff does not carry over.
+Both cutoffs were chosen on the even-numbered queries and checked on the odd
+ones: rerank `RERANK_MIN_SCORE = 0.015` (50/60 even, **51/59 odd vs 41/59
+with no cutoff**); cosine 0.275 (53/59 odd). The production cosine fallback
+stays 0.25.
+
+| Arm (89 matchable, 30 decoys) | cutoff | R@1 | R@3 | R@5 | MRR | decoys refused | p50 ms | p95 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| keyword | - | 63 | 72 | 77 | 0.766 | 9/30 | 0 | 1 |
+| dense (cosine) | 0.25 | 80 | 84 | 84 | 0.919 | 23/30 | 1313 | 4368 |
+| dense, calibrated | 0.275 | 79 | 82 | 82 | 0.904 | 29/30 | 1313 | 4368 |
+| dense + rerank | 0.015 | 71 | 74 | 74 | 0.815 | **30/30** | 1505 | 4961 |
+
+Honest reading: rerank buys perfect decoy refusal but costs recall here,
+mostly on terse real error strings (`npm ERR! code ERESOLVE`, `gyp ERR! build
+error`, `/bin/sh^M: bad interpreter`) where cosine had the right incident
+first and the reranker scored everything near zero. On the GitHub strings
+alone: dense 14/21 first, rerank 10/21, keyword 9/21; on the outside-written
+queries: dense 66/68, rerank 61/68, keyword 54/68. Latency is mostly the
+Sprite exec hop (about 1.3 s), not Pinecone. 69 of the 119 rows were rebuilt
+from their call digests after a Sprite exec 5xx stopped the first pass
+(`rebuilt_from_digests` marks them; their ms is the call time from the digest).
+
+**Why it matched.** Every search result now has `why_it_matched`: score kind,
+rerank rank and score, cosine rank and score (one extra cosine call), the
+cutoff, and a fresh Box re-check (`record_status`, `guard_status`,
+`environment`, `checked_at`, `authorizes_repair: false`). The response also
+lists `rejected` near-misses (below cutoff, guard not active, record missing,
+other environment).
+
+**Semantic guard before action.** When the exact-path guard allows an `rm`,
+`unlink`, `mv`, `cp`, `install` or `delete_file`, the controller searches the
+command plus a plain verb and its paths, with the environment filter and
+rerank. A Box-validated hit at or above `GUARD_MIN_SCORE = 0.085` turns the
+decision into `review` ("looks like incident X (score s), target differs");
+it never blocks. If Pinecone errors, the path-only decision stands and the
+receipt says "Pinecone unavailable, path-only guard". `examples/guard-cases.json`
+has 24 cases that all pass the path guard: 12 reworded repeats on other paths,
+12 harmless look-alikes.
+
+| Guard cutoff | repeats sent to review | right incident | look-alikes sent to review |
+| --- | --- | --- | --- |
+| 0.015 (search cutoff) | 12/12 | 8 | 10/12 |
+| **0.085** (chosen on even cases) | **8/12** | 7 | **3/12** |
+| 0.085, odd half only | 3/6 | 2 | 3/6 |
+
+The held-out half is weak (6 cases each side): treat the guard as a prompt for
+a human look, not a classifier.
 
 ### Reproduce
 

@@ -1,0 +1,70 @@
+{
+ "seq": 207,
+ "at": "2026-12-31T02:33:19+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "1b6a053a5b2715dd449fcafcde2d75e1fdfdfbaf1908e66aadaaaa9d7a0292f9",
+ "request": {
+  "text": "smtplib.SMTPServerDisconnected: Connection unexpectedly closed",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1228,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    0.3266
+   ],
+   [
+    "incident-bench-template",
+    0.2327
+   ],
+   [
+    "incident-bench-cert",
+    0.2274
+   ],
+   [
+    "incident-bench-locale",
+    0.2224
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2087
+   ],
+   [
+    "incident-bench-venv",
+    0.2025
+   ],
+   [
+    "incident-bench-rounding",
+    0.2
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1956
+   ],
+   [
+    "incident-bench-port",
+    0.1878
+   ],
+   [
+    "incident-bench-crlf",
+    0.1826
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 13,
+   "read_units": 1,
+   "egress_bytes": 3535
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 150,
+ "at": "2026-12-31T02:32:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "7cb7b6563461014a2dcb7e41b376c091954e0187f11ba9f03580009b4478296a",
+ "request": {
+  "text": "Invoice creation aborts with a not\u2011null constraint violation on a required column.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1277,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    0.8321
+   ],
+   [
+    "incident-bench-node-version",
+    0.0101
+   ],
+   [
+    "incident-bench-hostfile",
+    0.003
+   ],
+   [
+    "incident-bench-rounding",
+    0.0028
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0016
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 3548,
+   "rerank_units": 1
+  }
+ }
+}

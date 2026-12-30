@@ -1,0 +1,51 @@
+{
+ "seq": 230,
+ "at": "2026-12-31T02:33:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "990f4e2e5294e6636fd15f6606225c5dc904dbf58395df870df05e40bd4c45e4",
+ "request": {
+  "text": "CUDA out of memory",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1486,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    0.0009
+   ],
+   [
+    "incident-bench-large-file",
+    0.0003
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0002
+   ],
+   [
+    "incident-bench-port",
+    0.0001
+   ],
+   [
+    "incident-bench-venv",
+    0.0001
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 7,
+   "read_units": 1,
+   "egress_bytes": 3424,
+   "rerank_units": 1
+  }
+ }
+}

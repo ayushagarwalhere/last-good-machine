@@ -1,0 +1,70 @@
+{
+ "seq": 82,
+ "at": "2026-12-31T02:22:33+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "a9d5f59e073f5d88407d74c0defd796c9b999ae83f3d4d32dff83eaaeac83217",
+ "request": {
+  "text": "spell check underlines all words red",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1190,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.1772
+   ],
+   [
+    "incident-bench-deps",
+    0.1664
+   ],
+   [
+    "incident-bench-crlf",
+    0.135
+   ],
+   [
+    "incident-bench-rounding",
+    0.135
+   ],
+   [
+    "incident-bench-fonts",
+    0.131
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1299
+   ],
+   [
+    "incident-bench-venv",
+    0.1276
+   ],
+   [
+    "incident-bench-helper",
+    0.1267
+   ],
+   [
+    "incident-bench-dotenv",
+    0.1214
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.116
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3556
+  }
+ }
+}

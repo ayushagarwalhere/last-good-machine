@@ -11,6 +11,7 @@ import uuid
 from pathlib import Path
 
 from .common import LGMError, now, valid_id
+from .guards import command_parts
 from .memory import validate_record
 from .sprites import (
     API_VERSION,
@@ -597,11 +598,17 @@ def keyword_search(records, query, limit=5):
     return sorted(ranked, key=lambda item: (-item["score"], item["id"]))[:limit]
 
 
+RERANK_MODEL = "bge-reranker-v2-m3"
+PINECONE_FIELDS = ["incident_id", "box_record_id", "environment", "resource", "project", "op"]
+
+
 class PineconeMemory:
     """Integrated-embedding record API, pinned to 2025-10.
 
     Verified live 30 Dec 2026: the Fly Pinecone connector resolves the index host
     itself from `/indexes/NAME/...`; it 403s `/indexes/NAME/namespaces/...` paths.
+    Verified live 31 Dec 2026: integrated rerank + metadata filter in the same
+    records search call, and standalone `POST /rerank`, both 200 via the connector.
     """
 
     def __init__(self, gateway, connection, index_name, namespace="lgm"):
@@ -613,84 +620,214 @@ class PineconeMemory:
             + urllib.parse.quote(namespace, safe="")
         )
 
-    def index(self, record):
+    @staticmethod
+    def row(record, environment=None):
         validate_record(record)
-        text = {
+        return {
             "_id": record["id"],
             "incident_id": record["id"],
             "chunk_text": record["summary"],
             "box_record_id": record.get("_box_record_id", record["id"]),
-            "environment": record["environment"]["backend"],
+            "environment": environment or record["environment"]["backend"],
+            "resource": record["guard"]["resource"],
+            "project": record["guard"].get("project", ""),
+            "op": (record.get("repair") or {}).get("op", ""),
         }
+
+    def upsert(self, rows):
         return self.gateway.request(
             self.query,
             self.connection,
             "POST",
             self.base + "/upsert",
-            (json.dumps(text) + "\n").encode(),
+            "".join(json.dumps(row) + "\n" for row in rows).encode(),
             {
                 "Content-Type": "application/x-ndjson",
                 "X-Pinecone-Api-Version": "2025-10",
             },
         )
 
-    def search(self, query):
+    def index(self, record):
+        return self.upsert([self.row(record)])
+
+    def records_search(self, query, environment=None, rerank=True, top_k=10):
+        body = {
+            "query": {"inputs": {"text": query}, "top_k": top_k},
+            "fields": PINECONE_FIELDS + ["chunk_text"],
+        }
+        if environment:
+            body["query"]["filter"] = {"environment": {"$eq": environment}}
+        if rerank:
+            body["rerank"] = {
+                "model": RERANK_MODEL,
+                "rank_fields": ["chunk_text"],
+                "top_n": 5,
+            }
         result = self.gateway.json(
             self.query,
             self.connection,
             "POST",
             self.base + "/search",
+            body,
+            {"X-Pinecone-Api-Version": "2025-10"},
+        )
+        kind = "integrated-rerank" if rerank else "cosine"
+        return [
             {
-                "query": {"inputs": {"text": query}, "top_k": 5},
-                "fields": ["incident_id", "box_record_id", "environment"],
+                "id": hit.get("fields", {}).get("incident_id", hit.get("_id")),
+                "score": hit.get("_score", 0),
+                "kind": kind,
+                "text": hit.get("fields", {}).get("chunk_text", ""),
+            }
+            for hit in result["result"]["hits"]
+        ]
+
+    def rerank(self, query, hits):
+        result = self.gateway.json(
+            self.query,
+            self.connection,
+            "POST",
+            "/rerank",
+            {
+                "model": RERANK_MODEL,
+                "query": query,
+                "top_n": 5,
+                "return_documents": False,
+                "documents": [{"text": hit["text"]} for hit in hits],
             },
             {"X-Pinecone-Api-Version": "2025-10"},
         )
         return [
-            {
-                "id": hit["fields"].get("incident_id", hit.get("_id")),
-                "score": hit.get("_score", 0),
-            }
-            for hit in result["result"]["hits"]
+            dict(hits[item["index"]], score=item["score"], kind="standalone-rerank")
+            for item in sorted(result["data"], key=lambda item: -item["score"])
         ]
+
+    def search(self, query, environment=None, rerank=True):
+        """Hits, best first. Each hit's `kind` names its score: integrated-rerank,
+        standalone-rerank, or cosine (rerank off or both rerank paths failed)."""
+        if not rerank:
+            return self.records_search(query, environment, False)
+        try:
+            return self.records_search(query, environment, True)
+        except ConnectorError:
+            pass
+        hits = self.records_search(query, environment, False)
+        try:
+            return self.rerank(query, hits) if hits else hits
+        except (ConnectorError, KeyError, IndexError):
+            return [dict(hit, kind="cosine-fallback") for hit in hits]
 
 
 # Pinecone llama-text-embed-v2 cosine score below which a hit is "no similar
 # incident". Calibrated on half of examples/retrieval-cases-v2.json, tested on
 # the other half (docs/connectors.md, .lgm/pinecone-benchmark-v2.json).
 PINECONE_MIN_SCORE = 0.25
+# bge-reranker-v2-m3 score cutoff, chosen on the even-numbered v3 queries and
+# checked on the odd ones (scripts/pinecone_bench_v3.py,
+# examples/pinecone-bench-v3/results.json "calibration").
+RERANK_MIN_SCORE = 0.015
+# The semantic guard wants a strong hit, not "anything above noise": commands
+# read differently from symptoms. Chosen on the even-numbered cases of
+# examples/guard-cases.json, checked on the odd ones (results.json "guard").
+GUARD_MIN_SCORE = 0.085
+# What the semantic guard queries with: the command plus a plain verb for it.
+GUARD_VERBS = {
+    "rm": "delete",
+    "unlink": "delete",
+    "mv": "move",
+    "cp": "overwrite",
+    "install": "overwrite",
+    "delete_file": "delete",
+}
 
 
 class Retrieval:
-    def __init__(self, authority, semantic=None, min_score=PINECONE_MIN_SCORE):
-        self.authority, self.semantic, self.min_score = authority, semantic, min_score
+    def __init__(
+        self,
+        authority,
+        semantic=None,
+        min_score=PINECONE_MIN_SCORE,
+        rerank_min_score=RERANK_MIN_SCORE,
+        guard_min_score=GUARD_MIN_SCORE,
+    ):
+        self.authority, self.semantic = authority, semantic
+        self.min_score, self.rerank_min_score = min_score, rerank_min_score
+        self.guard_min_score = guard_min_score
 
-    def search(self, query, environment=None):
-        mode, note = ("pinecone" if self.semantic else "keyword"), None
+    def cutoff(self, kind):
+        return self.rerank_min_score if kind.endswith("rerank") else self.min_score
+
+    def search(self, query, environment=None, explain=True):
+        mode, note, kind, raw, cosine = (
+            ("pinecone" if self.semantic else "keyword"),
+            None,
+            "keyword",
+            [],
+            {},
+        )
         try:
-            hits = (
-                [h for h in self.semantic.search(query) if h["score"] >= self.min_score]
-                if self.semantic
-                else keyword_search(self.authority.list(), query)
-            )
+            if self.semantic:
+                raw = self.semantic.search(query, environment)
+                kind = raw[0].get("kind", "cosine") if raw else "none"
+                if explain and kind.endswith("rerank"):
+                    try:  # one cosine call, only to show how rerank moved things
+                        cosine = {
+                            h["id"]: (rank, h["score"])
+                            for rank, h in enumerate(
+                                self.semantic.search(query, environment, rerank=False), 1
+                            )
+                        }
+                    except Exception:
+                        cosine = {}
+                hits = raw
+            else:
+                hits = keyword_search(self.authority.list(), query)
         except Exception:
             if not self.semantic:
                 raise
             # Pinecone down must not take search down: answer from the Box records instead.
-            mode, note = "keyword-fallback", "Pinecone unavailable, keyword fallback"
+            mode, note, kind = "keyword-fallback", "Pinecone unavailable, keyword fallback", "keyword"
             hits = keyword_search(self.authority.list(), query)
-        current = []
-        for hit in hits:
+        cut = self.cutoff(kind) if mode == "pinecone" else None
+        current, rejected = [], []
+        for rank, hit in enumerate(hits, 1):
+            if cut is not None and hit["score"] < cut:
+                rejected.append(
+                    {"id": hit["id"], "rank": rank, "score": round(hit["score"], 4), "reason": "below cutoff"}
+                )
+                continue
             try:
                 record = self.authority.get(hit["id"])
             except LGMError:
+                rejected.append({"id": hit["id"], "rank": rank, "reason": "Box record missing"})
                 continue
-            if (
-                record["status"] != "applied"
-                or record["guard"]["status"] != "active"
-                or (environment and record["environment"]["backend"] != environment)
-            ):
+            reason = (
+                "record not applied"
+                if record["status"] != "applied"
+                else "guard not active"
+                if record["guard"]["status"] != "active"
+                else "other environment"
+                if environment and record["environment"]["backend"] != environment
+                else None
+            )
+            if reason:
+                rejected.append({"id": hit["id"], "rank": rank, "reason": reason})
                 continue
+            why = {
+                "score_kind": kind,
+                "rank": rank,
+                "score": round(hit["score"], 4),
+                "cutoff": cut,
+                "box_recheck": {
+                    "record_status": record["status"],
+                    "guard_status": record["guard"]["status"],
+                    "environment": record["environment"]["backend"],
+                    "checked_at": now(),
+                    "authorizes_repair": False,
+                },
+            }
+            if hit["id"] in cosine:
+                why.update(cosine_rank=cosine[hit["id"]][0], cosine_score=round(cosine[hit["id"]][1], 4))
             current.append(
                 {
                     "id": record["id"],
@@ -700,14 +837,74 @@ class Retrieval:
                     "environment": record["environment"],
                     "authoritative": True,
                     "authorizes_repair": False,
+                    "why_it_matched": why,
                 }
             )
         return {
             "provider": "pinecone-experimental" if mode == "pinecone" else "keyword",
             "mode": mode,
             "note": note,
+            "score_kind": kind,
+            "cutoff": cut,
+            "environment_filter": environment if mode == "pinecone" else None,
             "results": current,
+            "rejected": rejected[:5],
             "no_match": not current,
+        }
+
+    def review_action(self, decision, action, environment=None):
+        """Semantic guard: an allowed risky action that reads like a past incident
+        becomes "review" (never "block"). Pinecone errors fail open to the path guard."""
+        if decision.get("decision") != "allow" or not self.semantic:
+            return decision
+        if action.get("kind") == "execute":
+            try:
+                executable, paths = command_parts(action.get("command"))
+            except (LGMError, ValueError):
+                return decision
+            text = action["command"]
+        elif action.get("kind") == "delete_file":
+            executable, paths, text = "delete_file", [action.get("path")], f"delete {action.get('path')}"
+        else:
+            return decision
+        if executable not in GUARD_VERBS or not paths:
+            return decision
+        query = f"{text} ({GUARD_VERBS[executable]} {', '.join(map(str, paths))})"
+        try:
+            result = self.search(query, environment, explain=False)
+        except Exception:
+            result = {"mode": "error"}
+        if result.get("mode") != "pinecone":
+            return dict(
+                decision,
+                semantic={"checked": False, "note": "Pinecone unavailable, path-only guard"},
+            )
+        top = (result["results"] or [None])[0]
+        score = top["why_it_matched"]["score"] if top else None
+        strong = top and (
+            not top["why_it_matched"]["score_kind"].endswith("rerank")
+            or score >= self.guard_min_score
+        )
+        if not strong:
+            return dict(
+                decision,
+                semantic={
+                    "checked": True,
+                    "query": query,
+                    "match": None,
+                    "nearest": top and {"id": top["id"], "score": score},
+                },
+            )
+        return {
+            "decision": "review",
+            "reason": f"looks like incident {top['id']} (score {score:.2f}), target differs",
+            "guard_ids": [],
+            "semantic": {
+                "checked": True,
+                "query": query,
+                "match": top["id"],
+                "why_it_matched": top["why_it_matched"],
+            },
         }
 
     def benchmark(self, cases):
@@ -724,7 +921,7 @@ class Retrieval:
             raw = self.semantic.search(case["query"]) if self.semantic else None
             elapsed = round((time.monotonic() - start) * 1000)
             found = (
-                [h["id"] for h in raw if h["score"] >= self.min_score]
+                [h["id"] for h in raw if h["score"] >= self.cutoff(h.get("kind", "cosine"))]
                 if self.semantic
                 else None
             )

@@ -1,0 +1,70 @@
+{
+ "seq": 201,
+ "at": "2026-12-31T02:33:11+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b6badff06e8ff6c0631b25b3a37b5a5969e812520e658705320ede0928811f2f",
+ "request": {
+  "text": "No space left on device",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1239,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    0.2194
+   ],
+   [
+    "incident-bench-lockfile",
+    0.1759
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.1538
+   ],
+   [
+    "incident-bench-moved-data",
+    0.1438
+   ],
+   [
+    "incident-bench-locale",
+    0.1406
+   ],
+   [
+    "incident-bench-cert",
+    0.1404
+   ],
+   [
+    "incident-bench-fonts",
+    0.1367
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.1334
+   ],
+   [
+    "incident-bench-node-version",
+    0.1318
+   ],
+   [
+    "incident-bench-large-file",
+    0.1296
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3512
+  }
+ }
+}

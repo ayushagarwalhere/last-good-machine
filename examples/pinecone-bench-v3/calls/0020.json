@@ -1,0 +1,70 @@
+{
+ "seq": 20,
+ "at": "2026-12-31T02:20:29+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "20c4afbb9582bf430f14f444d239812fff007b44bbffb318ef926df452400824",
+ "request": {
+  "text": "Tests abort before execution because the sample invoice dataset is absent.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 2159,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-test-fixture",
+    0.4079
+   ],
+   [
+    "incident-bench-schema",
+    0.388
+   ],
+   [
+    "incident-bench-moved-data",
+    0.3451
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2544
+   ],
+   [
+    "incident-bench-disk",
+    0.2487
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.2464
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2456
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2362
+   ],
+   [
+    "incident-bench-node-version",
+    0.2251
+   ],
+   [
+    "incident-bench-locale",
+    0.2204
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3550
+  }
+ }
+}
