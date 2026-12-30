@@ -9,8 +9,10 @@ import time
 import urllib.parse
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from . import boundaries
 from .common import LGMError, now, valid_id
 from .memory import validate_record
 from .sprites import (
@@ -308,6 +310,27 @@ def morning_briefing(box, speech, record, run=None):
     }
 
 
+# The owner governs the guard with what the Box app lets a human do (tasks, comments,
+# tags and metadata all 403 through the Fly connector, probed 31 Dec 2026):
+# drag guard-<incident>.txt between these folders, and edit the boundaries note.
+SWITCH_ON, SWITCH_OFF, BOUNDARIES_NOTE = "guard-on", "guard-off", "my-boundaries.txt"
+TIMELINE = re.compile(r"^\d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d ")
+IST = timezone(timedelta(hours=5, minutes=30))  # the owner reads the Box timeline in IST
+
+
+def switch_name(incident_id):
+    return f"guard-{valid_id(incident_id)}.txt"
+
+
+def switch_text(record):
+    return (
+        f"Guard for incident {record['id']}: LGM blocks the agent from changing "
+        f"{record['guard']['resource']}.\n\n"
+        f"While this file is in the {SWITCH_ON} folder, the guard is ON.\n"
+        f"Drag it into {SWITCH_OFF} (or delete it) to turn the guard OFF; drag it back to turn it on.\n"
+    ).encode()
+
+
 class BoxMemory:
     kind = "box-experimental"
 
@@ -315,6 +338,8 @@ class BoxMemory:
         if not re.fullmatch(r"[0-9]+", str(folder)):
             raise LGMError("Set LGM_BOX_FOLDER_ID to the incident folder's numeric ID")
         self.gateway, self.connection, self.folder = gateway, connection, str(folder)
+        # shortcut: owner flips are logged to the timeline only while this process lives; persist if restarts hide flips
+        self.seen = {}
 
     def items(self, folder=None):
         folder = str(folder or self.folder)
@@ -350,10 +375,10 @@ class BoxMemory:
                 )
             seen.add(marker)
 
-    def entries(self):
+    def entries(self, root=None):
         return [
             e
-            for e in self.items()
+            for e in (self.items() if root is None else root)
             if e.get("type") == "file"
             and e.get("name", "").startswith("lgm-incident-")
             and e["name"].endswith(".json")
@@ -372,21 +397,110 @@ class BoxMemory:
         return validate_record(json.loads(response["body"]))
 
     def list(self):
-        return [self.fetch(entry) for entry in self.entries()]
+        root = self.items()
+        switches = self.switches(root)
+        return [self.govern(self.fetch(entry), switches) for entry in self.entries(root)]
 
     def get(self, key):
         valid_id(key)
+        root = self.items()
         entry = next(
             (
                 entry
-                for entry in self.entries()
+                for entry in self.entries(root)
                 if entry["name"] == "lgm-" + key + ".json"
             ),
             None,
         )
         if not entry:
             raise LGMError("Current Box incident is missing or deleted")
-        return self.fetch(entry)
+        return self.govern(self.fetch(entry), self.switches(root))
+
+    def switches(self, root):
+        """File names in guard-on/ and guard-off/, or None before LGM has made those folders."""
+        folders = {
+            e["name"]: e
+            for e in root
+            if e.get("type") == "folder" and e.get("name") in (SWITCH_ON, SWITCH_OFF)
+        }
+        if not folders:
+            return None
+        return {
+            name: {e["name"] for e in self.items(folders[name]["id"]) if e.get("type") == "file"}
+            if name in folders
+            else set()
+            for name in (SWITCH_ON, SWITCH_OFF)
+        }
+
+    def govern(self, record, switches):
+        """guard on = record active AND switch file in guard-on AND not in guard-off. Any off signal wins."""
+        name = switch_name(record["id"])
+        if record["guard"]["status"] != "active":
+            on, why = False, "LGM's record says the guard is off"
+        elif switches is None:
+            on, why = True, "LGM's record (no guard-on/guard-off folders in Box yet)"
+        elif name in switches[SWITCH_OFF]:
+            on, why = False, f"you moved {name} into {SWITCH_OFF}"
+        elif name not in switches[SWITCH_ON]:
+            on, why = False, f"{name} is no longer in {SWITCH_ON} (deleted or moved)"
+        else:
+            on, why = True, f"{name} is in {SWITCH_ON}"
+        guard = dict(record["guard"], status="active" if on else "disabled", decided_by=why)
+        if self.seen.get(record["id"], guard["status"]) != guard["status"]:
+            self.timeline(record["id"], "guard " + ("on" if on else "off"), "Decided by: " + why + ".")
+        self.seen[record["id"]] = guard["status"]
+        return dict(record, guard=guard)
+
+    def note_text(self, root=None):
+        entry = next(
+            (
+                e
+                for e in (self.items() if root is None else root)
+                if e.get("type") == "file" and e.get("name") == BOUNDARIES_NOTE
+            ),
+            None,
+        )
+        if not entry or not re.fullmatch(r"[0-9]+", str(entry["id"])):
+            return None
+        return self.gateway.request(
+            "box", self.connection, "GET", f"/2.0/files/{entry['id']}/content", box_download=True
+        )["body"].decode("utf-8", "replace")
+
+    def boundaries(self, root=None):
+        """The owner's parsed boundaries note from Box, or None when there is none."""
+        text = self.note_text(root)
+        return boundaries.parse(text) if text is not None else None
+
+    def timeline(self, incident_id, headline, detail=""):
+        """Append-only log in Box: a new dated markdown file per state change. Best effort."""
+        stamp = datetime.now(IST)
+        title = re.sub(r"[\x00-\x1f]", "", f"{stamp:%Y-%m-%d %H.%M.%S} IST {headline}")
+        name = title.replace("/", "\u2215").replace("\\", "-").strip()[:150] + ".md"
+        body = f"# {headline}\n\n{stamp:%d %b %Y, %H:%M:%S} IST\n\n{detail}\n".encode()
+        try:
+            folder = self.incident_folder(incident_id, create=True)
+            try:
+                return self.save_file(name, body, "text/markdown", folder["id"])
+            except ConnectorError as error:
+                if error.status != 409:  # two entries in one second: keep both
+                    raise
+                return self.save_file(name[:-3] + " (2).md", body, "text/markdown", folder["id"])
+        except (LGMError, KeyError, ValueError):
+            return None
+
+    def setup_switch(self, record):
+        """guard-on/ and guard-off/, this incident's switch in guard-on/, and the owner's note template."""
+        root = self.items()
+        # The first time, every active guard gets a switch, or making the folders would turn them off.
+        records = [self.fetch(e) for e in self.entries(root)] if not self.folder_named(SWITCH_ON, root=root) else [record]
+        on = self.folder_named(SWITCH_ON, True, root)
+        off = self.folder_named(SWITCH_OFF, True, root)
+        placed = {e["name"] for f in (on, off) for e in self.items(f["id"])}
+        for item in records:
+            if item["guard"]["status"] == "active" and switch_name(item["id"]) not in placed:  # never undo the owner's move
+                self.save_file(switch_name(item["id"]), switch_text(item), "text/plain", on["id"])
+        if not any(e.get("name") == BOUNDARIES_NOTE for e in root):
+            self.save_file(BOUNDARIES_NOTE, boundaries.TEMPLATE.encode(), "text/plain")
 
     def upload(self, record, entry=None):
         validate_record(record)
@@ -423,9 +537,15 @@ class BoxMemory:
         return json.loads(result["body"])["entries"][0]["id"]
 
     def incident_folder(self, incident_id, create=False):
-        name = "lgm-" + valid_id(incident_id)
+        return self.folder_named("lgm-" + valid_id(incident_id), create)
+
+    def folder_named(self, name, create=False, root=None):
         found = next(
-            (e for e in self.items() if e.get("type") == "folder" and e["name"] == name),
+            (
+                e
+                for e in (self.items() if root is None else root)
+                if e.get("type") == "folder" and e["name"] == name
+            ),
             None,
         )
         if found or not create:
@@ -455,6 +575,14 @@ class BoxMemory:
         )
         self.write_into(
             folder, "summary.md", incident_summary(record, run).encode(), "text/markdown"
+        )
+        self.setup_switch(record)
+        self.seen[record["id"]] = record["guard"]["status"]
+        self.timeline(
+            record["id"],
+            f"guard {'on' if record['guard']['status'] == 'active' else 'off'} for {record['guard']['resource']}",
+            f"LGM repaired the night and put {switch_name(record['id'])} in {SWITCH_ON}. "
+            f"Drag it into {SWITCH_OFF} in the Box app to let the agent change this path again.",
         )
         return self.public_view(record["id"])
 
@@ -515,21 +643,25 @@ class BoxMemory:
         }
 
     def public_view(self, incident_id):
-        """What the public page may show: Box web links and guard history, no raw IDs."""
-        folder = self.incident_folder(incident_id)
-        files = (
-            [
-                {"name": e["name"], "url": box_link("file", e["id"])}
-                for e in self.items(folder["id"])
-                if e.get("type") == "file"
-            ]
-            if folder
-            else []
-        )
+        """What the public page may show: Box web links, the guard and who decided it, no raw IDs."""
+        root = self.items()
+        folder = self.folder_named("lgm-" + valid_id(incident_id), root=root)
+        inside = [e for e in self.items(folder["id"]) if e.get("type") == "file"] if folder else []
+        files = [
+            {"name": e["name"], "url": box_link("file", e["id"])}
+            for e in inside
+            if not TIMELINE.match(e["name"])
+        ]
+        guard = self.get(incident_id)["guard"]
+        note = self.boundaries(root)
         return {
             "folder_url": box_link("folder", folder["id"]) if folder else None,
             "files": sorted(files, key=lambda f: f["name"]),
             "guard": self.guard_history(incident_id),
+            "guard_state": {"on": guard["status"] == "active", "decided_by": guard["decided_by"]},
+            "boundaries": boundaries.summary(note) if note is not None else None,
+            "timeline": sorted(e["name"].removesuffix(".md") for e in inside if TIMELINE.match(e["name"])),
+            "stale": False,
             "note": "Box links open for the Box account owner; the folder is not shared publicly.",
         }
 
@@ -584,6 +716,8 @@ class BoxMemory:
                     self.write_into(folder, "summary.md", text.encode(), "text/markdown")
         except (LGMError, KeyError, ValueError):
             pass
+        self.seen[record["id"]] = "disabled"
+        self.timeline(key, "guard off (turned off from LGM)", "The authority record now says disabled.")
         return file_id
 
 

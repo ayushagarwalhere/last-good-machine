@@ -180,6 +180,8 @@ class IncidentServer(ThreadingHTTPServer):
         self.health = self.load_json(self.health_file) or {}
         # Survive Box gateway 500s and restarts: start from the last good view on disk.
         self.box_view = self.load_json(self.box_view_file)
+        if self.box_view:
+            self.box_view["stale"] = True  # last good view from disk until the next successful read
         self.voice_day, self.voice_seconds, self.tts_chars = None, 0.0, 0
         self.voice_lock = threading.Lock()
         # Audio tickets: TTS only for sha256 of lines LGM itself wrote, never visitor text.
@@ -417,7 +419,9 @@ class IncidentServer(ThreadingHTTPServer):
                     self.box_view_file.write_text(json.dumps(self.box_view), encoding="utf-8")
                     self.mark("box", True)
                 except Exception as error:
-                    # keep the last good view; try again after the next window
+                    # keep the last good view, marked stale; try again after the next window
+                    if self.box_view:
+                        self.box_view = dict(self.box_view, stale=True)
                     self.mark("box", False, type(error).__name__)
                 finally:
                     self.box_view_at, self.box_refreshing = time.monotonic(), False
