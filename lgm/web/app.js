@@ -32,8 +32,31 @@ function buttonState() {
   $('record').disabled = busy || !run || !state?.features?.deepgram;
   document.querySelectorAll('form button').forEach(b => { b.disabled = busy; });
 }
+const EVIDENCE = {
+  'scripted-local-fixture': ['Scripted local sample', 'A scripted fixture run on this computer. Not a real overnight incident and not a Sprite.'],
+  'sprite-sample-awaiting-agent': ['Real Sprite run · experimental', 'Recorded on a Fly.io Sprite with the sample projects. Check the receipts before trusting it.'],
+};
+const liveRuns = JSON.parse(sessionStorage.getItem('lgm-live') || '[]');
+function evidence(r) {
+  const [name, note] = EVIDENCE[r.evidence_kind] || [label(r.evidence_kind), 'Unrecognized evidence kind. Inspect the raw receipts.'];
+  return liveRuns.includes(r.id) ? [name + ' · live replay', note + ' You replayed it live in this browser just now.'] : [name, note];
+}
+function verdict(key, passed, words) {
+  $('verdict-' + key).className = 'ornament ' + key + (passed === undefined ? '' : passed ? ' pass' : ' fail');
+  text('icon-' + key, passed === undefined ? '?' : passed ? '✓' : '✗'); text('check-' + key, words);
+}
+function fix(key, proposal, checks, accepted, empty) {
+  const list = $(`fix-${key}-checks`); list.replaceChildren();
+  $('fix-' + key).className = 'fix' + (proposal ? accepted ? ' accepted' : ' rejected' : '');
+  text(`fix-${key}-tag`, proposal ? (accepted ? 'Accepted' : 'Rejected') + (['rejected', 'verified'].includes(proposal.status) ? '' : ' · ' + label(proposal.status)) : 'Not tested yet');
+  if (!checks) { const li = document.createElement('li'); li.textContent = empty; list.append(li); return; }
+  for (const [k, name] of [['a', 'Project A upgrade'], ['b', 'Project B report']]) {
+    const li = document.createElement('li'); li.className = checks[k]?.passed ? 'pass' : 'fail';
+    li.textContent = `${checks[k]?.passed ? '✓' : '✗'} ${name} ${checks[k]?.passed ? 'works' : 'broken'}`; list.append(li);
+  }
+}
 function stitch(number, title, subtitle, status, detail) {
-  const node = document.createElement('button'); node.className = 'stitch ' + status;
+  const node = document.createElement('button'); node.type = 'button'; node.className = 'stitch ' + status;
   const n = document.createElement('b'); n.textContent = number;
   const t = document.createElement('span'); t.textContent = title;
   const s = document.createElement('em'); s.textContent = subtitle;
@@ -45,16 +68,30 @@ function renderRun() {
   if (!run) { buttonState(); return; }
   const applied = run.application?.status === 'applied';
   const checks = applied ? run.application.verification.checks : run.final_checks;
+  const [evName, evNote] = evidence(run), local = run.evidence_kind.includes('local');
+  text('evidence-name', evName); text('evidence-note', evNote);
+  $('evidence-badge').classList.toggle('local', local);
+  text('story-label', local ? 'THE SAMPLE NIGHT, IN PLAIN WORDS' : 'WHAT HAPPENED, IN PLAIN WORDS');
+  const culpritId = run.investigation?.transitions?.find(t => t.status === 'reproduced')?.action_id;
+  const culprit = run.actions.find(a => a.id === culpritId);
+  const rewind = [...run.proposals].reverse().find(p => p.proposal.op === 'full_rewind_preview');
+  const selective = [...run.proposals].reverse().find(p => p.proposal.op !== 'full_rewind_preview' && p.verification?.length);
   $('headline').replaceChildren();
   const lines = applied ? ['The upgrade stayed.', 'The report is back.'] : run.phase === 'healthy' ? ['Your task works.', 'Your report does too.'] : ['Your upgrade works.', 'Your report doesn’t.'];
   if (!checks?.a?.passed && !applied) lines.splice(0, 2, 'The night is recorded.', 'Let the checks speak.');
   lines.forEach((line, i) => { if (i) $('headline').append(document.createElement('br')); $('headline').append(document.createTextNode(line)); });
-  text('intro', run.evidence_kind.includes('local') ? 'A clearly labeled sample run. The commands and check results below were measured locally; cloud isolation and connector memory are not claimed.' : 'Recorded Sprite work. Inspect the action, check, policy, and repair receipts before deciding what to apply.');
-  text('check-a', checks ? (checks.a.passed ? 'Task check passed' : 'Task check failed') : 'Not checked yet');
-  text('check-b', checks ? (checks.b.passed ? 'Protection check passed' : 'Protection check failed') : 'Not checked yet');
+  text('intro', `${local ? 'In this scripted sample, a' : 'A'} coding agent recorded ${run.actions.length} actions. ` + (culprit ? `It did the Project A task, then action ${culprit.number} broke Project B: “${culprit.input.description || culprit.input.command || label(culprit.input.kind)}”.` : run.phase === 'healthy' ? 'No check broke.' : 'Investigate to find which action broke Project B.'));
+  text('result', applied ? 'A full rewind would have thrown away the Project A upgrade, so it was rejected. Only the broken piece was restored, and both checks pass.' : rewind && rewind.status !== 'verified' ? 'A full rewind was rejected because it loses the Project A upgrade. Test the selective repair next.' : '');
+  if (!checks) { verdict('a', undefined, 'Not checked yet'); verdict('b', undefined, 'Not checked yet'); }
+  else {
+    verdict('a', checks.a.passed, checks.a.passed ? 'Project A upgrade still works' : 'Project A upgrade is broken');
+    verdict('b', checks.b.passed, checks.b.passed ? (applied ? 'Project B works again' : 'Project B works') : 'Project B is broken');
+  }
+  fix('rewind', rewind, rewind?.checks, rewind?.status === 'verified', 'Use step 2 below to test it.');
+  fix('selective', selective, selective?.verification.at(-1).checks, ['verified', 'applied'].includes(selective?.status), 'Use step 3 below to test it.');
   text('preserved', applied ? 'Protected source intact · only the declared repair resource changed · checks repeated.' : 'Acceptance and protection are independent controller-owned contracts.');
   text('phase', label(run.phase)); text('count-actions', run.actions.length); text('count-states', run.states.length);
-  text('count-tests', run.investigation?.tests_used ?? 'Not run'); text('evidence-kind', label(run.evidence_kind));
+  text('count-tests', run.investigation?.tests_used ?? 'Not run'); text('evidence-kind', evidence(run)[0]);
   $('timeline').replaceChildren();
   const observed = new Map((run.investigation?.observed || []).map(o => [o.checkpoint, o]));
   const baseline = run.states[0];
@@ -63,7 +100,10 @@ function renderRun() {
     const observation = observed.get(action.checkpoint);
     const kind = action.input.kind;
     let status = action.status !== 'complete' ? 'failed' : kind === 'read_file' ? 'read' : observation ? (observation.check.passed ? 'good' : 'failed') : 'untested';
-    stitch(action.number, action.input.description || action.input.command || `${label(kind)} ${action.input.path || ''}`, observation ? (observation.check.passed ? 'B passes here' : 'B fails here') : kind === 'read_file' ? 'Read · no checkpoint' : label(action.status), status, {action, observation});
+    const broke = action.id === culpritId, mended = applied && status === 'failed';
+    if (broke) status += ' culprit'; if (mended) status += ' mended';
+    const subtitle = observation ? (observation.check.passed ? 'B passes here' : broke ? 'This action broke B' : 'B fails here') : kind === 'read_file' ? 'Read · no checkpoint' : label(action.status);
+    stitch(action.number, action.input.description || action.input.command || `${label(kind)} ${action.input.path || ''}`, subtitle + (mended ? ' · mended, work kept' : ''), status, {action, observation});
   }
   if (applied) stitch('✳', 'Selective repair', 'A passes · B passes', 'repair', run.application);
   text('timeline-note', applied ? 'The mend restores the helper. The upgrade and later notes remain in the final state.' : 'Each state is tested in a fresh lab. A local lab is a filesystem simulation, without host-enforced egress isolation.');
@@ -106,7 +146,7 @@ async function refresh() {
   renderMemory(); renderRun(); buttonState();
 }
 function showResult(operation, result) {
-  if (operation === 'sample' && result.id) selected = result.id;
+  if (operation === 'sample' && result.id) { selected = result.id; liveRuns.push(result.id); sessionStorage.setItem('lgm-live', JSON.stringify(liveRuns)); }
   if (operation === 'guard') text('guard-result', pretty(result));
   if (operation === 'night_two') text('guard-result', pretty(result));
   if (operation === 'disable') notice('Guard disabled at the authoritative source. Refresh to observe the new status.');
@@ -142,6 +182,12 @@ async function job(operation, data = {}) {
     await refresh();
   } finally { busy = false; $('notice').classList.remove('busy'); renderMemory(); buttonState(); }
 }
+function sweater(on) {
+  document.body.classList.toggle('sweater', on); localStorage.setItem('lgm-sweater', on ? '1' : '');
+  $('sweater').setAttribute('aria-pressed', String(on)); text('sweater', `Sweater mode: ${on ? 'on' : 'off'}`);
+}
+$('sweater').onclick = () => sweater(!document.body.classList.contains('sweater'));
+sweater(localStorage.getItem('lgm-sweater') === '1');
 function showError(error) { notice(error.message, true); }
 $('sample').onclick = () => job('sample').catch(showError);
 $('investigate').onclick = () => job('investigate').catch(showError);
