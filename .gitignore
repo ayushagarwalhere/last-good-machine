@@ -1,0 +1,33 @@
+# Credentials and machine-local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python and frontend development
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+dist/
+build/
+*.egg-info/
+
+# Controller state and raw run artifacts may contain source or command output
+.lgm/
+artifacts/
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.log
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
