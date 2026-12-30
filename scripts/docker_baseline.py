@@ -30,6 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import night_bench  # noqa: E402
+
 from lgm.cloud import SpriteBackend  # noqa: E402
 from lgm.common import LGMError, identifier  # noqa: E402
 

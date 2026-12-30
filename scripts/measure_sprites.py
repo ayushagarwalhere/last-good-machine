@@ -28,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import night_bench  # noqa: E402
+
 from lgm.platform_gate import load_settings  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +40,7 @@ def plan(ns, bench):
     target = bench or "a new lgm-workbench-* Sprite per N (deleted afterwards)"
     return [
         f"workbench: {target}",
-        "POST /v1/sprites/{bench}/policy/network deny-all, GET read-back (timed x%d = policy apply s)" % POLICY_REPEATS,
+        f"POST /v1/sprites/{{bench}}/policy/network deny-all, GET read-back (timed x{POLICY_REPEATS} = policy apply s)",
         "write the 5 sample files through POST /v1/sprites/{bench}/exec (lgm/worker.py)",
         "baseline check B; POST /checkpoint + GET /checkpoints/{id} (timed = checkpoint ms)",
         f"for N in {ns}: N actions via Controller.act, a checkpoint after each one that runs or writes",
