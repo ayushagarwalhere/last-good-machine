@@ -21,6 +21,8 @@ from lgm.integrations import (
     approval_request,
     breaths,
     keyterms,
+    map_terms,
+    spoken_pattern,
     term_hit,
     wer,
 )
@@ -135,6 +137,31 @@ class WER(unittest.TestCase):
         self.assertFalse(term_hit("app.py", "the happ.py file"))
 
 
+class SpokenForms(unittest.TestCase):
+    TERMS = ["lgm-report", "project-a/app.py", "app.py", "shared/config.json", "NOTES.md",
+             ".local/bin/lgm-report", "rm .local/bin/lgm-report", "Project A"]
+
+    def test_spoken_forms_map_back_to_journal_terms(self):
+        cases = {
+            "Why did LGM report break?": "Why did lgm-report break?",
+            "why did l g m report break": "why did lgm-report break",
+            "l g m dash report": "lgm-report",
+            "Is project a app dot p y fine?": "Is project-a/app.py fine?",
+            "shared slash config dot JSON": "shared/config.json",
+            "read notes dot m d": "read NOTES.md",
+            "r m dot local slash bin slash l g m dash report": "rm .local/bin/lgm-report",
+            "r m local slash bin slash lgm report": "rm .local/bin/lgm-report",
+        }
+        for heard, expected in cases.items():
+            self.assertEqual(map_terms(heard, self.TERMS), expected, heard)
+
+    def test_mapping_leaves_ordinary_words_alone(self):
+        for line in ("I am happy", "the apple pie", "a bin is here", "rm the app now", "Approve the repair."):
+            self.assertEqual(map_terms(line, self.TERMS), line)
+        self.assertIsNone(spoken_pattern("lgm-report").search("lgm-reports"))
+        self.assertEqual(wer("Why did lgm-report break?", map_terms("Why did LGM report break?", self.TERMS)), 0)
+
+
 class VoiceDesk(PublicDesk):
     def setUp(self):
         super().setUp()
@@ -161,6 +188,8 @@ class VoiceDesk(PublicDesk):
         kwargs = self.app.speech.transcribe_full.call_args.kwargs
         self.assertTrue(kwargs["intents"])
         self.assertIn("lgm-report", kwargs["keyterms"])
+        self.app.speech.transcribe_full.return_value = ("Why did L G M report break?", 2.0, [])
+        self.assertEqual(self.voice()[1]["question"], "Why did lgm-report break?")
         events = self.app.store.events("voice")
         self.assertEqual([e["kind"] for e in events].count("voice_refusal"), 1)
 
@@ -170,6 +199,7 @@ class VoiceDesk(PublicDesk):
         self.assertEqual(code, 200)
         self.assertNotEqual(body["answer"], REFUSAL_LINE)
         self.assertEqual(body["first_audio_ms"], 7)
+        self.assertEqual(body["question"], "What broke?")
         self.assertEqual(self.voice(speak=True)[1]["cached"], True)
         self.assertEqual(self.app.speech.breath.call_count, 1)
 

@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from .common import LGMError, identifier, now
-from .integrations import REFUSAL_LINE, approval_request, keyterms
+from .integrations import REFUSAL_LINE, approval_request, keyterms, map_terms
 from .questions import answer
 from .store import Store
 
@@ -354,11 +354,13 @@ class IncidentServer(ThreadingHTTPServer):
             if not MIN_AUDIO <= len(audio) <= MAX_AUDIO:
                 raise LGMError("Voice clips must be between 2 KB and 250 KB")
             run = app.store.get("run", run_id)
+            terms = keyterms(run)
             full = getattr(app.speech, "transcribe_full", None)
             question, seconds, *heard = (
-                full(audio, data["content_type"], keyterms=keyterms(run), intents=True) if full
+                full(audio, data["content_type"], keyterms=terms, intents=True) if full
                 else (app.speech.transcribe(audio, data["content_type"]), 0.0)
             )
+            question = map_terms(question, terms)  # "l g m report" -> lgm-report before answering
             intents = list(heard[0]) if heard else []
             self.voice_budget(seconds=seconds)
             if approval_request(question, intents):

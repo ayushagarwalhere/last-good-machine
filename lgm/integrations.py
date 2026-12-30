@@ -967,6 +967,35 @@ def wer(reference, hypothesis):
     return row[-1] / max(len(ref), 1)
 
 
+SPOKEN_SEPARATORS = {"-": "dash|hyphen", "/": "slash", ".": "dot|point", "_": "underscore"}
+
+
+def spoken_pattern(term):
+    """Regex for the ways speech-to-text writes a term: "l g m report", "app dot p y", "r m"."""
+    out = []
+    for piece in re.findall(r"[A-Za-z0-9]+|[^A-Za-z0-9]", term):
+        if piece.isalnum():
+            letters = r"\s*".join(map(re.escape, piece))  # short chunks may be spelled out
+            out.append(f"(?:{re.escape(piece)}|{letters})" if len(piece) <= 3 else re.escape(piece))
+        elif piece.isspace():
+            out.append(r"\s+")
+        else:
+            said = SPOKEN_SEPARATORS.get(piece)
+            sep = rf"(?:\s*(?:{said}|{re.escape(piece)})\s*|\s+)" if said else r"\s*"
+            # A separator at a word start (".local") is often not heard at all.
+            out.append(sep + "?" if said and (not out or out[-1] == r"\s+") else sep)
+    return re.compile(r"(?<![\w-])" + "".join(out) + r"(?![\w-])", re.I)
+
+
+def map_terms(transcript, terms):
+    """Write spoken forms of journal keyterms back as the terms (longest first)."""
+    text = transcript or ""
+    for term in sorted(terms, key=len, reverse=True):
+        if re.search(r"[^A-Za-z ]", term) or " " not in term and len(term) <= 3:
+            text = spoken_pattern(term).sub(term, text)
+    return text
+
+
 def term_hit(term, transcript):
     return f" {' '.join(words(term))} " in f" {' '.join(words(transcript))} "
 
