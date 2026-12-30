@@ -4,7 +4,9 @@ Protocol reference: https://api.sprites.dev/openapi.json?version=2026-12-01
 No automatic retries of mutating calls: a lost response may hide a completed call.
 """
 
+import base64
 import json
+import zlib
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -111,6 +113,12 @@ class Sprites:
         if any(arg == "" for arg in args):
             # The live API answers an empty argv item with an invalid_argv error event.
             raise ValueError("Empty exec argument")
+        if len(code) > ARG_PIECE:
+            # The code is one argv item too; ship it compressed when over the 8 KiB limit.
+            packed = base64.b64encode(zlib.compress(code.encode(), 9)).decode()
+            code = f"import base64,zlib;exec(zlib.decompress(base64.b64decode('{packed}')))"
+            if len(code) > ARG_PIECE:
+                raise ValueError("Exec code exceeds the per-argument limit even compressed")
         response = self.request(
             "POST",
             f"/sprites/{name}/exec",
