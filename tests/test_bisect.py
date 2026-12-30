@@ -169,5 +169,91 @@ class BisectPropertyTests(unittest.TestCase):
                 self.assertEqual(backend.forks, report["tests_used"])
 
 
+class OddStates(FakeBackend):
+    """States in `odd` always fail with a non-regression symptom (a lab that times out there)."""
+
+    def __init__(self, culprit, odd):
+        super().__init__(culprit)
+        self.odd = odd
+
+    @contextmanager
+    def fork(self, checkpoint):
+        with super().fork(checkpoint) as (lab, isolation):
+            self.at = int(checkpoint.split("-")[1])
+            yield lab, isolation
+
+    def check(self, machine, spec):
+        result = super().check(machine, spec)
+        if self.at in self.odd and result["passed"]:
+            case = dict(result["cases"][0], passed=False, exit_status=124, stdout="timeout")
+            return {"passed": False, "cases": [case]}
+        return result
+
+
+def run_with(backend, n, culprit, read_only=(), **budget):
+    store, run = FakeStore(), recorded_run(n, culprit, read_only)
+    store.put("run", run["id"], run)
+    report = Controller(store, backend, None).investigate(run["id"], **budget)
+    found = next((t["action_id"] for t in report["transitions"] if t["status"] == "reproduced"), None)
+    return report, found
+
+
+class BisectSafetyProperties(unittest.TestCase):
+    """Whatever the budget or the lab does, a named culprit is the true one."""
+
+    def test_every_budget_gives_the_culprit_or_incomplete(self):
+        rng = random.Random(1231)
+        for trial in range(40):
+            n = rng.choice((2, 5, 13, 40))
+            culprit = rng.randint(1, n)
+            for max_tests in range(1, math.ceil(math.log2(n)) + 6):
+                with self.subTest(n=n, culprit=culprit, max_tests=max_tests):
+                    report, found = run_with(FakeBackend(culprit), n, culprit, max_tests=max_tests)
+                    self.assertLessEqual(report["tests_used"], max_tests)
+                    self.assertIn(report["status"], {"reproduced", "incomplete"})
+                    if report["status"] == "reproduced":
+                        self.assertEqual(found, "action-%d" % culprit)
+                    else:
+                        self.assertIsNone(found)
+                        self.assertIn("Budget", report["reason"])
+
+    def test_persistently_odd_states_never_yield_a_wrong_culprit(self):
+        rng = random.Random(4242)
+        for trial in range(150):
+            n = rng.choice((3, 7, 24))
+            culprit = rng.randint(1, n)
+            odd = {i for i in range(0, n + 1) if rng.random() < 0.25}
+            with self.subTest(n=n, culprit=culprit, odd=sorted(odd)):
+                report, found = run_with(OddStates(culprit, odd), n, culprit, max_tests=128)
+                self.assertIn(found, {None, "action-%d" % culprit})
+                if found is None:
+                    self.assertNotEqual(report["status"], "reproduced")
+
+    def test_same_run_same_probes(self):
+        first, _ = run_with(FakeBackend(9), 24, 9)
+        second, _ = run_with(FakeBackend(9), 24, 9)
+        strip = lambda report: [(p["index"], p["role"], p["passed"]) for p in report["probes"]]  # noqa: E731
+        self.assertEqual(strip(first), strip(second))
+
+    def test_culprit_at_either_end(self):
+        for n in (1, 2, 9, 64):
+            for culprit in {1, n}:
+                with self.subTest(n=n, culprit=culprit):
+                    self.assertEqual(run_with(FakeBackend(culprit), n, culprit)[1], "action-%d" % culprit)
+
+    def test_all_read_only_but_the_culprit_takes_one_bisect_free_path(self):
+        n, culprit = 30, 17
+        report, found = run_with(FakeBackend(culprit), n, culprit, read_only=set(range(1, n + 1)))
+        self.assertEqual(found, "action-17")
+        self.assertEqual({p["role"] for p in report["probes"]} & {"bisect", "linear"}, set())
+
+    def test_budget_arguments_are_validated(self):
+        for budget in ({"max_tests": 0}, {"max_tests": 129}, {"max_tests": 2.5}, {"seconds": 0}, {"seconds": 601}):
+            with self.subTest(budget=budget):
+                with self.assertRaises(Exception) as caught:
+                    run_with(FakeBackend(1), 3, 1, **budget)
+                self.assertIn("budget", str(caught.exception).lower())
+
+
 if __name__ == "__main__":
     unittest.main()
