@@ -46,7 +46,19 @@ def command_parts(command):
 # Claude Code Bash is free-form shell: allowed unless it names a guarded path.
 ROOT = "."  # stands for "the whole home": matches every guard
 HOME_PREFIXES = ("~/", "$HOME/", "${HOME}/", "/home/sprite/")
-DESTRUCTIVE = {"rm", "rmdir", "mv", "shred", "truncate", "chmod", "chown", "dd", "find", "rsync", "git"}
+DESTRUCTIVE = {
+    "rm",
+    "rmdir",
+    "mv",
+    "shred",
+    "truncate",
+    "chmod",
+    "chown",
+    "dd",
+    "find",
+    "rsync",
+    "git",
+}
 
 
 def shell_paths(command):
@@ -59,7 +71,13 @@ def shell_paths(command):
     for token in tokens:
         for prefix in HOME_PREFIXES:
             token = token.removeprefix(prefix)
-        token = token.removeprefix("./").split("*")[0].split("?")[0].split("[")[0].rstrip("/")
+        token = (
+            token.removeprefix("./")
+            .split("*")[0]
+            .split("?")[0]
+            .split("[")[0]
+            .rstrip("/")
+        )
         if token in {"", ".", "~", "$HOME", "${HOME}", "/", "/home/sprite"}:
             roots = True
             continue

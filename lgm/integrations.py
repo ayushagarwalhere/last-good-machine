@@ -11,7 +11,7 @@ import time
 import urllib.parse
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import boundaries, personal
@@ -189,7 +189,10 @@ CHECK_NAMES = {
 
 def evidence_label(record):
     kind = record["environment"].get("evidence_kind", "")
-    if kind == "scripted-local-fixture" or record["environment"].get("backend") == "local-simulation":
+    if (
+        kind == "scripted-local-fixture"
+        or record["environment"].get("backend") == "local-simulation"
+    ):
         return "Sample replay (scripted, local)"
     return f"Recorded run ({record['environment'].get('backend', 'unknown backend')})"
 
@@ -269,7 +272,15 @@ def incident_summary(record, run=None):
 def briefing_text(record, run=None):
     """Short first-person morning briefing built only from the run's evidence."""
     env = record.get("environment", {})
-    run = dict(run, incident=record) if run else {"incident": record, "backend": env.get("backend"), "evidence_kind": env.get("evidence_kind")}
+    run = (
+        dict(run, incident=record)
+        if run
+        else {
+            "incident": record,
+            "backend": env.get("backend"),
+            "evidence_kind": env.get("evidence_kind"),
+        }
+    )
     return personal.brief(run)["text"][:900]
 
 
@@ -294,7 +305,9 @@ def morning_briefing(box, speech, record, run=None, text=None):
 # drag guard-<incident>.txt between these folders, and edit the boundaries note.
 SWITCH_ON, SWITCH_OFF, BOUNDARIES_NOTE = "guard-on", "guard-off", "my-boundaries.txt"
 TIMELINE = re.compile(r"^\d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d ")
-IST = timezone(timedelta(hours=5, minutes=30))  # the owner reads the Box timeline in IST
+IST = timezone(
+    timedelta(hours=5, minutes=30)
+)  # the owner reads the Box timeline in IST
 
 
 def switch_name(incident_id):
@@ -378,7 +391,9 @@ class BoxMemory:
     def list(self):
         root = self.items()
         switches = self.switches(root)
-        return [self.govern(self.fetch(entry), switches) for entry in self.entries(root)]
+        return [
+            self.govern(self.fetch(entry), switches) for entry in self.entries(root)
+        ]
 
     def get(self, key):
         valid_id(key)
@@ -405,7 +420,11 @@ class BoxMemory:
         if not folders:
             return None
         return {
-            name: {e["name"] for e in self.items(folders[name]["id"]) if e.get("type") == "file"}
+            name: {
+                e["name"]
+                for e in self.items(folders[name]["id"])
+                if e.get("type") == "file"
+            }
             if name in folders
             else set()
             for name in (SWITCH_ON, SWITCH_OFF)
@@ -424,9 +443,15 @@ class BoxMemory:
             on, why = False, f"{name} is no longer in {SWITCH_ON} (deleted or moved)"
         else:
             on, why = True, f"{name} is in {SWITCH_ON}"
-        guard = dict(record["guard"], status="active" if on else "disabled", decided_by=why)
+        guard = dict(
+            record["guard"], status="active" if on else "disabled", decided_by=why
+        )
         if self.seen.get(record["id"], guard["status"]) != guard["status"]:
-            self.timeline(record["id"], "guard " + ("on" if on else "off"), "Decided by: " + why + ".")
+            self.timeline(
+                record["id"],
+                "guard " + ("on" if on else "off"),
+                "Decided by: " + why + ".",
+            )
         self.seen[record["id"]] = guard["status"]
         return dict(record, guard=guard)
 
@@ -442,7 +467,11 @@ class BoxMemory:
         if not entry or not re.fullmatch(r"[0-9]+", str(entry["id"])):
             return None
         return self.gateway.request(
-            "box", self.connection, "GET", f"/2.0/files/{entry['id']}/content", box_download=True
+            "box",
+            self.connection,
+            "GET",
+            f"/2.0/files/{entry['id']}/content",
+            box_download=True,
         )["body"].decode("utf-8", "replace")
 
     def boundaries(self, root=None):
@@ -463,7 +492,9 @@ class BoxMemory:
             except ConnectorError as error:
                 if error.status != 409:  # two entries in one second: keep both
                     raise
-                return self.save_file(name[:-3] + " (2).md", body, "text/markdown", folder["id"])
+                return self.save_file(
+                    name[:-3] + " (2).md", body, "text/markdown", folder["id"]
+                )
         except (LGMError, KeyError, ValueError):
             return None
 
@@ -471,13 +502,22 @@ class BoxMemory:
         """guard-on/ and guard-off/, this incident's switch in guard-on/, and the owner's note template."""
         root = self.items()
         # The first time, every active guard gets a switch, or making the folders would turn them off.
-        records = [self.fetch(e) for e in self.entries(root)] if not self.folder_named(SWITCH_ON, root=root) else [record]
+        records = (
+            [self.fetch(e) for e in self.entries(root)]
+            if not self.folder_named(SWITCH_ON, root=root)
+            else [record]
+        )
         on = self.folder_named(SWITCH_ON, True, root)
         off = self.folder_named(SWITCH_OFF, True, root)
         placed = {e["name"] for f in (on, off) for e in self.items(f["id"])}
         for item in records:
-            if item["guard"]["status"] == "active" and switch_name(item["id"]) not in placed:  # never undo the owner's move
-                self.save_file(switch_name(item["id"]), switch_text(item), "text/plain", on["id"])
+            if (
+                item["guard"]["status"] == "active"
+                and switch_name(item["id"]) not in placed
+            ):  # never undo the owner's move
+                self.save_file(
+                    switch_name(item["id"]), switch_text(item), "text/plain", on["id"]
+                )
         if not any(e.get("name") == BOUNDARIES_NOTE for e in root):
             self.save_file(BOUNDARIES_NOTE, boundaries.TEMPLATE.encode(), "text/plain")
 
@@ -499,10 +539,14 @@ class BoxMemory:
             attributes["parent"] = {"id": str(folder or self.folder)}
         boundary = "lgm" + uuid.uuid4().hex
         body = (
-            f'--{boundary}\r\nContent-Disposition: form-data; name="attributes"\r\nContent-Type: application/json\r\n\r\n'
-            + json.dumps(attributes)
-            + f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\nContent-Type: {content_type}\r\n\r\n'
-        ).encode() + data + f"\r\n--{boundary}--\r\n".encode()
+            (
+                f'--{boundary}\r\nContent-Disposition: form-data; name="attributes"\r\nContent-Type: application/json\r\n\r\n'
+                + json.dumps(attributes)
+                + f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\nContent-Type: {content_type}\r\n\r\n'
+            ).encode()
+            + data
+            + f"\r\n--{boundary}--\r\n".encode()
+        )
         # The Box connector routes /upload/... to upload.box.com (verified live 30 Dec 2026).
         path = (
             f"/upload/files/{entry['id']}/content" if entry else "/upload/files/content"
@@ -540,7 +584,11 @@ class BoxMemory:
 
     def write_into(self, folder, name, data, content_type):
         entry = next(
-            (e for e in self.items(folder["id"]) if e.get("type") == "file" and e["name"] == name),
+            (
+                e
+                for e in self.items(folder["id"])
+                if e.get("type") == "file" and e["name"] == name
+            ),
             None,
         )
         return self.save_file(name, data, content_type, folder["id"], entry)
@@ -550,10 +598,16 @@ class BoxMemory:
         validate_record(record)
         folder = self.incident_folder(record["id"], create=True)
         self.write_into(
-            folder, "incident.json", json.dumps(record, indent=2).encode(), "application/json"
+            folder,
+            "incident.json",
+            json.dumps(record, indent=2).encode(),
+            "application/json",
         )
         self.write_into(
-            folder, "summary.md", incident_summary(record, run).encode(), "text/markdown"
+            folder,
+            "summary.md",
+            incident_summary(record, run).encode(),
+            "text/markdown",
         )
         self.setup_switch(record)
         self.seen[record["id"]] = record["guard"]["status"]
@@ -583,7 +637,11 @@ class BoxMemory:
     def guard_history(self, incident_id):
         """Guard status per Box version of the authority file, oldest first."""
         entry = next(
-            (e for e in self.entries() if e["name"] == "lgm-" + valid_id(incident_id) + ".json"),
+            (
+                e
+                for e in self.entries()
+                if e["name"] == "lgm-" + valid_id(incident_id) + ".json"
+            ),
             None,
         )
         if not entry:
@@ -607,11 +665,18 @@ class BoxMemory:
                 }
             )
         info = self.gateway.json(
-            "box", self.connection, "GET", f"/2.0/files/{entry['id']}?fields=version_number"
+            "box",
+            self.connection,
+            "GET",
+            f"/2.0/files/{entry['id']}?fields=version_number",
         )
         current = self.fetch(entry)
         history.append(
-            {"at": current.get("updated_at") or current.get("created_at"), "guard": current["guard"]["status"], "current": True}
+            {
+                "at": current.get("updated_at") or current.get("created_at"),
+                "guard": current["guard"]["status"],
+                "current": True,
+            }
         )
         return {
             "url": box_link("file", entry["id"]),
@@ -625,7 +690,11 @@ class BoxMemory:
         """What the public page may show: Box web links, the guard and who decided it, no raw IDs."""
         root = self.items()
         folder = self.folder_named("lgm-" + valid_id(incident_id), root=root)
-        inside = [e for e in self.items(folder["id"]) if e.get("type") == "file"] if folder else []
+        inside = (
+            [e for e in self.items(folder["id"]) if e.get("type") == "file"]
+            if folder
+            else []
+        )
         files = [
             {"name": e["name"], "url": box_link("file", e["id"])}
             for e in inside
@@ -637,9 +706,16 @@ class BoxMemory:
             "folder_url": box_link("folder", folder["id"]) if folder else None,
             "files": sorted(files, key=lambda f: f["name"]),
             "guard": self.guard_history(incident_id),
-            "guard_state": {"on": guard["status"] == "active", "decided_by": guard["decided_by"]},
+            "guard_state": {
+                "on": guard["status"] == "active",
+                "decided_by": guard["decided_by"],
+            },
             "boundaries": boundaries.summary(note) if note is not None else None,
-            "timeline": sorted(e["name"].removesuffix(".md") for e in inside if TIMELINE.match(e["name"])),
+            "timeline": sorted(
+                e["name"].removesuffix(".md")
+                for e in inside
+                if TIMELINE.match(e["name"])
+            ),
             "stale": False,
             "note": "Box links open for the Box account owner; the folder is not shared publicly.",
         }
@@ -681,22 +757,37 @@ class BoxMemory:
             folder = self.incident_folder(key)
             if folder:
                 self.write_into(
-                    folder, "incident.json", json.dumps(record, indent=2).encode(), "application/json"
+                    folder,
+                    "incident.json",
+                    json.dumps(record, indent=2).encode(),
+                    "application/json",
                 )
                 summary = next(
-                    (e for e in self.items(folder["id"]) if e["name"] == "summary.md"), None
+                    (e for e in self.items(folder["id"]) if e["name"] == "summary.md"),
+                    None,
                 )
                 if summary:
                     text = self.gateway.request(
-                        "box", self.connection, "GET",
-                        f"/2.0/files/{summary['id']}/content", box_download=True,
+                        "box",
+                        self.connection,
+                        "GET",
+                        f"/2.0/files/{summary['id']}/content",
+                        box_download=True,
                     )["body"].decode()
-                    text = re.sub(r"(?m)^- Guard: .*$", "- Guard: " + guard_line(record), text)
-                    self.write_into(folder, "summary.md", text.encode(), "text/markdown")
+                    text = re.sub(
+                        r"(?m)^- Guard: .*$", "- Guard: " + guard_line(record), text
+                    )
+                    self.write_into(
+                        folder, "summary.md", text.encode(), "text/markdown"
+                    )
         except (LGMError, KeyError, ValueError):
             pass
         self.seen[record["id"]] = "disabled"
-        self.timeline(key, "guard off (turned off from LGM)", "The authority record now says disabled.")
+        self.timeline(
+            key,
+            "guard off (turned off from LGM)",
+            "The authority record now says disabled.",
+        )
         return file_id
 
 
@@ -712,7 +803,14 @@ def keyword_search(records, query, limit=5):
 
 
 RERANK_MODEL = "bge-reranker-v2-m3"
-PINECONE_FIELDS = ["incident_id", "box_record_id", "environment", "resource", "project", "op"]
+PINECONE_FIELDS = [
+    "incident_id",
+    "box_record_id",
+    "environment",
+    "resource",
+    "project",
+    "op",
+]
 
 
 class PineconeMemory:
@@ -728,9 +826,8 @@ class PineconeMemory:
         if not re.fullmatch(r"[a-z0-9]([a-z0-9-]{0,43}[a-z0-9])?", index_name):
             raise LGMError("Set LGM_PINECONE_INDEX to the Pinecone index name")
         self.gateway, self.connection, self.query = gateway, connection, "pinecone"
-        self.base = (
-            f"/indexes/{index_name}/records/namespaces/"
-            + urllib.parse.quote(namespace, safe="")
+        self.base = f"/indexes/{index_name}/records/namespaces/" + urllib.parse.quote(
+            namespace, safe=""
         )
 
     @staticmethod
@@ -785,6 +882,14 @@ class PineconeMemory:
             {"X-Pinecone-Api-Version": "2025-10"},
         )
         kind = "integrated-rerank" if rerank else "cosine"
+        hits = result["result"]["hits"]
+        if any(
+            not isinstance(h.get("_score"), (int, float)) or "fields" not in h
+            for h in hits
+        ):
+            raise ConnectorError(
+                "Pinecone returned a hit without a score or fields", 502
+            )
         return [
             {
                 "id": hit.get("fields", {}).get("incident_id", hit.get("_id")),
@@ -887,7 +992,8 @@ class Retrieval:
                         cosine = {
                             h["id"]: (rank, h["score"])
                             for rank, h in enumerate(
-                                self.semantic.search(query, environment, rerank=False), 1
+                                self.semantic.search(query, environment, rerank=False),
+                                1,
                             )
                         }
                     except Exception:
@@ -899,20 +1005,31 @@ class Retrieval:
             if not self.semantic:
                 raise
             # Pinecone down must not take search down: answer from the Box records instead.
-            mode, note, kind = "keyword-fallback", "Pinecone unavailable, keyword fallback", "keyword"
+            mode, note, kind = (
+                "keyword-fallback",
+                "Pinecone unavailable, keyword fallback",
+                "keyword",
+            )
             hits = keyword_search(self.authority.list(), query)
         cut = self.cutoff(kind) if mode == "pinecone" else None
         current, rejected = [], []
         for rank, hit in enumerate(hits, 1):
             if cut is not None and hit["score"] < cut:
                 rejected.append(
-                    {"id": hit["id"], "rank": rank, "score": round(hit["score"], 4), "reason": "below cutoff"}
+                    {
+                        "id": hit["id"],
+                        "rank": rank,
+                        "score": round(hit["score"], 4),
+                        "reason": "below cutoff",
+                    }
                 )
                 continue
             try:
                 record = self.authority.get(hit["id"])
             except LGMError:
-                rejected.append({"id": hit["id"], "rank": rank, "reason": "Box record missing"})
+                rejected.append(
+                    {"id": hit["id"], "rank": rank, "reason": "Box record missing"}
+                )
                 continue
             reason = (
                 "record not applied"
@@ -940,7 +1057,10 @@ class Retrieval:
                 },
             }
             if hit["id"] in cosine:
-                why.update(cosine_rank=cosine[hit["id"]][0], cosine_score=round(cosine[hit["id"]][1], 4))
+                why.update(
+                    cosine_rank=cosine[hit["id"]][0],
+                    cosine_score=round(cosine[hit["id"]][1], 4),
+                )
             current.append(
                 {
                     "id": record["id"],
@@ -977,7 +1097,11 @@ class Retrieval:
                 return decision
             text = action["command"]
         elif action.get("kind") == "delete_file":
-            executable, paths, text = "delete_file", [action.get("path")], f"delete {action.get('path')}"
+            executable, paths, text = (
+                "delete_file",
+                [action.get("path")],
+                f"delete {action.get('path')}",
+            )
         else:
             return decision
         if executable not in GUARD_VERBS or not paths:
@@ -990,7 +1114,10 @@ class Retrieval:
         if result.get("mode") != "pinecone":
             return dict(
                 decision,
-                semantic={"checked": False, "note": "Pinecone unavailable, path-only guard"},
+                semantic={
+                    "checked": False,
+                    "note": "Pinecone unavailable, path-only guard",
+                },
             )
         top = (result["results"] or [None])[0]
         score = top["why_it_matched"]["score"] if top else None
@@ -1034,14 +1161,24 @@ class Retrieval:
             raw = self.semantic.search(case["query"]) if self.semantic else None
             elapsed = round((time.monotonic() - start) * 1000)
             found = (
-                [h["id"] for h in raw if h["score"] >= self.cutoff(h.get("kind", "cosine"))]
+                [
+                    h["id"]
+                    for h in raw
+                    if h["score"] >= self.cutoff(h.get("kind", "cosine"))
+                ]
                 if self.semantic
                 else None
             )
-            row = {"query": case["query"], "expected": sorted(expected), "search_ms": elapsed}
+            row = {
+                "query": case["query"],
+                "expected": sorted(expected),
+                "search_ms": elapsed,
+            }
             for name, ids in (("keyword", keyword), ("semantic", found)):
                 if ids is None:
-                    row.update({f"{name}_hit": None, f"{name}_top1": None, f"{name}_rr": None})
+                    row.update(
+                        {f"{name}_hit": None, f"{name}_top1": None, f"{name}_rr": None}
+                    )
                     continue
                 rank = next((i + 1 for i, x in enumerate(ids) if x in expected), None)
                 row[f"{name}_hit"] = bool(rank) if expected else not ids
@@ -1080,14 +1217,23 @@ VOICES = {"narrator": "flux-haley-en", "alarm": "flux-wade-en", "darner": "flux-
 MAX_KEYTERMS = 30
 BREATHS_IN_PARALLEL = 4
 REFUSAL_LINE = "I can't approve repairs by voice. Type the repair token on the desk."
-BASE_KEYTERMS = ["lgm-report", "Last Good Machine", "Sprite", "checkpoint", "Project A", "Project B"]
+BASE_KEYTERMS = [
+    "lgm-report",
+    "Last Good Machine",
+    "Sprite",
+    "checkpoint",
+    "Project A",
+    "Project B",
+]
 # Imperatives that would act on the machine. Questions ("what did you apply?") are not refused.
 APPROVAL = re.compile(
     r"\b(approve|authori[sz]e|go ahead|apply (the |that |this )?(repair|fix|patch|it)"
     r"|fix it|do it|ship it|run the repair|restore it|roll ?back|rewind|confirm (the )?repair)\b",
     re.I,
 )
-QUESTION = re.compile(r"^\s*(what|why|when|who|which|where|did|was|were|is|does|has|how)\b", re.I)
+QUESTION = re.compile(
+    r"^\s*(what|why|when|who|which|where|did|was|were|is|does|has|how)\b", re.I
+)
 INTENT_APPROVAL = re.compile(r"approv|authori[sz]|consent|sign off", re.I)
 
 
@@ -1123,12 +1269,14 @@ def approval_request(text, intents=()):
 def breaths(text, limit=400):
     """Sentences for parallel TTS; very long sentences are cut at the limit."""
     parts = re.split(r"(?<=[.!?])\s+", " ".join((text or "").split()))
-    return [p[i:i + limit] for p in parts if p for i in range(0, len(p), limit)]
+    return [p[i : i + limit] for p in parts if p for i in range(0, len(p), limit)]
 
 
 def words(text):
     # Hyphenated terms stay one token, so "lgm report" for "lgm-report" counts as errors.
-    return re.sub(r"[^\w\s'-]", " ", (text or "").casefold().replace("\u2019", "'")).split()
+    return re.sub(
+        r"[^\w\s'-]", " ", (text or "").casefold().replace("\u2019", "'")
+    ).split()
 
 
 def wer(reference, hypothesis):
@@ -1142,7 +1290,12 @@ def wer(reference, hypothesis):
     return row[-1] / max(len(ref), 1)
 
 
-SPOKEN_SEPARATORS = {"-": "dash|hyphen", "/": "slash", ".": "dot|point", "_": "underscore"}
+SPOKEN_SEPARATORS = {
+    "-": "dash|hyphen",
+    "/": "slash",
+    ".": "dot|point",
+    "_": "underscore",
+}
 
 
 def spoken_pattern(term):
@@ -1150,8 +1303,14 @@ def spoken_pattern(term):
     out = []
     for piece in re.findall(r"[A-Za-z0-9]+|[^A-Za-z0-9]", term):
         if piece.isalnum():
-            letters = r"\s*".join(map(re.escape, piece))  # short chunks may be spelled out
-            out.append(f"(?:{re.escape(piece)}|{letters})" if len(piece) <= 3 else re.escape(piece))
+            letters = r"\s*".join(
+                map(re.escape, piece)
+            )  # short chunks may be spelled out
+            out.append(
+                f"(?:{re.escape(piece)}|{letters})"
+                if len(piece) <= 3
+                else re.escape(piece)
+            )
         elif piece.isspace():
             out.append(r"\s+")
         else:
@@ -1196,7 +1355,11 @@ class Deepgram:
             not in {"audio/webm", "audio/ogg", "audio/wav", "audio/mpeg", "audio/mp4"}
         ):
             raise LGMError("Use a short prerecorded audio clip under 250 KB")
-        params = [("model", "nova-3"), ("smart_format", "true"), ("mip_opt_out", "true")]
+        params = [
+            ("model", "nova-3"),
+            ("smart_format", "true"),
+            ("mip_opt_out", "true"),
+        ]
         params += [("keyterm", t) for t in list(keyterms)[:MAX_KEYTERMS]]
         if intents:
             params.append(("intents", "true"))
@@ -1204,7 +1367,8 @@ class Deepgram:
             "deepgram",
             self.connection,
             "POST",
-            "/v1/listen?" + urllib.parse.urlencode(params, quote_via=urllib.parse.quote),
+            "/v1/listen?"
+            + urllib.parse.urlencode(params, quote_via=urllib.parse.quote),
             audio,
             {"Content-Type": content_type},
         )
@@ -1239,7 +1403,9 @@ class Deepgram:
             raise LGMError("Nothing to speak")
         with ThreadPoolExecutor(max_workers=BREATHS_IN_PARALLEL) as pool:
             futures = [pool.submit(self.speak_v2, c, voice) for c in chunks]
-            first = futures[0].result()["body"]  # playback can start once the first breath lands
+            first = futures[0].result()[
+                "body"
+            ]  # playback can start once the first breath lands
             first_ms = round((time.monotonic() - started) * 1000)
             audio = [first] + [f.result()["body"] for f in futures[1:]]
         return {
@@ -1278,7 +1444,11 @@ AGENT = {"id": "lgm-controller", "type": "agent", "name": "Last Good Machine"}
 
 
 def pkce_pair():
-    verifier = base64.urlsafe_b64encode(uuid.uuid4().bytes + uuid.uuid4().bytes).rstrip(b"=").decode()
+    verifier = (
+        base64.urlsafe_b64encode(uuid.uuid4().bytes + uuid.uuid4().bytes)
+        .rstrip(b"=")
+        .decode()
+    )
     verifier += uuid.uuid4().hex  # 43 + 32 chars, inside RFC 7636's 43..128
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
     return verifier, challenge.rstrip(b"=").decode()
@@ -1289,31 +1459,92 @@ def audit_events(kind, run_id, body, run=None):
     body = body if isinstance(body, dict) else {}
     meta = {"run_id": run_id}
     if kind in {"investigation", "rewind_preview"}:
-        forks = body.get("tests_used") if kind == "investigation" else len(body.get("verification") or []) or 1
-        return [("checkpoint.forked", AGENT, {"id": body.get("id") or run_id, "type": "checkpoint"},
-                 dict(meta, detail=kind, status=str(body.get("status")), count=str(forks)))]
+        forks = (
+            body.get("tests_used")
+            if kind == "investigation"
+            else len(body.get("verification") or []) or 1
+        )
+        return [
+            (
+                "checkpoint.forked",
+                AGENT,
+                {"id": body.get("id") or run_id, "type": "checkpoint"},
+                dict(
+                    meta, detail=kind, status=str(body.get("status")), count=str(forks)
+                ),
+            )
+        ]
     if kind == "action_not_executed" and body.get("status") == "blocked":
-        return [("guard.blocked", AGENT, {"id": body.get("id") or run_id, "type": "guard"},
-                 dict(meta, detail=str((body.get("input") or {}).get("command") or (body.get("input") or {}).get("path"))[:400]))]
-    if kind == "fresh_session_guard" and (body.get("guard") or {}).get("decision") == "block":
+        return [
+            (
+                "guard.blocked",
+                AGENT,
+                {"id": body.get("id") or run_id, "type": "guard"},
+                dict(
+                    meta,
+                    detail=str(
+                        (body.get("input") or {}).get("command")
+                        or (body.get("input") or {}).get("path")
+                    )[:400],
+                ),
+            )
+        ]
+    if (
+        kind == "fresh_session_guard"
+        and (body.get("guard") or {}).get("decision") == "block"
+    ):
         action = body.get("action") or {}
-        return [("guard.blocked", AGENT, {"id": run_id + "-night-two", "type": "guard"},
-                 dict(meta, detail=str(action.get("command"))[:400], status="fresh_session"))]
+        return [
+            (
+                "guard.blocked",
+                AGENT,
+                {"id": run_id + "-night-two", "type": "guard"},
+                dict(
+                    meta,
+                    detail=str(action.get("command"))[:400],
+                    status="fresh_session",
+                ),
+            )
+        ]
     if kind == "repair_proposal":
-        return [("repair.proposed", AGENT, {"id": body.get("id") or run_id, "type": "repair"},
-                 dict(meta, detail=str((body.get("proposal") or {}).get("op")), status=str(body.get("status"))))]
-    approver = (run or {}).get("declined_by" if kind == "declined" else "approved_by") or {}
+        return [
+            (
+                "repair.proposed",
+                AGENT,
+                {"id": body.get("id") or run_id, "type": "repair"},
+                dict(
+                    meta,
+                    detail=str((body.get("proposal") or {}).get("op")),
+                    status=str(body.get("status")),
+                ),
+            )
+        ]
+    approver = (run or {}).get(
+        "declined_by" if kind == "declined" else "approved_by"
+    ) or {}
     actor = {
         "id": approver.get("user_id") or "operator-token",
         "type": "user" if approver.get("user_id") else "operator",
         "name": approver.get("name") or "Operator",
     }
     if kind == "application" and body.get("status") == "applied":
-        return [("repair.approved", actor, {"id": body.get("proposal_id") or run_id, "type": "repair"},
-                 dict(meta, detail="applied", status=approver.get("via") or "token"))]
+        return [
+            (
+                "repair.approved",
+                actor,
+                {"id": body.get("proposal_id") or run_id, "type": "repair"},
+                dict(meta, detail="applied", status=approver.get("via") or "token"),
+            )
+        ]
     if kind == "declined":
-        return [("repair.declined", actor, {"id": run_id, "type": "run"},
-                 dict(meta, detail=str(body.get("reason"))[:400]))]
+        return [
+            (
+                "repair.declined",
+                actor,
+                {"id": run_id, "type": "run"},
+                dict(meta, detail=str(body.get("reason"))[:400]),
+            )
+        ]
     return []
 
 
@@ -1322,15 +1553,26 @@ def journal_time(body):
     body = body if isinstance(body, dict) else {}
     for key in ("finished_at", "created_at", "started_at", "at"):
         try:
-            moment = datetime.fromisoformat(str(body[key])).astimezone(timezone.utc)
-            return moment.strftime("%Y-%m-%dT%H:%M:%S.") + f"{moment.microsecond // 1000:03d}Z"
+            moment = datetime.fromisoformat(str(body[key])).astimezone(UTC)
+            return (
+                moment.strftime("%Y-%m-%dT%H:%M:%S.")
+                + f"{moment.microsecond // 1000:03d}Z"
+            )
         except (KeyError, ValueError):
             continue
     return None
 
 
 class WorkOS:
-    def __init__(self, gateway, connection, organization_id, client_id=None, count_file=None, query="workos"):
+    def __init__(
+        self,
+        gateway,
+        connection,
+        organization_id,
+        client_id=None,
+        count_file=None,
+        query="workos",
+    ):
         self.gateway, self.connection, self.query = gateway, connection, query
         self.organization_id, self.client_id = organization_id, client_id
         self.count_file = Path(count_file) if count_file else None
@@ -1338,7 +1580,9 @@ class WorkOS:
         self.runner = None  # set to an executor's submit; None runs inline (tests, CLI)
 
     def call(self, method, path, payload=None, headers=None):
-        return self.gateway.json(self.query, self.connection, method, path, payload, headers)
+        return self.gateway.json(
+            self.query, self.connection, method, path, payload, headers
+        )
 
     def create_schemas(self):
         meta = {"type": "object", "properties": {k: TEXT for k in AUDIT_METADATA}}
@@ -1358,7 +1602,11 @@ class WorkOS:
     def emit(self, action, actor, targets, metadata, occurred_at=None):
         if action not in AUDIT_SCHEMAS:
             raise LGMError("Unknown audit action")
-        meta = {k: str(v)[:500] for k, v in (metadata or {}).items() if k in AUDIT_METADATA and v is not None}
+        meta = {
+            k: str(v)[:500]
+            for k, v in (metadata or {}).items()
+            if k in AUDIT_METADATA and v is not None
+        }
         at = occurred_at or time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
         self.call(
             "POST",
@@ -1371,11 +1619,18 @@ class WorkOS:
                     "version": 1,
                     "actor": actor,
                     "targets": targets,
-                    "context": {"location": "fly-sprite", "user_agent": "last-good-machine"},
+                    "context": {
+                        "location": "fly-sprite",
+                        "user_agent": "last-good-machine",
+                    },
                     "metadata": meta,
                 },
             },
-            {"Idempotency-Key": self.idempotency_key(meta.get("run_id", ""), action, targets[0]["id"])},
+            {
+                "Idempotency-Key": self.idempotency_key(
+                    meta.get("run_id", ""), action, targets[0]["id"]
+                )
+            },
         )
         self.count(at)
         return {"action": action, "occurred_at": at}
@@ -1397,14 +1652,42 @@ class WorkOS:
 
     def observe(self, store, run_id, kind, body):
         """Store listener. Never raises: a WorkOS outage must not break the night."""
-        events = audit_events(kind, run_id, body, store.get("run", run_id) if kind in {"application", "declined"} else None) if run_id else []
+        events = (
+            audit_events(
+                kind,
+                run_id,
+                body,
+                store.get("run", run_id)
+                if kind in {"application", "declined"}
+                else None,
+            )
+            if run_id
+            else []
+        )
         for action, actor, target, meta in events:
-            def send(action=action, actor=actor, target=target, meta=meta, at=journal_time(body)):
+
+            def send(
+                action=action,
+                actor=actor,
+                target=target,
+                meta=meta,
+                at=journal_time(body),
+            ):
                 try:
                     receipt = self.emit(action, actor, [target], meta, at)
                     store.event(run_id, "workos_audit", dict(receipt, status="sent"))
                 except Exception as error:
-                    store.event(run_id, "workos_audit", {"action": action, "status": "failed", "error": type(error).__name__, "at": now()})
+                    store.event(
+                        run_id,
+                        "workos_audit",
+                        {
+                            "action": action,
+                            "status": "failed",
+                            "error": type(error).__name__,
+                            "at": now(),
+                        },
+                    )
+
             if self.runner:
                 self.runner(send)
             else:
@@ -1412,39 +1695,67 @@ class WorkOS:
 
     def export(self, days=30, wait=30):
         end = time.time()
-        stamp = lambda t: time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(t))
-        made = self.call("POST", "/audit_logs/exports", {
-            "organization_id": self.organization_id,
-            "range_start": stamp(end - min(days, 30) * 86400),
-            "range_end": stamp(end),
-        })
+
+        def stamp(t):
+            return time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(t))
+
+        made = self.call(
+            "POST",
+            "/audit_logs/exports",
+            {
+                "organization_id": self.organization_id,
+                "range_start": stamp(end - min(days, 30) * 86400),
+                "range_end": stamp(end),
+            },
+        )
         result = made
         for _ in range(max(1, wait // 2)):
             if result.get("state") != "pending":
                 break
             time.sleep(2)
-            result = self.call("GET", "/audit_logs/exports/" + urllib.parse.quote(made["id"], safe=""))
-        return {"state": result.get("state"), "url": result.get("url"), "created_at": made.get("created_at")}
+            result = self.call(
+                "GET", "/audit_logs/exports/" + urllib.parse.quote(made["id"], safe="")
+            )
+        return {
+            "state": result.get("state"),
+            "url": result.get("url"),
+            "created_at": made.get("created_at"),
+        }
 
     def authorize_url(self, redirect_uri, state, challenge):
-        return WORKOS_BASE + "/user_management/authorize?" + urllib.parse.urlencode({
-            "client_id": self.client_id,
-            "redirect_uri": redirect_uri,
-            "response_type": "code",
-            "code_challenge": challenge,
-            "code_challenge_method": "S256",
-            "provider": "authkit",
-            "state": state,
-        })
+        return (
+            WORKOS_BASE
+            + "/user_management/authorize?"
+            + urllib.parse.urlencode(
+                {
+                    "client_id": self.client_id,
+                    "redirect_uri": redirect_uri,
+                    "response_type": "code",
+                    "code_challenge": challenge,
+                    "code_challenge_method": "S256",
+                    "provider": "authkit",
+                    "state": state,
+                }
+            )
+        )
 
     def authenticate(self, code, verifier):
-        result = self.call("POST", "/user_management/authenticate", {
-            "client_id": self.client_id,
-            "grant_type": "authorization_code",
-            "code": code,
-            "code_verifier": verifier,
-        })
+        result = self.call(
+            "POST",
+            "/user_management/authenticate",
+            {
+                "client_id": self.client_id,
+                "grant_type": "authorization_code",
+                "code": code,
+                "code_verifier": verifier,
+            },
+        )
         user = result.get("user") or {}
         if not isinstance(user.get("id"), str):
             raise LGMError("WorkOS returned no user")
-        return {"id": user["id"], "first_name": user.get("first_name") or user.get("email", "").split("@")[0] or "Owner"}
+        return {
+            "id": user["id"],
+            "first_name": user.get("first_name")
+            or user.get("email", "").split("@")[0]
+            or "Owner",
+        }

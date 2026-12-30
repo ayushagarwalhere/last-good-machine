@@ -39,7 +39,9 @@ class FakeApp:
     def __init__(self, phase, proposals=()):
         self.claude = object()
         self.seeded = []
-        self.controller = FakeController({"id": "run-1", "phase": phase, "proposals": list(proposals)})
+        self.controller = FakeController(
+            {"id": "run-1", "phase": phase, "proposals": list(proposals)}
+        )
 
     def seed_sample(self, night):
         self.seeded.append(night)
@@ -65,9 +67,15 @@ def runner_returning(app):
 class BodyTests(unittest.TestCase):
     def test_body_matches_brief(self):
         body = automation.body()
-        self.assertEqual(body["when"], {"type": "cron", "expression": "30 1 * * *", "timezone": "Asia/Kolkata"})
+        self.assertEqual(
+            body["when"],
+            {"type": "cron", "expression": "30 1 * * *", "timezone": "Asia/Kolkata"},
+        )
         action = body["action"]
-        self.assertEqual((action["type"], action["timeout"], action["after"]), ("exec", 3600, "sleep_if_woken"))
+        self.assertEqual(
+            (action["type"], action["timeout"], action["after"]),
+            ("exec", 3600, "sleep_if_woken"),
+        )
         self.assertEqual(action["argv"][:2], ["/bin/sh", "-lc"])
         self.assertIn("python3 -m lgm", action["argv"][2])
         self.assertIn("night --unattended", action["argv"][2])
@@ -81,20 +89,39 @@ class BodyTests(unittest.TestCase):
         base = "/sprites/lgm-controller-main/automations/night"
         self.assertEqual(
             api.calls,
-            [("PUT", base, automation.body()), ("POST", base + "/run", None), ("GET", base, None)],
+            [
+                ("PUT", base, automation.body()),
+                ("POST", base + "/run", None),
+                ("GET", base, None),
+            ],
         )
 
     def test_dry_run_sends_nothing(self):
         result = automation.manage(None, "install", "lgm-controller-main", dry_run=True)
         self.assertEqual(result["method"], "PUT")
-        self.assertEqual(result["url"], "https://api.sprites.dev/v1/sprites/lgm-controller-main/automations/night")
+        self.assertEqual(
+            result["url"],
+            "https://api.sprites.dev/v1/sprites/lgm-controller-main/automations/night",
+        )
         self.assertEqual(result["body"], automation.body())
 
     def test_cli_dry_run_needs_no_token(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = io.StringIO()
-            argv = ["lgm", "--env-file", str(Path(tmp) / "none.env"), "cloud", "automation", "run", "--dry-run"]
-            with patch.object(sys, "argv", argv), patch.object(Sprites, "request") as sent, contextlib.redirect_stdout(out):
+            argv = [
+                "lgm",
+                "--env-file",
+                str(Path(tmp) / "none.env"),
+                "cloud",
+                "automation",
+                "run",
+                "--dry-run",
+            ]
+            with (
+                patch.object(sys, "argv", argv),
+                patch.object(Sprites, "request") as sent,
+                contextlib.redirect_stdout(out),
+            ):
                 self.assertEqual(main(), 0)
             sent.assert_not_called()
             printed = json.loads(out.getvalue())
@@ -110,15 +137,27 @@ class AllowlistTests(unittest.TestCase):
 
     def test_transport_allowlist_still_strict(self):
         api = Sprites("token")
-        for path in ("/tokens", "/sprites/x?y=abc", "/sprites/x?y=1;rm", "/sprites/../tokens", "/sprites/x/../../tokens"):
+        for path in (
+            "/tokens",
+            "/sprites/x?y=abc",
+            "/sprites/x?y=1;rm",
+            "/sprites/../tokens",
+            "/sprites/x/../../tokens",
+        ):
             with self.assertRaises(ValueError):
                 api.request("GET", path)
 
     def test_automation_paths_pass_the_allowlist(self):
         api = Sprites("token")
-        api._opener = SimpleNamespace(open=lambda *a, **k: (_ for _ in ()).throw(OSError()))
-        for method, path, payload in (automation.plan(op, "lgm") for op in ("install", "status", "run")):
-            with self.assertRaises(PlatformError):  # reached the network, not the allowlist
+        api._opener = SimpleNamespace(
+            open=lambda *a, **k: (_ for _ in ()).throw(OSError())
+        )
+        for method, path, payload in (
+            automation.plan(op, "lgm") for op in ("install", "status", "run")
+        ):
+            with self.assertRaises(
+                PlatformError
+            ):  # reached the network, not the allowlist
                 api.request(method, path, payload)
 
 
@@ -143,11 +182,23 @@ class StatusTests(unittest.TestCase):
         )
 
     def test_never_run_and_paused(self):
-        status = automation.desk_status(FakeSprites({"next_run_at": None, "next_runs": [], "last_exit_code": None}), "lgm")
-        self.assertEqual((status["next_run_ist"], status["last_exit_code"], status["last_triggered_at"]), (None, None, None))
+        status = automation.desk_status(
+            FakeSprites({"next_run_at": None, "next_runs": [], "last_exit_code": None}),
+            "lgm",
+        )
+        self.assertEqual(
+            (
+                status["next_run_ist"],
+                status["last_exit_code"],
+                status["last_triggered_at"],
+            ),
+            (None, None, None),
+        )
 
     def test_missing_automation(self):
-        self.assertFalse(automation.desk_status(FakeSprites(status=404), "lgm")["installed"])
+        self.assertFalse(
+            automation.desk_status(FakeSprites(status=404), "lgm")["installed"]
+        )
         with self.assertRaises(PlatformError):
             automation.desk_status(FakeSprites(status=503), "lgm")
 
@@ -170,13 +221,19 @@ class NightTests(unittest.TestCase):
 
     def test_repairs_applies_and_logs_spend(self):
         self.spend.write_text(json.dumps({"cap_usd": 8.0, "entries": []}))
-        verified = {"id": "proposal-1", "status": "verified", "proposal": {"op": "restore_paths"}}
+        verified = {
+            "id": "proposal-1",
+            "status": "verified",
+            "proposal": {"op": "restore_paths"},
+        }
         app = FakeApp("awaiting_approval", [verified])
         with patch("lgm.agent.Runner", runner_returning(app)):
             code, summary = automation.run_night(app, "shared-config", self.spend, 0.2)
         self.assertEqual((code, app.controller.applied), (0, ["proposal-1"]))
         self.assertIn("phase=repaired", summary)
-        self.assertEqual([e["usd"] for e in json.loads(self.spend.read_text())["entries"]], [0.2])
+        self.assertEqual(
+            [e["usd"] for e in json.loads(self.spend.read_text())["entries"]], [0.2]
+        )
 
     def test_unrepaired_night_exits_non_zero(self):
         app = FakeApp("investigated")
@@ -188,8 +245,17 @@ class NightTests(unittest.TestCase):
     def test_cli_failure_writes_log_line(self):
         log = Path(self.tmp.name) / "night.log"
         argv = [
-            "lgm", "--state", str(Path(self.tmp.name) / "app"), "--env-file", str(Path(self.tmp.name) / "none.env"),
-            "night", "--unattended", "--log", str(log), "--spend", str(self.spend),
+            "lgm",
+            "--state",
+            str(Path(self.tmp.name) / "app"),
+            "--env-file",
+            str(Path(self.tmp.name) / "none.env"),
+            "night",
+            "--unattended",
+            "--log",
+            str(log),
+            "--spend",
+            str(self.spend),
         ]
         with patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(main(), 2)  # local mode has no Claude connector
@@ -198,7 +264,10 @@ class NightTests(unittest.TestCase):
         self.assertIn("night=shared-config exit=2 failed:", lines[0])
 
     def test_unattended_flag_required(self):
-        with patch.object(sys, "argv", ["lgm", "night"]), contextlib.redirect_stderr(io.StringIO()):
+        with (
+            patch.object(sys, "argv", ["lgm", "night"]),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
             with self.assertRaises(SystemExit):
                 main()
 

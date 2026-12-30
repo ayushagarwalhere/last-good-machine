@@ -21,20 +21,41 @@ SETTINGS = HOME / ".claude" / "settings.json"
 WATCHED = [SETTINGS, STATE / "gate.py", STATE / "record.py"]
 # Tools that would act outside the journal: subagents and the (deny-all) web.
 DISALLOWED = ["WebFetch", "WebSearch", "Agent", "Task"]
-KEEP = ("type", "subtype", "is_error", "stop_reason", "session_id", "deferred_tool_use",
-        "num_turns", "total_cost_usd", "usage", "duration_ms")
+KEEP = (
+    "type",
+    "subtype",
+    "is_error",
+    "stop_reason",
+    "session_id",
+    "deferred_tool_use",
+    "num_turns",
+    "total_cost_usd",
+    "usage",
+    "duration_ms",
+)
 
 
 def digest():
-    return hashlib.sha256(b"".join(p.read_bytes() if p.exists() else b"-" for p in WATCHED)).hexdigest()
+    return hashlib.sha256(
+        b"".join(p.read_bytes() if p.exists() else b"-" for p in WATCHED)
+    ).hexdigest()
 
 
 def gateway(request):
-    found = json.loads(subprocess.run(
-        ["sprite-env", "connectors", "find", request["query"]],
-        capture_output=True, text=True, timeout=12, check=True).stdout)
+    found = json.loads(
+        subprocess.run(
+            ["sprite-env", "connectors", "find", request["query"]],
+            capture_output=True,
+            text=True,
+            timeout=12,
+            check=True,
+        ).stdout
+    )
     connector = found.get("connector") or {}
-    if found.get("match") != "connected" or connector.get("id") != request["connection_id"]:
+    if (
+        found.get("match") != "connected"
+        or connector.get("id") != request["connection_id"]
+    ):
         raise ValueError("anthropic_connector_not_granted_to_bench")
     return connector["gateway_base_url"]
 
@@ -54,26 +75,48 @@ try:
         if decision:
             if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", decision["id"]):
                 raise ValueError("bad_tool_use_id")
-            (STATE / "decisions" / (decision["id"] + ".json")).write_text(json.dumps(decision), encoding="utf-8")
+            (STATE / "decisions" / (decision["id"] + ".json")).write_text(
+                json.dumps(decision), encoding="utf-8"
+            )
         env = dict(os.environ)
         # The connector gateway holds the Anthropic key; the bench never sees it.
         env["ANTHROPIC_BASE_URL"] = gateway(request)
         env["ANTHROPIC_API_KEY"] = "lgm-gateway-injects-the-credential"
-        argv = ["claude", "-p", "--output-format", "json", "--model", request["model"],
-                "--max-budget-usd", str(request["budget_usd"])]
+        argv = [
+            "claude",
+            "-p",
+            "--output-format",
+            "json",
+            "--model",
+            request["model"],
+            "--max-budget-usd",
+            str(request["budget_usd"]),
+        ]
         if request.get("session_id"):
             # Resume with no prompt: a prompt would make Claude skip the deferred call.
             argv += ["--resume", request["session_id"]]
         argv += ["--disallowedTools", *DISALLOWED]
         process = subprocess.run(
-            argv, input=request.get("prompt") or "", cwd=HOME, env=env,
-            capture_output=True, text=True, timeout=request["timeout_s"])
-        lines = [l for l in process.stdout.splitlines() if l.strip()]
+            argv,
+            input=request.get("prompt") or "",
+            cwd=HOME,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=request["timeout_s"],
+        )
+        lines = [x for x in process.stdout.splitlines() if x.strip()]
         result = json.loads(lines[-1]) if lines else {}
         if isinstance(result, list):  # verbose json output is a message array
-            result = next((m for m in reversed(result) if m.get("type") == "result"), {})
+            result = next(
+                (m for m in reversed(result) if m.get("type") == "result"), {}
+            )
         spool = STATE / "spool.jsonl"
-        records = [json.loads(l) for l in spool.read_text(encoding="utf-8").splitlines() if l.strip()]
+        records = [
+            json.loads(x)
+            for x in spool.read_text(encoding="utf-8").splitlines()
+            if x.strip()
+        ]
         spool.write_text("", encoding="utf-8")
         output = {
             "exit_code": process.returncode,

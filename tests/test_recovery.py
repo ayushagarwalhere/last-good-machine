@@ -111,7 +111,10 @@ class RecoveryTests(unittest.TestCase):
     def test_rewind_that_keeps_everything_is_not_rejected(self):
         run = self.app.seed_sample(False)
         c = self.app.controller
-        c.act(run["id"], {"kind": "write_file", "path": "project-a/app.py", "content": fixture.A_V2})
+        c.act(
+            run["id"],
+            {"kind": "write_file", "path": "project-a/app.py", "content": fixture.A_V2},
+        )
         c.act(run["id"], {"kind": "delete_file", "path": ".local/bin/lgm-report"})
         c.finish(run["id"])
         c.investigate(run["id"])
@@ -226,8 +229,12 @@ class RecoveryTests(unittest.TestCase):
 
     def test_refused_read_keeps_the_run_recording(self):
         run = self.app.seed_sample(False)
-        with patch.object(self.app.backend, "read", side_effect=LGMError("outside scope")):
-            record = self.app.controller.act(run["id"], {"kind": "read_file", "path": "README.md"})
+        with patch.object(
+            self.app.backend, "read", side_effect=LGMError("outside scope")
+        ):
+            record = self.app.controller.act(
+                run["id"], {"kind": "read_file", "path": "README.md"}
+            )
         self.assertEqual(record["status"], "complete")
         self.assertEqual(record["result"]["exit_status"], 1)
         self.assertEqual(self.app.store.get("run", run["id"])["phase"], "recording")
@@ -306,7 +313,9 @@ class RecoveryTests(unittest.TestCase):
             [(1, True), (2, False)],
         )
         self.assertEqual([t["status"] for t in report["transitions"]], ["reproduced"])
-        self.assertEqual(report["transitions"][0]["action_id"], c.load(run["id"])["actions"][1]["id"])
+        self.assertEqual(
+            report["transitions"][0]["action_id"], c.load(run["id"])["actions"][1]["id"]
+        )
 
     def test_disagreeing_boundary_is_unstable(self):
         run = self.app.sample(False)
@@ -496,4 +505,3 @@ class GuardAndEvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

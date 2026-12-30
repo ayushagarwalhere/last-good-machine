@@ -12,6 +12,7 @@
     <a role="tab" id="tab-try" href="#try" aria-controls="try">Break it</a>
   </nav>
   <div class="toggles"><button id="sweater" type="button" class="toggle" aria-pressed="true">Sweater: on</button><button id="sound" type="button" class="toggle" aria-pressed="false">Sound: off</button></div>
+  <span class="tinsel" aria-hidden="true"></span>
 </header>
 <div id="banner" class="banner hidden" role="status"></div>
 <main id="main">
@@ -22,26 +23,35 @@
     <p class="sub">LGM found it, darned only that, and kept everything else.</p>
   </div>
   <figure class="scarf-wrap" id="scarf-wrap">
+    <span class="pom pom-l" aria-hidden="true"></span><span class="pom pom-r" aria-hidden="true"></span>
     <span class="sewn-tag" id="sewn-tag">SAMPLE REPLAY</span>
+    <svg class="yarn-ends" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path class="y1" d="M30 10 C10 40 60 60 20 90 S40 115 5 118"/><path class="y2" d="M970 12 C995 45 940 60 985 88 S955 110 996 119"/><path class="y3" d="M44 20 C70 55 25 80 58 112"/><path class="y4" d="M958 22 C930 50 978 78 940 108"/></svg>
     <div id="scarf" class="scarf pre" role="toolbar" aria-label="Last night's agent actions, one stitch each. Use the arrow keys to move between stitches."></div>
     <div id="pop" class="pop hidden" role="tooltip"></div>
     <p id="care" class="care hidden"></p>
     <figcaption id="caption" class="caption" aria-live="polite">Waking the Sprite…</figcaption>
   </figure>
   <div class="morning">
+    <div class="tree">
     <div class="baubles">
       <div class="bauble" id="bauble-a"><i aria-hidden="true"></i><small>INVOICE UPGRADE</small><strong id="check-a">?</strong></div>
       <div class="bauble" id="bauble-b"><i aria-hidden="true"></i><small>MONDAY REPORT</small><strong id="check-b">?</strong></div>
     </div>
+    <p id="ledger" class="ledger hidden"></p>
+    <section id="morning-note" class="morning-note hidden" aria-labelledby="note-title"><h2 id="note-title">Morning note</h2><p id="note-text"></p><div id="note-options" class="note-buttons"></div><div id="note-ask" class="hidden"><p id="note-question"></p><div class="note-buttons"><button type="button" class="small" data-owner="mine">Mine</button><button type="button" class="small" data-owner="agent">The agent's</button></div></div><p id="note-state" class="note"></p></section>
+    </div>
     <div class="ribbon" id="ribbon">
       <ul class="tags" id="tags" aria-label="Every fix that was tried"></ul>
-      <div class="ribbon-actions"><a href="#try" class="button primary" id="cta">Break it yourself ↓</a><button type="button" class="small" id="replay">↻ Replay the night</button><button type="button" class="small" id="watch">Watch the night slowly</button></div>
+      <span class="stamp" aria-hidden="true">NAUGHTY</span>
+      <p class="hook" id="hook"></p>
+      <div class="ribbon-actions"><a href="#try" class="button primary" id="cta">Break it yourself ↓</a><button type="button" class="small" id="replay">↻ Replay the night</button><button type="button" class="small" id="watch">Watch the night slowly</button><button type="button" class="small patdown-btn" data-patdown>Pat it down</button></div>
+      <div id="approve" class="approve hidden" aria-live="polite"></div>
       <div class="watch-controls hidden" id="watch-controls"><button type="button" id="pause">Pause</button><button type="button" id="step">Step</button><button type="button" id="skip">Skip to the end</button></div>
     </div>
   </div>
+  <div id="snow" class="snow" aria-hidden="true"></div>
   </div>
   <div class="below">
-    <p class="hook" id="hook"></p>
     <section class="card" aria-labelledby="steps-title"><h2 id="steps-title">The night, step by step</h2><ol id="steps" class="steps"></ol></section>
     <section class="card hidden" id="selected" aria-labelledby="selected-title"><h2 id="selected-title">Selected stitch</h2><pre id="action-detail"></pre></section>
     <p><button type="button" id="open-cert">Print the mend receipt</button></p>
@@ -51,6 +61,8 @@
 <section id="proof" role="tabpanel" aria-labelledby="tab-proof" class="panel-tab" hidden>
   <h2>It really ran on Fly Sprites</h2>
   <p class="lead" id="run-badge"></p>
+  <div class="card patdown" aria-labelledby="patdown-title"><h3 id="patdown-title">Pat it down</h3><p>Every LGM Sprite is searched for key-shaped strings (sk_, sk-or-, pcsk_, AKIA, ghp_, long Bearer tokens, private keys) in its files and environment. Only counts are recorded, never the text.</p><div class="input-row"><button type="button" data-patdown>Pat it down</button><span id="patdown-result" class="patdown-result" aria-live="polite"></span></div></div>
+  <div id="workos-box" class="hidden"><p class="lead" id="workos"></p><p class="op-only"><button type="button" id="audit-export">Export audit CSV</button> <span id="audit-result"></span></p></div>
   <ul id="receipts-list" class="receipts"><li>Loading the receipts…</li></ul>
   <h3>The featured night</h3>
   <dl id="run-facts" class="facts"></dl>
@@ -88,7 +100,7 @@
 
 <footer>
   <p>Replays run locally and say so. Receipts mark real Sprite runs. “Verified” means verified against the two checks shown.</p>
-  <div class="footer-links"><a href="https://github.com/ayushagarwalhere/last-good-machine" rel="noreferrer">Source on GitHub</a><a id="live-link" class="hidden" rel="noreferrer">Live desk</a><button id="status" type="button" class="link-button">Status</button><button id="unlock" type="button" class="link-button">Operator? Unlock</button></div>
+  <div class="footer-links"><a href="https://github.com/ayushagarwalhere/last-good-machine" rel="noreferrer">Source on GitHub</a><a id="live-link" class="hidden" rel="noreferrer">Live desk</a><a id="auth-login" class="hidden" href="auth/login">Operator sign-in (WorkOS)</a><button id="status" type="button" class="link-button">Status</button><button id="unlock" type="button" class="link-button">Operator? Unlock</button></div>
   <div id="health" class="card hidden" aria-live="polite"></div>
   <section id="login" class="card hidden"><h2>Open your incident desk</h2><form id="login-form"><label for="token">Controller API token</label><div class="input-row"><input id="token" type="password" autocomplete="off" required><button>Open desk</button></div></form></section>
   <details class="op-only card" id="operator-desk"><summary>Operator controls</summary>

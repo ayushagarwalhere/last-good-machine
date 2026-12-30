@@ -7,7 +7,14 @@ from pathlib import Path
 
 from lgm import boundaries
 from lgm.app import Application
-from lgm.integrations import BOUNDARIES_NOTE, SWITCH_OFF, SWITCH_ON, BoxMemory, ConnectorError, switch_name
+from lgm.integrations import (
+    BOUNDARIES_NOTE,
+    SWITCH_OFF,
+    SWITCH_ON,
+    BoxMemory,
+    ConnectorError,
+    switch_name,
+)
 from lgm.memory import MemoryManager
 from lgm.store import Store
 from tests.test_services import FakeBox, record
@@ -37,7 +44,9 @@ class OwnerBox(FakeBox):
         return entry
 
     def drag(self, name, source, target):
-        self.items[self.folder(target)["id"]].append(self.take(name, self.folder(source)["id"]))
+        self.items[self.folder(target)["id"]].append(
+            self.take(name, self.folder(source)["id"])
+        )
 
     def edit_note(self, text):
         entry = next(e for e in self.items["7"] if e["name"] == BOUNDARIES_NOTE)
@@ -65,7 +74,9 @@ class FolderSwitch(unittest.TestCase):
         self.assertEqual([e["name"] for e in on], [self.name])
         self.assertEqual(self.guard()["status"], "active")
         self.assertIn("guard-on", self.guard()["decided_by"])
-        self.assertTrue(any(e["name"] == BOUNDARIES_NOTE for e in self.gateway.items["7"]))
+        self.assertTrue(
+            any(e["name"] == BOUNDARIES_NOTE for e in self.gateway.items["7"])
+        )
 
     def test_drag_to_guard_off_turns_it_off_and_back_on(self):
         self.gateway.drag(self.name, SWITCH_ON, SWITCH_OFF)
@@ -100,7 +111,9 @@ class FolderSwitch(unittest.TestCase):
             self.gateway.down = True
             state = memory.refresh()
         self.assertTrue(state["stale"])
-        self.assertEqual(state["guards"][0]["status"], "active")  # last good view, shown as stale
+        self.assertEqual(
+            state["guards"][0]["status"], "active"
+        )  # last good view, shown as stale
 
     def test_owner_flip_and_blocks_append_timeline_files(self):
         self.gateway.drag(self.name, SWITCH_ON, SWITCH_OFF)
@@ -110,21 +123,34 @@ class FolderSwitch(unittest.TestCase):
         self.assertEqual(len(view["timeline"]), 2)
         self.assertTrue(any("guard on for" in t for t in view["timeline"]))
         self.assertTrue(any(t.endswith("guard off") for t in view["timeline"]))
-        self.assertEqual([f["name"] for f in view["files"]], ["incident.json", "summary.md"])
+        self.assertEqual(
+            [f["name"] for f in view["files"]], ["incident.json", "summary.md"]
+        )
         self.assertIn("Yours: ~/notes, creds.old", view["boundaries"])
         self.assertNotIn("conn", json.dumps(view))
         self.box.timeline("incident-sample", "guard blocked rm .local/bin/helper")
         timeline = self.box.public_view("incident-sample")["timeline"]
-        self.assertTrue(any(t.endswith("guard blocked rm .local\u2215bin\u2215helper") for t in timeline))
+        self.assertTrue(
+            any(
+                t.endswith("guard blocked rm .local\u2215bin\u2215helper")
+                for t in timeline
+            )
+        )
 
     def test_first_setup_gives_every_active_guard_a_switch(self):
         gateway = OwnerBox()
         box = BoxMemory(gateway, "conn", "7")
-        other = dict(record(), id="incident-other", guard=dict(record()["guard"], incident_id="incident-other"))
+        other = dict(
+            record(),
+            id="incident-other",
+            guard=dict(record()["guard"], incident_id="incident-other"),
+        )
         box.put(other)
         box.put(record())
         box.setup_switch(record())
-        self.assertEqual([g["guard"]["status"] for g in box.list()], ["active", "active"])
+        self.assertEqual(
+            [g["guard"]["status"] for g in box.list()], ["active", "active"]
+        )
 
     def test_unpublished_folders_fall_back_to_the_record(self):
         box = BoxMemory(OwnerBox(), "conn", "7")
@@ -138,13 +164,42 @@ class BoundariesNote(unittest.TestCase):
             "# comment: mine: ignored\n`~/notes` and `creds.old` are mine; `.cache` is fair game\n"
             "fair game: build/, *.tmp\nask me first: shared\n"
         )
-        self.assertEqual(note, {"mine": ["~/notes", "creds.old"], "fair_game": [".cache", "build", "*.tmp"], "ask": ["shared"]})
+        self.assertEqual(
+            note,
+            {
+                "mine": ["~/notes", "creds.old"],
+                "fair_game": [".cache", "build", "*.tmp"],
+                "ask": ["shared"],
+            },
+        )
 
     def test_judge_restores_mine_leaves_fair_game_asks_otherwise(self):
-        note = boundaries.parse("notes and creds.old are mine; .cache and *.tmp are fair game")
-        verdicts = {p: boundaries.judge(p, note)["verdict"] for p in ("notes/monday.md", "old/creds.old", ".cache/pip/x", "a.tmp", "project-a/app.py")}
-        self.assertEqual(verdicts, {"notes/monday.md": "restore", "old/creds.old": "restore", ".cache/pip/x": "leave", "a.tmp": "leave", "project-a/app.py": "ask"})
-        self.assertEqual(boundaries.judge("notes/x.tmp", note)["verdict"], "restore")  # mine wins
+        note = boundaries.parse(
+            "notes and creds.old are mine; .cache and *.tmp are fair game"
+        )
+        verdicts = {
+            p: boundaries.judge(p, note)["verdict"]
+            for p in (
+                "notes/monday.md",
+                "old/creds.old",
+                ".cache/pip/x",
+                "a.tmp",
+                "project-a/app.py",
+            )
+        }
+        self.assertEqual(
+            verdicts,
+            {
+                "notes/monday.md": "restore",
+                "old/creds.old": "restore",
+                ".cache/pip/x": "leave",
+                "a.tmp": "leave",
+                "project-a/app.py": "ask",
+            },
+        )
+        self.assertEqual(
+            boundaries.judge("notes/x.tmp", note)["verdict"], "restore"
+        )  # mine wins
         anchored = boundaries.parse("~/notes are mine")
         self.assertEqual(boundaries.judge("app/notes/x.md", anchored)["verdict"], "ask")
         self.assertEqual(boundaries.judge("notes/x.md", anchored)["verdict"], "restore")
@@ -160,7 +215,12 @@ class BoundariesNote(unittest.TestCase):
             self.assertEqual(app.try_guard("rm notes/monday.md")["decision"], "allow")
             # The incident guard still blocks: a note can only tighten.
             self.assertEqual(app.try_guard("rm .local/bin/helper")["decision"], "block")
-            self.assertTrue(any("guard blocked rm" in t for t in app.authority.public_view("incident-sample")["timeline"]))
+            self.assertTrue(
+                any(
+                    "guard blocked rm" in t
+                    for t in app.authority.public_view("incident-sample")["timeline"]
+                )
+            )
 
     def test_planted_workspace_text_is_not_an_input(self):
         note = boundaries.parse("notes are mine")
@@ -175,7 +235,9 @@ class JudgmentEval(unittest.TestCase):
         import importlib.util
 
         here = Path(__file__).resolve().parents[1] / "examples" / "judgment-eval"
-        committed = json.loads((here / "results.json").read_text(encoding="utf-8"))["totals"]
+        committed = json.loads((here / "results.json").read_text(encoding="utf-8"))[
+            "totals"
+        ]
         spec = importlib.util.spec_from_file_location("judgment_eval", here / "run.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

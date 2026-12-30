@@ -11,9 +11,9 @@ import os
 import re
 import socket
 import time
-import zlib
 import urllib.error
 import urllib.request
+import zlib
 from contextlib import contextmanager
 from dataclasses import dataclass
 
@@ -45,7 +45,9 @@ def error_reason(raw):
     code = body.get("code")
     if code is None and isinstance(body.get("error"), dict):
         code = body["error"].get("code")
-    return code if isinstance(code, str) and re.fullmatch(r"[a-z_]{1,64}", code) else None
+    return (
+        code if isinstance(code, str) and re.fullmatch(r"[a-z_]{1,64}", code) else None
+    )
 
 
 class PlatformError(Exception):
@@ -169,7 +171,7 @@ class Sprites:
             while used < max_bytes and time.monotonic() < deadline:
                 try:
                     line = response.readline(max_bytes - used + 1)
-                except (TimeoutError, socket.timeout):
+                except TimeoutError:
                     return
                 if not line:
                     return
@@ -191,7 +193,9 @@ class Sprites:
     @contextmanager
     def keep_awake(self, name, duration_ms=900000):
         """Background threads don't count as activity, so hold a lease for the work."""
-        self.request("POST", f"/sprites/{name}/keep-awake", {"duration_ms": duration_ms})
+        self.request(
+            "POST", f"/sprites/{name}/keep-awake", {"duration_ms": duration_ms}
+        )
         try:
             yield
         finally:
@@ -206,7 +210,9 @@ class Sprites:
             packed = base64.b64encode(zlib.compress(code.encode(), 9)).decode()
             code = f"import base64,zlib;exec(zlib.decompress(base64.b64decode('{packed}')))"
             if len(code) > ARG_PIECE:
-                raise ValueError("Exec code exceeds the per-argument limit even compressed")
+                raise ValueError(
+                    "Exec code exceeds the per-argument limit even compressed"
+                )
         response = self.request(
             "POST",
             f"/sprites/{name}/exec",
@@ -251,13 +257,24 @@ class UnixConnection(http.client.HTTPConnection):
 def control_route(method, path, payload):
     """Map a public API call to the in-Sprite control action, or None."""
     payload = payload or {}
-    if method == "POST" and (m := re.fullmatch(r"/sprites/([a-z0-9-]+)/checkpoint", path)):
+    if method == "POST" and (
+        m := re.fullmatch(r"/sprites/([a-z0-9-]+)/checkpoint", path)
+    ):
         # Comments are not sent: the control body shape seen in use carries only the id.
         return m[1], "checkpoint", {"checkpoint_id": payload["id"]}
     if method == "POST" and (m := re.fullmatch(r"/sprites/([a-z0-9-]+)/fork", path)):
-        return m[1], "fork", {"checkpoint_id": payload["id"], "new_sprite_name": payload["new_sprite_name"]}
+        return (
+            m[1],
+            "fork",
+            {
+                "checkpoint_id": payload["id"],
+                "new_sprite_name": payload["new_sprite_name"],
+            },
+        )
     if method == "POST" and (
-        m := re.fullmatch(r"/sprites/([a-z0-9-]+)/checkpoints/([a-z0-9-]+)/restore", path)
+        m := re.fullmatch(
+            r"/sprites/([a-z0-9-]+)/checkpoints/([a-z0-9-]+)/restore", path
+        )
     ):
         return m[1], "restore", {"checkpoint_id": m[2]}
     if method == "DELETE" and (m := re.fullmatch(r"/sprites/([a-z0-9-]+)", path)):
@@ -291,7 +308,11 @@ class SocketSprites(Sprites):
     def open(self, method, path, payload, timeout):
         route = control_route(method, path, payload)
         if route:
-            method, path, payload = "POST", f"/sprites/{route[0]}/control/{route[1]}", route[2]
+            method, path, payload = (
+                "POST",
+                f"/sprites/{route[0]}/control/{route[1]}",
+                route[2],
+            )
         connection = UnixConnection(self.path, timeout)
         try:
             connection.request(

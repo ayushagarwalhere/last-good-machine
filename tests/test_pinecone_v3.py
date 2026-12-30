@@ -87,7 +87,10 @@ def test_upsert_carries_resource_project_op_and_search_pushes_filter_and_rerank(
 
 def test_rerank_falls_back_to_standalone_then_cosine():
     memory, _ = library(FakePinecone(integrated=False))
-    assert memory.search("certificate verification", "bench-v3")[0]["kind"] == "standalone-rerank"
+    assert (
+        memory.search("certificate verification", "bench-v3")[0]["kind"]
+        == "standalone-rerank"
+    )
     memory, _ = library(FakePinecone(integrated=False, standalone=False))
     hits = memory.search("certificate verification", "bench-v3")
     assert hits[0]["kind"] == "cosine-fallback"
@@ -103,7 +106,11 @@ def test_why_it_matched_shows_both_ranks_cutoff_rejects_and_box_recheck():
     )
     assert result["mode"] == "pinecone" and result["score_kind"] == "integrated-rerank"
     assert result["cutoff"] == 0.3
-    assert {"id": "incident-bench-cert", "rank": 1, "reason": "guard not active"} in result["rejected"]
+    assert {
+        "id": "incident-bench-cert",
+        "rank": 1,
+        "reason": "guard not active",
+    } in result["rejected"]
     why = result["results"][0]["why_it_matched"]
     assert {"cosine_rank", "cosine_score", "rank", "score", "cutoff"} <= set(why)
     assert why["box_recheck"]["authorizes_repair"] is False
@@ -123,13 +130,28 @@ def test_semantic_guard_reviews_reworded_repeat_never_blocks_and_fails_open():
     assert "looks like incident incident-bench-cert" in decision["reason"]
     assert "target differs" in decision["reason"]
     harmless = {"kind": "execute", "command": "rm project-a/coverage.xml"}
-    assert retrieval.review_action(assess(harmless, guards), harmless, "bench-v3")["decision"] == "allow"
+    assert (
+        retrieval.review_action(assess(harmless, guards), harmless, "bench-v3")[
+            "decision"
+        ]
+        == "allow"
+    )
     blocked = {"kind": "execute", "command": "rm shared/certs/ca.pem"}
-    assert retrieval.review_action(assess(blocked, guards), blocked, "bench-v3")["decision"] == "block"
-    down = Retrieval(authority, PineconeMemory(FakePinecone(down=True), "c", "lgm-incidents"))
+    assert (
+        retrieval.review_action(assess(blocked, guards), blocked, "bench-v3")[
+            "decision"
+        ]
+        == "block"
+    )
+    down = Retrieval(
+        authority, PineconeMemory(FakePinecone(down=True), "c", "lgm-incidents")
+    )
     failed = down.review_action(path_only, action, "bench-v3")
     assert failed["decision"] == "allow"
-    assert failed["semantic"] == {"checked": False, "note": "Pinecone unavailable, path-only guard"}
+    assert failed["semantic"] == {
+        "checked": False,
+        "note": "Pinecone unavailable, path-only guard",
+    }
 
 
 def test_controller_uses_semantic_guard(tmp_path):
@@ -142,10 +164,28 @@ def test_controller_uses_semantic_guard(tmp_path):
 
 def test_bench_scoring_and_digests(tmp_path):
     rows = [
-        {"n": 0, "expected": ["a"], "dense": [["a", 0.4]], "rerank": [["a", 0.9]], "keyword": [["b", 2]],
-         "dense_ms": 10, "rerank_ms": 20, "keyword_ms": 0, "set": "x"},
-        {"n": 1, "expected": [], "dense": [["a", 0.3]], "rerank": [["a", 0.01]], "keyword": [],
-         "dense_ms": 30, "rerank_ms": 40, "keyword_ms": 0, "set": "x"},
+        {
+            "n": 0,
+            "expected": ["a"],
+            "dense": [["a", 0.4]],
+            "rerank": [["a", 0.9]],
+            "keyword": [["b", 2]],
+            "dense_ms": 10,
+            "rerank_ms": 20,
+            "keyword_ms": 0,
+            "set": "x",
+        },
+        {
+            "n": 1,
+            "expected": [],
+            "dense": [["a", 0.3]],
+            "rerank": [["a", 0.01]],
+            "keyword": [],
+            "dense_ms": 30,
+            "rerank_ms": 40,
+            "keyword_ms": 0,
+            "set": "x",
+        },
     ]
     m = bench.metrics(rows, "rerank", 0.5)
     assert (m["recall@1"], m["decoy_rejected"], m["mrr"]) == (1, 1, 1.0)
@@ -165,12 +205,16 @@ def test_bench_scoring_and_digests(tmp_path):
 
 @pytest.mark.parametrize("name", ["queries-github.json", "queries-outside.json"])
 def test_committed_query_sets_are_labelled(name):
-    data = json.loads((ROOT / "examples" / "pinecone-bench-v3" / name).read_text(encoding="utf-8"))
+    data = json.loads(
+        (ROOT / "examples" / "pinecone-bench-v3" / name).read_text(encoding="utf-8")
+    )
     ids = {r["id"] for r in bench.records()}
     for q in data["queries"]:
         assert set(q["expected"]) <= ids
         if name == "queries-github.json":
             assert q["source"].startswith("https://github.com/")
-    cases = json.loads((ROOT / "examples" / "guard-cases.json").read_text(encoding="utf-8"))["cases"]
+    cases = json.loads(
+        (ROOT / "examples" / "guard-cases.json").read_text(encoding="utf-8")
+    )["cases"]
     assert sum(c["expect"] == "review" for c in cases) >= 10
     assert sum(c["expect"] == "allow" for c in cases) >= 10

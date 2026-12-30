@@ -45,24 +45,36 @@ class InstallDryRunTest(unittest.TestCase):
             "nothing was changed",
         ):
             self.assertIn(expected, out)
-        for connector in ("Box", "Pinecone", "Deepgram", "Anthropic", "WorkOS", "https://api.workos.com"):
+        for connector in (
+            "Box",
+            "Pinecone",
+            "Deepgram",
+            "Anthropic",
+            "WorkOS",
+            "https://api.workos.com",
+        ):
             self.assertIn(connector, out)
         self.assertEqual((ROOT / ".lgm/deploy-bundle.tgz").exists(), before)
 
     def test_bad_names_are_refused(self):
-        self.assertEqual(self.run_install("--dry-run", "--org", "Bad Org").returncode, 2)
+        self.assertEqual(
+            self.run_install("--dry-run", "--org", "Bad Org").returncode, 2
+        )
         result = self.run_install("--dry-run", LGM_BENCH_SPRITE="lgm-controller-x")
         self.assertEqual(result.returncode, 2)
         self.assertIn("lgm-workbench-", result.stderr)
 
     def test_real_run_needs_a_token(self):
         # Checked first: with a real token in .env this would be a live install.
-        if (ROOT / ".env").is_file() and "SPRITES_TOKEN=" in (ROOT / ".env").read_text(encoding="utf-8", errors="ignore"):
+        if (ROOT / ".env").is_file() and "SPRITES_TOKEN=" in (ROOT / ".env").read_text(
+            encoding="utf-8", errors="ignore"
+        ):
             self.skipTest("a local .env provides SPRITES_TOKEN")
         result = subprocess.run(
             [SH, "scripts/install.sh", "--org", "test-org"],
             cwd=ROOT,
-            env={k: v for k, v in os.environ.items() if k != "SPRITES_TOKEN"} | {"LGM_STATE": ".lgm/none"},
+            env={k: v for k, v in os.environ.items() if k != "SPRITES_TOKEN"}
+            | {"LGM_STATE": ".lgm/none"},
             capture_output=True,
             text=True,
             timeout=60,

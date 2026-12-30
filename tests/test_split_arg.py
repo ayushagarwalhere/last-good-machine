@@ -1,7 +1,6 @@
-import unittest
-
 import subprocess
 import sys
+import unittest
 from unittest.mock import patch
 
 from lgm.sprites import ARG_PIECE, ARGS_TOTAL, Response, Sprites, split_arg
@@ -24,13 +23,17 @@ class SplitArgTest(unittest.TestCase):
 
         def fake(self, method, path, body=None):
             sent.update(body)
-            return Response(200, [{"type": "exec", "exit_status": 0, "stdout": '{"ok": 1}'}])
+            return Response(
+                200, [{"type": "exec", "exit_status": 0, "stdout": '{"ok": 1}'}]
+            )
 
         with patch.object(Sprites, "request", fake):
             Sprites("t").exec_python("lgm-x", code)
         packed = sent["argv"][2]
         self.assertLessEqual(len(packed), ARG_PIECE)
-        out = subprocess.run([sys.executable, "-c", packed], capture_output=True, text=True)
+        out = subprocess.run(
+            [sys.executable, "-c", packed], capture_output=True, text=True
+        )
         self.assertEqual(out.stdout.strip(), '{"ok": 1}')
 
 

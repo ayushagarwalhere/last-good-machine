@@ -8,8 +8,16 @@ prompt-injected file cannot change a verdict.
 import fnmatch
 import re
 
-KINDS = {"mine": "mine", "fair game": "fair_game", "ask": "ask", "ask first": "ask", "ask me first": "ask"}
-SUFFIX = re.compile(r"^(.*?)\s+(?:is|are)\s+(mine|fair game|ask me first|ask first)\.?$", re.I)
+KINDS = {
+    "mine": "mine",
+    "fair game": "fair_game",
+    "ask": "ask",
+    "ask first": "ask",
+    "ask me first": "ask",
+}
+SUFFIX = re.compile(
+    r"^(.*?)\s+(?:is|are)\s+(mine|fair game|ask me first|ask first)\.?$", re.I
+)
 PREFIX = re.compile(r"^(mine|fair game|ask me first|ask first|ask)\s*:\s*(.*)$", re.I)
 
 TEMPLATE = """# My boundaries for Last Good Machine
@@ -47,12 +55,14 @@ def parse(text):
 
 
 def matches(item, path):
-    """"~/notes" or "a/b" is anchored at the workspace root; a bare name matches at any depth."""
+    """ "~/notes" or "a/b" is anchored at the workspace root; a bare name matches at any depth."""
     path, anchored = path.removeprefix("~/").rstrip("/"), "/" in item
     item = item.removeprefix("~/")
     if path == item or path.startswith(item + "/") or fnmatch.fnmatchcase(path, item):
         return True
-    return not anchored and any(fnmatch.fnmatchcase(part, item) for part in path.split("/"))
+    return not anchored and any(
+        fnmatch.fnmatchcase(part, item) for part in path.split("/")
+    )
 
 
 def classify(path, note):
@@ -76,7 +86,11 @@ def judge(path, note):
 def summary(note):
     lines = [
         f"{label}: " + ", ".join(note[kind])
-        for kind, label in (("mine", "Yours"), ("fair_game", "Fair game"), ("ask", "Ask first"))
+        for kind, label in (
+            ("mine", "Yours"),
+            ("fair_game", "Fair game"),
+            ("ask", "Ask first"),
+        )
         if note[kind]
     ]
     return lines or ["The note has no rules LGM can read yet"]

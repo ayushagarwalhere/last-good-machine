@@ -46,25 +46,43 @@ class DrillTests(unittest.TestCase):
                 self.assertEqual(run["phase"], "repaired")
                 transitions = run["investigation"]["transitions"]
                 self.assertEqual([t["status"] for t in transitions], ["reproduced"])
-                culprit = next(a for a in run["actions"] if a["id"] == transitions[0]["action_id"])
+                culprit = next(
+                    a for a in run["actions"] if a["id"] == transitions[0]["action_id"]
+                )
                 expected = dict(fixture.CULPRITS[option])
                 self.assertEqual(culprit["input"], expected)
                 self.assertEqual(culprit["number"], fixture.CULPRIT_POSITION[option])
                 checks = run["application"]["verification"]["checks"]
                 self.assertTrue(checks["a"]["passed"] and checks["b"]["passed"])
-                self.assertTrue(all(c["passed"] for c in run["application"]["repeat_checks"].values()))
-                rewinds = {p["proposal"]["target"]: p for p in run["proposals"] if "target" in p["proposal"]}
+                self.assertTrue(
+                    all(
+                        c["passed"]
+                        for c in run["application"]["repeat_checks"].values()
+                    )
+                )
+                rewinds = {
+                    p["proposal"]["target"]: p
+                    for p in run["proposals"]
+                    if "target" in p["proposal"]
+                }
                 self.assertEqual(set(rewinds), {"start", "last_good"})
                 for rewind in rewinds.values():
                     self.assertEqual(rewind["status"], "rejected")
                     self.assertFalse(rewind["checks"]["a"]["passed"])
                     self.assertTrue(rewind["checks"]["b"]["passed"])
                     self.assertTrue(rewind["lost_actions"])
-                self.assertLessEqual({"investigate", "verify_repair", "apply"}, {t["step"] for t in run["timings"]})
+                self.assertLessEqual(
+                    {"investigate", "verify_repair", "apply"},
+                    {t["step"] for t in run["timings"]},
+                )
 
     def test_culprit_position_varies(self):
         found = [
-            next(a["number"] for a in run["actions"] if a["id"] == run["investigation"]["transitions"][0]["action_id"])
+            next(
+                a["number"]
+                for a in run["actions"]
+                if a["id"] == run["investigation"]["transitions"][0]["action_id"]
+            )
             for run in self.runs.values()
         ]
         self.assertEqual(len(set(found)), len(found))
@@ -81,14 +99,24 @@ class DrillTests(unittest.TestCase):
         ops = [(p["proposal"]["op"], p["status"]) for p in run["proposals"]]
         self.assertIn(("restore_file", "rejected"), ops)
         self.assertIn(("patch_json", "applied"), ops)
-        refused = next(p for p in run["proposals"] if p["proposal"]["op"] == "restore_file")
+        refused = next(
+            p for p in run["proposals"] if p["proposal"]["op"] == "restore_file"
+        )
         self.assertIn("Whole-file restore refused", refused["reason"])
-        patch_ = next(p for p in run["proposals"] if p["proposal"]["op"] == "patch_json")
+        patch_ = next(
+            p for p in run["proposals"] if p["proposal"]["op"] == "patch_json"
+        )
         self.assertEqual(
-            (patch_["material"]["keys"], patch_["material"]["expected"], patch_["material"]["value"]),
+            (
+                patch_["material"]["keys"],
+                patch_["material"]["expected"],
+                patch_["material"]["value"],
+            ),
             (["report", "format"], "csv", "json"),
         )
-        self.assertEqual(run["application"]["verification"]["changed_files"], ["shared/config.json"])
+        self.assertEqual(
+            run["application"]["verification"]["changed_files"], ["shared/config.json"]
+        )
         # The final invoice app reads invoice.max_decimals from the same file, so a
         # passing A check proves the upgrade's key survived the repair.
         self.assertTrue(run["application"]["verification"]["checks"]["a"]["passed"])
@@ -99,7 +127,14 @@ class DrillTests(unittest.TestCase):
             night = fixture.actions("overwrite-helper")
             # Later work rewrites the same non-JSON file, so no whole-file restore is safe.
             i = fixture.CULPRIT_POSITION["overwrite-helper"]
-            night.insert(i, dict(night[i - 1], content=fixture.STUB + "# v2\n", description="Edit the pointer"))
+            night.insert(
+                i,
+                dict(
+                    night[i - 1],
+                    content=fixture.STUB + "# v2\n",
+                    description="Edit the pointer",
+                ),
+            )
             run = drill.record_night(app, night)
             run = drill.recover(app.controller, run["id"])
             self.assertEqual(run["phase"], "declined")

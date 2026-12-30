@@ -86,7 +86,9 @@ class Application:
                 from concurrent.futures import ThreadPoolExecutor
 
                 # One background sender: audit calls never hold the workbench lock.
-                self.workos.runner = ThreadPoolExecutor(1, thread_name_prefix="lgm-workos").submit
+                self.workos.runner = ThreadPoolExecutor(
+                    1, thread_name_prefix="lgm-workos"
+                ).submit
                 self.store.listeners.append(self.workos.observe)
         if self.settings.get("LGM_BACKEND") == "sprites":
             from .cloud import SpriteBackend
@@ -114,7 +116,11 @@ class Application:
                 if native
                 else None,
             )
-            if native and self.settings.get("LGM_CONTROL_SOCKET") == "1" and SocketSprites.available():
+            if (
+                native
+                and self.settings.get("LGM_CONTROL_SOCKET") == "1"
+                and SocketSprites.available()
+            ):
                 # Opt-in until the control route is verified live: lifecycle calls over the socket.
                 self.backend.api = SocketSprites(fallback=self.backend.api)
             self.backend.controller = self.settings.get("LGM_CONTROLLER_SPRITE")
@@ -186,7 +192,9 @@ class Application:
         else:
             proposals = self.controller.selective_repairs(run_id)
             if not proposals:
-                raise LGMError("No selective repair can be derived from this run's journal")
+                raise LGMError(
+                    "No selective repair can be derived from this run's journal"
+                )
             proposal = self.controller.verify_repair(run_id, proposals[0])
         if proposal.get("status") == "verified":
             path = proposal.get("proposal", {}).get("path", "one file")
@@ -213,12 +221,18 @@ class Application:
 
     def decline(self, run_id, reason, declined_by=None):
         return self.decided(
-            run_id, "declined_by", declined_by, lambda: self.controller.decline(run_id, reason)
+            run_id,
+            "declined_by",
+            declined_by,
+            lambda: self.controller.decline(run_id, reason),
         )
 
     def apply(self, run_id, proposal_id, approved_by=None):
         receipt = self.decided(
-            run_id, "approved_by", approved_by, lambda: self.controller.apply(run_id, proposal_id)
+            run_id,
+            "approved_by",
+            approved_by,
+            lambda: self.controller.apply(run_id, proposal_id),
         )
         try:
             self.publish_box(run_id)
@@ -243,17 +257,23 @@ class Application:
         view = self.authority.publish_incident(record, run)
         run["box_folder"] = "published"
         self.controller.save(run)
-        run["delivery"] = personal.deliver(self.brief(run)["text"], self.delivery_backends(record, run))
+        run["delivery"] = personal.deliver(
+            self.brief(run)["text"], self.delivery_backends(record, run)
+        )
         self.controller.save(run)
         return view
 
     def delivery_backends(self, record, run):
         def box_note(text):
             folder = self.authority.incident_folder(record["id"], create=True)
-            self.authority.write_into(folder, "morning-brief.txt", text.encode(), "text/plain")
+            self.authority.write_into(
+                folder, "morning-brief.txt", text.encode(), "text/plain"
+            )
 
         def voice(text):
-            briefing = morning_briefing(self.authority, self.speech, record, run, text=text[:900])
+            briefing = morning_briefing(
+                self.authority, self.speech, record, run, text=text[:900]
+            )
             path = self.briefing_path(record["id"])
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(briefing["audio"])
@@ -299,13 +319,21 @@ class Application:
         if "ask_once" in run or not run.get("incident"):
             return run.get("ask_once")
         text = self.note_text()
-        path = personal.ask_path(run, boundaries.parse(text) if text is not None else None)
+        path = personal.ask_path(
+            run, boundaries.parse(text) if text is not None else None
+        )
         asked = None
         if path:
             try:
-                self.store.get("ask", self.ask_key(path))  # asked on an earlier night: never again
+                self.store.get(
+                    "ask", self.ask_key(path)
+                )  # asked on an earlier night: never again
             except LGMError:
-                self.store.put("ask", self.ask_key(path), {"path": path, "run_id": run_id, "asked_at": now()})
+                self.store.put(
+                    "ask",
+                    self.ask_key(path),
+                    {"path": path, "run_id": run_id, "asked_at": now()},
+                )
                 asked = {"path": path, "question": personal.question(path)}
         run["ask_once"] = asked
         self.controller.save(run)
@@ -318,18 +346,33 @@ class Application:
         if isinstance(self.authority, BoxMemory):
             try:
                 entry = next(
-                    (e for e in self.authority.items() if e.get("type") == "file" and e.get("name") == BOUNDARIES_NOTE),
+                    (
+                        e
+                        for e in self.authority.items()
+                        if e.get("type") == "file" and e.get("name") == BOUNDARIES_NOTE
+                    ),
                     None,
                 )
                 text = self.authority.note_text([entry] if entry else [])
-                body = (text if text is not None else boundaries.TEMPLATE).rstrip("\n") + "\n" + line + "\n"
-                self.authority.save_file(BOUNDARIES_NOTE, body.encode(), "text/plain", entry=entry)
+                body = (
+                    (text if text is not None else boundaries.TEMPLATE).rstrip("\n")
+                    + "\n"
+                    + line
+                    + "\n"
+                )
+                self.authority.save_file(
+                    BOUNDARIES_NOTE, body.encode(), "text/plain", entry=entry
+                )
                 saved = "box"
             except LGMError:
                 pass  # keep the answer locally; the store below still stops a second question
         if saved == "local":
             note = self.local_note()
-            text = note.read_text(encoding="utf-8") if note.is_file() else boundaries.TEMPLATE
+            text = (
+                note.read_text(encoding="utf-8")
+                if note.is_file()
+                else boundaries.TEMPLATE
+            )
             note.parent.mkdir(parents=True, exist_ok=True)
             note.write_text(text.rstrip("\n") + "\n" + line + "\n", encoding="utf-8")
         key = self.ask_key(path)
@@ -337,7 +380,11 @@ class Application:
             asked = self.store.get("ask", key)
         except LGMError:
             asked = {"path": path}
-        self.store.put("ask", key, dict(asked, answer=owner, line=line, answered_at=now(), saved_to=saved))
+        self.store.put(
+            "ask",
+            key,
+            dict(asked, answer=owner, line=line, answered_at=now(), saved_to=saved),
+        )
         return {"path": path, "line": line, "saved_to": saved}
 
     def decide(self, run_id, choice):
@@ -368,7 +415,9 @@ class Application:
         """One-sentence mp3 in the night-alarm voice, saved with the incident once (and in Box)."""
         if not self.speech:
             return None
-        name = "night-alert-" + hashlib.sha256(sentence.encode()).hexdigest()[:12] + ".mp3"
+        name = (
+            "night-alert-" + hashlib.sha256(sentence.encode()).hexdigest()[:12] + ".mp3"
+        )
         path = self.root / "alerts" / valid_id(incident_id) / name
         if path.is_file():
             return name
@@ -376,7 +425,9 @@ class Application:
             audio = self.speech.speak_v2(sentence, "alarm")["body"]
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(audio)
-            if isinstance(self.authority, BoxMemory) and incident_id.startswith("incident-"):
+            if isinstance(self.authority, BoxMemory) and incident_id.startswith(
+                "incident-"
+            ):
                 folder = self.authority.incident_folder(incident_id, create=True)
                 self.authority.write_into(folder, name, audio, "audio/mpeg")
         except (LGMError, OSError, KeyError):
@@ -421,7 +472,12 @@ class Application:
         action = {"kind": "execute", "command": "rm .local/bin/lgm-report"}
         decision = self.owner_note(
             action,
-            assess(action, state["guards"], not state.get("stale", True), run.get("environment_id")),
+            assess(
+                action,
+                state["guards"],
+                not state.get("stale", True),
+                run.get("environment_id"),
+            ),
         )
         receipt = {
             "started_at": now(),
@@ -447,12 +503,23 @@ class Application:
             paths = targets(action)
         except LGMError:
             return result  # an unreadable note never loosens anything; stale guards already force review
-        mine = [j for j in (boundaries.judge(p, note) for p in paths) if j["verdict"] == "restore"] if note else []
+        mine = (
+            [
+                j
+                for j in (boundaries.judge(p, note) for p in paths)
+                if j["verdict"] == "restore"
+            ]
+            if note
+            else []
+        )
         if not mine:
             return result
         return {
             "decision": "block",
-            "reason": "; ".join(f"your boundaries note in Box says `{j['because']}` is yours" for j in mine),
+            "reason": "; ".join(
+                f"your boundaries note in Box says `{j['because']}` is yours"
+                for j in mine
+            ),
             "guard_ids": result["guard_ids"],
             "boundaries": mine,
         }
@@ -462,7 +529,9 @@ class Application:
             return
         for guard in guards:
             if guard["id"] in result["guard_ids"]:
-                self.authority.timeline(guard["incident_id"], f"guard blocked {command}", result["reason"])
+                self.authority.timeline(
+                    guard["incident_id"], f"guard blocked {command}", result["reason"]
+                )
 
     def reuse(self, run_id, incident_id):
         # Always fetch the current source, not the vector search payload/cache.
