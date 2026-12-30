@@ -22,6 +22,8 @@ class FakePlatform:
         self.bad_mode = False
         self.fail_create = False
         self.fail_delete = False
+        self.linger_reads = 0  # GETs that still see a Sprite after its DELETE
+        self.lingering = {}
 
     def request(self, method, path, payload=None):
         self.calls.append((method, path, payload))
@@ -39,6 +41,11 @@ class FakePlatform:
             if self.fail_create:
                 raise PlatformError("transport_error")
             return Response(201, self.sprites[name])
+        if name in self.lingering and method == "GET":
+            self.lingering[name] -= 1
+            if self.lingering[name] >= 0:
+                return Response(200, {"name": name})
+            del self.lingering[name]
         if name not in self.sprites:
             raise PlatformError("http_error", 404)
         sprite = self.sprites[name]
@@ -61,6 +68,8 @@ class FakePlatform:
             if self.fail_delete:
                 raise PlatformError("transport_error")
             del self.sprites[name]
+            if self.linger_reads:
+                self.lingering[name] = self.linger_reads
             return Response(204, None)
         return Response(200, sprite)
 
@@ -195,6 +204,22 @@ class GateTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(receipt.data["cleanup"], "passed")
         self.assertEqual(fake.sprites, {})
+
+    def test_cleanup_waits_for_asynchronous_deletion(self):
+        fake = FakePlatform()
+        fake.linger_reads = 2
+        with patch("lgm.platform_gate.time.sleep"):
+            receipt, code = self.run_fake(fake)
+        self.assertEqual(code, 0)
+        self.assertEqual(receipt.data["cleanup"], "passed")
+
+    def test_cleanup_fails_when_deletion_never_shows(self):
+        fake = FakePlatform()
+        fake.linger_reads = 99
+        with patch("lgm.platform_gate.time.sleep"):
+            receipt, code = self.run_fake(fake)
+        self.assertEqual(code, 1)
+        self.assertEqual(receipt.data["cleanup"], "failed")
 
     def test_cleanup_failure_never_marks_gate_passed(self):
         fake = FakePlatform()

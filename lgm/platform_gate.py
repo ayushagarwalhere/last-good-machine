@@ -11,6 +11,9 @@ from pathlib import Path
 
 from .sprites import API_VERSION, Blocked, PlatformError, Sprites
 
+CONFIRM_ATTEMPTS = 6
+CONFIRM_DELAY_S = 2.0
+
 DENY_ALL = {"rules": [{"domain": "*", "action": "deny"}]}
 CHECKS = (
     "sprites_2",
@@ -367,11 +370,16 @@ class Gate:
                     "cleanup_ownership_mismatch",
                 )
                 self.api("cleanup_delete", "DELETE", "/sprites/" + name)
-                try:
-                    self.api("cleanup_confirm_absent", "GET", "/sprites/" + name)
-                except PlatformError as error:
-                    if error.status != 404:
-                        raise
+                # Deletion is asynchronous: the API can still return the Sprite briefly.
+                for attempt in range(CONFIRM_ATTEMPTS):
+                    try:
+                        self.api("cleanup_confirm_absent", "GET", "/sprites/" + name)
+                    except PlatformError as error:
+                        if error.status != 404:
+                            raise
+                        break
+                    if attempt < CONFIRM_ATTEMPTS - 1:
+                        time.sleep(CONFIRM_DELAY_S)
                 else:
                     raise PlatformError("cleanup_not_confirmed")
                 resource["status"] = "deleted"

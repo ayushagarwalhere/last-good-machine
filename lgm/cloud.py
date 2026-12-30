@@ -2,12 +2,13 @@
 
 import base64
 import json
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
 from .common import LGMError, identifier, relative_path, valid_id
 from .guards import command_parts
-from .platform_gate import DENY_ALL
+from .platform_gate import CONFIRM_ATTEMPTS, CONFIRM_DELAY_S, DENY_ALL
 from .sprites import API_VERSION, PlatformError, Sprites
 
 
@@ -212,11 +213,16 @@ class SpriteBackend:
                     "Refusing to delete a Sprite without its ownership label"
                 )
             self.api.request("DELETE", "/sprites/" + machine)
-            try:
-                self.api.request("GET", "/sprites/" + machine)
-            except PlatformError as error:
-                if error.status != 404:
-                    raise
+            # Deletion is asynchronous: the API can still return the Sprite briefly.
+            for attempt in range(CONFIRM_ATTEMPTS):
+                try:
+                    self.api.request("GET", "/sprites/" + machine)
+                except PlatformError as error:
+                    if error.status != 404:
+                        raise
+                    break
+                if attempt < CONFIRM_ATTEMPTS - 1:
+                    time.sleep(CONFIRM_DELAY_S)
             else:
                 raise LGMError("Cloud resource deletion was not confirmed")
         except PlatformError as error:
