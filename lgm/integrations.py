@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import boundaries
+from . import boundaries, personal
 from .common import LGMError, now, valid_id
 from .memory import validate_record
 from .sprites import (
@@ -264,39 +264,15 @@ def incident_summary(record, run=None):
 
 
 def briefing_text(record, run=None):
-    """Short spoken morning briefing built only from the run's evidence."""
-    action, what = _culprit(record, run)
-    rewinds = _rewinds(run)
-    checks = record.get("checks", {})
-    passed = [PROJECT_NAMES.get(n, n) for n, c in sorted(checks.items()) if c.get("passed")]
-    parts = [
-        "Good morning. Here is your night run." if "Sample" not in evidence_label(record)
-        else "Good morning. This is the sample replay, not a real night.",
-        f"Your Monday sales report broke at {action}" + (f": {what}." if what else "."),
-    ]
-    if rewinds:
-        parts.append(
-            f"I tried {len(rewinds)} rewind{'s' if len(rewinds) > 1 else ''} and rejected "
-            + ("it" if len(rewinds) == 1 else "both" if len(rewinds) == 2 else "them all")
-            + ", because rewinding would throw away good work."
-        )
-    parts.append(
-        "Instead I restored only the one file it damaged, "
-        + record["guard"]["resource"].rsplit("/", 1)[-1] + "."
-    )
-    if passed:
-        parts.append("After the repair, both checks passed: " + " works, and ".join(passed) + " works.")
-    parts.append(
-        "The guard is on, so tonight's session can't repeat it."
-        if record["guard"]["status"] == "active"
-        else "The guard is off."
-    )
-    return " ".join(parts)[:900]
+    """Short first-person morning briefing built only from the run's evidence."""
+    env = record.get("environment", {})
+    run = dict(run, incident=record) if run else {"incident": record, "backend": env.get("backend"), "evidence_kind": env.get("evidence_kind")}
+    return personal.brief(run)["text"][:900]
 
 
-def morning_briefing(box, speech, record, run=None):
+def morning_briefing(box, speech, record, run=None, text=None):
     """Speak the briefing with Deepgram and save it as briefing.mp3 in the incident's Box folder."""
-    text = briefing_text(record, run)
+    text = text or briefing_text(record, run)
     audio = speech.speak(text, bit_rate=32000)["body"]
     if not audio or len(audio) > 250000:
         raise LGMError("Briefing audio is empty or too large for the Box upload path")

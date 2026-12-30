@@ -343,6 +343,11 @@ class IncidentServer(ThreadingHTTPServer):
             return app.retrieval.search(data["query"], app.backend.kind)
         if operation == "reuse":
             return app.reuse(run_id, data["incident_id"])
+        if operation == "decide":
+            return app.decide(run_id, data.get("choice"))
+        if operation == "boundary":
+            # Answer to the brief's ask-once question; typed or voice on the page goes through here too.
+            return app.answer_boundary(data.get("path"), data.get("owner"))
         if operation == "ask":
             return answer(app.store.get("run", run_id), data["question"])
         if operation == "voice":
@@ -447,6 +452,9 @@ class IncidentServer(ThreadingHTTPServer):
             "evidence": "sprite-live" if live else "sample-replay",
             "box": self.box_summary(run),
             "briefing": "/api/public/briefing.mp3" if self.briefing_file(run) else None,
+            # brief: {text, decision_options, asked_once: {path, question} | null}; ledger: see lgm/personal.py.
+            "brief": self.public(self.app.brief(run)) if run else None,
+            "ledger": self.app.ledger(),
             "features": {
                 "box": getattr(self.app.authority, "kind", "").startswith("box"),
                 **features,

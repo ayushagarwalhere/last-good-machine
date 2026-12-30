@@ -1,0 +1,172 @@
+"""LGM as one owner's personal agent: a first-person morning brief, ask-once boundaries, a trust ledger.
+
+Every number comes from the run journal. Nothing here talks to a connector by itself;
+delivery goes through deliver() with whatever backends the app wires in.
+
+Public fields for the page (/api/public):
+  pub.brief  = {"text": str, "decision_options": [str], "asked_once": {"path": str, "question": str} | null}
+  pub.ledger = {"nights": int, "nights_with_damage": int, "caught": int, "repaired": int,
+                "repairs_approved": int, "false_alarms": int, "since": iso-str | null, "sample_runs": int}
+  nights counts only recorded (non-sample) runs; sample/scripted replays are only in sample_runs.
+"""
+
+import re
+import shlex
+from datetime import datetime, timedelta, timezone
+
+from . import boundaries
+from .common import LGMError
+
+IST = timezone(timedelta(hours=5, minutes=30))
+DECISIONS = {"keep": "Keep the repair", "undo": "Undo it", "show": "Show me"}
+RESOURCE_NAMES = {
+    ".local/bin/lgm-report": "your Monday report helper",
+    "shared/config.json": "your shared report settings",
+    "project-b/data/sales.csv": "your Monday sales data",
+}
+CHECK_NAMES = {"a": "the invoice app check", "b": "the Monday report check"}
+# No whitespace, commas, ";" or backticks: the boundaries parser splits on those.
+SAFE_PATH = re.compile(r"[A-Za-z0-9._~/*-]{1,200}")
+
+
+def is_sample(run):
+    return run.get("evidence_kind") == "scripted-local-fixture" or run.get("backend") in {None, "local-simulation"}
+
+
+def ist_clock(stamp):
+    try:
+        return datetime.fromisoformat(stamp).astimezone(IST).strftime("%H:%M")
+    except (TypeError, ValueError):
+        return None
+
+
+def _culprits(run):
+    record = run.get("incident") or {}
+    transitions = record.get("transitions") or (run.get("investigation") or {}).get("transitions", [])
+    return list(dict.fromkeys(t["action_id"] for t in transitions if t.get("status") == "reproduced"))
+
+
+def _verb(action):
+    data = action.get("input", {})
+    if data.get("kind") == "write_file":
+        return "overwrote"
+    if data.get("kind") == "execute":
+        try:
+            word = shlex.split(data.get("command", ""))[0]
+        except (ValueError, IndexError):
+            word = ""
+        return {"rm": "deleted", "unlink": "deleted", "mv": "moved"}.get(word, "changed")
+    return "changed"
+
+
+def _plural(count, word):
+    return f"{count} {word}{'' if count == 1 else 's'}"
+
+
+def ledger(runs):
+    """Trust ledger from the runs in the store. Never invents nights."""
+    real = [r for r in runs if "drill" not in r and not is_sample(r)]
+    samples = sum(1 for r in runs if "drill" not in r and is_sample(r))
+    damaged = [r for r in real if _culprits(r)]
+    return {
+        "nights": len(real),
+        "nights_with_damage": len(damaged),
+        "caught": sum(1 for r in damaged if r.get("incident")),
+        "repaired": sum(1 for r in real if (r.get("application") or {}).get("status") == "applied"),
+        "repairs_approved": sum(1 for r in real if (r.get("owner_decision") or {}).get("choice") == "keep"),
+        "false_alarms": sum(1 for r in real if (r.get("owner_decision") or {}).get("choice") == "undo"),
+        "since": min((r["created_at"] for r in real if r.get("created_at")), default=None),
+        "sample_runs": samples,
+    }
+
+
+def ledger_line(book):
+    if not book["nights"]:
+        return "No real nights are on record yet; sample replays are not counted."
+    return (
+        f"So far: {_plural(book['nights'], 'night')}, {_plural(book['false_alarms'], 'false alarm')}, "
+        f"{_plural(book['repairs_approved'], 'repair')} you approved."
+    )
+
+
+def question(path):
+    return f"Is {path} yours or the agent's to touch?"
+
+
+def brief(run, book=None, asked=None):
+    """First-person morning brief from one run: {text, decision_options, asked_once}."""
+    run = run or {}
+    record = run.get("incident") or {}
+    actions = run.get("actions") or []
+    culprits = _culprits(run)
+    parts = ["This is the sample replay, not a real night."] if is_sample(run) else []
+    if actions:
+        fine = len(actions) - len(culprits)
+        parts.append(f"While you slept your agent took {_plural(len(actions), 'action')}.")
+        parts.append(
+            "All of them were what you asked for." if not culprits
+            else f"{fine} {'was' if fine == 1 else 'were'} what you asked for."
+        )
+    else:
+        parts.append("I checked your night run.")
+    resource = (record.get("repair") or {}).get("path") or (record.get("guard") or {}).get("resource")
+    options = []
+    if culprits:
+        action = next((a for a in actions if a.get("id") == culprits[0]), {})
+        clock = ist_clock(action.get("started_at"))
+        name = RESOURCE_NAMES.get(resource) or (f"the file {resource.rsplit('/', 1)[-1]}" if resource else "a file")
+        parts.append(f"{'At ' + clock + ' it' if clock else 'It'} {_verb(action)} {name}.")
+        application = run.get("application") or {}
+        if application.get("status") == "applied":
+            parts.append("I tested it in sealed copies and put back only that.")
+            options = list(DECISIONS.values())
+            checks = (application.get("verification") or {}).get("checks") or record.get("checks") or {}
+            red = [CHECK_NAMES.get(k, k) for k, c in sorted(checks.items()) if not c.get("passed")]
+            if not checks:
+                parts.append("No checks were recorded after the repair.")
+            elif red:
+                parts.append("Still red: " + " and ".join(red) + ".")
+            else:
+                parts.append({1: "The check is green.", 2: "Both checks are green."}.get(
+                    len(checks), f"All {len(checks)} checks are green."))
+        else:
+            parts.append("I found it in sealed copies. Nothing is repaired yet.")
+    elif record:
+        parts.append("Nothing needed repair.")
+    if book:
+        parts.append(ledger_line(book))
+    if asked:
+        parts.append(asked["question"])
+    return {"text": " ".join(parts), "decision_options": options, "asked_once": asked}
+
+
+def ask_path(run, note):
+    """The culprit's path when the owner's note has no rule for it, else None."""
+    record = (run or {}).get("incident") or {}
+    path = (record.get("repair") or {}).get("path") or (record.get("guard") or {}).get("resource")
+    if not path or not _culprits(run):
+        return None
+    return path if boundaries.classify(path, note or boundaries.parse(""))[1] is None else None
+
+
+def note_line(path, owner):
+    if owner not in {"mine", "agent"}:
+        raise LGMError("Answer with mine or agent")
+    if not SAFE_PATH.fullmatch(path or "") or re.search(r"\band\b", path):
+        raise LGMError("That path can't be written into the boundaries note")
+    return f"`{path}` is " + ("mine" if owner == "mine" else "fair game")
+
+
+def deliver(text, backends):
+    """Send the brief through each backend; one failing never stops the rest.
+
+    backends: {"box-note": fn, "voice": fn}. Slack is not wired yet: add "slack": fn here.
+    """
+    sent = {}
+    for name, send in backends.items():
+        try:
+            send(text)
+            sent[name] = "sent"
+        except (LGMError, OSError, KeyError) as error:
+            sent[name] = "failed: " + type(error).__name__
+    return sent
