@@ -43,8 +43,39 @@ def command_parts(command):
     raise LGMError("Opaque command requires review")
 
 
+# Claude Code Bash is free-form shell: allowed unless it names a guarded path.
+ROOT = "."  # stands for "the whole home": matches every guard
+HOME_PREFIXES = ("~/", "$HOME/", "${HOME}/", "/home/sprite/")
+DESTRUCTIVE = {"rm", "rmdir", "mv", "shred", "truncate", "chmod", "chown", "dd", "find", "rsync", "git"}
+
+
+def shell_paths(command):
+    if not isinstance(command, str) or not command.strip() or len(command) > 8192:
+        raise LGMError("Invalid command")
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    tokens = list(lexer)  # ValueError on unbalanced quotes -> review
+    paths, roots = [], False
+    for token in tokens:
+        for prefix in HOME_PREFIXES:
+            token = token.removeprefix(prefix)
+        token = token.removeprefix("./").split("*")[0].split("?")[0].split("[")[0].rstrip("/")
+        if token in {"", ".", "~", "$HOME", "${HOME}", "/", "/home/sprite"}:
+            roots = True
+            continue
+        try:
+            paths.append(relative_path(token))
+        except LGMError:
+            continue
+    if roots and DESTRUCTIVE & {t.rsplit("/", 1)[-1] for t in tokens}:
+        paths.append(ROOT)
+    return paths
+
+
 def targets(action):
     kind = action.get("kind")
+    if kind == "claude_bash":
+        return shell_paths(action.get("command"))
     if kind in {"read_file", "check_projects"}:
         return []
     if kind in {"write_file", "delete_file", "patch_json"}:
@@ -82,7 +113,7 @@ def assess(action, guards, refresh_ok=True, environment_id=None):
             continue
         resource = relative_path(guard["resource"])
         if any(
-            path == resource
+            path in {resource, ROOT}
             or path.startswith(resource + "/")
             or resource.startswith(path + "/")
             for path in paths

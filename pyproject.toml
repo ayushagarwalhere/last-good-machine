@@ -19,7 +19,7 @@ lgm = "lgm.__main__:main"
 include = ["lgm*"]
 
 [tool.setuptools.package-data]
-lgm = ["probes/*.py", "web/*.html", "web/*.css", "web/*.js", "web/*.json"]
+lgm = ["probes/*.py", "hooks/*.py", "web/*.html", "web/*.css", "web/*.js", "web/*.json"]
 
 [tool.ruff]
 target-version = "py311"
