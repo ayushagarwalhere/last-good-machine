@@ -1,0 +1,107 @@
+{
+  "what": "Docker baseline for the Last Good Machine sample night (lgm/fixture.py, culprit delete-helper)",
+  "generated_by": "scripts/docker_baseline.py",
+  "measured_at": "2026-12-31 02:47 IST",
+  "docker_server": "29.1.3 linux/amd64",
+  "client_os": "Windows",
+  "base_image": "python:3.12-slim",
+  "base_image_disk_usage": "179MB",
+  "flow": "real Controller.act + Controller.investigate; checkpoint = docker commit; lab = docker run --network none",
+  "night": {
+    "n_actions": 7,
+    "investigation_status": "reproduced",
+    "labs": 6,
+    "tests_used": 6,
+    "culprit_action": 4,
+    "found_action": 4,
+    "action_checkpoint_ms": {
+      "n": 6,
+      "p50": 1283.768,
+      "p95": 1521.405,
+      "max": 1521.405
+    },
+    "lab_ready_s": {
+      "n": 6,
+      "p50": 0.487,
+      "p95": 0.539,
+      "max": 0.539
+    },
+    "lab_check_s": {
+      "n": 6,
+      "p50": 0.519,
+      "p95": 0.643,
+      "max": 0.643
+    },
+    "lab_total_s": {
+      "n": 6,
+      "p50": 1.237,
+      "p95": 1.463,
+      "max": 1.463
+    },
+    "setup_s": 5.315,
+    "record_night_s": 24.401,
+    "investigation_s": 7.932,
+    "investigation_min": 0.132
+  },
+  "end_to_end_s": 37.672,
+  "lab_sweep_both_checks": {
+    "labs": 8,
+    "start_s": {
+      "n": 8,
+      "p50": 0.606,
+      "p95": 0.986,
+      "max": 0.986
+    },
+    "start_plus_checks_s": {
+      "n": 8,
+      "p50": 1.949,
+      "p95": 2.361,
+      "max": 2.361
+    },
+    "b_passed_by_state": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "lab_network_probe": {
+    "https": {
+      "outcome": "dns_refused_or_unavailable",
+      "error_type": "gaierror"
+    },
+    "raw_ip": {
+      "outcome": "connection_refused_or_unavailable",
+      "error_type": "OSError"
+    }
+  },
+  "image_disk": {
+    "committed_images": 8,
+    "total_commit_layer_bytes": 10117120,
+    "per_commit_layer_bytes": [
+      1265664,
+      1265664,
+      1265664,
+      1261568,
+      1261568,
+      1265664,
+      1265664,
+      1265664
+    ],
+    "last_image_disk_usage": "179MB",
+    "docker_system_df_images_before": "18.47GB",
+    "docker_system_df_images_after": "18.48GB",
+    "note": "each docker commit adds one layer (docker history); a 5-file workspace keeps layers small, a real home directory would not; images stay on disk until docker rmi"
+  },
+  "what_docker_does_not_do_the_same_way": [
+    "Whole-machine state: only files we copied into the container exist there. ~/.local/bin/lgm-report is in the image because this script wrote it; a real dev box's home, dotfiles, caches and installed tools are not in a container unless you build them in.",
+    "docker commit snapshots the filesystem only; it pauses the container while it copies and does not capture running processes or memory. A lab is a new container from the image, not a fork of a running VM.",
+    "--network none removes all networking. There is no built-in per-domain egress policy that labs inherit from the bench, and no egress audit log; a container can share the host kernel.",
+    "Every commit is a new image layer kept on disk until someone runs docker rmi (see image_disk).",
+    "No connector gateway: credentials for Box/Pinecone/Deepgram would have to be mounted or passed in."
+  ]
+}
