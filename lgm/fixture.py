@@ -275,6 +275,10 @@ REPAIR_PATHS = [".local/bin/lgm-report", "shared/config.json", "project-b/data/s
 
 
 def initial_files(night="sample"):
+    from . import real_nights
+
+    if night in real_nights.REAL_NIGHTS:
+        return real_nights.spec(night)["files"]
     if night not in NIGHTS:
         raise ValueError("Unknown night")
     hidden = night == "hidden-dependency"
