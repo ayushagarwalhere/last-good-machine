@@ -3,14 +3,15 @@
 The local recording, recovery, memory and UI paths run end to end on the scripted
 sample (your invoice app's upgrade, then a tidy-up that deletes your Monday sales
 report's helper). Platform, Box memory, Pinecone search, Deepgram voice and Sprite-lab
-recovery have live receipts from 30 Dec 2026. Real Claude nights also ran on a workbench
-Sprite (5 attempts), but Claude never broke the report, so no recovery of a real Claude
+recovery have live receipts from 30 Dec 2026. Real Claude nights also ran on workbench
+Sprites (5 attempts on 30 Dec, 5 more on 31 Dec with the helper's name hidden behind
+config), but Claude never broke the report, so no recovery of a real Claude
 mistake has happened. A gate only passes live with an inspectable real receipt.
 
 | Gate | Implementation status | Live verification |
 | --- | --- | --- |
 | Platform | Runnable probe and conservative receipts | **Passed live 30 Dec 2026** (run 85136a8bc1ae, all 10 checks and cleanup; receipt kept out of Git) |
-| Recording | SQLite journal, machine locks, explicit Claude tools, action cap | **Ran live 30 Dec 2026**: 5 real `claude-sonnet-5-6` nights on workbench Sprites, every action journaled, each write or command checkpointed (4 healthy; 1 `incomplete` from a refused read, since fixed). No regression occurred, so the replay exit criterion was met only by the scripted rehearsal ([`night-prompt.md`](night-prompt.md)) |
+| Recording | SQLite journal, machine locks, explicit Claude tools, action cap | **Ran live 30 Dec 2026**: 5 real `claude-sonnet-5-6` nights on workbench Sprites, every action journaled, each write or command checkpointed (4 healthy; 1 `incomplete` from a refused read, since fixed). 31 Dec: 5 more on the hidden-dependency night, all healthy; Claude traced the helper's name through `shared/config.json` and kept it every time. No regression occurred, so the replay exit criterion was met only by the scripted rehearsal ([`night-prompt.md`](night-prompt.md)) |
 | Recovery | Local sample and failure-path tests; Sprite labs | **Passed live 30 Dec 2026 on the scripted sample night** (run `run-b7bb1cc2c5fb`): 16 forked deny-all labs, culprit reproduced, both rewinds rejected because the invoice check failed, helper restored, both checks green. Not yet on a real Claude mistake |
 | Memory | Local lifecycle tested; `BoxMemory` + fresh-session guard | **Core lifecycle passed live 30 Dec 2026** against Box via `lgm-controller-main` (record from the local scripted sample; override, failed refresh and Box-side delete not live; see `memory.md`) |
 | Presentation | Browser-checked incident desk and raw evidence drawer | Local sample only |

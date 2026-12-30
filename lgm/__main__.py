@@ -5,6 +5,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from . import fixture
 from .common import LGMError, atomic_json, identifier
 from .platform_gate import cleanup_receipt, load_settings, run_gate
 from .sprites import PlatformError, Sprites
@@ -86,6 +87,8 @@ def arguments():
         command = commands.add_parser(name)
         if name != "seed":
             command.add_argument("run_id")
+        else:
+            command.add_argument("--night", choices=fixture.NIGHTS, default="sample")
         if name == "propose":
             command.add_argument("--proposal", type=Path)
         if name == "apply":
@@ -233,7 +236,7 @@ def main():
                 }
             )
         elif command == "seed":
-            emit(app.seed_sample())
+            emit(app.seed_sample(night=args.night))
         elif command == "init-run":
             config = json.loads(args.config.read_text(encoding="utf-8"))
             if app.backend.kind == "local-simulation":

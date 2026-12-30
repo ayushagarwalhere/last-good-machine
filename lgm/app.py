@@ -114,9 +114,9 @@ class Application:
         self.controller = Controller(self.store, self.backend, self.memory)
         self.retrieval = Retrieval(self.authority, self.semantic)
 
-    def seed_sample(self, use_venvs=True):
+    def seed_sample(self, use_venvs=True, night="sample"):
         machine = self.backend.create()
-        for path, (content, mode) in fixture.initial_files().items():
+        for path, (content, mode) in fixture.initial_files(night).items():
             self.backend.write(
                 machine,
                 path,

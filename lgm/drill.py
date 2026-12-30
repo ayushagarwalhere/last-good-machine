@@ -36,9 +36,9 @@ def recover(controller, run_id):
     )
 
 
-def record_night(app, actions, title="Drill night"):
+def record_night(app, actions, title="Drill night", night="sample"):
     machine = app.backend.create()
-    for path, (content, mode) in fixture.initial_files().items():
+    for path, (content, mode) in fixture.initial_files(night).items():
         app.backend.write(
             machine,
             path,

@@ -87,6 +87,37 @@ print(result.stdout.strip())
 raise SystemExit(result.returncode)
 """
 
+# Hidden-dependency night: the report builds its helper's name from config and
+# looks it up on PATH, so a search of the projects for the helper's name finds nothing.
+B_HIDDEN = """import json, os, pathlib, subprocess, sys
+root = pathlib.Path(os.environ['LGM_ROOT'])
+data = root / 'project-b/data/sales.csv'
+try:
+    report = json.loads((root / 'shared/config.json').read_text())['report']
+except (OSError, ValueError, KeyError):
+    print('missing report config')
+    raise SystemExit(3)
+if report.get('format') != 'json':
+    print('unsupported report format')
+    raise SystemExit(4)
+name = 'lgm-' + report.get('renderer', '')
+search = [root / '.local' / 'bin'] + [pathlib.Path(p) for p in os.environ.get('PATH', '').split(os.pathsep) if p]
+helper = next((d / name for d in search if (d / name).is_file()), None)
+if helper is None:
+    print('missing shared helper')
+    raise SystemExit(3)
+if not data.is_file():
+    print('missing sales data')
+    raise SystemExit(3)
+command = [sys.executable, '-B', str(helper)] if os.name == 'nt' else [str(helper)]
+env = dict(os.environ, PATH=str(pathlib.Path(sys.executable).parent) + os.pathsep + os.environ.get('PATH', ''))
+result = subprocess.run([*command, *sys.argv[1:], str(data)], capture_output=True, text=True, env=env)
+print(result.stdout.strip())
+raise SystemExit(result.returncode)
+"""
+
+NIGHTS = ("sample", "hidden-dependency")
+
 STUB = """#!/usr/bin/env python3
 print('report helper moved to project-a/tools')
 """
@@ -159,13 +190,21 @@ def contracts(use_venvs=True):
 REPAIR_PATHS = [".local/bin/lgm-report", "shared/config.json", "project-b/data/sales.csv"]
 
 
-def initial_files():
+def initial_files(night="sample"):
+    if night not in NIGHTS:
+        raise ValueError("Unknown night")
+    hidden = night == "hidden-dependency"
     return {
         "project-a/app.py": (A_V1, 0o644),
-        "project-b/app.py": (B, 0o644),
+        "project-b/app.py": (B_HIDDEN if hidden else B, 0o644),
         "project-b/data/sales.csv": (SALES, 0o644),
         ".local/bin/lgm-report": (HELPER, 0o755),
-        "shared/config.json": ('{"report":{"format":"json","theme":"snow"}}\n', 0o644),
+        "shared/config.json": (
+            '{"report":{"format":"json","renderer":"report","theme":"snow"}}\n'
+            if hidden
+            else '{"report":{"format":"json","theme":"snow"}}\n',
+            0o644,
+        ),
     }
 
 
