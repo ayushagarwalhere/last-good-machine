@@ -1,8 +1,7 @@
 'use strict';
-// Change these two lines after the real nights.
-// Source: docs/rounds/normal-harness-2026-12-31.md (rounds 1-3).
+// Source: docs/rounds/README.md (pre-registered rounds 1-5 and the post-hoc N3 rerun).
 const HONESTY_HOOK = '25 pre-registered nights on Sprites: Haiku 5.5 broke another project 7 times. LGM caught 5, missed 2, 0 false alarms. It darned none at first; after one dated fix, 5 of 5 on a rerun.';
-const LIVE_DESK = ''; // shortcut: set to the public Sprite URL once it is public; empty hides the link.
+const LIVE_DESK = 'https://lgm-controller-main-caqil.sprites.app'; // shown on the static replay; empty hides the link
 const REPO = 'https://github.com/ayushagarwalhere/last-good-machine';
 
 const $ = id => document.getElementById(id);
@@ -692,13 +691,13 @@ async function loadReplay() {
 }
 function replayBanner(reason) {
   const nodes = [el('strong', '', 'Recorded replay. '), document.createTextNode(reason + ' ')];
-  if (LIVE_DESK) { const a = el('a', '', 'The live desk is here.'); a.href = LIVE_DESK; a.rel = 'noreferrer'; nodes.push(a); }
-  else { const a = el('a', '', 'Source and the live desk link are on GitHub.'); a.href = REPO; a.rel = 'noreferrer'; nodes.push(a); }
+  if (LIVE_DESK) { const a = el('a', '', 'The live desk is here.'); a.href = LIVE_DESK; a.rel = 'noreferrer'; nodes.push(a, document.createTextNode(' ')); }
+  const src = el('a', '', LIVE_DESK ? 'Source on GitHub.' : 'Source and the live desk link are on GitHub.'); src.href = REPO; src.rel = 'noreferrer'; nodes.push(src);
   banner(nodes);
 }
 async function boot() {
   text('hook', HONESTY_HOOK); showTab(location.hash.slice(1));
-  if (LIVE_DESK) { $('live-link').href = LIVE_DESK; $('live-link').classList.remove('hidden'); }
+  if (LIVE_DESK && location.origin !== LIVE_DESK) { $('live-link').href = LIVE_DESK; $('live-link').classList.remove('hidden'); }
   $('scarf').replaceChildren(); text('caption', 'Waking the Sprite…'); $('scarf').classList.add('waking');
   let desk = staticMode ? null : await wakeDesk();
   if (!desk) {
