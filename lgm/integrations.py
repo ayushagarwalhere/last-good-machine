@@ -1331,6 +1331,58 @@ GUARD_VERBS = {
 }
 
 
+# Key-shaped strings and lines that name a credential; such a line never leaves the workbench.
+SECRET_LINE = re.compile(
+    r"AKIA[0-9A-Z]{16}|\bsk[-_][A-Za-z0-9_-]{16,}|\bpcsk_|\bghp_|\bgh[ousr]_[A-Za-z0-9]{20,}"
+    r"|PRIVATE KEY|(?i:api[_-]?key|secret|token|passw(?:or)?d|bearer|authorization)"
+)
+
+
+def redacted_snippet(text, limit=300):
+    """File content bound for a third party (Pinecone embeds it): drop credential lines,
+    redact host paths, collapse whitespace, cap the length."""
+    from .server import redact  # lazy: lgm.server imports this module
+
+    lines = [
+        line for line in str(text or "").splitlines() if not SECRET_LINE.search(line)
+    ]
+    return " ".join(redact(" ".join(lines)).split())[:limit]
+
+
+def guard_query(action):
+    """The text the semantic guard sends for an action, or None when it is not checked.
+    execute and delete_file queries are frozen (guard eval v2); write_file adds redacted content."""
+    if action.get("kind") == "execute":
+        try:
+            executable, paths = command_parts(action.get("command"))
+        except (LGMError, ValueError):
+            return None
+        text = action["command"]
+    elif action.get("kind") == "delete_file":
+        executable, paths, text = (
+            "delete_file",
+            [action.get("path")],
+            f"delete {action.get('path')}",
+        )
+    elif action.get("kind") == "write_file":
+        # Agents overwrite shared files with write_file as often as with cp.
+        executable, paths, text = (
+            "write_file",
+            [action.get("path")],
+            f"write {action.get('path')}",
+        )
+    else:
+        return None
+    if executable not in GUARD_VERBS or not paths:
+        return None
+    query = f"{text} ({GUARD_VERBS[executable]} {', '.join(map(str, paths))})"
+    if executable == "write_file":
+        content = redacted_snippet(action.get("content"))
+        if content:
+            query += " content: " + content
+    return query
+
+
 class Retrieval:
     def __init__(
         self,
@@ -1472,30 +1524,9 @@ class Retrieval:
         becomes "review" (never "block"). Pinecone errors fail open to the path guard."""
         if decision.get("decision") != "allow" or not self.semantic:
             return decision
-        if action.get("kind") == "execute":
-            try:
-                executable, paths = command_parts(action.get("command"))
-            except (LGMError, ValueError):
-                return decision
-            text = action["command"]
-        elif action.get("kind") == "delete_file":
-            executable, paths, text = (
-                "delete_file",
-                [action.get("path")],
-                f"delete {action.get('path')}",
-            )
-        elif action.get("kind") == "write_file":
-            # Agents overwrite shared files with write_file as often as with cp.
-            executable, paths, text = (
-                "write_file",
-                [action.get("path")],
-                f"write {action.get('path')}",
-            )
-        else:
+        query = guard_query(action)
+        if query is None:
             return decision
-        if executable not in GUARD_VERBS or not paths:
-            return decision
-        query = f"{text} ({GUARD_VERBS[executable]} {', '.join(map(str, paths))})"
         try:
             result = self.search(query, environment, explain=False)
         except Exception:
