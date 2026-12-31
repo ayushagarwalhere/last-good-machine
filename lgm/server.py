@@ -90,6 +90,8 @@ BOX_NOTE = (
 # Owner sign-in (WorkOS AuthKit, PKCE): a signed-in owner may approve or decline a repair and
 # answer the morning note (keep/undo, whose file is this), nothing else.
 OWNER_OPERATIONS = {"apply", "decline", "decide", "boundary"}
+# With LGM_REPAIR_APPROVAL=workos these two need a WorkOS approver; the operator token alone is refused.
+REPAIR_DECISIONS = {"apply", "decline"}
 LOGIN_TTL, SESSION_TTL, MAX_PENDING_LOGINS = 600, 12 * HOUR, 200
 SESSION_COOKIE = "lgm_session"
 
@@ -238,6 +240,10 @@ class IncidentServer(ThreadingHTTPServer):
             b"lgm-session|" + self.token.encode()
         ).digest()
         self.owner_id = settings.get("LGM_OWNER_USER_ID") or None
+        # WorkOS decides who may approve: the role is read live from the organization on every
+        # sign-in and every approve/decline, so removing it in WorkOS takes effect on the next click.
+        self.approver_role = settings.get("LGM_WORKOS_APPROVER_ROLE") or None
+        self.workos_only = settings.get("LGM_REPAIR_APPROVAL") == "workos"
         self.recover()
         super().__init__(address, Handler)
 
@@ -670,6 +676,30 @@ class IncidentServer(ThreadingHTTPServer):
             self.logins[state] = (verifier, at + LOGIN_TTL)
         return self.app.workos.authorize_url(redirect_uri, state, challenge)
 
+    def approver(self, uid):
+        """(trusted, role). With an approver role set, WorkOS membership decides and the pinned
+        owner id is not enough on its own. Raises if WorkOS cannot answer (fail closed)."""
+        if self.approver_role:
+            role = self.app.workos.member_role(uid)
+            return role == self.approver_role, role
+        return bool(self.owner_id and hmac.compare_digest(uid, self.owner_id)), None
+
+    def refuse(self, user, role, operation, run_id):
+        """Journal a refused approval; the WorkOS listener turns it into repair.approval_refused."""
+        if not run_id or not self.app.store.get("run", run_id):
+            return
+        self.app.store.event(
+            run_id,
+            "approval_refused",
+            {
+                "user_id": user["uid"],
+                "name": user["name"],
+                "role": role,
+                "needs": self.approver_role,
+                "operation": operation,
+            },
+        )
+
     def finish_login(self, state, code):
         """Returns (user, message). A cookie is issued only when user is the configured owner."""
         with self.login_lock:
@@ -679,6 +709,15 @@ class IncidentServer(ThreadingHTTPServer):
                 "This sign-in link expired or was already used. Start again."
             )
         user = self.app.workos.authenticate(code, verifier)
+        if self.approver_role:
+            trusted, role = self.approver(user["id"])
+            if trusted:
+                return user, None
+            return (
+                None,
+                f"You signed in, but WorkOS does not list this account as {self.approver_role} "
+                f"in this desk's organization (role: {role or 'not a member'}). Nothing was changed.",
+            )
         if not self.owner_id:
             print(
                 "WorkOS sign-in: set LGM_OWNER_USER_ID="
@@ -735,8 +774,9 @@ class IncidentServer(ThreadingHTTPServer):
             except ValueError:
                 return None
             if (
-                not self.owner_id
-                or data.get("uid") != self.owner_id
+                # With a WorkOS role gate the role is re-read on every approval instead.
+                not (self.approver_role or self.owner_id)
+                or (not self.approver_role and data.get("uid") != self.owner_id)
                 or not isinstance(data.get("exp"), int)
                 or data["exp"] <= (at or time.time())
             ):
@@ -1145,6 +1185,7 @@ class Handler(BaseHTTPRequestHandler):
         user = None if token_ok else self.owner()
         if not token_ok and not user:
             return self.send(403, {"error": "Authorized same-origin request required"})
+        workos_needed = self.server.workos_only
         if path != "/api/jobs":
             return self.send(404, {"error": "Not found"})
         try:
@@ -1153,7 +1194,17 @@ class Handler(BaseHTTPRequestHandler):
                 request.get("data", {}), dict
             ):
                 raise LGMError("Invalid operation request")
-            if user and request["operation"] not in OWNER_OPERATIONS:
+            operation = request["operation"]
+            if workos_needed and operation in REPAIR_DECISIONS and not user:
+                user = self.owner()
+                if not user:
+                    return self.send(
+                        403,
+                        {
+                            "error": "Repairs on this desk are approved through WorkOS: sign in as an approver"
+                        },
+                    )
+            if user and operation not in OWNER_OPERATIONS:
                 return self.send(
                     403,
                     {
@@ -1164,13 +1215,35 @@ class Handler(BaseHTTPRequestHandler):
             data = {
                 k: v for k, v in request.get("data", {}).items() if k != "approved_by"
             }
-            if request["operation"] in OWNER_OPERATIONS:
+            role = None
+            if user and operation in OWNER_OPERATIONS:
+                try:
+                    trusted, role = self.server.approver(user["uid"])
+                except Exception:
+                    return self.send(
+                        503,
+                        {
+                            "error": "WorkOS could not confirm your role just now. Nothing was changed."
+                        },
+                    )
+                if not trusted:
+                    self.server.refuse(user, role, operation, data.get("run_id"))
+                    return self.send(
+                        403,
+                        {
+                            "error": f"WorkOS no longer lists you as {self.server.approver_role or 'the owner'} here. Nothing was changed."
+                        },
+                    )
+            if operation in OWNER_OPERATIONS:
                 data["approved_by"] = (
-                    {"user_id": user["uid"], "name": user["name"], "via": "workos"}
+                    dict(
+                        {"user_id": user["uid"], "name": user["name"], "via": "workos"},
+                        **({"role": role} if role else {}),
+                    )
                     if user
                     else {"name": "Operator", "via": "token"}
                 )
-            job = self.server.job(request["operation"], data)
+            job = self.server.job(operation, data)
             return self.send(202, job)
         except (LGMError, ValueError) as error:
             return self.send(400, {"error": str(error)})

@@ -24,6 +24,7 @@ class FakeGateway:
     def __init__(self, fail=False):
         self.calls, self.fail = [], fail
         self.user = {"id": OWNER, "first_name": "Daksh", "email": "d@example.com"}
+        self.role, self.role_down = "admin", False
 
     def json(self, query, connection, method, path, payload=None, headers=None):
         self.calls.append((query, connection, method, path, payload, headers or {}))
@@ -31,6 +32,17 @@ class FakeGateway:
             raise LGMError("connector down")
         if path.endswith("/schemas"):
             return {"object": "audit_log_schema", "version": 1}
+        if path.startswith("/user_management/organization_memberships?"):
+            if self.role_down:
+                raise LGMError("connector down")
+            query = dict(urllib.parse.parse_qsl(path.partition("?")[2]))
+            member = {
+                "organization_id": query["organization_id"],
+                "user_id": query["user_id"],
+                "status": "active",
+                "role": {"slug": self.role},
+            }
+            return {"data": [member] if self.role else []}
         if path == "/user_management/authenticate":
             return {"user": self.user, "access_token": "jwt"}
         if path == "/audit_logs/exports":
@@ -57,7 +69,7 @@ class AuditLogs(unittest.TestCase):
         self.assertEqual(set(versions), set(AUDIT_SCHEMAS))
         for _, conn, method, path, payload, _ in g.calls:
             self.assertEqual((conn, method), ("conn-w", "POST"))
-            self.assertRegex(path, r"^/audit_logs/actions/[a-z.]+/schemas$")
+            self.assertRegex(path, r"^/audit_logs/actions/[a-z._]+/schemas$")
             self.assertEqual(len(payload["targets"]), 1)
             self.assertEqual(payload["metadata"]["type"], "object")
 
@@ -220,10 +232,13 @@ class PKCE(unittest.TestCase):
 
 class OwnerSignIn(unittest.TestCase):
     owner = OWNER
+    extra = {}
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        settings = {"LGM_OWNER_USER_ID": self.owner} if self.owner else {}
+        settings = dict(
+            {"LGM_OWNER_USER_ID": self.owner} if self.owner else {}, **self.extra
+        )
         self.app = Application(Path(self.temp.name), settings)
         self.gateway = FakeGateway()
         self.app.workos = workos(self.gateway, self.temp.name)
@@ -433,3 +448,97 @@ class UnsetOwner(OwnerSignIn):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RoleGate(OwnerSignIn):
+    """LGM_WORKOS_APPROVER_ROLE: WorkOS membership decides, read live on every approval."""
+
+    owner = None
+    extra = {"LGM_WORKOS_APPROVER_ROLE": "admin", "LGM_REPAIR_APPROVAL": "workos"}
+    test_owner_session_cookie_and_gating = None
+    test_cookie_signature = None
+    test_not_the_owner = None
+
+    def pending(self):
+        run = self.app.sample()
+        self.app.controller.investigate(run["id"])
+        return run, self.app.propose(run["id"])
+
+    def apply(self, run, proposal, headers):
+        return self.call(
+            "POST",
+            "/api/jobs",
+            {
+                "operation": "apply",
+                "data": {"run_id": run["id"], "proposal_id": proposal["id"]},
+            },
+            headers,
+        )
+
+    def session(self):
+        response, _ = self.sign_in()
+        self.assertEqual(response.status, 303)
+        return response.getheader("Set-Cookie").split(";")[0]
+
+    def test_owner_apply_records_approver(self):
+        run, proposal = self.pending()
+        r, _ = self.apply(run, proposal, {"Cookie": self.session()})
+        self.assertEqual(r.status, 202)
+        for _ in range(100):
+            stored = self.app.store.get("run", run["id"])
+            if stored.get("approved_by"):
+                break
+            threading.Event().wait(0.1)
+        self.assertEqual(
+            {k: stored["approved_by"][k] for k in ("via", "role")},
+            {"via": "workos", "role": "admin"},
+        )
+        approved = audit_events("application", run["id"], {"status": "applied"}, stored)
+        self.assertEqual(approved[0][3]["status"], "workos:admin")
+        self.assertEqual(approved[0][1]["id"], OWNER)
+
+    def test_member_without_the_role_gets_no_session(self):
+        self.gateway.role = "member"
+        response, body = self.sign_in()
+        self.assertEqual(response.status, 403)
+        self.assertIsNone(response.getheader("Set-Cookie"))
+        self.assertIn(b"role: member", body)
+
+    def test_role_removed_in_workos_stops_the_next_click(self):
+        run, proposal = self.pending()
+        session = self.session()
+        self.gateway.role = None  # removed from the organization after signing in
+        r, body = self.apply(run, proposal, {"Cookie": session})
+        self.assertEqual(r.status, 403)
+        self.assertIsNone(self.app.store.get("run", run["id"]).get("approved_by"))
+        refused = [
+            e
+            for e in self.app.store.events(run["id"])
+            if e["kind"] == "approval_refused"
+        ]
+        self.assertEqual(len(refused), 1)
+        mapped = audit_events("approval_refused", run["id"], refused[0]["body"])
+        self.assertEqual(mapped[0][0], "repair.approval_refused")
+        self.assertIn("role none, needs admin", mapped[0][3]["detail"])
+
+    def test_workos_down_fails_closed(self):
+        run, proposal = self.pending()
+        session = self.session()
+        self.gateway.role_down = True
+        r, _ = self.apply(run, proposal, {"Cookie": session})
+        self.assertEqual(r.status, 503)
+        self.assertIsNone(self.app.store.get("run", run["id"]).get("approved_by"))
+
+    def test_operator_token_cannot_approve_alone(self):
+        run, proposal = self.pending()
+        auth = {"Authorization": "Bearer " + TOKEN}
+        r, body = self.apply(run, proposal, auth)
+        self.assertEqual(r.status, 403)
+        self.assertIn(b"WorkOS", body)
+        r, _ = self.apply(run, proposal, dict(auth, Cookie=self.session()))
+        self.assertEqual(r.status, 202)  # token plus a WorkOS approver is fine
+        r, _ = self.call("POST", "/api/jobs", {"operation": "sample"}, auth)
+        self.assertNotEqual(r.status, 403)  # everything else still works with the token
+
+    def test_refusal_schema_exists(self):
+        self.assertEqual(AUDIT_SCHEMAS["repair.approval_refused"], "repair")

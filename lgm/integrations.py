@@ -1446,6 +1446,7 @@ AUDIT_SCHEMAS = {
     "repair.proposed": "repair",
     "repair.approved": "repair",
     "repair.declined": "run",
+    "repair.approval_refused": "repair",
 }
 AUDIT_METADATA = ("run_id", "detail", "status", "count")
 AGENT = {"id": "lgm-controller", "type": "agent", "name": "Last Good Machine"}
@@ -1527,6 +1528,23 @@ def audit_events(kind, run_id, body, run=None):
                 ),
             )
         ]
+    if kind == "approval_refused":
+        return [
+            (
+                "repair.approval_refused",
+                {
+                    "id": body.get("user_id") or "unknown",
+                    "type": "user",
+                    "name": body.get("name") or "Unknown",
+                },
+                {"id": run_id, "type": "repair"},
+                dict(
+                    meta,
+                    detail=f"{body.get('operation')}: WorkOS role {body.get('role') or 'none'}, needs {body.get('needs')}",
+                    status="refused",
+                ),
+            )
+        ]
     approver = (run or {}).get(
         "declined_by" if kind == "declined" else "approved_by"
     ) or {}
@@ -1541,7 +1559,12 @@ def audit_events(kind, run_id, body, run=None):
                 "repair.approved",
                 actor,
                 {"id": body.get("proposal_id") or run_id, "type": "repair"},
-                dict(meta, detail="applied", status=approver.get("via") or "token"),
+                dict(
+                    meta,
+                    detail="applied",
+                    status=(approver.get("via") or "token")
+                    + (":" + approver["role"] if approver.get("role") else ""),
+                ),
             )
         ]
     if kind == "declined":
@@ -1729,6 +1752,22 @@ class WorkOS:
             "url": result.get("url"),
             "created_at": made.get("created_at"),
         }
+
+    def member_role(self, user_id):
+        """The user's role slug in this organization, read live; None if not an active member.
+        Raises if WorkOS cannot answer, so callers fail closed."""
+        query = urllib.parse.urlencode(
+            {"user_id": user_id, "organization_id": self.organization_id}
+        )
+        result = self.call("GET", "/user_management/organization_memberships?" + query)
+        for member in result.get("data") or []:
+            if (
+                member.get("organization_id") == self.organization_id
+                and member.get("user_id") == user_id
+                and member.get("status") == "active"
+            ):
+                return (member.get("role") or {}).get("slug")
+        return None
 
     def authorize_url(self, redirect_uri, state, challenge):
         return (

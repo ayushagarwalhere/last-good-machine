@@ -333,6 +333,7 @@ five actions and sends each in a background thread; a failure is written to the 
 | `repair_proposal` | `repair.proposed` | `repair` |
 | `application` (applied) | `repair.approved` | `repair` |
 | `declined` | `repair.declined` | `run` |
+| `approval_refused` (role gate said no) | `repair.approval_refused` | `repair` |
 
 - Schemas: `POST /audit_logs/actions/{action}/schemas` with `targets` and a string `metadata` schema.
 - Events: `POST /audit_logs/events` with `Idempotency-Key = sha256(run id | action | target id)`
@@ -350,5 +351,16 @@ exchanges the code with `POST /user_management/authenticate` (`client_id`, `gran
 `LGM_OWNER_USER_ID` gets a `Secure; HttpOnly; SameSite=Lax` cookie, signed with a key derived
 from `LGM_UI_TOKEN`; it can run `apply` and `decline`, nothing else. With no owner set, the first
 sign-in is not trusted: the page and the server log show the id to set.
+
+**Repair approval gate** (`LGM_WORKOS_APPROVER_ROLE`, `LGM_REPAIR_APPROVAL=workos`). With an
+approver role set, WorkOS decides who may approve, not a pinned id: the server reads the user's
+membership in `LGM_WORKOS_ORG_ID` (`GET /user_management/organization_memberships?user_id=&organization_id=`)
+at sign-in and again on every approve, decline or morning-note answer. Only an `active`
+membership whose role slug equals the approver role passes, so removing the role in the WorkOS
+dashboard stops the very next click. If WorkOS cannot answer, the request is refused (503,
+fail closed). A refusal is journalled on the run and sent to WorkOS as `repair.approval_refused`
+with the role WorkOS reported. An approval records `approved_by.role`, and `repair.approved`
+carries `status: workos:<role>`. With `LGM_REPAIR_APPROVAL=workos` the operator token on its own
+can no longer apply or decline a repair; every other operator job still works with the token.
 
 Receipt: [`examples/workos/receipt.json`](../examples/workos/receipt.json).

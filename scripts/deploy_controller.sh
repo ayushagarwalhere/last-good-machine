@@ -44,7 +44,7 @@ on_sprite "rm -rf $APP.new && mkdir -p $APP.new && tar -xzf /home/sprite/lgm.tgz
 
 # Connector IDs are not credentials; the gateway holds the keys. Only Deepgram for now.
 # Connector IDs, folder and index names only; the gateway holds every key.
-IDS=$(grep -E '^LGM_(DEEPGRAM_CONNECTION_ID|BOX_CONNECTION_ID|BOX_FOLDER_ID|PINECONE_CONNECTION_ID|PINECONE_INDEX|WORKOS_ORG_ID|WORKOS_CLIENT_ID|WORKOS_CONNECTION_ID|OWNER_USER_ID)=[A-Za-z0-9_.-]+$' .env 2>/dev/null | tr '\n' ' ' || true)
+IDS=$(grep -E '^LGM_(DEEPGRAM_CONNECTION_ID|BOX_CONNECTION_ID|BOX_FOLDER_ID|PINECONE_CONNECTION_ID|PINECONE_INDEX|WORKOS_ORG_ID|WORKOS_CLIENT_ID|WORKOS_CONNECTION_ID|OWNER_USER_ID|WORKOS_APPROVER_ROLE|REPAIR_APPROVAL)=[A-Za-z0-9_.-]+$' .env 2>/dev/null | tr '\n' ' ' || true)
 
 # UI token is generated on the Sprite, kept in a 0600 env file, never printed.
 on_sprite "umask 077; T=\$(grep '^LGM_UI_TOKEN=' $ENVFILE 2>/dev/null | cut -d= -f2-); \
