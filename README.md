@@ -262,6 +262,8 @@ runs on Ubuntu and Windows with Python 3.11 and 3.13.
 - **The secrets pat-down (`lgm cloud pat-down`) has not been run live.**
 - **Repairs cover** restoring a file, specific JSON values, and `isolate_shared`. Anything
   else is declined.
+- **A file the night created has no selective repair** (restoring it would mean deleting it;
+  found 1 Jan with scenario N5b, test `tests/test_n5b.py`). Such a night ends caught, not repaired.
 - **Pinecone incidents are 34 self-written fixtures.** Rerank refuses every decoy but loses
   recall on terse error strings.
 
