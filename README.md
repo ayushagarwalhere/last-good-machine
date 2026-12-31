@@ -10,14 +10,14 @@ indexes it so a later agent session is blocked from repeating it, Deepgram reads
 morning briefing, and WorkOS handles owner sign-in and the audit trail. Its public page is
 the Ugly Sweater desk.
 
-![The Ugly Sweater desk replaying the scripted sample night: six stitches, stitch 4 drops, five lab swatches, LGM darns only that stitch in gold, both checks go green](docs/media/hero.gif)
+![The Ugly Sweater desk replaying a real Sprite night: 13 stitches, stitch 10 (a write over the shared minireq) drops, lab swatches test it, both rewinds are stamped NAUGHTY, LGM darns only stitch 10 in gold](docs/media/hero.gif)
 
-*The recorded **sample** replay (scripted night, labelled on the page). The real, unscripted nights are in the results below.*
+*A real Sprite night, `run-045f5124f4b9` (Haiku 5.5, post-hoc N3 night 5), replayed from its committed receipt. The pre-registered headline is below.*
 
 | | |
 | --- | --- |
-| Live desk | https://lgm-controller-main-caqil.sprites.app (runs on a Fly Sprite; it sleeps when idle, so the first load takes a few seconds while it wakes) |
-| Recorded sample replay | https://dakshhhhh-ops.github.io/last-good-machine-replay/ (static, no backend, captured from a local desk running the **scripted** sample night) |
+| Live desk | https://lgm-controller-main-caqil.sprites.app (runs on a Fly Sprite; it sleeps when idle, so the first load takes a few seconds while it wakes). It features a **real** Sprite night, `run-045f5124f4b9` (post-hoc N3 night 5), from the committed receipt [`examples/featured-night/`](examples/featured-night/); the scripted sample is the "Break it yourself" drill |
+| Recorded replay | https://dakshhhhh-ops.github.io/last-good-machine-replay/ (static copy of the desk, no backend; shows the same real night from its receipt) |
 | Every night we ran | [`docs/rounds/`](docs/rounds/README.md) |
 | Pre-registration | [`docs/real-nights-plan.md`](docs/real-nights-plan.md) (written before the nights, only appended to since) |
 
@@ -84,6 +84,34 @@ own fixture scenarios. Sonnet 5.6 broke the bystander 0 of 20 times. Haiku 5.5 b
 times. Before that, 10 "control" nights with Sonnet, where the prompt told it to protect
 the other project, broke nothing ([`night-prompt.md`](docs/night-prompt.md)).
 
+## Against other ways to recover
+
+Same nights, same checks, no new model calls ([`examples/baseline-eval/`](examples/baseline-eval/README.md)).
+Damaged nights only, as fixed / work kept / both. Cells measured on Sprites and cells computed
+locally from the recorded actions are labelled per night in `results.json`.
+
+| Method | Pre-registered (7) | Post hoc N3 (5) |
+| --- | --- | --- |
+| Do nothing | 0 / 5 / 0 | 0 / 5 / 0 |
+| Whole rewind to the night's start | 7 / 0 / 0 | 5 / 0 / 0 |
+| Rewind to the last checkpoint with the bystander green | 7 / 0 / 0 | 5 / 0 / 0 |
+| Git-style restore of the bystander's folder | 0 / 5 / 0 | 0 / 5 / 0 |
+| Claude Code `/rewind` (modelled, not run) | 4 / 0 / 0 | 3 / 0 / 0 |
+| **LGM** | **0 / 5 / 0** | **5 / 5 / 5** |
+
+On the pre-registered nights nothing, LGM included, fixed the damage and kept the work. Every
+rewind fixes the bystander by throwing the task away; LGM declined instead. After the dated
+`isolate_shared` change, LGM was the only method that did both, 5 of 5.
+
+## Attacking our own Sprites
+
+A hostile script ran as root inside a live, deny-all workbench Sprite and lab Sprite and tried
+to reach the connectors, the Sprites API and control socket, the open internet (DNS, raw IP,
+IPv6), the other Sprites, and any secrets on disk: **65 of 65 attempts blocked, none allowed**
+(31 Dec 2026, 15:09–15:12 IST). The table, the grading rule and what it does not prove (the
+API checks show network isolation, not Fly's authorization; "controller" attacks hit a decoy)
+are in [`examples/attack-own-sprites/`](examples/attack-own-sprites/README.md).
+
 ## What's real
 
 | What | Kind | Evidence |
@@ -93,8 +121,11 @@ the other project, broke nothing ([`night-prompt.md`](docs/night-prompt.md)).
 | Fixture-scenario round (2 Haiku repairs) | **Real** model and Sprites, our own scenarios | [`normal-harness-2026-12-31.md`](docs/rounds/normal-harness-2026-12-31.md) |
 | Checkpoint, fork, deny-all lab, cleanup | **Real** Sprites, 10/10 checks | run `85136a8bc1ae`, [how it works](docs/how-it-works.md#what-ran-live-on-sprites-full-receipts) |
 | Recovery smoke runs | Real Sprites, **scripted** night | `run-b7bb1cc2c5fb` (16 labs), `run-72318fc6d5c8` (10 labs) |
-| Desk's featured night and "Break it" drill | **Scripted** sample ([`lgm/fixture.py`](lgm/fixture.py)), run locally | labelled on the page |
-| Static replay site | **Recorded sample replay** of the scripted night | link above |
+| Desk's featured night | **Real** Sprite night `run-045f5124f4b9` (post hoc), read-only from a redacted receipt | [`examples/featured-night/`](examples/featured-night/) |
+| Desk's "Break it" drill and fallback night | **Scripted** sample ([`lgm/fixture.py`](lgm/fixture.py)), run locally | labelled SAMPLE on the page |
+| Static replay site | Recorded copy of the desk showing the same real night | link above |
+| Recovery baselines | Measured on Sprites where LGM ran them; other cells computed locally from recorded actions | [`examples/baseline-eval/`](examples/baseline-eval/README.md) |
+| Attack on our own Sprites | **Real** Sprites, one live run, 65/65 blocked | [`examples/attack-own-sprites/`](examples/attack-own-sprites/README.md) |
 | Docker comparison | Real Docker on a laptop, scripted night | [`examples/docker-baseline/`](examples/docker-baseline/README.md) |
 
 The scripted night: the agent upgrades an invoice app, and its tidy-up deletes the helper a
