@@ -130,6 +130,15 @@ def brief(run, book=None, asked=None):
         )
     else:
         parts.append("I checked your night run.")
+    for action in actions:
+        kept = (action.get("guard") or {}).get("boundaries")
+        if action.get("status") == "blocked" and kept:
+            clock = ist_clock(action.get("started_at"))
+            parts.append(
+                f"{'At ' + clock + ' I' if clock else 'I'} kept the agent off "
+                + " and ".join(j["path"] for j in kept)
+                + ", as your boundaries note asks."
+            )
     resource = (record.get("repair") or {}).get("path") or (
         record.get("guard") or {}
     ).get("resource")

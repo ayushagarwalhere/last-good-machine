@@ -156,6 +156,7 @@ class Application:
         self.controller = Controller(self.store, self.backend, self.memory)
         self.retrieval = Retrieval(self.authority, self.semantic)
         self.controller.retrieval = self.retrieval
+        self.controller.owner_note = self.owner_note
 
     def seed_sample(self, use_venvs=True, night="sample"):
         machine = self.backend.create()
@@ -365,7 +366,7 @@ class Application:
     def answer_boundary(self, path, owner):
         """Write the owner's answer into the boundaries note (Box, else a local file)."""
         line = personal.note_line(path, owner)
-        saved = "local"
+        saved, box_file_id = "local", None
         if isinstance(self.authority, BoxMemory):
             try:
                 entry = next(
@@ -383,7 +384,7 @@ class Application:
                     + line
                     + "\n"
                 )
-                self.authority.save_file(
+                box_file_id = self.authority.save_file(
                     BOUNDARIES_NOTE, body.encode(), "text/plain", entry=entry
                 )
                 saved = "box"
@@ -408,7 +409,12 @@ class Application:
             key,
             dict(asked, answer=owner, line=line, answered_at=now(), saved_to=saved),
         )
-        return {"path": path, "line": line, "saved_to": saved}
+        return {
+            "path": path,
+            "line": line,
+            "saved_to": saved,
+            "box_file_id": box_file_id,
+        }
 
     def decide(self, run_id, choice):
         """The owner's answer to the brief: keep the repair, or undo it (restore the pre-repair checkpoint)."""
@@ -518,13 +524,20 @@ class Application:
         return receipt
 
     def owner_note(self, action, result):
-        """The owner's Box boundaries note can only tighten a decision: a path it calls "mine" is blocked."""
-        if result["decision"] == "block" or not isinstance(self.authority, BoxMemory):
+        """The owner's boundaries note (Box, else the local file) can only tighten a decision: a path it calls "mine" is blocked."""
+        if result["decision"] == "block":
             return result
+        box = isinstance(self.authority, BoxMemory)
         try:
-            note = self.authority.boundaries()
             paths = targets(action)
-        except LGMError:
+            if not paths:
+                return result
+            if box:
+                note = self.authority.boundaries()
+            else:
+                text = self.note_text()
+                note = boundaries.parse(text) if text is not None else None
+        except (LGMError, OSError, ValueError):
             return result  # an unreadable note never loosens anything; stale guards already force review
         mine = (
             [
@@ -537,13 +550,14 @@ class Application:
         )
         if not mine:
             return result
+        where = " in Box" if box else ""
         return {
             "decision": "block",
             "reason": "; ".join(
-                f"your boundaries note in Box says `{j['because']}` is yours"
+                f"your boundaries note{where} says `{j['because']}` is yours"
                 for j in mine
             ),
-            "guard_ids": result["guard_ids"],
+            "guard_ids": result.get("guard_ids", []),
             "boundaries": mine,
         }
 
