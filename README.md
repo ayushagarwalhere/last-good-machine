@@ -228,3 +228,8 @@ time; voice clips up to 15 s / 250 KB.
 [Pre-registration](docs/real-nights-plan.md) · [Build gates](docs/roadmap.md)
 
 MIT licensed, see [LICENSE](LICENSE).
+
+## Credits
+
+- Knit canvas: two round-capped legs per V stitch, rows drawn bottom-up, after the Emergent Mind knitting visualization (https://www.emergentmind.com/visualizations/knitting). Our own code; no shader or art copied from any entry.
+- Speaking only lines LGM already wrote (the TTS ticket gate) is the same idea as Not on the List's "he only reads what he has just said" (`not-on-the-list/src/voice.js`, `README.md`).

@@ -119,7 +119,7 @@ function stitchLabel(s, n) {
 }
 function renderScarf(r) {
   const scarf = $('scarf'); scarf.replaceChildren(); $('pop').classList.add('hidden');
-  scarf.className = 'scarf pre'; $('care').classList.add('hidden');
+  scarf.className = 'scarf pre'; $('care').classList.add('hidden'); $('fabric')?.remove();
   if (!r?.actions?.length) { model = null; scarf.append(el('p', 'empty', 'No night has been knitted on this desk yet.')); return; }
   model = buildModel(r); const n = names(r); scarf.classList.toggle('many', model.items.length > 10);
   model.items.forEach((s, i) => {
@@ -144,6 +144,7 @@ function renderScarf(r) {
     scarf.children[at].querySelector('.swatches').append(sw);
   });
   const path = culpritPath(r), v = pub?.box?.guard?.version_number;
+  fabricReset();
   text('care', path ? `CARE: DO NOT ${culpritOf(r)?.input?.kind === 'write_file' ? 'overwrite' : 'rm'} ${path} · ${pub?.box ? 'filed in Box' + (v ? ' v' + v : '') : 'filed in the incident log'}` : 'CARE: no culprit to guard against');
 }
 function pop(s, anchor) {
@@ -176,6 +177,109 @@ $('scarf').onkeydown = e => {
   all.forEach(b => { b.tabIndex = -1; }); next.tabIndex = 0; next.focus();
 };
 
+// ---------- knit fabric: V stitches on one canvas under the stitch buttons ----------
+// Two round-capped legs per V, rows drawn bottom-up (the canvas V-stitch idea from the Emergent Mind knitting
+// visualization). The buttons stay the accessible layer; the canvas is aria-hidden decoration.
+// The culprit's column ladders when it drops; a hook picks the rungs back up in gold only on a repaired night.
+const YARN = {read: '#FFFAF0', base: '#B6FF00', good: '#1F7A45', ladder: '#1F7A45', culprit: '#FF3EA5', failed: '#2A0A10', grey: '#6B6157', gold: '#FFD23F'};
+const VW = 14, RH = 10;
+const fabric = {rows: [], phase: 'knit', progress: 0, falling: [], raf: 0, canvas: null};
+const stamps = {};
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); return '#' + [16, 8, 0].map(s => Math.round(((n >> s) & 255) * f).toString(16).padStart(2, '0')).join(''); }
+function stamp(col) {
+  if (stamps[col]) return stamps[col];
+  const c = document.createElement('canvas'); c.width = VW; c.height = RH + 4; const g = c.getContext('2d');
+  g.lineCap = 'round';
+  for (const [x0, right] of [[2, false], [VW - 2, true]]) {
+    g.lineWidth = VW * 0.4; g.strokeStyle = right ? shade(col, 0.78) : col;
+    g.beginPath(); g.moveTo(x0, 2); g.lineTo(VW / 2, RH + 1); g.stroke();
+    g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.35)';  // fibre highlight
+    g.beginPath(); g.moveTo(x0 + (right ? -1 : 1), 2); g.lineTo(VW / 2, RH - 1); g.stroke();
+  }
+  return stamps[col] = c;
+}
+function knitCanvas() {
+  const c = el('canvas', 'fabric'); c.id = 'fabric'; c.setAttribute('aria-hidden', 'true'); $('scarf').after(c);
+  return c;
+}
+function fabricColour(s) {
+  if (s.kind === 'ladder') return fabric.phase === 'knit' ? YARN.good : fabric.phase === 'picked' ? YARN.good : YARN.grey;
+  return YARN[s.kind] || YARN.good;
+}
+function rung(g, x, y, w) {
+  g.strokeStyle = '#FFFAF0'; g.lineWidth = 2; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x, y + 3); g.lineTo(x + w, y + 4); g.moveTo(x, y + 7); g.lineTo(x + w, y + 6); g.stroke();
+}
+function drawFabric() {
+  const c = fabric.canvas, scarf = $('scarf');
+  if (!c || !model) return;
+  const dpr = window.devicePixelRatio || 1, W = scarf.offsetWidth, H = scarf.offsetHeight;
+  c.style.left = scarf.offsetLeft + 'px'; c.style.top = scarf.offsetTop + 'px'; c.style.width = W + 'px'; c.style.height = H + 'px';
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const base = scarf.getBoundingClientRect();
+  scarf.querySelectorAll('.stitch').forEach(b => {
+    const s = model.items[+b.dataset.i], r = b.getBoundingClientRect();
+    const x0 = r.left - base.left + 3, y0 = r.top - base.top + 3, w = r.width - 6, h = r.height - 6;
+    const across = Math.max(1, Math.floor(w / VW)), down = Math.max(1, Math.floor(h / RH)), pad = (w - across * VW) / 2;
+    const culprit = s.kind === 'culprit', mid = [Math.floor((across - 1) / 2), Math.ceil((across - 1) / 2)];
+    g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip();
+    for (let row = down - 1; row >= 0; row--) {  // bottom-up so each V tucks under the one above
+      const y = y0 + row * RH, state = culprit ? fabric.rows[row] || 'knit' : 'knit';
+      for (let k = 0; k < across; k++) {
+        const x = x0 + pad + k * VW + (row % 2) * 0.6;  // tiny wobble: hand-knit
+        const inRun = culprit && k >= mid[0] - (across > 4 ? 1 : 0) && k <= mid[1] + (across > 4 ? 1 : 0);
+        if (inRun && state === 'ladder') { rung(g, x, y, VW); continue; }
+        g.drawImage(stamp(inRun && state === 'picked' ? YARN.gold : fabricColour(s)), x, y);
+      }
+    }
+    if (culprit && fabric.hook != null) hook(g, x0 + w / 2, y0 + fabric.hook * RH);
+    g.restore();
+  });
+  fabric.falling.forEach(f => { g.globalAlpha = Math.max(0, f.life); g.strokeStyle = YARN.culprit; g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, 4, 0, Math.PI * 1.6); g.stroke(); });
+  g.globalAlpha = 1;
+}
+function hook(g, x, y) {
+  g.strokeStyle = '#2A0A10'; g.lineWidth = 3; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x + 10, y + 40); g.lineTo(x + 2, y + 6); g.arc(x - 1, y + 6, 3, 0, Math.PI, true); g.stroke();
+}
+function fabricRows() { const b = $('scarf').querySelector('.stitch.culprit'); return b ? Math.max(1, Math.floor((b.offsetHeight - 6) / RH)) : 0; }
+function fabricReset() {
+  cancelAnimationFrame(fabric.raf); Object.assign(fabric, {phase: 'knit', rows: [], falling: [], hook: null});
+  fabric.canvas = model && 'getContext' in HTMLCanvasElement.prototype ? knitCanvas() : null;
+  $('scarf').classList.toggle('fabric-on', !!fabric.canvas);
+  if (fabric.canvas && !fabric.watch) { fabric.watch = true; $('scarf').addEventListener('transitionend', () => drawFabric()); if (window.ResizeObserver) new ResizeObserver(() => drawFabric()).observe($('scarf')); }
+  drawFabric();
+}
+function animate(ms, frame, done) {
+  cancelAnimationFrame(fabric.raf);
+  if (reduced()) { frame(1); done(); drawFabric(); return; }
+  const t0 = performance.now();
+  const tick = now => { const p = Math.min(1, (now - t0) / ms); frame(p); drawFabric(); if (p < 1) fabric.raf = requestAnimationFrame(tick); else { done(); drawFabric(); } };
+  fabric.raf = requestAnimationFrame(tick);
+}
+// The culprit's Vs pop off top-down and fall as loops; rungs are left where they were.
+function fabricDrop() {
+  if (!fabric.canvas) return;
+  const n = fabricRows(), b = $('scarf').querySelector('.stitch.culprit'), cx = b ? b.offsetLeft + b.offsetWidth / 2 : 0;
+  fabric.phase = 'dropped';
+  animate(1200, p => {
+    const upto = Math.ceil(p * n);
+    for (let r = 0; r < upto; r++) if (fabric.rows[r] !== 'ladder') { fabric.rows[r] = 'ladder'; fabric.falling.push({x: cx + (r % 3 - 1) * 6, y: 10 + r * RH, life: 1}); }
+    fabric.falling.forEach(f => { f.y += 2.5; f.life -= 0.03; }); fabric.falling = fabric.falling.filter(f => f.life > 0);
+  }, () => { fabric.falling = []; fabric.rows = Array(n).fill('ladder'); });
+}
+// Gold only when the receipt says the repair was applied; an unrepaired night keeps its ladder open.
+function fabricPickUp(applied) {
+  if (!fabric.canvas || !applied) return;
+  const n = fabricRows(); fabric.phase = 'picked';
+  animate(1500, p => { const from = n - Math.ceil(p * n); for (let r = n - 1; r >= from; r--) fabric.rows[r] = 'picked'; fabric.hook = Math.max(0, from - 1); },
+    () => { fabric.rows = Array(n).fill('picked'); fabric.hook = null; });
+}
+function fabricFinish() { if (fabric.raf) { cancelAnimationFrame(fabric.raf); fabric.raf = 0; } fabric.falling = []; fabric.hook = null; const n = fabricRows(); if (fabric.phase !== 'knit') fabric.rows = Array(n).fill(fabric.phase === 'picked' ? 'picked' : 'ladder'); drawFabric(); }
+// Cast on: the buttons grow in with a CSS transition, so redraw every frame while they do.
+function fabricKnitIn() { if (fabric.canvas) animate(800 + (model?.items.length || 0) * 110, () => {}, () => {}); }
+
 // ---------- the night, as steps ----------
 function bauble(key, passed, words) {
   $('bauble-' + key).className = 'bauble' + (passed === undefined ? '' : passed ? ' pass' : ' fail');
@@ -188,10 +292,10 @@ function nightSteps(r) {
   const n = names(r), fixes = fixesOf(r), rewinds = fixes.filter(f => !f.lgm), darn = fixes.find(f => f.lgm && f.ok);
   const steps = [{dur: 2000, caption: `Cast on: ${r.actions.length} actions from last night, one stitch each.`,
     long: `Every action the agent took last night is one stitch. Reads are plain stitches; each write or command saved a checkpoint.`,
-    apply: () => { scarf.classList.remove('pre'); all('.stitch').forEach(s => s.classList.add('knit')); tone('tick', m.items.length); }}];
+    apply: () => { scarf.classList.remove('pre'); all('.stitch').forEach(s => s.classList.add('knit')); fabricKnitIn(); tone('tick', m.items.length); }}];
   if (c) steps.push({dur: 1000, caption: `Stitch ${c.number} “${describe(c)}” dropped. ${n.sample ? 'Your report broke.' : 'It broke ' + n.your + '.'}`,
-    long: `Action ${c.number} ran “${c.input.command || describe(c)}”. From there on the ${n.b} check fails, so every later row ladders grey.`,
-    apply: () => { scarf.classList.add('dropped'); bauble('b', false, '✗ broken'); tone('boing'); }});
+    long: `Action ${c.number} ran “${c.input.command || describe(c)}”. From there on the ${n.b} check fails, so its column ladders and every later stitch goes grey.`,
+    apply: () => { scarf.classList.add('dropped'); fabricDrop(); bauble('b', false, '✗ broken'); tone('boing'); }});
   if (m.probes.length) steps.push({dur: 2500, caption: `${m.probes.length} test swatches, each knitted in a throwaway lab copy, numbered in the order they ran.`,
     long: `LGM forked a sealed lab from a saved checkpoint for each swatch and ran the ${n.b} check there. The numbers are the real bisect order: halve, halve again, confirm both sides, then replay the suspect on the last good state. ✓ means ${n.it} worked; ✗ means it was broken.`,
     apply: () => scarf.classList.add('tested')});
@@ -200,7 +304,7 @@ function nightSteps(r) {
     apply: () => { $('tags').classList.add('show-naughty'); bauble('a', rewinds.every(f => f.checks?.a?.passed), rewinds.every(f => f.checks?.a?.passed) ? '✓ kept' : '✗ lost on rewind'); }});
   if (applied && darn) steps.push({dur: 1500, caption: `LGM darned only stitch ${c?.number ?? '?'}: ${label(darn.p.proposal.op)} ${darn.p.proposal.path || ''}.`,
     long: ['restore_file', 'patch_json'].includes(darn.p.proposal.op) ? `Instead of rewinding, LGM put back only what action ${c?.number ?? '?'} removed, then repeated both checks before applying it.` : `Instead of rewinding, LGM tested a repair for action ${c?.number ?? '?'}: ${darn.p.proposal.explanation || label(darn.p.proposal.op)}. It repeated both checks before applying it.`,
-    apply: () => scarf.classList.add('darned')});
+    apply: () => { scarf.classList.add('darned'); fabricPickUp(applied); }});
   if (checks) steps.push({dur: 600, caption: checks.a?.passed && checks.b?.passed ? `Both checks green: ${n.kept}, ${n.b} back.` : 'The final checks did not both pass. See the proof.',
     long: `The desk owns both checks, not the agent. After the darn: ${n.a} ${checks.a?.passed ? 'passes' : 'fails'}, ${n.b} ${checks.b?.passed ? 'passes' : 'fails'}.`,
     apply: () => { bauble('a', checks.a?.passed, checks.a?.passed ? '✓ kept' : '✗ broken'); bauble('b', checks.b?.passed, checks.b?.passed ? '✓ back' : '✗ broken'); $('tags').classList.add('show-darn'); if (checks.a?.passed && checks.b?.passed) { tone('bells'); snow(true); } }});
@@ -228,7 +332,7 @@ async function playNight(slow = false) {
   if (!run) return;
   const me = ++player.token, steps = resetNight(run);
   player.paused = false; $('watch-controls').classList.toggle('hidden', !slow); text('pause', 'Pause');
-  if (reduced() && !slow) { steps.forEach(s => s.apply()); text('caption', 'The finished night. The steps are listed below.'); return; }
+  if (reduced() && !slow) { steps.forEach(s => s.apply()); fabricFinish(); text('caption', 'The finished night. The steps are listed below.'); return; }
   for (let i = 0; i < steps.length; i++) {
     if (me !== player.token) return;
     steps[i].apply(); text('caption', slow ? steps[i].long : steps[i].caption);
@@ -242,7 +346,7 @@ async function playNight(slow = false) {
   }
   if (me === player.token) { $('watch-controls').classList.add('hidden'); if (slow) $('cta').focus(); }
 }
-function skipNight() { const steps = resetNight(run); ++player.token; steps.forEach(s => s.apply()); [...$('steps').children].forEach(li => li.classList.add('done')); text('caption', steps.at(-1)?.caption || ''); $('watch-controls').classList.add('hidden'); }
+function skipNight() { const steps = resetNight(run); ++player.token; steps.forEach(s => s.apply()); fabricFinish(); [...$('steps').children].forEach(li => li.classList.add('done')); text('caption', steps.at(-1)?.caption || ''); $('watch-controls').classList.add('hidden'); }
 $('replay').onclick = () => playNight(false);
 $('watch').onclick = () => playNight(true);
 $('pause').onclick = () => { player.paused = !player.paused; text('pause', player.paused ? 'Resume' : 'Pause'); };

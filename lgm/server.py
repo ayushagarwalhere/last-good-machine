@@ -22,7 +22,22 @@ from pathlib import Path
 
 from . import personal
 from .common import LGMError, digest, identifier, now
-from .integrations import REFUSAL_LINE, approval_request, keyterms, map_terms, pkce_pair
+from .integrations import (
+    CONFIDENCE_GATE,
+    CUSTOM_INTENTS,
+    LISTEN_LANGUAGE,
+    REFUSAL_LINE,
+    approval_request,
+    boundary_path,
+    keyterms,
+    map_terms,
+    pkce_pair,
+    refusal_layers,
+    replace_pairs,
+    spoken_keyterms,
+    term_hit,
+    unsure_terms,
+)
 from .questions import answer
 from .store import Store
 
@@ -466,26 +481,50 @@ class IncidentServer(ThreadingHTTPServer):
             if not MIN_AUDIO <= len(audio) <= MAX_AUDIO:
                 raise LGMError("Voice clips must be between 2 KB and 250 KB")
             run = self.run_record(run_id)
-            terms = keyterms(run)
+            terms, spoken_terms = keyterms(run), spoken_keyterms(run)
             full = getattr(app.speech, "transcribe_full", None)
             question, seconds, *heard = (
-                full(audio, data["content_type"], keyterms=terms, intents=True)
+                full(
+                    audio,
+                    data["content_type"],
+                    keyterms=spoken_terms,
+                    intents=True,
+                    replace=replace_pairs(run),
+                    custom_intents=CUSTOM_INTENTS,
+                    language=LISTEN_LANGUAGE,
+                )
                 if full
                 else (app.speech.transcribe(audio, data["content_type"]), 0.0)
             )
-            question = map_terms(
-                question, terms
-            )  # "l g m report" -> lgm-report before answering
+            # Deepgram replace already wrote most spoken forms; our offline regex catches the rest.
+            question = map_terms(question, terms)
             intents = list(heard[0]) if heard else []
+            native = heard[1] if len(heard) > 1 and isinstance(heard[1], dict) else {}
+            scored = native.get("intent_scores") or [(i, 0.0) for i in intents]
+            low = [w for w, c in native.get("words", []) if c < CONFIDENCE_GATE]
+            receipt_extra = {
+                "heard_by": "Deepgram Nova-3",
+                "request_id": native.get("request_id"),
+                "keyterm_hits": [t for t in spoken_terms if term_hit(t, question)],
+                "low_confidence_words": low,
+            }
             self.voice_budget(seconds=seconds)
-            if approval_request(question, intents):
+            layers = refusal_layers(question, scored)
+            if layers["refused"] or approval_request(question, intents):
                 # Voice can ask, never approve: refuse out loud and keep a receipt.
-                receipt = {
-                    "question": question[:300],
-                    "intents": intents,
-                    "refused": True,
-                    "at": now(),
-                }
+                receipt = dict(
+                    {
+                        "question": question[:300],
+                        "intents": intents,
+                        "refused": True,
+                        "layer": "custom_intent"
+                        if layers["custom_intent"]
+                        else "regex",
+                        "custom_intent": layers["custom_intent"],
+                        "at": now(),
+                    },
+                    **receipt_extra,
+                )
                 app.store.event("voice", "voice_refusal", receipt)
                 response = dict(
                     receipt,
@@ -495,7 +534,22 @@ class IncidentServer(ThreadingHTTPServer):
                 )
                 response.update(self.spoken(REFUSAL_LINE, "alarm"))
                 return response
-            response = dict(answer(run, question), intents=intents)
+            if data.get("boundary") is True:
+                # A spoken boundary note is only read back; the owner's button writes it.
+                path = boundary_path(question, run)
+                unsure = unsure_terms(native.get("words", []), question, spoken_terms)
+                return dict(
+                    receipt_extra,
+                    question=question,
+                    boundary_path=path,
+                    needs_confirm=bool(unsure) or path is None,
+                    answer=(
+                        f"Did you mean {path}? Press Mine to keep the agent off it."
+                        if path
+                        else "I heard no file from last night's journal. Say the file name again."
+                    ),
+                )
+            response = dict(answer(run, question), intents=intents, **receipt_extra)
             if data.get("speak") is True:
                 self.tickets.add(ticket(response["answer"]))
                 response.update(self.spoken(response["answer"]))

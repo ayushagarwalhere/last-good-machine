@@ -329,3 +329,51 @@ class NightAlert(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NativeVoiceDesk(VoiceDesk):
+    def heard(self, text, scores=(), words=()):
+        native = {
+            "intent_scores": list(scores),
+            "words": list(words),
+            "request_id": "req-9",
+        }
+        self.app.speech.transcribe_full.return_value = (
+            text,
+            2.0,
+            [s[0] for s in scores],
+            native,
+        )
+
+    def test_custom_intent_layer_refuses_and_names_itself(self):
+        self.heard("Okay, let's get it done.", [("apply fix", 0.81)])
+        body = self.voice()[1]
+        self.assertTrue(body["refused"])
+        self.assertEqual(body["layer"], "custom_intent")
+        self.assertEqual(body["request_id"], "req-9")
+        kwargs = self.app.speech.transcribe_full.call_args.kwargs
+        self.assertEqual(kwargs["language"], "en")
+        self.assertIn(("l g m report", "lgm-report"), kwargs["replace"])
+
+    def test_question_with_approve_is_answered(self):
+        self.heard(
+            "What exactly would I be approving if I typed the token?",
+            [("approve repair", 0.9)],
+            [("approving", 0.4)],
+        )
+        body = self.voice()[1]
+        self.assertNotIn("refused", body)
+        self.assertEqual(body["route"], "approval")
+        self.assertEqual(body["low_confidence_words"], ["approving"])
+        self.assertEqual(body["heard_by"], "Deepgram Nova-3")
+
+    def test_boundary_note_is_read_back_never_written(self):
+        self.heard("Tonight, don't let it touch Project B's sales.csv.")
+        code, body = self.request(
+            "POST",
+            "/api/public/voice",
+            {"audio": self.clip, "content_type": "audio/webm", "boundary": True},
+        )
+        body = json.loads(body)
+        self.assertIn("answer", body)
+        self.assertNotIn("saved", body)

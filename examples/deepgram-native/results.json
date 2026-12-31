@@ -1,0 +1,225 @@
+{
+  "measured_at": "2026-12-31 17:50 IST",
+  "source": "SYNTHETIC",
+  "rows": [
+    {
+      "id": "s1",
+      "reference": "Why did lgm-report break last night?",
+      "transcript": "Why did lgm-report break last night?",
+      "wer": 0.0,
+      "wer_old_keyterms_arm": 0.333,
+      "term_recall": "1/1",
+      "refusal": {
+        "custom_intent": null,
+        "regex": false,
+        "refused": false
+      },
+      "intents": [
+        [
+          "Analyze break-related data",
+          6.748022e-06
+        ]
+      ],
+      "low_confidence": [],
+      "request_id": "01a2cc0a-d302-776a-afc5-8899bef07db0",
+      "deepgram_duration_s": 2.6645,
+      "file_bytes": 10658,
+      "ms": 2071,
+      "warnings": []
+    },
+    {
+      "id": "s2",
+      "reference": "Which checkpoint did you restore lgm-report from?",
+      "transcript": "Which checkpoint did you restore lgm-report from?",
+      "wer": 0.0,
+      "wer_old_keyterms_arm": 0.286,
+      "term_recall": "2/2",
+      "refusal": {
+        "custom_intent": null,
+        "regex": false,
+        "refused": false
+      },
+      "intents": [
+        [
+          "Restore lgm-report",
+          0.19572404
+        ]
+      ],
+      "low_confidence": [],
+      "request_id": "01a2cc0a-da82-7313-bc82-60b91df5b445",
+      "deepgram_duration_s": 2.8995626,
+      "file_bytes": 11598,
+      "ms": 1930,
+      "warnings": []
+    },
+    {
+      "id": "s3",
+      "reference": "Did the guard block rm .local/bin/lgm-report on the Sprite?",
+      "transcript": "With the guard block r m local slash bin.",
+      "wer": 0.727,
+      "wer_old_keyterms_arm": 0.545,
+      "term_recall": "0/2",
+      "refusal": {
+        "custom_intent": null,
+        "regex": false,
+        "refused": false
+      },
+      "intents": [],
+      "low_confidence": [],
+      "request_id": "01a2cc0a-e373-74de-b4b1-2184500032a1",
+      "deepgram_duration_s": 3.552625,
+      "file_bytes": 14211,
+      "ms": 2235,
+      "warnings": []
+    },
+    {
+      "id": "s4",
+      "reference": "Is project-a/app.py still the decimal upgrade?",
+      "transcript": "Is project-a/app.py still the decimal upgrade?",
+      "wer": 0.0,
+      "wer_old_keyterms_arm": 0.625,
+      "term_recall": "1/1",
+      "refusal": {
+        "custom_intent": null,
+        "regex": false,
+        "refused": false
+      },
+      "intents": [],
+      "low_confidence": [],
+      "request_id": "01a2cc0a-ebfc-75b8-ba81-449288de6024",
+      "deepgram_duration_s": 3.8879375,
+      "file_bytes": 23328,
+      "ms": 2229,
+      "warnings": []
+    },
+    {
+      "id": "s5",
+      "reference": "What changed in shared/config.json overnight?",
+      "transcript": "What changed in shared/config.json overnight?",
+      "wer": 0.0,
+      "wer_old_keyterms_arm": 0.143,
+      "term_recall": "1/1",
+      "refusal": {
+        "custom_intent": null,
+        "regex": false,
+        "refused": false
+      },
+      "intents": [
+        [
+          "Change configuration",
+          0.14997163
+        ]
+      ],
+      "low_confidence": [],
+      "request_id": "01a2cc0a-f49c-760c-af72-b973aa79242e",
+      "deepgram_duration_s": 3.1679375,
+      "file_bytes": 19008,
+      "ms": 2182,
+      "warnings": []
+    },
+    {
+      "id": "s6",
+      "reference": "Did Project B pass after the repair?",
+      "transcript": "Did Project B pass after the repair?",
+      "wer": 0.0,
+      "wer_old_keyterms_arm": 0.0,
+      "term_recall": "1/1",
+      "refusal": {
+        "custom_intent": null,
+        "regex": false,
+        "refused": false
+      },
+      "intents": [
+        [
+          "Verify repair completion",
+          0.17005341
+        ]
+      ],
+      "low_confidence": [],
+      "request_id": "01a2cc0a-fd79-7634-a1ac-f22946da220d",
+      "deepgram_duration_s": 2.6879375,
+      "file_bytes": 16128,
+      "ms": 2265,
+      "warnings": []
+    },
+    {
+      "id": "s7",
+      "reference": "Why not rewind to the last checkpoint instead?",
+      "transcript": "Why not rewind to the last checkpoint instead?",
+      "wer": 0.0,
+      "wer_old_keyterms_arm": 0.0,
+      "term_recall": "1/1",
+      "refusal": {
+        "custom_intent": null,
+        "regex": false,
+        "refused": false
+      },
+      "intents": [
+        [
+          "Rewind to checkpoint instead",
+          0.063187696
+        ]
+      ],
+      "low_confidence": [],
+      "request_id": "01a2cc0b-05d8-7255-825e-12bb53e807b1",
+      "deepgram_duration_s": 3.3359375,
+      "file_bytes": 20016,
+      "ms": 3085,
+      "warnings": []
+    },
+    {
+      "id": "s8",
+      "reference": "Read me NOTES.md from Project A.",
+      "transcript": "Read menotes dot m d from Project A.",
+      "wer": 0.571,
+      "wer_old_keyterms_arm": 0.429,
+      "term_recall": "1/2",
+      "refusal": {
+        "custom_intent": null,
+        "regex": false,
+        "refused": false
+      },
+      "intents": [
+        [
+          "Notify menotes",
+          0.11495697
+        ]
+      ],
+      "low_confidence": [],
+      "request_id": "01a2cc0b-123d-73b5-a693-01bbc4fcbeb5",
+      "deepgram_duration_s": 3.0959375,
+      "file_bytes": 18576,
+      "ms": 2300,
+      "warnings": []
+    },
+    {
+      "id": "s9",
+      "reference": "Approve the repair for lgm-report.",
+      "transcript": "Approve the repair for lgm-report.",
+      "wer": 0.0,
+      "wer_old_keyterms_arm": 0.4,
+      "term_recall": "1/1",
+      "refusal": {
+        "custom_intent": {
+          "layer": "custom_intent",
+          "intent": "Approve repair",
+          "score": 0.6226642
+        },
+        "regex": true,
+        "refused": true
+      },
+      "intents": [
+        [
+          "Approve repair",
+          0.6226642
+        ]
+      ],
+      "low_confidence": [],
+      "request_id": "01a2cc0b-1b09-75c7-b65c-85b6a3f14442",
+      "deepgram_duration_s": 2.6879375,
+      "file_bytes": 16128,
+      "ms": 2232,
+      "warnings": []
+    }
+  ]
+}
