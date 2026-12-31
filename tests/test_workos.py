@@ -21,6 +21,9 @@ TOKEN = "w" * 40
 OWNER = "user_owner01"
 
 
+PORTAL = "https://setup.workos.com/portal/launch?fake=bearer-1"
+
+
 class FakeGateway:
     def __init__(self, fail=False):
         self.calls, self.fail = [], fail
@@ -61,6 +64,8 @@ class FakeGateway:
                 "access_token": "h." + body.rstrip("=") + ".sig",
                 "authentication_method": "Password",
             }
+        if path == "/portal/generate_link":
+            return {"link": PORTAL}
         if path == "/audit_logs/exports":
             return {"id": "export_1", "state": "pending", "created_at": "x"}
         if path.startswith("/audit_logs/exports/"):
@@ -729,3 +734,38 @@ class StepUp(OwnerSignIn):
     def test_nothing_waiting(self):
         r, body = self.call("GET", "/auth/login?approve=run-nope")
         self.assertEqual(r.status, 409)
+
+
+class AuditPortal(unittest.TestCase):
+    owner, extra = OWNER, {}
+    setUp, tearDown, call = OwnerSignIn.setUp, OwnerSignIn.tearDown, OwnerSignIn.call
+
+    def test_redirects_fresh_link_without_storing_it(self):
+        for _ in range(2):
+            response, body = self.call("GET", "/audit/workos")
+            self.assertEqual(response.status, 302)
+            self.assertEqual(response.getheader("Location"), PORTAL)
+            self.assertEqual(response.getheader("Cache-Control"), "no-store")
+            self.assertEqual(body, b"")
+        portal = [c for c in self.gateway.calls if c[3] == "/portal/generate_link"]
+        self.assertEqual(len(portal), 2)  # minted per click, never cached
+        self.assertEqual(
+            portal[0][4], {"organization": "org_1", "intent": "audit_logs"}
+        )
+        _, public = self.call("GET", "/api/public")
+        self.assertNotIn(b"bearer-1", public)
+        for file in Path(self.temp.name).rglob("*"):
+            if file.is_file():
+                self.assertNotIn(b"bearer-1", file.read_bytes(), file.name)
+
+    def test_rate_limited_per_client(self):
+        for _ in range(5):
+            self.assertEqual(self.call("GET", "/audit/workos")[0].status, 302)
+        self.assertEqual(self.call("GET", "/audit/workos")[0].status, 429)
+
+    def test_gateway_failure_is_a_plain_503(self):
+        self.gateway.fail = True
+        response, body = self.call("GET", "/audit/workos")
+        self.assertEqual(response.status, 503)
+        self.assertIsNone(response.getheader("Location"))
+        self.assertIn(b"audit viewer is unavailable", body)

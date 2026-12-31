@@ -80,6 +80,7 @@ LIMITS = {
         ("all", 40, DAY),
     ],  # peer IP is unreliable behind the Sprite proxy,
     "login": [("all", 120, HOUR), ("client", 20, HOUR)],
+    "audit_portal": [("all", 60, HOUR), ("client", 5, HOUR)],
 }
 LIMIT_MESSAGE = (
     "Public demo limit reached. The recorded night and its receipts stay available."
@@ -1136,10 +1137,12 @@ class Handler(BaseHTTPRequestHandler):
             )
         self.end_headers()
 
-    def page(self, code, message):
+    def page(self, code, message, title="Owner sign-in"):
         body = (
             '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Last Good Machine</title>'
-            '<link rel="stylesheet" href="/style.css"></head><body><main class="panel"><h1>Owner sign-in</h1><p>'
+            '<link rel="stylesheet" href="/style.css"></head><body><main class="panel"><h1>'
+            + html.escape(title)
+            + "</h1><p>"
             + html.escape(message)
             + '</p><p><a href="/">Back to the desk</a></p></main></body></html>'
         )
@@ -1198,6 +1201,24 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect("/", self.server.session_cookie(user))
         return self.page(404, "Not found")
 
+    def audit_portal(self):
+        title = "WorkOS audit log"
+        if not getattr(self.server.app, "workos", None):
+            return self.page(
+                404, "The WorkOS audit log is not set up on this desk.", title
+            )
+        if not self.server.limiter.allow("audit_portal", self.client()):
+            return self.page(
+                429, "Too many audit log links from here. Try again in an hour.", title
+            )
+        try:
+            # Bearer URL, valid 5 minutes: minted per click, sent only as this 302, never stored.
+            return self.redirect(self.server.app.workos.audit_portal_link())
+        except Exception:
+            return self.page(
+                503, "The WorkOS audit viewer is unavailable right now.", title
+            )
+
     def authorized(self):
         header = self.headers.get("Authorization", "")
         return self.same_origin() and hmac.compare_digest(
@@ -1227,6 +1248,8 @@ class Handler(BaseHTTPRequestHandler):
         path = parts.path
         if path.startswith("/auth/"):
             return self.auth_get(path, parts.query)
+        if path == "/audit/workos":
+            return self.audit_portal()
         files = {
             "/": ("index.html", "text/html; charset=utf-8"),
             "/style.css": ("style.css", "text/css; charset=utf-8"),

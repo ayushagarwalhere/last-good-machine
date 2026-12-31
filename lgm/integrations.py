@@ -2254,6 +2254,17 @@ class WorkOS:
         self.count(at)
         return {"action": action, "occurred_at": at}
 
+    def audit_portal_link(self):
+        """Fresh Admin Portal link to this org's audit viewer. A bearer URL: never store or log it."""
+        link = self.call(
+            "POST",
+            "/portal/generate_link",
+            {"organization": self.organization_id, "intent": "audit_logs"},
+        ).get("link")
+        if not str(link or "").startswith("https://"):
+            raise LGMError("WorkOS returned no portal link")
+        return link
+
     def count(self, at):
         if not self.count_file:
             return
