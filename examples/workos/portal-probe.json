@@ -1,0 +1,8 @@
+{
+  "checked_at": "2026-12-31 23:35 IST",
+  "from": "controller Sprite, through the workos Custom API connector",
+  "request": "POST /portal/generate_link {organization: LGM_WORKOS_ORG_ID, intent: audit_logs}",
+  "status": 201,
+  "link_returned": true,
+  "note": "The link itself is a 5-minute bearer URL and is deliberately not recorded here."
+}

@@ -375,6 +375,10 @@ five actions and sends each in a background thread; a failure is written to the 
 - Desk: `/api/public` has `workos: {events, last_event_at}` from a local count file, never a live call.
 - Operators export CSV with the `audit_export` job (`POST /audit_logs/exports`, then
   `GET /audit_logs/exports/{id}` until `state` is `ready`; the URL expires in 10 minutes).
+- Anyone can open the live viewer from the desk: `GET /audit/workos` mints a fresh Admin Portal
+  link (`POST /portal/generate_link`, `intent: audit_logs`) on each click and answers with a
+  `no-store` 302 to it; the link is a 5-minute bearer URL, so it is never stored or logged, each
+  IP gets 5 per hour (then 429), and a WorkOS failure gives a plain 503 page.
 
 **AuthKit owner sign-in** (PKCE, no client secret on the Sprite). `/auth/login` stores the state
 and verifier on the server for 10 minutes and redirects to
