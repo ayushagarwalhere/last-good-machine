@@ -10,7 +10,9 @@ indexes it so a later agent session is blocked from repeating it, Deepgram reads
 morning briefing, and WorkOS handles owner sign-in and the audit trail. Its public page is
 the Ugly Sweater desk.
 
-<!-- hero.gif -->
+![The Ugly Sweater desk replaying the scripted sample night: six stitches, stitch 4 drops, five lab swatches, LGM darns only that stitch in gold, both checks go green](docs/media/hero.gif)
+
+*The recorded **sample** replay (scripted night, labelled on the page). The real, unscripted nights are in the results below.*
 
 | | |
 | --- | --- |
