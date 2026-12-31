@@ -49,7 +49,7 @@ Word count ≈ 360 over ~150 s of voice ≈ 140 wpm.
 
 - **The refusal**: B6, LGM rejecting its own three cheaper candidates on screen.
 - **"Why not just rewind?"** as its own scene: B3 sets it up, B6 shows it, B11 measures it.
-- **One artefact followed end to end**: stitch 10 / the shared minireq file from B1 to B8, all one real run.
+- **One artefact followed end to end**: stitch 10 / the shared minireq file from B1 to B8, all one real run; its incident (fd206f07662c) returns in B13 as the guard the owner switches in Box.
 - **One deep loop, then breadth**: B1–B8 slow; B12–B14 faster.
 - **Misses in the same layout as wins**: B9 blanket (missed squares same size), B10.
 - **Provenance labels**: real night, replay from receipt, post hoc, owner's screen, scrolled ×4, SAMPLE.
@@ -59,5 +59,5 @@ Word count ≈ 360 over ~150 s of voice ≈ 140 wpm.
 
 B1 match cut · B2 rack focus · B3 lateral drift · B4 gold thread · B5 dolly into 3D · B6 gold thread (separated
 from B4 by two others) + silence · B7 pull back · B8 highlight box · B9 gold thread + grid fill · B10 split ·
-B11 bars · B12 gold thread + orbit · B13 hard cut on drag · B14 fast scroll · B15 montage · B16 pull back
+B11 bars · B12 gold thread + orbit · B13 cut on the Move click + terminal card · B14 fast scroll · B15 montage · B16 pull back
 (echoes B7 deliberately as the callback).
