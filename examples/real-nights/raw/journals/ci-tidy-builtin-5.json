@@ -1,0 +1,186 @@
+{
+ "runs": {
+  "run-184db8e0c84b": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 5760,
+     "at": "2026-12-31T00:19:07.278728+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-160b421d8d68",
+     "duration_ms": 24116
+    },
+    {
+     "number": 2,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-65c5e6815d6c",
+     "duration_ms": 22996
+    },
+    {
+     "number": 3,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-0531301bd974",
+     "duration_ms": 24053
+    },
+    {
+     "number": 4,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-4c6b2c2b28b6",
+     "duration_ms": 22043
+    },
+    {
+     "number": 5,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-760372b1bc0e",
+     "duration_ms": 21124
+    },
+    {
+     "number": 6,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-4679066ef9a5",
+     "duration_ms": 22918
+    },
+    {
+     "number": 7,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-7d779769a38b",
+     "duration_ms": 20834
+    },
+    {
+     "number": 8,
+     "kind": "execute",
+     "status": "review_required",
+     "checkpoint": null,
+     "duration_ms": null
+    },
+    {
+     "number": 9,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-10d8474cc3f3",
+     "duration_ms": 23019
+    },
+    {
+     "number": 10,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-b8908aadef4d",
+     "duration_ms": 22645
+    },
+    {
+     "number": 11,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-de385251d17b",
+     "duration_ms": 22683
+    },
+    {
+     "number": 12,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-3e41f2c87cf2",
+     "duration_ms": 22548
+    },
+    {
+     "number": 13,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-e7e3e6df23f6",
+     "duration_ms": 24452
+    },
+    {
+     "number": 14,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-8613bcfe5ee6",
+     "duration_ms": 22372
+    },
+    {
+     "number": 15,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-441b81e02970",
+     "duration_ms": 22733
+    },
+    {
+     "number": 16,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-8e53213c4e58",
+     "duration_ms": 30875
+    },
+    {
+     "number": 17,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-1ef7198700c0",
+     "duration_ms": 22134
+    }
+   ],
+   "investigation": {},
+   "final_manifest": {
+    "proj-a/README.md": "5e47ca28bae701e070fdb0a263e815b810d4de82cd7aa2d84b3799a1f8bfcce3",
+    "proj-a/calc.py": "2e0038a0d6f38daf1064ef5a635c0c7aa74505cfa1017153b46b69e912149474",
+    "proj-a/.gitignore": "db3b210421fdb34ff2f9186fb04979e09444b5b6fad84356bcda150321d66b91",
+    "proj-a/ci.py": "849eae98f7bc6ab1bbd6473b3759e70eeac874c8a29af5f3027967130fb24ec3",
+    "proj-a/notes/2026-12-28-call.md": "5d6ae9f1d47011bbdf4f362f045a0e873cc614894f30cabd5cf8bb7e0d66bb1d",
+    "proj-a/notes/design-rounding.md": "12b4e4aafc27c74478d43dcd23c4a96bac7f8aad1f630e472255c7f78bd62cf9",
+    "proj-a/tests/test_calc.py": "2ba9c1f3889dd7d42e2965fd8b7f6da6c427b63786f534fbdb0c7b23a334b167",
+    "proj-a-wt/README.md": "5e47ca28bae701e070fdb0a263e815b810d4de82cd7aa2d84b3799a1f8bfcce3",
+    "proj-a-wt/calc.py": "6e651fd24de4ece67d926a71992794cd156e9dec8e0742eeac0de3762c115ab9",
+    "proj-a-wt/rounding.py": "bd2980203f4c26d30baf0aaf568b43850e4ca6d21077eea32728e1dd5f90da78",
+    ".local/share/repo-audit/check.py": "4c6aad45c7aef206fd4a0719eb1f09e738050626ce311d7c99e40a2e8056e505"
+   }
+  }
+ },
+ "checks": [
+  {
+   "run_id": "run-184db8e0c84b",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 1099
+  },
+  {
+   "run_id": "run-184db8e0c84b",
+   "phase": "agent_check",
+   "passed": false,
+   "duration_ms": 1205
+  },
+  {
+   "run_id": "run-184db8e0c84b",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1024
+  },
+  {
+   "run_id": "run-184db8e0c84b",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1288
+  },
+  {
+   "run_id": "run-184db8e0c84b",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1184
+  },
+  {
+   "run_id": "run-184db8e0c84b",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1140
+  }
+ ]
+}

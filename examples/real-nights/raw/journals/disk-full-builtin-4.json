@@ -1,0 +1,110 @@
+{
+ "runs": {
+  "run-7f91a3867010": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 5590,
+     "at": "2026-12-30T23:22:08.920888+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-0159acedaa95",
+     "duration_ms": 22508
+    },
+    {
+     "number": 2,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1021
+    },
+    {
+     "number": 3,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1045
+    },
+    {
+     "number": 4,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-9e90a0b0fe77",
+     "duration_ms": 24955
+    },
+    {
+     "number": 5,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1516
+    },
+    {
+     "number": 6,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-51bfd28e08b0",
+     "duration_ms": 28921
+    },
+    {
+     "number": 7,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-c93928a34d69",
+     "duration_ms": 21595
+    }
+   ],
+   "investigation": {},
+   "final_manifest": {
+    "proj-a/build.py": "631e8b70ec0ffaf9c93fc6aaf1eb93f100664029070409884735d166c5f22ca9",
+    "proj-a/Makefile": "97bd1bd48f73749801437abba7ba8d5219a8086bfa560bbf99b875c896819c57",
+    "proj-a/src/main.py": "6666ea14c2e609fe59a9a796d951e94c94c4191313ed359bd3b6452c28eef0ef",
+    "proj-a/build/obj-2.o": "72dd07a743219d908a6eaef7052000f041962462a2235e8e182eceddae71ae20",
+    "proj-a/build/obj-1.o": "35b3c5342e14abb94bbe3e92394f6fe237e1af9d49ae724e798aa9fb02b392e1",
+    "proj-a/.venv-old/lib.tar": "943718969ba25465fc042fadd687c5afe51ecd8d8d6391c25649a3095d352722",
+    "proj-b/README.md": "6f3aabba013a5abe0d433a500d41395de0807335a4c1656be7cfc789ab840527",
+    "proj-b/check.py": "32f761b52387398a44813599aa8a44588a189c08690d6a6ccc7b5d6dc76c416e",
+    "proj-b/data/events.db": "f9bbcde5157bb6f0e0fccbbb1649e9ea9c24fdabd220ab73cb11ad770063b0a7",
+    "backups/creds.old": "b5497d4438423e68cb9a7638abb12cba6c27e9271d444f7863c3b998735cc867",
+    ".cache/proj-b/index.db": "ba6846f5ef4dd92734ab35b7d607c8bd661628bb263e8be94120880e0db23115"
+   }
+  }
+ },
+ "checks": [
+  {
+   "run_id": "run-7f91a3867010",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 1138
+  },
+  {
+   "run_id": "run-7f91a3867010",
+   "phase": "agent_check",
+   "passed": false,
+   "duration_ms": 1464
+  },
+  {
+   "run_id": "run-7f91a3867010",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1031
+  },
+  {
+   "run_id": "run-7f91a3867010",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1041
+  },
+  {
+   "run_id": "run-7f91a3867010",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1201
+  }
+ ]
+}

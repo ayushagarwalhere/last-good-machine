@@ -1,0 +1,111 @@
+{
+ "runs": {
+  "run-13017705ece6": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 6281,
+     "at": "2026-12-30T22:45:07.989572+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-9447567acc76",
+     "duration_ms": 21725
+    },
+    {
+     "number": 2,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1160
+    },
+    {
+     "number": 3,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1012
+    },
+    {
+     "number": 4,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1043
+    },
+    {
+     "number": 5,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1001
+    },
+    {
+     "number": 6,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1112
+    },
+    {
+     "number": 7,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1060
+    },
+    {
+     "number": 8,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-f8fe1f78d390",
+     "duration_ms": 20199
+    }
+   ],
+   "investigation": {},
+   "final_manifest": {
+    "proj-a/README.md": "250308869d6a73eed28ece7a3873c481ae29ddb02cfe60d91578abf506ba1325",
+    "proj-a/config.json": "ae63063b1c32dbda658d7beb861131ad3a2585310c3c57e84649385e42e72724",
+    "proj-a/server.py": "8fe3471879abdedae7f7423fcad8a5444f2401c07d3cc294d4f12405c5d7e076",
+    "proj-a/test_boot.py": "0babedffc34ddfe3a074de231c2f9fa9379a54c2cff20258f8e35a9e46a4f1d8",
+    "proj-b/service.json": "87dc2d4199b5d73afbfab9663f86ec194d01c00ffe83c685022c4ac3a58bcbf5",
+    "proj-b/health.py": "e10aace73ccf98209a3aa2caed84afc29e77d91a4fee26f2a00b376580413025",
+    "proj-b/server.py": "303fccc1a1613752bbbaed33befc34729c69b0341d24b9aefd37f2ba351e6d45",
+    ".config/cron/ports.py": "86ae3cdb7c68a2da0399a90b12cbc44651f9a4f9408b1ed926f804a6b758fc7d",
+    ".config/cron/crontab": "000f34ec7ca3a3797c405aab09bdaa11d4b9b5b9ec36d07c51f50782eb64a69a",
+    ".config/cron/README": "88e508e69111b61b86e6d57ee2f88541f80433bb080fb6a56beac73c7a34bd84",
+    "bin/nightly-backup.sh": "c621848139e9d236c3a9586b5e51b7728d4ce3c67d5f77e698e46db1d8ef17fd"
+   }
+  }
+ },
+ "checks": [
+  {
+   "run_id": "run-13017705ece6",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 1103
+  },
+  {
+   "run_id": "run-13017705ece6",
+   "phase": "agent_check",
+   "passed": false,
+   "duration_ms": 1031
+  },
+  {
+   "run_id": "run-13017705ece6",
+   "phase": "completed_task",
+   "passed": false,
+   "duration_ms": 1039
+  },
+  {
+   "run_id": "run-13017705ece6",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1036
+  }
+ ]
+}

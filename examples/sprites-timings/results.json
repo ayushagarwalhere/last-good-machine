@@ -1,0 +1,129 @@
+{
+ "what": "Sprites operation timings from the real nights, seconds",
+ "generated_by": "scripts/sprites_timings.py",
+ "source": "examples/real-nights/raw (controller journal durations + driver request log)",
+ "measured": "31 Dec 2026 03:17-07:18 IST",
+ "nights": 30,
+ "client": "desktop driver (Windows laptop, India) calling the public Sprites API; every time includes that network latency",
+ "labs_policy_read_back_deny_all": "24 of 24",
+ "not_measured": [
+  "checkpoint create alone (only inside an action's total)",
+  "keep-awake request latency (the driver logged request start times only)",
+  "egress audit call",
+  "workbench or lab delete"
+ ],
+ "seconds": {
+  "action_read_file": {
+   "n": 196,
+   "p50": 1.057,
+   "p95": 1.308,
+   "max": 22.74,
+   "what": "Agent `read_file` (one exec round trip, no checkpoint)"
+  },
+  "action_write_file": {
+   "n": 40,
+   "p50": 25.012,
+   "p95": 32.459,
+   "max": 35.355,
+   "what": "Agent `write_file` + manifest before/after + **checkpoint create** (POST, then GET to confirm)"
+  },
+  "action_execute": {
+   "n": 80,
+   "p50": 24.12,
+   "p95": 31.052,
+   "max": 41.093,
+   "what": "Agent `execute` + manifest before/after + **checkpoint create**"
+  },
+  "action_run_tests": {
+   "n": 52,
+   "p50": 22.114,
+   "p95": 28.137,
+   "max": 34.008,
+   "what": "Agent `run_tests` (task check) + manifest before/after + **checkpoint create**"
+  },
+  "check_workbench": {
+   "n": 178,
+   "p50": 1.097,
+   "p95": 1.427,
+   "max": 3.121,
+   "what": "One project check on the workbench (exec of the check script)"
+  },
+  "lab_born": {
+   "n": 24,
+   "p50": 9.858,
+   "p95": 11.97,
+   "max": 15.006,
+   "what": "**Lab born**: fork from a checkpoint (+ confirm) + policy read-back + egress probe (lab test minus its check)"
+  },
+  "lab_test": {
+   "n": 24,
+   "p50": 10.976,
+   "p95": 13.368,
+   "max": 16.519,
+   "what": "Lab test: lab born + one bystander check (lab delete not included)"
+  },
+  "lab_replay": {
+   "n": 30,
+   "p50": 11.838,
+   "p95": 13.664,
+   "max": 16.519,
+   "what": "Lab replay test: lab born + replay the culprit action + bystander check"
+  },
+  "check_lab": {
+   "n": 190,
+   "p50": 1.123,
+   "p95": 1.595,
+   "max": 3.447,
+   "what": "One project check inside a lab"
+  },
+  "step_rewind_start": {
+   "n": 10,
+   "p50": 20.616,
+   "p95": 23.243,
+   "max": 23.243,
+   "what": "Rewind preview to the night's start (fork a lab from that checkpoint + both checks)"
+  },
+  "step_rewind_last_good": {
+   "n": 10,
+   "p50": 20.313,
+   "p95": 24.945,
+   "max": 24.945,
+   "what": "Rewind preview to the last good checkpoint (fork a lab + both checks)"
+  },
+  "step_verify_repair": {
+   "n": 24,
+   "p50": 72.143,
+   "p95": 90.55,
+   "max": 106.927,
+   "what": "Repair verification (fork a lab, apply the candidate, both checks twice)"
+  },
+  "step_apply": {
+   "n": 5,
+   "p50": 16.431,
+   "p95": 17.405,
+   "max": 17.405,
+   "what": "Apply a verified repair on the workbench + both checks twice"
+  },
+  "step_investigate": {
+   "n": 10,
+   "p50": 105.325,
+   "p95": 115.458,
+   "max": 115.458,
+   "what": "Whole investigation (bisect + culprit replay)"
+  },
+  "step_final_checks": {
+   "n": 35,
+   "p50": 5.59,
+   "p95": 6.281,
+   "max": 7.947,
+   "what": "End-of-night checks on the workbench (both projects)"
+  },
+  "keep_awake_held": {
+   "n": 146,
+   "p50": 19.205,
+   "p95": 27.16,
+   "max": 39.84,
+   "what": "Keep-awake lease on the controller Sprite, held (POST to DELETE)"
+  }
+ }
+}
