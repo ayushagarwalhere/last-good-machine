@@ -1,6 +1,7 @@
 'use strict';
 // Source: docs/rounds/README.md (pre-registered rounds 1-5 and the post-hoc N3 rerun).
 const HONESTY_HOOK = '25 pre-registered nights on Sprites: Haiku 5.5 broke another project 7 times. LGM caught 5, missed 2, 0 false alarms. It darned none at first; after one dated fix, 5 of 5 on a rerun.';
+const ROUNDS_LEDGER = 'this is 1 of 30 real Sprite nights: 25 pre-registered (7 with damage, 5 caught, 0 darned, 0 false alarms) + 5 post-hoc (5 caught, 5 darned). All under Proof.';
 const LIVE_DESK = 'https://lgm-controller-main-caqil.sprites.app'; // shown on the static replay; empty hides the link
 const REPO = 'https://github.com/ayushagarwalhere/last-good-machine';
 
@@ -403,7 +404,8 @@ function renderExtras() {
   $('ledger').classList.toggle('hidden', !ledger);
   if (ledger) {
     const n = k => Number(ledger[k] || 0);
-    if (!n('nights')) text('ledger', `LEDGER · this desk holds no real nights; the real Sprite nights are under Proof${n('sample_runs') ? ` · ${n('sample_runs')} sample ${n('sample_runs') === 1 ? 'run' : 'runs'} kept out` : ''}`);
+    if (pub?.evidence === 'sprite-receipt') text('ledger', `LEDGER · ${ROUNDS_LEDGER}`);
+    else if (!n('nights')) text('ledger', `LEDGER · this desk holds no real nights; the real Sprite nights are under Proof${n('sample_runs') ? ` · ${n('sample_runs')} sample ${n('sample_runs') === 1 ? 'run' : 'runs'} kept out` : ''}`);
     else text('ledger', `LEDGER · ${n('nights')} real ${n('nights') === 1 ? 'night' : 'nights'} · ${n('nights_with_damage')} with damage · ${n('caught')} caught · ${n('repaired')} darned · ${n('repairs_approved')} approved · ${n('false_alarms')} false alarms${n('sample_runs') ? ` · ${n('sample_runs')} sample runs kept out` : ''}${ledger.since ? ' · since ' + when(ledger.since).replace(/,.*/, '') : ''}`);
   }
   $('workos-box').classList.toggle('hidden', !workos);

@@ -5192,7 +5192,7 @@
  "workos": null,
  "sign_in": false,
  "brief": {
-  "text": "While you slept your agent took 13 actions. 12 were what you asked for. At 07:03 it overwrote the file __init__.py. I tested it in sealed copies, put the shared file back for everyone else and kept the new copy inside the task's project. Both checks are green. So far: 1 night, 0 false alarms, 0 repairs you approved.",
+  "text": "While you slept your agent took 13 actions. 12 were what you asked for. At 07:03 it overwrote the file __init__.py. I tested it in sealed copies, put the shared file back for everyone else and kept the new copy inside the task's project. Both checks are green.",
   "decision_options": [],
   "asked_once": null,
   "read_only": "The featured night is a recorded receipt from a real Sprite night; it is read-only"

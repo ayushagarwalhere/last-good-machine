@@ -584,7 +584,9 @@ class IncidentServer(ThreadingHTTPServer):
             return self.app.brief(run)
         # A recorded receipt takes no answers: no keep/undo, no ask-once question.
         return dict(
-            personal.brief(run, self.ledger(), None),
+            personal.brief(
+                run, None, None
+            ),  # the ledger line would count only this one night
             decision_options=[],
             read_only=READ_ONLY_RECEIPT,
         )
