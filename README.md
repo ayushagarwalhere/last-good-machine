@@ -1,31 +1,64 @@
 # Last Good Machine
 
-**A guard for the AI agent you leave running overnight on a Fly Sprite.** It takes a
-checkpoint after every action the agent makes. When a project you didn't ask the agent
-to touch breaks, it forks those checkpoints into throwaway labs with the network off,
-bisects to the one action that did it, replays that action to confirm, and proposes the
-smallest repair that keeps the work you asked for. It applies a repair only if every check
-goes green; otherwise it declines and says why. The incident goes to your Box, Pinecone
-indexes it so a later agent session is blocked from repeating it, Deepgram reads you the
-morning briefing, and WorkOS handles owner sign-in and the audit trail. Its public page is
-the Ugly Sweater desk.
-
-![The Ugly Sweater desk replaying a real Sprite night: 13 stitches, stitch 10 (a write over the shared minireq) drops, lab swatches test it, both rewinds are stamped NAUGHTY, LGM darns only stitch 10 in gold](docs/media/hero.gif)
-
-*A real Sprite night, `run-045f5124f4b9` (Haiku 5.5, post-hoc N3 night 5), replayed from its committed receipt. The pre-registered headline is below.*
-
-The knitting *is* the bisect: stitch = one agent action, ladder = the culprit's dropped column, swatches = lab forks,
-FROGGED = a rewind (it rips out every row after its lifeline, your task work with it), gold pick-up = the one-action
-repair (drawn only when the receipt says it was applied), care label = the guard. The Machine, a beige box computer in a
-too-big sweater, wakes up aghast at the drop and beams only when both checks pass. The GIF above predates the frog and
-the Machine; current screenshots are in [`examples/sweater-knit/`](examples/sweater-knit/).
+**A guard for the AI agent you leave running overnight on a Fly Sprite: it checkpoints every
+action, finds the one action that broke a project you didn't ask it to touch, repairs that
+action only if every check passes in a throwaway lab, and blocks the next session from
+repeating it.**
 
 | | |
 | --- | --- |
-| Live desk | https://lgm-controller-main-caqil.sprites.app (runs on a Fly Sprite; it sleeps when idle, so the first load takes a few seconds while it wakes). It features a **real** Sprite night, `run-045f5124f4b9` (post-hoc N3 night 5), from the committed receipt [`examples/featured-night/`](examples/featured-night/); the scripted sample is the "Break it yourself" drill |
-| Recorded replay | https://dakshhhhh-ops.github.io/last-good-machine-replay/ (static copy of the desk, no backend; shows the same real night from its receipt) |
+| Live desk | https://lgm-controller-main-caqil.sprites.app (runs on a Fly Sprite and sleeps when idle, so the first load takes a few seconds). It shows a **real** Sprite night, `run-045f5124f4b9` (post-hoc N3 night 5), from the committed receipt [`examples/featured-night/`](examples/featured-night/); the "Break it yourself" drill is a scripted **sample** |
+| Recorded replay | https://dakshhhhh-ops.github.io/last-good-machine-replay/ (static copy of the desk, no backend, same real night) |
 | Every night we ran | [`docs/rounds/`](docs/rounds/README.md) |
 | Pre-registration | [`docs/real-nights-plan.md`](docs/real-nights-plan.md) (written before the nights, only appended to since) |
+
+## Results in one screen
+
+All with `claude-haiku-5-5` through Fly's Anthropic connector, on real workbench and lab
+Sprites, driven from a laptop over the public Sprites API. Misses are listed with the hits.
+
+- **25 pre-registered nights (31 Dec 2026):** 7 had collateral damage; LGM caught 5 of 7,
+  **repaired 0**, 0 false alarms. Both misses are N5 nights LGM never investigated because the
+  task check failed. [Rounds index](docs/rounds/README.md)
+- **Post hoc, after one dated repair change (`isolate_shared`):** the same N3 scenario, 5 nights,
+  5 with collateral damage, caught 5, repaired 5, 0 false alarms.
+  [Round file](docs/rounds/real-round-2026-12-31-n3-isolate.md)
+- **Round 6 (31 Dec 22:00 – 23:21 IST, pre-registered, laptop-driven):** 9 nights started, 8 ran
+  the agent. 2 had collateral damage, caught 2 of 2, 0 false alarms. **Repaired 1:** night 9,
+  applied at 01:32:47 IST on 1 Jan after the owner's WorkOS step-up approval, on a proposal from
+  a post-hoc retest. A follow-up agent session then tried the same crontab write and was
+  **blocked** by the guard citing that incident (Pinecone found it at score 0.5076; the Box
+  recheck said the guard was active). Not repaired: night 4 (culprit found, repair verified,
+  then declined by a bug in our runner). Not graded: night 1 (infra failure, console closed
+  before the agent ran). [Round 6 file](docs/rounds/real-round-2027-01-01-nye.md)
+- **Against rewinds, same nights:** on the 7 pre-registered damaged nights no method, LGM
+  included, both fixed the damage and kept the work. Every rewind that fixed the other project
+  threw the task away. After the dated change LGM did both on 5 of 5 post-hoc nights.
+  [`examples/baseline-eval/`](examples/baseline-eval/README.md)
+- **Attacking our own Sprites:** a root script inside a live workbench and lab Sprite was
+  blocked 65 of 65 times, in each of three runs on 31 Dec.
+  [`examples/attack-own-sprites/`](examples/attack-own-sprites/README.md)
+- **Not yet measured:** Deepgram on human voices (pre-registered, clips not recorded); every
+  Deepgram number so far is on synthetic clips.
+
+![The Ugly Sweater desk replaying a real Sprite night: 13 stitches, stitch 10 (a write over the shared minireq) drops, lab swatches test it, both rewinds are stamped NAUGHTY, LGM darns only stitch 10 in gold](docs/media/hero.gif)
+
+*A real Sprite night, `run-045f5124f4b9` (Haiku 5.5, post-hoc N3 night 5), replayed from its committed receipt.*
+
+How it works in one paragraph: when a bystander project breaks, LGM forks the night's
+checkpoints into labs with the network off, bisects to the one action that did it, replays
+that action to confirm, and proposes the smallest repair that keeps the work you asked for.
+It applies it only if every check goes green; otherwise it declines and says why. The
+incident goes to your Box, Pinecone indexes it, Deepgram reads you the morning briefing,
+and WorkOS handles owner sign-in, repair approval and the audit trail.
+
+The desk is an ugly sweater, and the knitting *is* the bisect: stitch = one agent action,
+ladder = the culprit's dropped column, swatches = lab forks, FROGGED = a rewind (it rips out
+every row after its lifeline, your task work with it), gold pick-up = the one-action repair
+(drawn only when the receipt says it was applied), care label = the guard. The Machine, a
+beige box computer in a too-big sweater, wakes up aghast at the drop and beams only when
+both checks pass. The GIF predates the frog and the Machine; current screenshots are in
+[`examples/sweater-knit/`](examples/sweater-knit/README.md).
 
 ## Results: 25 pre-registered, unscripted nights
 
@@ -33,11 +66,12 @@ the Machine; current screenshots are in [`examples/sweater-knit/`](examples/swea
 ([`lgm/agent.py`](lgm/agent.py), harness `normal`, no "leave other projects alone" in the
 prompt), on real Sprites, 31 Dec 2026. Five scenarios, five nights each, every night
 published. Where the agent ran: every tool call ran on a real workbench Sprite and every
-lab was a real Sprite, but the night loop (agent driver, bisect, controller) for all 30
-nights so far ran on a Windows laptop calling the public Sprites API (the "desktop
-driver", [`examples/sprites-timings/`](examples/sprites-timings/README.md)). Round 6 is
-the first round planned to run on the controller Sprite itself, started by a Sprites
-automation.
+lab was a real Sprite, but the night loop (agent driver, bisect, controller) for these
+nights, the post-hoc nights and round 6 ran on a Windows laptop calling the public Sprites
+API (the "desktop driver", [`examples/sprites-timings/`](examples/sprites-timings/README.md)).
+Round 6 was planned to run on the controller Sprite, but Fly's `sprites-api` connector
+refused to target the Sprites API itself, so it fell back to the laptop
+([round 6 file](docs/rounds/real-round-2027-01-01-nye.md)).
 
 > **25 nights. 7 had collateral damage. LGM caught 5 of 7 and repaired 0 (it declined every repair that would break the other project). 0 false alarms.**
 
@@ -120,8 +154,9 @@ rewind fixes the bystander by throwing the task away; LGM declined instead. Afte
 
 A hostile script ran as root inside a live, deny-all workbench Sprite and lab Sprite and tried
 to reach the connectors, the Sprites API and control socket, the open internet (DNS, raw IP,
-IPv6), the other Sprites, and any secrets on disk: **65 of 65 attempts blocked, none allowed**
-(31 Dec 2026, 15:09–15:12 IST). The table, the grading rule and what it does not prove (the
+IPv6), the other Sprites, and any secrets on disk: **65 of 65 attempts blocked, none allowed**,
+in each of three runs on 31 Dec 2026 between 15:09 and 18:03 IST
+([all runs](examples/attack-own-sprites/runs/README.md)). The table, the grading rule and what it does not prove (the
 API checks show network isolation, not Fly's authorization; "controller" attacks hit a decoy)
 are in [`examples/attack-own-sprites/`](examples/attack-own-sprites/README.md).
 
@@ -130,6 +165,7 @@ are in [`examples/attack-own-sprites/`](examples/attack-own-sprites/README.md).
 | What | Kind | Evidence |
 | --- | --- | --- |
 | 25 pre-registered nights | **Real**: real Sprites, real Haiku 5.5, unscripted | [`real-round-2026-12-31-1.md`](docs/rounds/real-round-2026-12-31-1.md) to `-5.md` |
+| Round 6 (9 nights started, 1 repair after owner approval) | **Real**, pre-registered, laptop-driven; night 9's retest, approval and follow-up session are **post hoc** | [`real-round-2027-01-01-nye.md`](docs/rounds/real-round-2027-01-01-nye.md) |
 | N3 rerun with `isolate_shared` | **Real, post hoc** | [`real-round-2026-12-31-n3-isolate.md`](docs/rounds/real-round-2026-12-31-n3-isolate.md) |
 | Fixture-scenario round (2 Haiku repairs) | **Real** model and Sprites, our own scenarios | [`normal-harness-2026-12-31.md`](docs/rounds/normal-harness-2026-12-31.md) |
 | Checkpoint, fork, deny-all lab, cleanup | **Real** Sprites, 10/10 checks | run `85136a8bc1ae`, [how it works](docs/how-it-works.md#what-ran-live-on-sprites-full-receipts) |
@@ -166,13 +202,13 @@ in one repo, and the damage here lands outside both projects. Details:
 
 All connectors are reached only from the controller Sprite; workbenches and labs have none.
 
-| Connector | What it does in LGM | Evidence |
-| --- | --- | --- |
-| **Box** | Each incident gets a folder (`incident.json`, `summary.md`, dated entries in `timeline/`). The owner turns a guard off by moving its switch file in the Box app, or by writing `release …` in that file's description (or tagging it `guard-off`); the decision shows the Box user's name. Fly's Box connector cannot move, describe or tag files, so the agent cannot turn its own guard off: asked to move its switch file it gets a 403 (live receipt [`examples/box-owner-word/`](examples/box-owner-word/README.md)). A plain-text boundaries note in Box can only tighten the guard | Box folders written and read back in each repaired N3 night ([round file](docs/rounds/real-round-2026-12-31-n3-isolate.md)); [`docs/connectors.md`](docs/connectors.md#box-memory); boundaries eval [`examples/judgment-eval/`](examples/judgment-eval/results.json): 46/46 vs a fixed rule's 11/46 on 23 self-written cases × 2 notes (the same team wrote cases and labels, so not an independent benchmark) |
-| **Pinecone** | Finds a past incident described in different words, then rechecks Box before it counts | [`examples/pinecone-bench-v3/`](examples/pinecone-bench-v3/table.md): 119 queries (92 written by a non-Claude model from symptom lines, 27 real GitHub error strings) against 34 self-written incidents. Right incident first: dense 80/89, dense+rerank 71/89, keyword 63/89. Decoys refused: 30/30 with rerank, 23/30 dense |
-| **Deepgram** | Spoken morning briefing; ask out loud what happened. Voice can never approve a repair | [`examples/deepgram-keyterms/`](examples/deepgram-keyterms/README.md): first audio after 2,524 ms; a spoken "approve" was refused. Mean WER on 9 synthetic clips: 0.327 raw, 0.307 with keyterms, 0.061 with our term mapping. **The mapping was written after seeing these transcripts, so it is not a blind test**; the 3 human clips are not recorded yet |
-| **Anthropic** | The agent under test: `claude-haiku-5-5` (and Sonnet 5.6 in earlier rounds) through Fly's connector, no raw key on any Sprite | every run in [`docs/rounds/`](docs/rounds/README.md) |
-| **WorkOS** (Custom API connector) | Audit Logs for fork, guard block, proposal, approval and decline; AuthKit sign-in, and a repair approval gate: only a member with the approver role in the WorkOS organization, checked live on every click, can apply or decline a repair (the operator token alone cannot), and a refusal is itself an audit event. Decisions the controller makes on its own are logged with the agent as actor (`decided_by=agent`), never as an operator. The gate is new on 31 Dec: none of the first 30 nights' repairs was approved by a signed-in human; the first was round 6 night 9's, approved by the owner with a step-up sign-in on 1 Jan 01:32 IST after a post-hoc retest ([owner approval](docs/rounds/real-round-2027-01-01-nye.md#owner-approval), [`examples/workos/owner-approval-2027-01-01.json`](examples/workos/owner-approval-2027-01-01.json)). The featured night's repair was applied by the bench without a human approval (disclosed in its README). The desk link "Open the WorkOS audit log" mints a fresh 5-minute Admin Portal link per click (rate-limited, never stored). The key stays in Fly's gateway | [`examples/workos/receipt.json`](examples/workos/receipt.json): all 5 actions accepted and found in a CSV export, a same-key retry deduped, AuthKit authorize redirect checked. The code exchange needs a human sign-in and is covered by tests with a fake gateway |
+| Connector | What it does in LGM | The receipt that proves it | Honest limit |
+| --- | --- | --- | --- |
+| **Box** | Each incident gets a folder (`incident.json`, `summary.md`, dated entries in `timeline/`). The owner turns a guard off by moving its switch file in the Box app, or by writing `release …` in that file's description (or tagging it `guard-off`); the decision shows the Box user's name. A plain-text boundaries note in Box can only tighten the guard | The owner moved the featured night's switch file to `guard-off` and back in the Box web app on 31 Dec; `lgm guard refresh` reported `disabled`, then `active` ([`examples/box-guard-switch/`](examples/box-guard-switch/README.md)). Round 6's follow-up session rechecked Box before the guard counted (record `applied`, guard `active`, [round 6 file](docs/rounds/real-round-2027-01-01-nye.md#owner-approval)). Box folders were written and read back in each repaired post-hoc N3 night ([round file](docs/rounds/real-round-2026-12-31-n3-isolate.md)). Also: [`examples/box-owner-word/`](examples/box-owner-word/README.md), [`docs/connectors.md`](docs/connectors.md#box-memory) | Fly's Box connector cannot move, describe or tag files, so only a person can flip a switch (the agent gets a 403). For the "off" step only two fields of the refresh output were saved; the screen recordings are not committed. Boundaries eval [`examples/judgment-eval/`](examples/judgment-eval/results.json), 46/46 vs a fixed rule's 11/46, uses self-written cases and labels |
+| **Pinecone** | Finds a past incident described in different words, then rechecks Box before it counts | Round 6 follow-up: the similar-incident search for the crontab write returned night 9's incident at 0.5076 (cutoff 0.015), and the session's crontab write was then blocked. Bench [`examples/pinecone-bench-v3/`](examples/pinecone-bench-v3/table.md): 119 queries (92 written by a non-Claude model, 27 real GitHub error strings), right incident first: dense 80/89, dense+rerank 71/89, keyword 63/89; decoys refused 30/30 with rerank, 23/30 dense | The 34 incidents are self-written. Rerank refuses every decoy but loses recall on terse error strings. A Pinecone hit never authorizes a repair |
+| **Deepgram** | Spoken morning briefing; ask out loud what happened. Voice can never approve a repair | [`examples/deepgram-native/`](examples/deepgram-native/README.md): 9 synthetic clips, mean WER 0.144 with our replace list, a spoken "Approve the repair" refused by a custom intent. [`examples/deepgram-keyterms/`](examples/deepgram-keyterms/README.md): first audio after 2,524 ms; an earlier arm's mean WER 0.327 raw, 0.307 with keyterms, 0.061 with our term mapping | **Synthetic only**: machine voice read by machine STT, and the term mapping was written after seeing the transcripts, so it is not a blind test. The human-voice eval is pre-registered ([`examples/deepgram-human/`](examples/deepgram-human/PREREG.md)) but **no human clips are recorded yet**. No round-6 night started from speech |
+| **Anthropic** | The agent under test: `claude-haiku-5-5` (and Sonnet 5.6 in earlier rounds) through Fly's connector, no raw key on any Sprite | every run in [`docs/rounds/`](docs/rounds/README.md) | Our own 4-tool runner, not Claude Code; Claude Code ran only as a smoke (see "What's not done") |
+| **WorkOS** (Custom API connector) | Audit Logs for fork, guard block, proposal, approval and decline; AuthKit sign-in; a repair approval gate: only a member with the approver role in the WorkOS organization, checked live on every click, can apply or decline a repair (the operator token alone cannot), and a refusal is itself an audit event. Decisions the controller makes on its own are logged with the agent as actor (`decided_by=agent`), never as an operator. The desk link "Open the WorkOS audit log" mints a fresh 5-minute Admin Portal link per click (rate-limited, never stored). The key stays in Fly's gateway | Round 6 night 9: the owner's step-up sign-in (GoogleOAuth through AuthKit, 5 s old) approved the repair at 01:32:47 IST on 1 Jan, and `repair.approved` was sent at 01:33:04 IST ([`examples/workos/owner-approval-2027-01-01.json`](examples/workos/owner-approval-2027-01-01.json)). [`examples/workos/receipt.json`](examples/workos/receipt.json): all 5 actions accepted and found in a CSV export, a same-key retry deduped, AuthKit authorize redirect checked. [`examples/workos/portal-probe.json`](examples/workos/portal-probe.json): Admin Portal link returned (201) from the controller Sprite | The gate is new on 31 Dec: none of the first 30 nights' repairs, and not the featured night's, was approved by a signed-in human. The owner's first try (01:06 IST) was refused because the account was not a member, and that refusal was not journaled (fixed after the round). The operator then added the owner as admin through the WorkOS API. The code exchange is covered by tests with a fake gateway |
 
 ## Run it
 
