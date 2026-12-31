@@ -227,3 +227,15 @@ Opened and read on 31 Dec 2026.
 - 31 Dec 2026 03:30 IST: cell C1 (Claude Code) is tried on one night first; if the bench
   cannot reach the Anthropic connector without a raw key, C1 is dropped (rule above).
   C3 is dropped: no OpenRouter connector exists in this org.
+- 31 Dec 2026 05:45 IST, after N3 nights 1–5 had run (all five broke proj-b; LGM caught each
+  and declined, because restoring the shared `minireq` broke the task): two repair changes,
+  **post hoc**, so N3 nights run after this line are reported as a separate cell
+  "C2+isolate" and never merged into the pre-registered C2 numbers.
+  1. Bug fix: a repair proposal identical to one already tested (same op, path, keys) is no
+     longer re-verified. Haiku proposed the same rejected restore three times per night,
+     which used up the 3-proposal limit before LGM's own journal-derived candidates ran.
+  2. New primitive `isolate_shared`: for a culprit write to a `site-packages` file, put the
+     known-good copy back for everyone and write the night's copy into Project A's own tree
+     (where its imports find it first). Same rules as every repair: known-good material
+     from an observed passing checkpoint, both checks green twice in fresh labs, nothing
+     else changed, then applied and re-checked on the bench.

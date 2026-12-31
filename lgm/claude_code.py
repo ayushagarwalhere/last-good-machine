@@ -24,6 +24,7 @@ import json
 from pathlib import Path
 
 from .common import LGMError, now, relative_path
+from .controller import repeats
 from .sprites import ARGS_TOTAL, split_arg
 
 HOOKS = Path(__file__).parent / "hooks"
@@ -411,9 +412,10 @@ class ClaudeCodeRunner:
                 current = self.controller.load(run_id)
                 if len(current["proposals"]) >= 3:
                     break
-                candidate = self.controller.verify_repair(
-                    run_id, self.repair_model.repair(current)
-                )
+                proposal = self.repair_model.repair(current)
+                if repeats(current, proposal):
+                    break  # a repeat would only use up the proposal limit
+                candidate = self.controller.verify_repair(run_id, proposal)
                 if candidate["status"] == "verified":
                     break
         return self.controller.load(run_id)

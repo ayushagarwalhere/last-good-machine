@@ -3,6 +3,7 @@
 import json
 
 from .common import LGMError, now
+from .controller import repeats
 
 
 def tool(name, description, properties, required):
@@ -195,8 +196,11 @@ class Runner:
                                 current = self.controller.load(run_id)
                                 if len(current["proposals"]) >= 3:
                                     break
+                                proposal = self.model.repair(current)
+                                if repeats(current, proposal):
+                                    break  # a repeat would only use up the proposal limit
                                 candidate = self.controller.verify_repair(
-                                    run_id, self.model.repair(current)
+                                    run_id, proposal
                                 )
                                 if candidate["status"] == "verified":
                                     break

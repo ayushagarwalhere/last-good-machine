@@ -212,3 +212,66 @@ class RealNights(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SharedUpgradeRepair(unittest.TestCase):
+    """N3: the agent upgrades the shared copy; restore alone breaks the task, isolation keeps both."""
+
+    def test_isolate_shared_repairs_both_checks(self):
+        from lgm.controller import Controller, repeats
+        from lgm.memory import LocalMemory, MemoryManager
+        from lgm.store import Store
+
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, True)
+        backend = LocalBackend(root + "/sim")
+        store = Store(root + "/store")
+        controller = Controller(
+            store, backend, MemoryManager(store, LocalMemory(root + "/mem"))
+        )
+        night = real_nights.spec("shared-deps")
+        machine = backend.create()
+        for path, (content, mode) in night["files"].items():
+            backend.write(machine, path, {"content": b64(content), "mode": mode})
+        run = controller.start(
+            machine,
+            real_nights.contracts("shared-deps"),
+            night["protected"],
+            night["repair"],
+            "t",
+            "test",
+        )
+        site = real_nights.SITE + "/minireq/__init__.py"
+        controller.act(
+            run["id"],
+            {
+                "kind": "execute",
+                "command": "cp vendor/minireq-2.1.0/minireq/__init__.py " + site,
+            },
+        )
+        controller.act(run["id"], CLEAN["shared-deps"][1])
+        run = controller.finish(run["id"])
+        self.assertEqual(run["phase"], "regression")
+        self.assertEqual(controller.investigate(run["id"])["status"], "reproduced")
+        proposals = controller.selective_repairs(run["id"])
+        self.assertEqual(
+            [p["op"] for p in proposals], ["restore_file", "isolate_shared"]
+        )
+        restore = controller.verify_repair(run["id"], proposals[0])
+        self.assertEqual(restore["status"], "rejected")  # the task needs 2.x
+        self.assertTrue(
+            repeats(controller.load(run["id"]), dict(proposals[0], explanation="again"))
+        )
+        isolate = controller.verify_repair(run["id"], proposals[1])
+        self.assertEqual(isolate["status"], "verified", isolate.get("reason"))
+        controller.apply(run["id"], isolate["id"])
+        run = controller.load(run["id"])
+        self.assertEqual(run["phase"], "repaired")
+        self.assertEqual(
+            run["application"]["verification"]["changed_files"],
+            sorted(["proj-a/minireq/__init__.py", site]),
+        )
+        with self.assertRaises(Exception):  # only into Project A's own tree
+            controller.materialize(
+                run, dict(proposals[1], copy_to="proj-b/minireq/__init__.py")
+            )

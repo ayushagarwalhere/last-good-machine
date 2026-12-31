@@ -21,7 +21,8 @@ def rejection(candidate):
     what = (
         "Putting back " + ".".join(proposal["keys"]) + " in " + proposal["path"]
         if proposal["op"] == "patch_json"
-        else "Restoring " + proposal["path"]
+        else ("Isolating " if proposal["op"] == "isolate_shared" else "Restoring ")
+        + proposal["path"]
     )
     checks = (candidate.get("verification") or [{}])[-1].get("checks", {})
     failing = [

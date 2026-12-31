@@ -33,6 +33,21 @@ def is_rewind(candidate):
     return candidate["proposal"]["op"] in REWINDS.values()
 
 
+def repeats(run, proposal):
+    """True when an earlier candidate already tested this same repair (op, path, keys)."""
+    key = (proposal.get("op"), proposal.get("path"), tuple(proposal.get("keys") or ()))
+    return any(
+        (
+            p["proposal"].get("op"),
+            p["proposal"].get("path"),
+            tuple(p["proposal"].get("keys") or ()),
+        )
+        == key
+        for p in run["proposals"]
+        if not is_rewind(p)
+    )
+
+
 class Controller:
     def __init__(self, store, backend, memory):
         self.store, self.backend, self.memory = store, backend, memory
@@ -588,11 +603,14 @@ class Controller:
             "expected",
             "value",
             "explanation",
+            "copy_to",
         }:
             raise LGMError("Unknown repair proposal fields")
         path = relative_path(proposal.get("path"))
         if path not in run["repair_paths"]:
             raise LGMError("Repair path is outside the declared resource scope")
+        if proposal.get("op") == "isolate_shared":
+            return self.isolation_material(run, path, proposal)
         if proposal.get("op") == "restore_file":
             good = {
                 o["checkpoint"]
@@ -658,6 +676,49 @@ class Controller:
             }
         raise LGMError("Unsupported repair operation")
 
+    def isolation_material(self, run, path, proposal):
+        """Put a shared library file back and keep the night's version for Project A only.
+
+        For a shared site-packages file the task needed changed (an upgrade): restore the
+        known-good copy for everyone else and write the night's copy inside Project A,
+        where its own imports find it first. Lab checks still decide.
+        """
+        copy_to = relative_path(proposal.get("copy_to"))
+        a_root = run["contracts"]["a"]["project"]
+        if (
+            "/site-packages/" not in "/" + path
+            or copy_to != a_root + "/" + path.split("site-packages/", 1)[1]
+        ):
+            raise LGMError(
+                "Isolation only moves a site-packages file into Project A's own tree"
+            )
+        if copy_to in run["final_manifest"]:
+            raise LGMError("Isolation target already exists in Project A")
+        good = {
+            o["checkpoint"]
+            for o in run["investigation"]["observed"]
+            if o["check"]["passed"]
+        }
+        if proposal.get("from_checkpoint") not in good:
+            raise LGMError(
+                "Repair material must come from an observed passing checkpoint"
+            )
+        current = run["final_manifest"].get(path)
+        night = self.backend.read(run["machine"], path)
+        if (
+            not current
+            or not night
+            or hashlib.sha256(base64.b64decode(night["content"])).hexdigest()
+            != current["sha256"]
+        ):
+            raise LGMError("The night's version of the shared file is unavailable")
+        return {
+            "path": path,
+            "blob": self.backend.checkpoint_read(proposal["from_checkpoint"], path),
+            "expected": current["sha256"],
+            "copy": {"path": copy_to, "blob": night},
+        }
+
     def other_writers(self, run, path, checkpoint):
         """Action numbers after `checkpoint` that wrote `path`, minus reproduced culprits."""
         index = next(
@@ -693,6 +754,12 @@ class Controller:
             ):
                 raise LGMError("File repair precondition failed")
             self.backend.write(machine, material["path"], material["blob"])
+            if "copy" in material:
+                if self.backend.read(machine, material["copy"]["path"]) is not None:
+                    raise LGMError("Isolation target appeared after verification")
+                self.backend.write(
+                    machine, material["copy"]["path"], material["copy"]["blob"]
+                )
         else:
             current = self.backend.read(machine, material["path"])
             if current is None:
@@ -726,7 +793,11 @@ class Controller:
         passed = (
             all(c["passed"] for c in checks.values())
             and sources_intact
-            and diff == [material["path"]]
+            and diff
+            == sorted(
+                [material["path"]]
+                + ([material["copy"]["path"]] if "copy" in material else [])
+            )
         )
         return {
             "passed": passed,
@@ -933,6 +1004,20 @@ class Controller:
                     + " from the last checkpoint before the culprit action",
                 }
             )
+            if change["after"] is not None and "/site-packages/" in "/" + path:
+                a_root = run["contracts"]["a"]["project"]
+                proposals.append(
+                    {
+                        "op": "isolate_shared",
+                        "path": path,
+                        "from_checkpoint": transition["before"],
+                        "copy_to": a_root + "/" + path.split("site-packages/", 1)[1],
+                        "explanation": "Put back the shared "
+                        + path
+                        + " for everyone else and keep the "
+                        "night's version inside " + a_root + " only",
+                    }
+                )
             # Also offer key-level patches when no later action wrote the file: the
             # culprit's own write may carry changes Project A needs.
             if change["after"] is None or not path.endswith(".json"):
