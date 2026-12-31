@@ -82,3 +82,59 @@ console.log(JSON.stringify([nightTag(real, false), nightTag(real, true), nightTa
         "YOUR DRILL · SAMPLE",
         "REAL SPRITE RUN",
     ]
+
+
+def test_fork_tree_is_drawn_only_from_the_run():
+    html, app = read("index.html"), read("app.js")
+    assert 'id="forktree"' in html and 'id="ft-table"' in html
+    assert "renderForkTree(run)" in app
+    node = shutil.which("node")
+    if not node:
+        import pytest
+
+        pytest.skip("node is not installed")
+    helpers = "\n".join(
+        re.search(rf"^const {name} = .*$", app, re.M).group(0)
+        for name in ("label", "culpritOf", "isRewind", "REWINDS", "rewindName")
+    )
+    repairs = re.search(r"^const REPAIRS = .*$", app, re.M).group(0)
+    probes = re.search(r"^function probesOf[\s\S]*?\n}\n", app, re.M).group(0)
+    model = re.search(
+        r"// fork-tree-model:start\n([\s\S]*?)// fork-tree-model:end", app
+    ).group(1)
+    receipt = WEB.parents[1] / "examples" / "featured-night" / "run-045f5124f4b9.json"
+    script = f"""{helpers}
+{repairs}
+{probes}
+{model}
+const d = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'));
+const r = {{...d.run, night: d.night || d.run.night}};
+console.log(JSON.stringify([forkTreeOf(r), forkTreeOf({{id: 'empty', actions: []}})]));
+"""
+    out = subprocess.run(
+        [node, "-e", script, str(receipt)],
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+    )
+    tree, empty = json.loads(out.stdout)
+    text = receipt.read_text(encoding="utf-8")
+    # Every lab, checkpoint and time on the tree is copied from the receipt.
+    for b in tree["branches"]:
+        assert b["lab"] in text, b
+        assert b["from"] == "end" or b["from"] in text, b
+        assert b["at"] in text, b
+    assert [b["kind"] for b in tree["branches"]] == (
+        ["bisect", "bisect", "replay", "rewind", "rewind"] + ["repair"] * 4
+    )
+    assert tree["culprit"] == "10" and len(tree["trunk"]) == 14
+    assert [b["passed"] for b in tree["branches"] if b["kind"] == "repair"] == [
+        False,
+        False,
+        True,
+        True,
+    ]
+    assert [a["n"] for a in tree["next"]["actions"] if a["blocked"]] == ["6"]
+    assert tree["egress"] is True and len(tree["unplaced"]) == 4
+    # No run data, nothing invented.
+    assert empty["branches"] == [] and empty["app"] is None and empty["next"] is None

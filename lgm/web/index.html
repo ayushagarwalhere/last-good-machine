@@ -51,6 +51,15 @@
   </div>
   <div id="snow" class="snow" aria-hidden="true"></div>
   </div>
+  <section id="forktree" class="forktree hidden" aria-labelledby="forktree-title">
+    <div class="ft-head"><h2 id="forktree-title">The fork tree: every lab LGM knitted off last night's bench</h2><span class="sewn-tag ft-tag" id="ft-tag"></span></div>
+    <p class="ft-sub" id="ft-sub"></p>
+    <p class="ft-swipe" aria-hidden="true">← swipe the tree sideways → · every lab is also listed below it</p>
+    <div class="ft-scroll" id="ft-scroll" tabindex="0" role="region" aria-label="Fork tree drawing, scrolls sideways on small screens"></div>
+    <ul class="ft-key" aria-hidden="true"><li><i class="k-bench"></i>bench (the workbench Sprite)</li><li><i class="k-bisect"></i>bisect / replay lab</li><li><i class="k-rewind"></i>rewind preview lab</li><li><i class="k-repair"></i>repair lab</li><li><i class="k-darn"></i>darn back onto the bench</li><li><b class="sw pass">✓</b><b class="sw fail">✗</b>check passed / failed (left: task, right: bystander)</li></ul>
+    <p class="ft-unplaced" id="ft-unplaced"></p>
+    <table class="sr-only" id="ft-table"><caption>Every node in the fork tree, in run order</caption><thead><tr><th scope="col">Step</th><th scope="col">Forked from</th><th scope="col">Lab Sprite</th><th scope="col">Time</th><th scope="col">Result</th></tr></thead><tbody id="ft-rows"></tbody></table>
+  </section>
   <div class="below">
     <section class="card" aria-labelledby="steps-title"><h2 id="steps-title">The night, step by step</h2><ol id="steps" class="steps"></ol></section>
     <section class="card hidden" id="selected" aria-labelledby="selected-title"><h2 id="selected-title">Selected stitch</h2><pre id="action-detail"></pre></section>
