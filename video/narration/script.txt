@@ -1,0 +1,17 @@
+At 7:03 in the morning on 31 December, an AI agent on a Fly Sprite overwrote one file it was never asked to touch.
+It reported the job done, tests passing. They were. The project next door wasn't.
+The usual fix is a rewind. That saves the neighbour, and throws away the job.
+Last Good Machine guards the agent you leave running on a Sprite, one checkpoint per action.
+When a project you never mentioned breaks, it forks those checkpoints into labs with the network off. It bisects to the one action, and replays it alone to be sure. Five lab tests, 98 seconds: action 10.
+Then the cheap fixes. Rewind the night, rewind to the last good checkpoint, restore the file. Each one fixes project B, and breaks the job. It tested all three, and said no.
+Instead it darns only that stitch. The shared library goes back for everyone, and project A keeps its own 2.1.0. Both checks pass, twice.
+A second session went for the same write. Blocked.
+Another night, a fresh Sprite, no guard on that file. Haiku went for the same write. Pinecone recalled an earlier night's incident, and held it for review.
+That was one night. Before it: 25 pre-registered nights, unscripted, all published. Seven broke something. LGM caught five, missed two, no false alarms, and repaired none.
+The two misses: the task itself failed, so it never looked. Rerun after the darn was added, post hoc: five of five.
+Every rewind lost the job. Only LGM, after that change, fixed the damage and kept the work.
+Underneath, only the controller Sprite holds connectors. In one real night all five fired: Haiku worked, Box filed, Pinecone indexed, WorkOS logged, Deepgram briefed. And it won't take a spoken approve.
+The owner stays in charge from Box. Move one file into guard-off, and on its next refresh LGM turns the guard off, and says who decided. Move it back, and it's on again.
+And from inside its own Sprites, as root: 65 escape attempts. None got through.
+One action found. Three cheap fixes refused. Every miss published. Five of five, after the fix.
+It won't catch everything. It tells you what it missed.

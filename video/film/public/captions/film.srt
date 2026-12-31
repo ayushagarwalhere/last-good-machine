@@ -1,0 +1,360 @@
+1
+00:00:00,000 --> 00:00:03,190
+At 7:03 in the morning on
+
+2
+00:00:03,040 --> 00:00:04,490
+31 December,
+
+3
+00:00:04,960 --> 00:00:06,490
+an AI agent on a Fly
+
+4
+00:00:06,340 --> 00:00:08,530
+Sprite overwrote one file it was
+
+5
+00:00:08,380 --> 00:00:09,690
+never asked to touch.
+
+6
+00:00:10,120 --> 00:00:11,610
+It reported the job done,
+
+7
+00:00:12,420 --> 00:00:13,190
+tests passing.
+
+8
+00:00:13,720 --> 00:00:14,390
+They were.
+
+9
+00:00:14,840 --> 00:00:17,450
+The project next door wasn't.
+
+10
+00:00:17,860 --> 00:00:19,830
+The usual fix is a rewind.
+
+11
+00:00:20,100 --> 00:00:21,190
+That saves the neighbour,
+
+12
+00:00:21,040 --> 00:00:22,910
+and throws away the job.
+
+13
+00:00:24,100 --> 00:00:26,190
+Last Good Machine guards the agent
+
+14
+00:00:26,040 --> 00:00:27,610
+you leave running on a Sprite,
+
+15
+00:00:27,460 --> 00:00:29,830
+one checkpoint per action.
+
+16
+00:00:30,600 --> 00:00:32,450
+When a project you never mentioned breaks,
+
+17
+00:00:32,880 --> 00:00:34,990
+it forks those checkpoints into labs
+
+18
+00:00:34,840 --> 00:00:36,190
+with the network off.
+
+19
+00:00:36,480 --> 00:00:38,350
+It bisects to the one action,
+
+20
+00:00:38,200 --> 00:00:40,710
+and replays it alone to be sure.
+
+21
+00:00:41,160 --> 00:00:42,450
+Five lab tests,
+
+22
+00:00:42,820 --> 00:00:44,030
+98 seconds:
+
+23
+00:00:44,440 --> 00:00:45,210
+action 10.
+
+24
+00:00:46,360 --> 00:00:48,230
+Then the cheap fixes.
+
+25
+00:00:48,840 --> 00:00:49,750
+Rewind the night,
+
+26
+00:00:50,300 --> 00:00:52,310
+rewind to the last good checkpoint,
+
+27
+00:00:52,800 --> 00:00:53,890
+restore the file.
+
+28
+00:00:54,040 --> 00:00:56,070
+Each one fixes project B,
+
+29
+00:00:55,920 --> 00:00:57,410
+and breaks the job.
+
+30
+00:00:57,800 --> 00:00:59,070
+It tested all three,
+
+31
+00:00:58,920 --> 00:01:00,190
+and said no.
+
+32
+00:01:01,200 --> 00:01:04,210
+Instead it darns only that stitch.
+
+33
+00:01:04,580 --> 00:01:07,170
+The shared library goes back for everyone,
+
+34
+00:01:07,460 --> 00:01:10,650
+and project A keeps its own 2.1.0.
+
+35
+00:01:10,800 --> 00:01:12,710
+Both checks pass, twice.
+
+36
+00:01:13,480 --> 00:01:15,250
+A second session went for the
+
+37
+00:01:15,100 --> 00:01:15,950
+same write.
+
+38
+00:01:16,500 --> 00:01:16,790
+Blocked.
+
+39
+00:01:17,480 --> 00:01:18,370
+Another night,
+
+40
+00:01:18,600 --> 00:01:19,590
+a fresh Sprite,
+
+41
+00:01:19,800 --> 00:01:21,270
+no guard on that file.
+
+42
+00:01:21,120 --> 00:01:23,430
+Haiku went for the same write.
+
+43
+00:01:23,920 --> 00:01:26,010
+Pinecone recalled an earlier night's incident,
+
+44
+00:01:25,860 --> 00:01:27,790
+and held it for review.
+
+45
+00:01:28,940 --> 00:01:29,830
+That was one night.
+
+46
+00:01:30,200 --> 00:01:30,890
+Before it:
+
+47
+00:01:31,620 --> 00:01:34,390
+25 pre-registered nights, unscripted,
+
+48
+00:01:34,560 --> 00:01:35,590
+all published.
+
+49
+00:01:36,180 --> 00:01:37,610
+Seven broke something.
+
+50
+00:01:38,000 --> 00:01:40,050
+LGM caught five,
+
+51
+00:01:40,580 --> 00:01:41,630
+missed two,
+
+52
+00:01:42,000 --> 00:01:43,390
+no false alarms,
+
+53
+00:01:43,700 --> 00:01:44,770
+and repaired none.
+
+54
+00:01:45,460 --> 00:01:46,410
+The two misses:
+
+55
+00:01:47,040 --> 00:01:48,370
+the task itself failed,
+
+56
+00:01:48,440 --> 00:01:49,630
+so it never looked.
+
+57
+00:01:49,480 --> 00:01:52,510
+Rerun after the darn was added,
+
+58
+00:01:52,880 --> 00:01:53,650
+post hoc:
+
+59
+00:01:53,980 --> 00:01:54,950
+five of five.
+
+60
+00:01:55,700 --> 00:01:57,630
+Every rewind lost the job.
+
+61
+00:01:58,040 --> 00:01:58,950
+Only LGM,
+
+62
+00:01:59,220 --> 00:02:00,310
+after that change,
+
+63
+00:02:00,540 --> 00:02:02,690
+fixed the damage and kept the work.
+
+64
+00:02:03,860 --> 00:02:04,730
+Underneath,
+
+65
+00:02:04,820 --> 00:02:07,230
+only the controller Sprite holds connectors.
+
+66
+00:02:07,660 --> 00:02:10,570
+In one real night all five fired:
+
+67
+00:02:11,000 --> 00:02:11,970
+Haiku worked,
+
+68
+00:02:12,640 --> 00:02:13,290
+Box filed,
+
+69
+00:02:14,040 --> 00:02:14,950
+Pinecone indexed,
+
+70
+00:02:15,580 --> 00:02:16,830
+WorkOS logged,
+
+71
+00:02:17,420 --> 00:02:18,290
+Deepgram briefed.
+
+72
+00:02:18,580 --> 00:02:20,650
+And it won't take a spoken approve.
+
+73
+00:02:26,320 --> 00:02:28,830
+The owner stays in charge from Box.
+
+74
+00:02:29,320 --> 00:02:31,490
+Move one file into guard-off,
+
+75
+00:02:31,780 --> 00:02:34,330
+and on its next refresh LGM
+
+76
+00:02:34,180 --> 00:02:35,570
+turns the guard off,
+
+77
+00:02:35,420 --> 00:02:37,010
+and says who decided.
+
+78
+00:02:37,380 --> 00:02:38,210
+Move it back,
+
+79
+00:02:38,460 --> 00:02:39,470
+and it's on again.
+
+80
+00:02:40,120 --> 00:02:41,750
+And from inside its own Sprites,
+
+81
+00:02:41,940 --> 00:02:42,490
+as root:
+
+82
+00:02:43,560 --> 00:02:44,570
+65 escape attempts.
+
+83
+00:02:44,940 --> 00:02:46,110
+None got through.
+
+84
+00:02:46,880 --> 00:02:48,370
+One action found.
+
+85
+00:02:49,000 --> 00:02:50,930
+Three cheap fixes refused.
+
+86
+00:02:51,480 --> 00:02:52,950
+Every miss published.
+
+87
+00:02:53,420 --> 00:02:54,330
+Five of five,
+
+88
+00:02:54,180 --> 00:02:55,250
+after the fix.
+
+89
+00:02:56,140 --> 00:02:57,630
+It won't catch everything.
+
+90
+00:02:57,920 --> 00:02:59,470
+It tells you what it missed.
+

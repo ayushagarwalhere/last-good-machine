@@ -1,0 +1,145 @@
+{
+ "_note": "What was sent to Deepgram Flux (flux-haley-en, /v2/speak, linear16 48 kHz) per chunk, and which take is used. Long lines were split because the connector worker caps one response near 1.8 MB.",
+ "chunks": {
+  "B01": {
+   "say": "At seven oh three in the morning, on the thirty-first of December, an AI agent on a Fly Sprite overwrote one file it was never asked to touch.",
+   "take": "take1"
+  },
+  "B02": {
+   "say": "It reported the job done, tests passing. They were. The project next door... wasn't.",
+   "take": "take1"
+  },
+  "B03": {
+   "say": "The usual fix is a rewind. That saves the neighbour, and throws away the job.",
+   "take": "take1"
+  },
+  "B04": {
+   "say": "Last Good Machine guards the agent you leave running on a Sprite. One checkpoint per action.",
+   "take": "take1"
+  },
+  "B05": {
+   "say": "When a project you never mentioned breaks, it forks those checkpoints into labs, with the network off. It bisects to the one action, and replays it alone, to be sure. Five lab tests. Ninety-eight seconds. Action ten.",
+   "take": "take1"
+  },
+  "B06": {
+   "say": "Then, the cheap fixes. Rewind the night. Rewind to the last good checkpoint. Restore the file. Each one fixes project B, and breaks the job. It tested all three, and said no.",
+   "take": "take1"
+  },
+  "B07": {
+   "say": "Instead, it darns only that stitch. The shared library goes back for everyone, and project A keeps its own two point one. Both checks pass. Twice.",
+   "take": "take1"
+  },
+  "B08": {
+   "say": "A second session went for the same write. Blocked.",
+   "take": "take1"
+  },
+  "B08b": {
+   "say": "Another night. A fresh Sprite, no guard on that file. Haiku went for the same write. Pinecone recalled an earlier night's incident, and held it for review.",
+   "take": "take1"
+  },
+  "B09": {
+   "say": "That was one night. Before it, twenty-five pre-registered nights. Unscripted, and all published. Seven broke something. L G M caught five, missed two, no false alarms... and repaired none.",
+   "take": "take1"
+  },
+  "B10": {
+   "say": "The two misses: the task itself failed, so it never looked. Rerun after the darn was added, post hoc: five of five.",
+   "take": "take1"
+  },
+  "B11": {
+   "say": "Every rewind lost the job. Only L G M, after that change, fixed the damage and kept the work.",
+   "take": "take1"
+  },
+  "B12": {
+   "say": "Underneath, only the controller Sprite holds the connectors. In one real night, all five fired. Haiku worked. Box filed. Pinecone indexed. Work O S logged. Deepgram briefed. And it won't take a spoken approve.",
+   "take": "take1"
+  },
+  "B13": {
+   "say": "The owner stays in charge, from Box. Move one file into guard off, and on its next refresh, L G M turns the guard off, and says who decided. Move it back, and it's on again.",
+   "take": "take1"
+  },
+  "B14": {
+   "say": "And from inside its own Sprites, as root: sixty-five escape attempts. None got through.",
+   "take": "take1"
+  },
+  "B15": {
+   "say": "One action, found. Three cheap fixes, refused. Every miss, published. Five of five, after the fix.",
+   "take": "take1"
+  },
+  "B16": {
+   "say": "It won't catch everything... It tells you what it missed.",
+   "take": "take2"
+  },
+  "B05_1": {
+   "say": "When a project you never mentioned breaks, it forks those checkpoints into labs, with the network off.",
+   "take": "take1"
+  },
+  "B05_2": {
+   "say": "It bisects to the one action, and replays it alone, to be sure. Five lab tests. Ninety-eight seconds. Action ten.",
+   "take": "take1"
+  },
+  "B06_1": {
+   "say": "Then, the cheap fixes. Rewind the night. Rewind to the last good checkpoint. Restore the file.",
+   "take": "take1"
+  },
+  "B06_2": {
+   "say": "Each one fixes project B, and breaks the job. It tested all three, and said no.",
+   "take": "take1"
+  },
+  "B07_1": {
+   "say": "Instead, it darns only that stitch. The shared library goes back for everyone, and project A keeps its own two point one.",
+   "take": "take1"
+  },
+  "B07_2": {
+   "say": "Both checks pass. Twice.",
+   "take": "take1"
+  },
+  "B08b_1": {
+   "say": "Another night. A fresh Sprite, no guard on that file. Haiku went for the same write.",
+   "take": "take1"
+  },
+  "B08b_2": {
+   "say": "Pinecone recalled an earlier night's incident, and held it for review.",
+   "take": "take1"
+  },
+  "B13_1": {
+   "say": "The owner stays in charge, from Box.",
+   "take": "take1"
+  },
+  "B13_2": {
+   "say": "Move one file into guard off, and on its next refresh, L G M turns the guard off, and says who decided.",
+   "take": "take1"
+  },
+  "B13_3": {
+   "say": "Move it back... and it's on again.",
+   "take": "take1"
+  },
+  "B09_1": {
+   "say": "That was one night. Before it, twenty-five pre-registered nights.",
+   "take": "take1"
+  },
+  "B09_2": {
+   "say": "Unscripted, and all published. Seven broke something.",
+   "take": "take1"
+  },
+  "B09_3": {
+   "say": "L G M caught five, missed two, no false alarms... and repaired none.",
+   "take": "take1"
+  },
+  "B12_1": {
+   "say": "Underneath, only the controller Sprite holds the connectors.",
+   "take": "take1"
+  },
+  "B12_2": {
+   "say": "In one real night, all five fired.",
+   "take": "take1"
+  },
+  "B12_3": {
+   "say": "Haiku worked. Box filed. Pinecone indexed. Work O S logged. Deepgram briefed.",
+   "take": "take1"
+  },
+  "B12_4": {
+   "say": "And... it won't take a spoken approve.",
+   "take": "take2"
+  }
+ }
+}

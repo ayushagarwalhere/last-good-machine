@@ -1,0 +1,101 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Inter,64,&H00D4EA5E,&H00FFFFFF,&H66000000,&H80000000,-1,0,0,0,100,100,0,0,1,3,2,2,120,120,110,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.19,Cap,,0,0,0,,{\k116}At {\k60}7:03 {\k42}in {\k10}the {\k32}morning {\k12}on
+Dialogue: 0,0:00:03.04,0:00:04.49,Cap,,0,0,0,,{\k94}31 {\k36}December,
+Dialogue: 0,0:00:04.96,0:00:06.49,Cap,,0,0,0,,{\k10}an {\k38}AI {\k36}agent {\k18}on {\k14}a {\k22}Fly
+Dialogue: 0,0:00:06.34,0:00:08.53,Cap,,0,0,0,,{\k36}Sprite {\k58}overwrote {\k34}one {\k38}file {\k24}it {\k14}was
+Dialogue: 0,0:00:08.38,0:00:09.69,Cap,,0,0,0,,{\k32}never {\k30}asked {\k22}to {\k32}touch.
+Dialogue: 0,0:00:10.12,0:00:11.61,Cap,,0,0,0,,{\k20}It {\k36}reported {\k22}the {\k20}job {\k36}done,
+Dialogue: 0,0:00:12.42,0:00:13.19,Cap,,0,0,0,,{\k2}tests {\k60}passing.
+Dialogue: 0,0:00:13.72,0:00:14.39,Cap,,0,0,0,,{\k22}They {\k30}were.
+Dialogue: 0,0:00:14.84,0:00:17.45,Cap,,0,0,0,,{\k18}The {\k36}project {\k24}next {\k42}door {\k126}wasn't.
+Dialogue: 0,0:00:17.86,0:00:19.83,Cap,,0,0,0,,{\k22}The {\k32}usual {\k36}fix {\k28}is {\k12}a {\k52}rewind.
+Dialogue: 0,0:00:20.10,0:00:21.19,Cap,,0,0,0,,{\k24}That {\k24}saves {\k20}the {\k26}neighbour,
+Dialogue: 0,0:00:21.04,0:00:22.91,Cap,,0,0,0,,{\k72}and {\k26}throws {\k24}away {\k16}the {\k34}job.
+Dialogue: 0,0:00:24.10,0:00:26.19,Cap,,0,0,0,,{\k28}Last {\k20}Good {\k36}Machine {\k52}guards {\k26}the {\k32}agent
+Dialogue: 0,0:00:26.04,0:00:27.61,Cap,,0,0,0,,{\k18}you {\k28}leave {\k30}running {\k22}on {\k10}a {\k34}Sprite,
+Dialogue: 0,0:00:27.46,0:00:29.83,Cap,,0,0,0,,{\k90}one {\k50}checkpoint {\k40}per {\k42}action.
+Dialogue: 0,0:00:30.60,0:00:32.45,Cap,,0,0,0,,{\k8}When {\k18}a {\k30}project {\k18}you {\k30}never {\k34}mentioned {\k32}breaks,
+Dialogue: 0,0:00:32.88,0:00:34.99,Cap,,0,0,0,,{\k18}it {\k32}forks {\k28}those {\k44}checkpoints {\k40}into {\k34}labs
+Dialogue: 0,0:00:34.84,0:00:36.19,Cap,,0,0,0,,{\k50}with {\k14}the {\k26}network {\k30}off.
+Dialogue: 0,0:00:36.48,0:00:38.35,Cap,,0,0,0,,{\k20}It {\k60}bisects {\k12}to {\k12}the {\k22}one {\k46}action,
+Dialogue: 0,0:00:38.20,0:00:40.71,Cap,,0,0,0,,{\k52}and {\k54}replays {\k10}it {\k38}alone {\k8}to {\k16}be {\k26}sure.
+Dialogue: 0,0:00:41.16,0:00:42.45,Cap,,0,0,0,,{\k34}Five {\k28}lab {\k52}tests,
+Dialogue: 0,0:00:42.82,0:00:44.03,Cap,,0,0,0,,{\k44}98 {\k62}seconds:
+Dialogue: 0,0:00:44.44,0:00:45.21,Cap,,0,0,0,,{\k28}action {\k34}10.
+Dialogue: 0,0:00:46.36,0:00:48.23,Cap,,0,0,0,,{\k40}Then {\k50}the {\k28}cheap {\k54}fixes.
+Dialogue: 0,0:00:48.84,0:00:49.75,Cap,,0,0,0,,{\k30}Rewind {\k16}the {\k30}night,
+Dialogue: 0,0:00:50.30,0:00:52.31,Cap,,0,0,0,,{\k38}rewind {\k22}to {\k12}the {\k34}last {\k26}good {\k54}checkpoint,
+Dialogue: 0,0:00:52.80,0:00:53.89,Cap,,0,0,0,,{\k36}restore {\k24}the {\k34}file.
+Dialogue: 0,0:00:54.04,0:00:56.07,Cap,,0,0,0,,{\k36}Each {\k30}one {\k44}fixes {\k42}project {\k36}B,
+Dialogue: 0,0:00:55.92,0:00:57.41,Cap,,0,0,0,,{\k52}and {\k26}breaks {\k18}the {\k38}job.
+Dialogue: 0,0:00:57.80,0:00:59.07,Cap,,0,0,0,,{\k10}It {\k36}tested {\k30}all {\k36}three,
+Dialogue: 0,0:00:58.92,0:01:00.19,Cap,,0,0,0,,{\k58}and {\k22}said {\k32}no.
+Dialogue: 0,0:01:01.20,0:01:04.21,Cap,,0,0,0,,{\k68}Instead {\k66}it {\k34}darns {\k48}only {\k28}that {\k42}stitch.
+Dialogue: 0,0:01:04.58,0:01:07.17,Cap,,0,0,0,,{\k18}The {\k30}shared {\k46}library {\k36}goes {\k30}back {\k28}for {\k56}everyone,
+Dialogue: 0,0:01:07.46,0:01:10.65,Cap,,0,0,0,,{\k28}and {\k34}project {\k48}A {\k44}keeps {\k22}its {\k34}own {\k94}2.1.0.
+Dialogue: 0,0:01:10.80,0:01:12.71,Cap,,0,0,0,,{\k24}Both {\k30}checks {\k44}pass, {\k34}twice.
+Dialogue: 0,0:01:13.48,0:01:15.25,Cap,,0,0,0,,{\k12}A {\k36}second {\k44}session {\k38}went {\k18}for {\k14}the
+Dialogue: 0,0:01:15.10,0:01:15.95,Cap,,0,0,0,,{\k34}same {\k36}write.
+Dialogue: 0,0:01:16.50,0:01:16.79,Cap,,0,0,0,,{\k14}Blocked.
+Dialogue: 0,0:01:17.48,0:01:18.37,Cap,,0,0,0,,{\k42}Another {\k32}night,
+Dialogue: 0,0:01:18.60,0:01:19.59,Cap,,0,0,0,,{\k16}a {\k26}fresh {\k42}Sprite,
+Dialogue: 0,0:01:19.80,0:01:21.27,Cap,,0,0,0,,{\k28}no {\k26}guard {\k18}on {\k18}that {\k42}file.
+Dialogue: 0,0:01:21.12,0:01:23.43,Cap,,0,0,0,,{\k86}Haiku {\k26}went {\k22}for {\k12}the {\k30}same {\k40}write.
+Dialogue: 0,0:01:23.92,0:01:26.01,Cap,,0,0,0,,{\k20}Pinecone {\k42}recalled {\k24}an {\k40}earlier {\k40}night's {\k28}incident,
+Dialogue: 0,0:01:25.86,0:01:27.79,Cap,,0,0,0,,{\k72}and {\k20}held {\k22}it {\k20}for {\k44}review.
+Dialogue: 0,0:01:28.94,0:01:29.83,Cap,,0,0,0,,{\k8}That {\k14}was {\k22}one {\k30}night.
+Dialogue: 0,0:01:30.20,0:01:30.89,Cap,,0,0,0,,{\k22}Before {\k32}it:
+Dialogue: 0,0:01:31.62,0:01:34.39,Cap,,0,0,0,,{\k1}25 {\k88}pre-registered {\k52}nights, {\k70}unscripted,
+Dialogue: 0,0:01:34.56,0:01:35.59,Cap,,0,0,0,,{\k36}all {\k52}published.
+Dialogue: 0,0:01:36.18,0:01:37.61,Cap,,0,0,0,,{\k26}Seven {\k46}broke {\k56}something.
+Dialogue: 0,0:01:38.00,0:01:40.05,Cap,,0,0,0,,{\k64}LGM {\k64}caught {\k62}five,
+Dialogue: 0,0:01:40.58,0:01:41.63,Cap,,0,0,0,,{\k32}missed {\k58}two,
+Dialogue: 0,0:01:42.00,0:01:43.39,Cap,,0,0,0,,{\k36}no {\k34}false {\k54}alarms,
+Dialogue: 0,0:01:43.70,0:01:44.77,Cap,,0,0,0,,{\k20}and {\k36}repaired {\k36}none.
+Dialogue: 0,0:01:45.46,0:01:46.41,Cap,,0,0,0,,{\k22}The {\k24}two {\k34}misses:
+Dialogue: 0,0:01:47.04,0:01:48.37,Cap,,0,0,0,,{\k14}the {\k32}task {\k32}itself {\k40}failed,
+Dialogue: 0,0:01:48.44,0:01:49.63,Cap,,0,0,0,,{\k28}so {\k14}it {\k24}never {\k38}looked.
+Dialogue: 0,0:01:49.48,0:01:52.51,Cap,,0,0,0,,{\k112}Rerun {\k48}after {\k24}the {\k22}darn {\k22}was {\k42}added,
+Dialogue: 0,0:01:52.88,0:01:53.65,Cap,,0,0,0,,{\k24}post {\k38}hoc:
+Dialogue: 0,0:01:53.98,0:01:54.95,Cap,,0,0,0,,{\k30}five {\k18}of {\k34}five.
+Dialogue: 0,0:01:55.70,0:01:57.63,Cap,,0,0,0,,{\k30}Every {\k50}rewind {\k34}lost {\k30}the {\k34}job.
+Dialogue: 0,0:01:58.04,0:01:58.95,Cap,,0,0,0,,{\k26}Only {\k50}LGM,
+Dialogue: 0,0:01:59.22,0:02:00.31,Cap,,0,0,0,,{\k26}after {\k24}that {\k44}change,
+Dialogue: 0,0:02:00.54,0:02:02.69,Cap,,0,0,0,,{\k22}fixed {\k28}the {\k36}damage {\k46}and {\k20}kept {\k24}the {\k24}work.
+Dialogue: 0,0:02:03.86,0:02:04.73,Cap,,0,0,0,,{\k72}Underneath,
+Dialogue: 0,0:02:04.82,0:02:07.23,Cap,,0,0,0,,{\k24}only {\k18}the {\k36}controller {\k44}Sprite {\k38}holds {\k44}connectors.
+Dialogue: 0,0:02:07.66,0:02:10.57,Cap,,0,0,0,,{\k14}In {\k22}one {\k26}real {\k38}night {\k20}all {\k42}five {\k60}fired:
+Dialogue: 0,0:02:11.00,0:02:11.97,Cap,,0,0,0,,{\k38}Haiku {\k44}worked,
+Dialogue: 0,0:02:12.64,0:02:13.29,Cap,,0,0,0,,{\k14}Box {\k36}filed,
+Dialogue: 0,0:02:14.04,0:02:14.95,Cap,,0,0,0,,{\k24}Pinecone {\k52}indexed,
+Dialogue: 0,0:02:15.58,0:02:16.83,Cap,,0,0,0,,{\k60}WorkOS {\k50}logged,
+Dialogue: 0,0:02:17.42,0:02:18.29,Cap,,0,0,0,,{\k36}Deepgram {\k36}briefed.
+Dialogue: 0,0:02:18.58,0:02:20.65,Cap,,0,0,0,,{\k32}And {\k14}it {\k36}won't {\k16}take {\k14}a {\k32}spoken {\k48}approve.
+Dialogue: 0,0:02:26.32,0:02:28.83,Cap,,0,0,0,,{\k6}The {\k34}owner {\k42}stays {\k22}in {\k32}charge {\k70}from {\k30}Box.
+Dialogue: 0,0:02:29.32,0:02:31.49,Cap,,0,0,0,,{\k22}Move {\k40}one {\k44}file {\k36}into {\k60}guard-off,
+Dialogue: 0,0:02:31.78,0:02:34.33,Cap,,0,0,0,,{\k18}and {\k14}on {\k18}its {\k32}next {\k54}refresh {\k36}LGM
+Dialogue: 0,0:02:34.18,0:02:35.57,Cap,,0,0,0,,{\k48}turns {\k26}the {\k18}guard {\k32}off,
+Dialogue: 0,0:02:35.42,0:02:37.01,Cap,,0,0,0,,{\k58}and {\k24}says {\k20}who {\k42}decided.
+Dialogue: 0,0:02:37.38,0:02:38.21,Cap,,0,0,0,,{\k24}Move {\k16}it {\k28}back,
+Dialogue: 0,0:02:38.46,0:02:39.47,Cap,,0,0,0,,{\k14}and {\k18}it's {\k22}on {\k32}again.
+Dialogue: 0,0:02:40.12,0:02:41.75,Cap,,0,0,0,,{\k20}And {\k14}from {\k42}inside {\k14}its {\k22}own {\k36}Sprites,
+Dialogue: 0,0:02:41.94,0:02:42.49,Cap,,0,0,0,,{\k8}as {\k32}root:
+Dialogue: 0,0:02:43.56,0:02:44.57,Cap,,0,0,0,,{\k1}65 {\k38}escape {\k48}attempts.
+Dialogue: 0,0:02:44.94,0:02:46.11,Cap,,0,0,0,,{\k30}None {\k34}got {\k38}through.
+Dialogue: 0,0:02:46.88,0:02:48.37,Cap,,0,0,0,,{\k36}One {\k42}action {\k56}found.
+Dialogue: 0,0:02:49.00,0:02:50.93,Cap,,0,0,0,,{\k20}Three {\k32}cheap {\k48}fixes {\k78}refused.
+Dialogue: 0,0:02:51.48,0:02:52.95,Cap,,0,0,0,,{\k24}Every {\k36}miss {\k72}published.
+Dialogue: 0,0:02:53.42,0:02:54.33,Cap,,0,0,0,,{\k26}Five {\k16}of {\k34}five,
+Dialogue: 0,0:02:54.18,0:02:55.25,Cap,,0,0,0,,{\k48}after {\k18}the {\k26}fix.
+Dialogue: 0,0:02:56.14,0:02:57.63,Cap,,0,0,0,,{\k30}It {\k28}won't {\k20}catch {\k56}everything.
+Dialogue: 0,0:02:57.92,0:02:59.47,Cap,,0,0,0,,{\k12}It {\k24}tells {\k30}you {\k28}what {\k12}it {\k34}missed.

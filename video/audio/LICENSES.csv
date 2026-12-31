@@ -1,0 +1,9 @@
+asset,source,licence,credit owed
+music.wav,"composed and synthesised in code (compose.py: felt piano + bowed double bass, synthesised reverb); no samples, no downloads",original work of the project,none
+sfx/yarn_pull.wav,synthesised in code (sfx.py),original work of the project,none
+sfx/needle_click.wav,synthesised in code (sfx.py),original work of the project,none
+sfx/soft_tick.wav,synthesised in code (sfx.py),original work of the project,none
+sfx/stamp.wav,synthesised in code (sfx.py),original work of the project,none
+sfx/toast_click.wav,synthesised in code (sfx.py),original work of the project,none
+sfx/lift_hit.wav,synthesised in code (sfx.py using compose.py piano),original work of the project,none
+sfx/room_tone.wav,synthesised in code (sfx.py),original work of the project,none

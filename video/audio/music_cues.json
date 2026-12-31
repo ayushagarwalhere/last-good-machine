@@ -1,0 +1,138 @@
+{
+ "duration": 186.499,
+ "sections": [
+  {
+   "t": 0.0,
+   "name": "moment",
+   "energy": 1,
+   "mode": "minor",
+   "notes": "solo piano, sparse, no riser"
+  },
+  {
+   "t": 9.919,
+   "name": "pain",
+   "energy": 1,
+   "mode": "minor",
+   "notes": ""
+  },
+  {
+   "t": 17.641,
+   "name": "rewind",
+   "energy": 2,
+   "mode": "minor",
+   "notes": ""
+  },
+  {
+   "t": 23.698,
+   "name": "turn",
+   "energy": 3,
+   "mode": "minor",
+   "notes": "the drop: minor, fuller"
+  },
+  {
+   "t": 30.283,
+   "name": "bisect",
+   "energy": 3,
+   "mode": "minor",
+   "notes": "bass enters"
+  },
+  {
+   "t": 46.059,
+   "name": "refusal",
+   "energy": 3,
+   "mode": "minor",
+   "notes": "thins toward the silence"
+  },
+  {
+   "t": 61.015,
+   "name": "darn",
+   "energy": 4,
+   "mode": "major",
+   "notes": "turns major"
+  },
+  {
+   "t": 73.208,
+   "name": "blocked",
+   "energy": 3,
+   "mode": "major",
+   "notes": ""
+  },
+  {
+   "t": 77.29,
+   "name": "memory",
+   "energy": 3,
+   "mode": "major",
+   "notes": ""
+  },
+  {
+   "t": 88.607,
+   "name": "scoreboard",
+   "energy": 2,
+   "mode": "minor",
+   "notes": "bass only"
+  },
+  {
+   "t": 105.207,
+   "name": "misses",
+   "energy": 2,
+   "mode": "minor",
+   "notes": ""
+  },
+  {
+   "t": 115.364,
+   "name": "baselines",
+   "energy": 3,
+   "mode": "major",
+   "notes": ""
+  },
+  {
+   "t": 123.549,
+   "name": "hood",
+   "energy": 3,
+   "mode": "major",
+   "notes": ""
+  },
+  {
+   "t": 145.958,
+   "name": "box",
+   "energy": 3,
+   "mode": "major",
+   "notes": ""
+  },
+  {
+   "t": 159.911,
+   "name": "attack",
+   "energy": 3,
+   "mode": "major",
+   "notes": ""
+  },
+  {
+   "t": 166.681,
+   "name": "recap",
+   "energy": 4,
+   "mode": "major",
+   "notes": "lift"
+  },
+  {
+   "t": 176.036,
+   "name": "close",
+   "energy": 3,
+   "mode": "major",
+   "notes": "swell"
+  },
+  {
+   "t": 180.699,
+   "name": "end",
+   "energy": 1,
+   "mode": "major",
+   "notes": "last note"
+  }
+ ],
+ "silence": [
+  [
+   60.215,
+   61.015
+  ]
+ ],
+ "hits": []
+}
