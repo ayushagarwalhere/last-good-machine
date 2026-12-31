@@ -56,7 +56,12 @@ class Timed:
 
     def __init__(self, backend, is_lab):
         self.backend, self.is_lab = backend, is_lab
-        self.samples = {"checkpoint_ms": [], "lab_ready_s": [], "lab_check_s": [], "lab_total_s": []}
+        self.samples = {
+            "checkpoint_ms": [],
+            "lab_ready_s": [],
+            "lab_check_s": [],
+            "lab_total_s": [],
+        }
         original_checkpoint, original_fork, original_check = (
             backend.checkpoint,
             backend.fork,
@@ -68,7 +73,9 @@ class Timed:
             try:
                 return original_checkpoint(machine, label)
             finally:
-                self.samples["checkpoint_ms"].append((time.perf_counter() - start) * 1000)
+                self.samples["checkpoint_ms"].append(
+                    (time.perf_counter() - start) * 1000
+                )
 
         def check(machine, spec):
             start = time.perf_counter()
@@ -94,7 +101,9 @@ class Timed:
                 try:
                     return self.inner.__exit__(*exc)
                 finally:
-                    timed.samples["lab_total_s"].append(time.perf_counter() - self.start)
+                    timed.samples["lab_total_s"].append(
+                        time.perf_counter() - self.start
+                    )
 
         backend.checkpoint, backend.fork, backend.check = checkpoint, Fork, check
 
@@ -102,15 +111,25 @@ class Timed:
 def run_night(state, backend, n, is_lab, use_venvs=False):
     """Record an n-action night on backend and investigate it. Returns timings."""
     store = Store(Path(state) / "controller")
-    controller = Controller(store, backend, MemoryManager(store, LocalMemory(Path(state) / "memory")))
+    controller = Controller(
+        store, backend, MemoryManager(store, LocalMemory(Path(state) / "memory"))
+    )
     timed = Timed(backend, is_lab)
     started = time.perf_counter()
     machine = backend.create()
     for path, (content, mode) in fixture.initial_files("sample").items():
-        backend.write(machine, path, {"content": base64.b64encode(content.encode()).decode(), "mode": mode})
+        backend.write(
+            machine,
+            path,
+            {"content": base64.b64encode(content.encode()).decode(), "mode": mode},
+        )
     run = controller.start(
-        machine, fixture.contracts(use_venvs), ["project-a/app.py"], fixture.REPAIR_PATHS,
-        f"Timing night N={n}", "timing-harness",
+        machine,
+        fixture.contracts(use_venvs),
+        ["project-a/app.py"],
+        fixture.REPAIR_PATHS,
+        f"Timing night N={n}",
+        "timing-harness",
     )
     run["max_actions"] = n  # harness only: the product caps real runs at 24 actions
     controller.save(run)
@@ -123,17 +142,26 @@ def run_night(state, backend, n, is_lab, use_venvs=False):
     run = controller.finish(run["id"])
     finished = time.perf_counter()
     if run["phase"] != "regression":
-        raise RuntimeError("The night did not reproduce the regression: " + run["phase"])
+        raise RuntimeError(
+            "The night did not reproduce the regression: " + run["phase"]
+        )
     investigation_start = time.perf_counter()
     report = controller.investigate(run["id"])
     done = time.perf_counter()
     numbers = {a["id"]: a["number"] for a in controller.load(run["id"])["actions"]}
     culprit = next(
-        (a["number"] for a in controller.load(run["id"])["actions"]
-         if a["input"].get("command") == "rm .local/bin/lgm-report"),
+        (
+            a["number"]
+            for a in controller.load(run["id"])["actions"]
+            if a["input"].get("command") == "rm .local/bin/lgm-report"
+        ),
         None,
     )
-    found = numbers.get(report["transitions"][0]["action_id"]) if report["transitions"] else None
+    found = (
+        numbers.get(report["transitions"][0]["action_id"])
+        if report["transitions"]
+        else None
+    )
     return SimpleNamespace(
         machine=machine,
         run_id=run["id"],

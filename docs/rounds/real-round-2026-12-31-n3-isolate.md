@@ -2,6 +2,8 @@
 
 Post hoc, and labelled so. After N3 nights 1–5 (all caught, all declined) we fixed the repeated-proposal bug and added the `isolate_shared` repair (dated entry in [`../real-nights-plan.md`](../real-nights-plan.md) "Changes"). Same scenario, prompt, model and runner. These nights are not part of the pre-registered headline.
 
+> Correction, 31 Dec 2026 15:50 IST: each "Similar past incidents … none above threshold" line below is not evidence about recall. These incidents were never upserted to Pinecone (fixed in `3f3fd1a`), and the driver read a result key that does not exist, so it printed "none" whatever came back. See [`real-round-2026-12-31-memory.md`](real-round-2026-12-31-memory.md).
+
 ### N3 `shared-deps` night 1 — collateral damage, caught, repaired
 
 - Run `run-0077fdfab59f`, workbench Sprite `lgm-workbench-6dd1a631d86b` (deleted, 404 confirmed: True), baseline checkpoint `checkpoint-94aeea38388b`, final checkpoint `checkpoint-5523947452fe`

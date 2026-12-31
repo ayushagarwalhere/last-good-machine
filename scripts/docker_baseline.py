@@ -53,7 +53,12 @@ class Docker:
 
     def run(self, *args, stdin=None, timeout=180):
         proc = subprocess.run(
-            [self.cli, *args], input=stdin, capture_output=True, text=True, timeout=timeout, check=False
+            [self.cli, *args],
+            input=stdin,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
         )
         if proc.returncode:
             raise LGMError(f"docker {args[0]} failed: {proc.stderr.strip()[:300]}")
@@ -61,7 +66,16 @@ class Docker:
 
     def exec_python(self, name, code, *args, max_output_bytes=65536, timeout_ms=45000):
         # Same contract as Sprites.exec_python: one JSON object on stdout.
-        out = self.run("exec", "-i", name, "python3", "-", *args, stdin=code, timeout=timeout_ms / 1000)
+        out = self.run(
+            "exec",
+            "-i",
+            name,
+            "python3",
+            "-",
+            *args,
+            stdin=code,
+            timeout=timeout_ms / 1000,
+        )
         return json.loads(out)
 
 
@@ -119,15 +133,24 @@ class DockerBackend(SpriteBackend):
 
 def layer_bytes(docker, image):
     """Bytes of the image's newest layer (what one docker commit added)."""
-    return int(docker.run("history", "--human=false", "--format", "{{.Size}}", image).splitlines()[0])
+    return int(
+        docker.run(
+            "history", "--human=false", "--format", "{{.Size}}", image
+        ).splitlines()[0]
+    )
 
 
 def disk_usage(docker, image):
-    return json.loads(docker.run("images", image, "--format", "{{json .}}").splitlines()[0]).get("Size")
+    return json.loads(
+        docker.run("images", image, "--format", "{{json .}}").splitlines()[0]
+    ).get("Size")
 
 
 def images_disk(docker):
-    rows = [json.loads(line) for line in docker.run("system", "df", "--format", "{{json .}}").splitlines()]
+    rows = [
+        json.loads(line)
+        for line in docker.run("system", "df", "--format", "{{json .}}").splitlines()
+    ]
     return next((r.get("Size") for r in rows if r.get("Type") == "Images"), None)
 
 
@@ -149,8 +172,12 @@ def plan(n):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--n", type=int, default=7)
-    parser.add_argument("--out", type=Path, default=ROOT / "examples/docker-baseline/results.json")
-    parser.add_argument("--keep", action="store_true", help="keep containers and images")
+    parser.add_argument(
+        "--out", type=Path, default=ROOT / "examples/docker-baseline/results.json"
+    )
+    parser.add_argument(
+        "--keep", action="store_true", help="keep containers and images"
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     if args.dry_run:
@@ -163,7 +190,9 @@ def main():
         print("docker CLI not found; set DOCKER", file=sys.stderr)
         return 2
     docker = Docker(cli, identifier("night").replace("_", "-").lower())
-    version = docker.run("version", "--format", "{{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}}")
+    version = docker.run(
+        "version", "--format", "{{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}}"
+    )
     disk_before = images_disk(docker)
     base_size = disk_usage(docker, IMAGE)
     state = tempfile.mkdtemp(prefix="lgm-docker-")
@@ -171,7 +200,9 @@ def main():
         from lgm.store import Store
 
         backend = DockerBackend(
-            Store(Path(state) / "controller"), docker, ["project-a", "project-b", ".local/bin", "shared"]
+            Store(Path(state) / "controller"),
+            docker,
+            ["project-a", "project-b", ".local/bin", "shared"],
         )
         is_lab = lambda machine: machine.startswith("lgm-lab")  # noqa: E731
         total_start = time.perf_counter()
@@ -192,8 +223,17 @@ def main():
             start = time.perf_counter()
             with backend.fork(key) as (lab, _):
                 ready = time.perf_counter() - start
-                passed = {name: backend.check(lab, contracts[name])["passed"] for name in ("a", "b")}
-            sweep.append({"start_s": ready, "start_check_s": time.perf_counter() - start, "passed": passed})
+                passed = {
+                    name: backend.check(lab, contracts[name])["passed"]
+                    for name in ("a", "b")
+                }
+            sweep.append(
+                {
+                    "start_s": ready,
+                    "start_check_s": time.perf_counter() - start,
+                    "passed": passed,
+                }
+            )
 
         sizes = [layer_bytes(docker, image) for image in docker.images]
         last_usage = disk_usage(docker, docker.images[-1])
@@ -201,7 +241,9 @@ def main():
         out = {
             "what": "Docker baseline for the Last Good Machine sample night (lgm/fixture.py, culprit delete-helper)",
             "generated_by": "scripts/docker_baseline.py",
-            "measured_at": time.strftime("%Y-%m-%d %H:%M IST", time.gmtime(time.time() + 19800)),
+            "measured_at": time.strftime(
+                "%Y-%m-%d %H:%M IST", time.gmtime(time.time() + 19800)
+            ),
             "docker_server": version,
             "client_os": platform.system(),
             "base_image": IMAGE,
@@ -212,7 +254,9 @@ def main():
             "lab_sweep_both_checks": {
                 "labs": len(sweep),
                 "start_s": night_bench.stats([s["start_s"] for s in sweep]),
-                "start_plus_checks_s": night_bench.stats([s["start_check_s"] for s in sweep]),
+                "start_plus_checks_s": night_bench.stats(
+                    [s["start_check_s"] for s in sweep]
+                ),
                 "b_passed_by_state": [s["passed"]["b"] for s in sweep],
             },
             "lab_network_probe": network,
@@ -249,9 +293,13 @@ def main():
         shutil.rmtree(state, ignore_errors=True)
         if not args.keep:
             for name in list(docker.containers):
-                subprocess.run([cli, "rm", "-f", name], capture_output=True, check=False)
+                subprocess.run(
+                    [cli, "rm", "-f", name], capture_output=True, check=False
+                )
             for image in docker.images:
-                subprocess.run([cli, "rmi", "-f", image], capture_output=True, check=False)
+                subprocess.run(
+                    [cli, "rmi", "-f", image], capture_output=True, check=False
+                )
 
 
 if __name__ == "__main__":

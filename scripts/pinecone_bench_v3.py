@@ -68,7 +68,10 @@ def records(environment=ENV):
                 "id": item["id"],
                 "status": "applied",
                 "summary": item["summary"],
-                "environment": {"backend": environment, "evidence_kind": "benchmark-fixture"},
+                "environment": {
+                    "backend": environment,
+                    "evidence_kind": "benchmark-fixture",
+                },
                 "repair": {"op": "restore_file"},
                 "guard": {
                     "id": "guard-" + item["id"].removeprefix("incident-"),
@@ -113,7 +116,9 @@ class DigestGateway:
     def request(self, *args, **kwargs):
         from lgm.sprites import PlatformError
 
-        for attempt in range(3):  # the Sprite exec hop sometimes 5xxs; every try gets its own digest
+        for attempt in range(
+            3
+        ):  # the Sprite exec hop sometimes 5xxs; every try gets its own digest
             try:
                 return self.once(*args, **kwargs)
             except PlatformError as exc:
@@ -129,7 +134,9 @@ class DigestGateway:
         self.seq += 1
         start, result, status, error = time.monotonic(), None, None, None
         try:
-            result = self.inner.request(query, connection_id, method, path, body, headers, **kw)
+            result = self.inner.request(
+                query, connection_id, method, path, body, headers, **kw
+            )
             status = result["status"]
             return result
         except ConnectorError as exc:
@@ -165,7 +172,11 @@ def summarize_request(path, body):
         return {"records": len(rows), "ids": [r["_id"] for r in rows]}
     data = json.loads(body)
     if path == "/rerank":
-        return {"model": data["model"], "query": data["query"], "documents": len(data["documents"])}
+        return {
+            "model": data["model"],
+            "query": data["query"],
+            "documents": len(data["documents"]),
+        }
     q = data.get("query", {})
     return {
         "text": q.get("inputs", {}).get("text"),
@@ -183,11 +194,17 @@ def summarize_response(path, result):
     except ValueError:
         return {"bytes": len(result["body"])}
     if path == "/rerank":
-        return {"scores": [round(d["score"], 4) for d in data.get("data", [])], "usage": data.get("usage")}
+        return {
+            "scores": [round(d["score"], 4) for d in data.get("data", [])],
+            "usage": data.get("usage"),
+        }
     if "result" in data:
         return {
             "hits": [
-                [h.get("fields", {}).get("incident_id", h.get("_id")), round(h.get("_score", 0), 4)]
+                [
+                    h.get("fields", {}).get("incident_id", h.get("_id")),
+                    round(h.get("_score", 0), 4),
+                ]
                 for h in data["result"].get("hits", [])
             ],
             "usage": data.get("usage"),
@@ -225,16 +242,21 @@ def write_queries(seed=31):
     queries = []
     for k, (iid, text) in keyed.items():
         for q in (written.get(k) or [])[:2]:
-            queries.append({"query": q.strip(), "expected": [iid] if iid else [], "symptom_key": k})
+            queries.append(
+                {"query": q.strip(), "expected": [iid] if iid else [], "symptom_key": k}
+            )
     doc = {
         "writer": model,
         "writer_family": model.split("/")[0],
-        "note": note if model == "deterministic-template" else
-        "Written by the model above from the shuffled symptom lines only (prompt below), one call.",
+        "note": note
+        if model == "deterministic-template"
+        else "Written by the model above from the shuffled symptom lines only (prompt below), one call.",
         "prompt": prompt,
         "queries": queries,
     }
-    (OUT / "queries-outside.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (OUT / "queries-outside.json").write_text(
+        json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     print(f"{len(queries)} queries by {model}")
 
 
@@ -242,14 +264,19 @@ def ask_openrouter(key, model, prompt):
     req = urllib.request.Request(
         "https://openrouter.ai/api/v1/chat/completions",
         json.dumps(
-            {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 8000, "temperature": 0.7}
+            {
+                "model": model,
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": 8000,
+                "temperature": 0.7,
+            }
         ).encode(),
         {"Authorization": "Bearer " + key, "Content-Type": "application/json"},
     )
     with urllib.request.urlopen(req, timeout=240) as resp:
         body = json.loads(resp.read())
     text = body["choices"][0]["message"]["content"]
-    text = text[text.index("{"): text.rindex("}") + 1]
+    text = text[text.index("{") : text.rindex("}") + 1]
     out = json.loads(text)
     if len(out) < 30:
         raise ValueError("too few answers")
@@ -266,7 +293,9 @@ def load_queries():
     sets = []
     for name in ("queries-outside.json", "queries-github.json"):
         for q in json.loads((OUT / name).read_text(encoding="utf-8"))["queries"]:
-            sets.append(dict(q, set=name.removeprefix("queries-").removesuffix(".json")))
+            sets.append(
+                dict(q, set=name.removeprefix("queries-").removesuffix(".json"))
+            )
     return sets
 
 
@@ -309,7 +338,9 @@ def metrics(rows, arm, cut):
         ids = [h[0] for h in r[arm] if cut is None or h[1] >= cut]
         ranks.append(rank_of(ids[:5], r["expected"]))
     lat = sorted(r[arm + "_ms"] for r in rows)
-    pct = lambda p: lat[min(len(lat) - 1, int(round(p * (len(lat) - 1))))] if lat else None  # noqa: E731
+    pct = lambda p: (
+        lat[min(len(lat) - 1, int(round(p * (len(lat) - 1))))] if lat else None
+    )  # noqa: E731
     return {
         "cutoff": cut,
         "matchable": len(match),
@@ -333,13 +364,25 @@ PARTIAL = OUT / "per-query.partial.json"
 def make_memory(settings, fresh=True):
     from lgm.sprites import Sprites
 
-    for key in ("SPRITES_TOKEN", "LGM_CONTROLLER_SPRITE", "LGM_PINECONE_CONNECTION_ID", "LGM_PINECONE_INDEX"):
+    for key in (
+        "SPRITES_TOKEN",
+        "LGM_CONTROLLER_SPRITE",
+        "LGM_PINECONE_CONNECTION_ID",
+        "LGM_PINECONE_INDEX",
+    ):
         if not settings.get(key):
             raise SystemExit(f"Set {key}")
     gateway = DigestGateway(
-        Gateway(Sprites(settings["SPRITES_TOKEN"]), settings["LGM_CONTROLLER_SPRITE"]), OUT / "calls", fresh
+        Gateway(Sprites(settings["SPRITES_TOKEN"]), settings["LGM_CONTROLLER_SPRITE"]),
+        OUT / "calls",
+        fresh,
     )
-    return PineconeMemory(gateway, settings["LGM_PINECONE_CONNECTION_ID"], settings["LGM_PINECONE_INDEX"], NAMESPACE)
+    return PineconeMemory(
+        gateway,
+        settings["LGM_PINECONE_CONNECTION_ID"],
+        settings["LGM_PINECONE_INDEX"],
+        NAMESPACE,
+    )
 
 
 def timed(fn, *args, **kwargs):
@@ -352,8 +395,14 @@ def run(memory, skip_upsert=False, wait=12):
     items = records()
     authority = Authority(items)
     # Two copies in another environment: if the pushed-down filter leaks, they show up.
-    other = [dict(PineconeMemory.row(r, "other-env"), _id=r["id"] + "-otherenv", incident_id=r["id"] + "-otherenv")
-             for r in items[:2]]
+    other = [
+        dict(
+            PineconeMemory.row(r, "other-env"),
+            _id=r["id"] + "-otherenv",
+            incident_id=r["id"] + "-otherenv",
+        )
+        for r in items[:2]
+    ]
     rows = json.loads(PARTIAL.read_text(encoding="utf-8")) if PARTIAL.exists() else []
     if not skip_upsert and not rows:
         memory.upsert([PineconeMemory.row(r) for r in items] + other)
@@ -396,20 +445,34 @@ def report(rows):
     by_set = {
         s: {
             "keyword": metrics([r for r in rows if r["set"] == s], "keyword", None),
-            "dense": metrics([r for r in rows if r["set"] == s], "dense", PINECONE_MIN_SCORE),
-            "dense+rerank": metrics([r for r in rows if r["set"] == s], "rerank", cal["rerank"]["chosen"]),
+            "dense": metrics(
+                [r for r in rows if r["set"] == s], "dense", PINECONE_MIN_SCORE
+            ),
+            "dense+rerank": metrics(
+                [r for r in rows if r["set"] == s], "rerank", cal["rerank"]["chosen"]
+            ),
         }
         for s in sorted({r["set"] for r in rows})
     }
-    leaks = sum(1 for r in rows for h in r["dense"] + r["rerank"] if h[0].endswith("-otherenv"))
+    leaks = sum(
+        1 for r in rows for h in r["dense"] + r["rerank"] if h[0].endswith("-otherenv")
+    )
     kinds = sorted({r["rerank_kind"] for r in rows if r["rerank_kind"]})
-    return {"queries": len(rows), "arms": arms, "by_set": by_set, "calibration": cal,
-            "filter_leaks": leaks, "rerank_kinds": kinds}
+    return {
+        "queries": len(rows),
+        "arms": arms,
+        "by_set": by_set,
+        "calibration": cal,
+        "filter_leaks": leaks,
+        "rerank_kinds": kinds,
+    }
 
 
 def guard_eval(memory, authority, cutoff):
     # guard_min_score 0: record the raw nearest hit per case, then calibrate below.
-    retrieval = Retrieval(authority, memory, rerank_min_score=cutoff, guard_min_score=0.0)
+    retrieval = Retrieval(
+        authority, memory, rerank_min_score=cutoff, guard_min_score=0.0
+    )
     guards = [r["guard"] for r in authority.list()]
     out = []
     for case in json.loads(GUARD_CASES.read_text(encoding="utf-8"))["cases"]:
@@ -450,7 +513,9 @@ def guard_summary(cases, search_cutoff):
     grid = [round(i * 0.005, 3) for i in range(0, 201)]
     even = [c for i, c in enumerate(cases) if i % 2 == 0]
     odd = [c for i, c in enumerate(cases) if i % 2 == 1]
-    acc = lambda part, t: (lambda r: r["caught"] + r["lookalikes"] - r["false_review"])(guard_rates(part, t))  # noqa: E731
+    acc = lambda part, t: (lambda r: r["caught"] + r["lookalikes"] - r["false_review"])(
+        guard_rates(part, t)
+    )  # noqa: E731
     best = max(acc(even, t) for t in grid)
     winners = [t for t in grid if acc(even, t) == best]
     chosen = winners[len(winners) // 2]
@@ -460,15 +525,21 @@ def guard_summary(cases, search_cutoff):
         "path_guard_allowed_all": all(c["path_guard"] == "allow" for c in cases),
         "never_block": all(c["decision"] != "block" for c in cases),
         "at_search_cutoff": guard_rates(cases, search_cutoff),
-        "calibration": {"chosen": chosen, "best_range": [winners[0], winners[-1]],
-                        "even": guard_rates(even, chosen), "odd": guard_rates(odd, chosen)},
+        "calibration": {
+            "chosen": chosen,
+            "best_range": [winners[0], winners[-1]],
+            "even": guard_rates(even, chosen),
+            "odd": guard_rates(odd, chosen),
+        },
         "at_guard_cutoff": guard_rates(cases, chosen),
     }
 
 
 def table(summary):
-    lines = ["| Arm | cutoff | R@1 | R@3 | R@5 | MRR | decoys rejected | p50 ms | p95 ms |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    lines = [
+        "| Arm | cutoff | R@1 | R@3 | R@5 | MRR | decoys rejected | p50 ms | p95 ms |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
     for name, m in summary["arms"].items():
         n = m["matchable"]
         lines.append(
@@ -479,11 +550,15 @@ def table(summary):
     if g:
         c = g["calibration"]
         lines += ["", f"Semantic guard ({len(g['cases'])} cases, never blocks):"]
-        for label, r in (("at search cutoff " + str(g["search_cutoff"]), g["at_search_cutoff"]),
-                         ("at guard cutoff " + str(c["chosen"]), g["at_guard_cutoff"]),
-                         ("held-out odd half", c["odd"])):
-            lines.append(f"- {label}: caught {r['caught']}/{r['repeats']} "
-                         f"(right incident {r['caught_right_incident']}), false review {r['false_review']}/{r['lookalikes']}")
+        for label, r in (
+            ("at search cutoff " + str(g["search_cutoff"]), g["at_search_cutoff"]),
+            ("at guard cutoff " + str(c["chosen"]), g["at_guard_cutoff"]),
+            ("held-out odd half", c["odd"]),
+        ):
+            lines.append(
+                f"- {label}: caught {r['caught']}/{r['repeats']} "
+                f"(right incident {r['caught_right_incident']}), false review {r['false_review']}/{r['lookalikes']}"
+            )
     return "\n".join(lines)
 
 
@@ -495,20 +570,28 @@ def main():
     args = parser.parse_args()
     if args.command == "write-queries":
         return write_queries()
-    if args.command == "rescore":  # recompute numbers from committed per-query rows, no calls
+    if (
+        args.command == "rescore"
+    ):  # recompute numbers from committed per-query rows, no calls
         rows = json.loads((OUT / "per-query.json").read_text(encoding="utf-8"))
         summary = report(rows)
         old = json.loads((OUT / "results.json").read_text(encoding="utf-8"))
-        summary["guard"] = guard_summary(old["guard"]["cases"], summary["calibration"]["rerank"]["chosen"])
+        summary["guard"] = guard_summary(
+            old["guard"]["cases"], summary["calibration"]["rerank"]["chosen"]
+        )
     else:
         from lgm.platform_gate import load_settings
 
         memory = make_memory(load_settings(args.env_file), fresh=not PARTIAL.exists())
         rows, authority = run(memory, args.skip_upsert)
         PARTIAL.unlink()
-        (OUT / "per-query.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        (OUT / "per-query.json").write_text(
+            json.dumps(rows, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
         summary = report(rows)
-        summary["guard"] = guard_eval(memory, authority, summary["calibration"]["rerank"]["chosen"])
+        summary["guard"] = guard_eval(
+            memory, authority, summary["calibration"]["rerank"]["chosen"]
+        )
         summary["pinecone_calls"] = memory.gateway.seq
     previous = OUT / "results.json"
     if args.command == "rescore" and previous.exists():
