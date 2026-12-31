@@ -1,0 +1,3 @@
+# rough stills and their source frames stay local (stock posters, big PNGs)
+*.png
+*.jpg

@@ -1,21 +1,108 @@
-{"duration": 169,
+{
+ "duration": 164,
  "beats": [
-  {"t": 0,   "energy": 1, "name": "moment"},
-  {"t": 10,  "energy": 1, "name": "pain"},
-  {"t": 17,  "energy": 2, "name": "rewind"},
-  {"t": 23,  "energy": 3, "name": "turn"},
-  {"t": 29,  "energy": 3, "name": "bisect"},
-  {"t": 44,  "energy": 3, "name": "refusal"},
-  {"t": 55,  "energy": 1, "name": "silence"},
-  {"t": 56,  "energy": 4, "name": "darn"},
-  {"t": 66,  "energy": 3, "name": "blocked"},
-  {"t": 72,  "energy": 2, "name": "scoreboard"},
-  {"t": 88,  "energy": 3, "name": "misses_posthoc"},
-  {"t": 98,  "energy": 3, "name": "baselines"},
-  {"t": 108, "energy": 4, "name": "under_the_hood"},
-  {"t": 127, "energy": 3, "name": "box"},
-  {"t": 140, "energy": 4, "name": "attack"},
-  {"t": 146, "energy": 5, "name": "recap"},
-  {"t": 156, "energy": 2, "name": "close"},
-  {"t": 162, "energy": 1, "name": "endcard"}],
- "hits": {"turn": 23.0, "darn": 56.0, "scoreboard_zero": 86.0, "under_the_hood": 108.0, "recap": 146.0}}
+  {
+   "t": 0,
+   "energy": 1,
+   "name": "moment"
+  },
+  {
+   "t": 10,
+   "energy": 1,
+   "name": "pain"
+  },
+  {
+   "t": 16,
+   "energy": 2,
+   "name": "rewind"
+  },
+  {
+   "t": 22,
+   "energy": 3,
+   "name": "turn"
+  },
+  {
+   "t": 28,
+   "energy": 3,
+   "name": "bisect"
+  },
+  {
+   "t": 42,
+   "energy": 3,
+   "name": "refusal"
+  },
+  {
+   "t": 52,
+   "energy": 1,
+   "name": "silence"
+  },
+  {
+   "t": 53,
+   "energy": 4,
+   "name": "darn"
+  },
+  {
+   "t": 63,
+   "energy": 3,
+   "name": "blocked"
+  },
+  {
+   "t": 68,
+   "energy": 3,
+   "name": "memory"
+  },
+  {
+   "t": 78,
+   "energy": 2,
+   "name": "scoreboard"
+  },
+  {
+   "t": 92,
+   "energy": 3,
+   "name": "misses_posthoc"
+  },
+  {
+   "t": 100,
+   "energy": 3,
+   "name": "baselines"
+  },
+  {
+   "t": 108,
+   "energy": 4,
+   "name": "under_the_hood"
+  },
+  {
+   "t": 124,
+   "energy": 3,
+   "name": "box"
+  },
+  {
+   "t": 137,
+   "energy": 4,
+   "name": "attack"
+  },
+  {
+   "t": 142,
+   "energy": 5,
+   "name": "recap"
+  },
+  {
+   "t": 151,
+   "energy": 2,
+   "name": "close"
+  },
+  {
+   "t": 157,
+   "energy": 1,
+   "name": "endcard"
+  }
+ ],
+ "hits": {
+  "turn": 22.0,
+  "darn": 53.0,
+  "memory_hold": 76.0,
+  "scoreboard_zero": 91.0,
+  "under_the_hood": 108.0,
+  "recap": 142.0
+ }
+}

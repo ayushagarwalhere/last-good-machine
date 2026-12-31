@@ -1,16 +1,16 @@
 # Last Good Machine film: style and creative direction
 
-## Length: about 2:49 (169 s), whole case by ~1:48
+## Length: about 2:44 (164 s), approved by the owner at Checkpoint 1, whole case by ~1:48
 
 - Hack-mas states no length and video "won't actually affect your score"; the only word is "a short demo"
   (RULES.md). So skill policy case 2: the length the story needs.
 - The v2 storyboard (90 s) fits the hero night but has no room for what only we have: the misses in the same
   layout as the wins, the baseline table, the five connectors each doing a job, the owner's Box move, and a
   close. At 90 s each of those is a flashed card, which is exactly what the field already does.
-- Rivals run 66–112 s. Going past ~3:00 costs judges who watch a dozen films; 2:49 is still under
+- Rivals run 66–112 s. Going past ~3:00 costs judges who watch a dozen films; 2:44 is still under
   Bluesky's 3:00 and is one YouTube link on X (too long for a native free-X upload).
 - **Front-loaded**: by 1:48 a judge has seen the real night, the refusal, the darn, the blocked second
-  session, the pre-registered scoreboard with misses, and the baselines. What follows is depth: under the hood
+  session, the cross-night memory hold (post hoc), the pre-registered scoreboard with misses, and the baselines. What follows is depth: under the hood
   with the five connectors, the Box move, the attack suite, recap, close.
 
 ## Style: recommendation and alternatives
@@ -30,7 +30,7 @@ Alternatives:
 3. **Storybook persona (style 6)**: a labelled persona who leaves an agent overnight. Reason: matches the field's
    comedy films, but that is the field's lane; we would blend in and invent a person we don't need.
 
-Proceeding with the recommendation (unattended; the owner can switch at Checkpoint 1).
+**Owner chose the knitted hybrid at Checkpoint 1.** Knitting footage: free stock picked by hand from Pexels/Pixabay pages (no API key), each licence logged in `video/LICENSES.md`.
 
 ## Direction in three lines
 
@@ -39,12 +39,12 @@ Proceeding with the recommendation (unattended; the owner can switch at Checkpoi
   every fix that would unravel the work you asked for.
 - **Signature transition: "the gold thread"**. A single gold strand (the darning yarn) pulls across frame and
   stitches the next scene in, a running stitch along the cut line. One object travelling forward through the
-  film, like the Ulysses ship. Used only at the 4 big section changes (0:23 turn, 0:44 into the refusal, 1:12
+  film, like the Ulysses ship. Used only at the 4 big section changes (0:22 turn, 0:42 into the refusal, 1:18
   into the scoreboard, 1:48 into under the hood). Other changes use different causes (see storyboard), so no
   device repeats back to back.
 - **Memorable shot (0:04–0:11)**: real macro footage of a stitch slipping off a needle, the ladder running
   down the fabric; the run keeps going in one move and lands, match-cut, as the real desk's stitch 10 falling
-  out of the scarf, with proj-b's bauble turning red. Callback at 0:57: the gold thread closes the same ladder
+  out of the scarf, with proj-b's bauble turning red. Callback at 0:54: the gold thread closes the same ladder
   as the desk's real gold darn plays.
 
 ## The world
@@ -82,7 +82,7 @@ Proceeding with the recommendation (unattended; the owner can switch at Checkpoi
   Composed or CC0 (never a hype track).
 - Motif sound: a single soft yarn-pull (a short filtered friction swell) on the gold thread; a muted wooden
   needle click when a stitch drops. Few whooshes, no risers in the hook (the owner dislikes them).
-- One deliberate near-silence: after "It tested all three, and said no" (0:55), half a second of room tone
+- One deliberate near-silence: after "It tested all three, and said no" (0:52), half a second of room tone
   before the darn.
 - Voices: Deepgram Flux (a sponsor). Narrator `flux-haley-en`. The product's own real alarm voice
   (`flux-wade-en`) is heard once, playing `examples/deepgram-keyterms/refusal.mp3`, the real spoken refusal.

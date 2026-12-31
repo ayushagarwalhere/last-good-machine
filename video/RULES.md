@@ -30,7 +30,7 @@ says anything else about video. The submission form (docs.google.com) was not op
 ## Platform limits for where the film is posted (from the platforms, not the event)
 
 - The event asks for a post on X, Bluesky, LinkedIn or Reddit. A native X upload on a free account is capped at
-  2:20; Bluesky at 3:00; LinkedIn and YouTube far longer. Our film runs about 2:49, so: upload to YouTube
+  2:20; Bluesky at 3:00; LinkedIn and YouTube far longer. Our film runs about 2:44, so: upload to YouTube
   (public or unlisted, "not made for kids") and post that link on X, or upload natively to LinkedIn/Bluesky.
   This is a soft limit we choose to respect by where we post, not by cutting the film. (Limits from general
   platform knowledge, not re-checked today: verify the X cap on the owner's account before posting.)
