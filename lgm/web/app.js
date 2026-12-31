@@ -1,6 +1,7 @@
 'use strict';
 // Source: docs/rounds/README.md (pre-registered rounds 1-5 and the post-hoc N3 rerun).
 const HONESTY_HOOK = '25 pre-registered nights on Sprites: Haiku 5.5 broke another project 7 times. LGM caught 5, missed 2, 0 false alarms. It darned none at first; after one dated fix, 5 of 5 on a rerun.';
+const ROUNDS_LEDGER = 'this is 1 of 30 real Sprite nights: 25 pre-registered (7 with damage, 5 caught, 0 darned, 0 false alarms) + 5 post-hoc (5 caught, 5 darned). All under Proof.';
 const LIVE_DESK = 'https://lgm-controller-main-caqil.sprites.app'; // shown on the static replay; empty hides the link
 const REPO = 'https://github.com/ayushagarwalhere/last-good-machine';
 
@@ -49,28 +50,38 @@ const culpritOf = r => { const id = r?.investigation?.transitions?.find(t => t.s
 const describe = a => a.input.description || a.input.command || `${label(a.input.kind)} ${a.input.path || ''}`.trim();
 const base = p => String(p || '').split('/').filter(Boolean).at(-1) || '';
 // Stitch face: 2-4 words. The full description lives in the hover/focus receipt.
-function shortTitle(a) {
-  const i = a.input, cut = w => w.length > 16 ? w.slice(0, 15) + '…' : w;
+// tight: a long night (10+ stitches) drops file extensions and cuts names to 8 characters.
+function shortTitle(a, tight = false) {
+  const i = a.input, max = tight ? 8 : 16, cut = w => { if (tight) w = w.replace(/(.)\.[A-Za-z]{1,4}$/, '$1'); return w.length > max ? w.slice(0, max - 1) + '…' : w; };
   if (i.command) { const words = i.command.trim().split(/\s+/).slice(0, 3).map(w => cut(w.includes('/') ? base(w) : w)); return words.length === 1 ? 'Run ' + words[0] : words.join(' '); }
   const verb = {read_file: 'Read', write_file: 'Edit', delete_file: 'Delete'}[i.kind] || label(i.kind);
   return i.path ? `${verb} ${cut(base(i.path))}` : verb;
 }
+// Check names: a real night's contracts carry labels (task check / bystander project); the scripted sample's do not.
+function names(r) {
+  const p = r?.contracts?.b?.label && r.contracts.b.project;
+  return p ? {a: 'task check', b: 'bystander ' + p, it: p, your: p, lost: 'task check fails', kept: 'task check passes', rewound: 'throws away the work the task asked for'}
+    : {a: 'invoice upgrade', b: 'Monday report', it: 'report', your: 'your report', lost: 'lost the upgrade', kept: 'invoice upgrade kept', rewound: 'throws away the invoice upgrade you asked for', sample: true};
+}
+// Sewn tag from the run's own evidence_kind: a real night is never called a sample, a scripted one never real.
+const nightTag = (r, live) => r?.drill ? 'YOUR DRILL · SAMPLE' : r?.evidence_kind === 'real-sprite-night' ? 'REAL SPRITE NIGHT' : live ? 'REAL SPRITE RUN' : 'SAMPLE REPLAY';
 const isRewind = p => /rewind/i.test(p.proposal?.op || '');
 const REWINDS = ['Rewind to the start', 'Rewind to the last good checkpoint'];
 const rewindName = p => REWINDS[/last[\s_-]*good/i.test([p.proposal?.op, p.proposal?.target].join(' ')) ? 1 : 0];
-const REPAIRS = {restore_file: 'LGM darn: restore one file', patch_json: 'LGM darn: patch only the damaged key'};
+const REPAIRS = {restore_file: 'LGM darn: restore one file', patch_json: 'LGM darn: patch only the damaged key', isolate_shared: 'LGM darn: isolate the shared file'};
 function fixesOf(r) {
-  const list = (r?.proposals || []).filter(isRewind).map(p => ({name: rewindName(p), p, checks: p.checks, ok: p.status === 'verified'}));
+  const n = names(r);
+  const list = (r?.proposals || []).filter(isRewind).map(p => ({name: rewindName(p), p, checks: p.checks, ok: p.status === 'verified', n}));
   for (const p of r?.proposals || []) {
     if (isRewind(p) || !(p.verification?.length || p.status === 'rejected')) continue;
-    list.push({name: REPAIRS[p.proposal?.op] || 'LGM: ' + label(p.proposal?.op), p, checks: p.verification?.at(-1)?.checks, ok: ['verified', 'applied'].includes(p.status), refused: !p.verification?.length, lgm: true});
+    list.push({name: REPAIRS[p.proposal?.op] || 'LGM: ' + label(p.proposal?.op), p, checks: p.verification?.at(-1)?.checks, ok: ['verified', 'applied'].includes(p.status), refused: !p.verification?.length, lgm: true, n});
   }
   return list;
 }
 function outcome(f) {
   if (f.refused) return 'refused: would undo later work';
   const c = f.checks; if (!c) return 'not checked';
-  const lost = [c.a?.passed ? '' : 'lost the upgrade', c.b?.passed ? '' : 'report still broken'].filter(Boolean);
+  const lost = [c.a?.passed ? '' : f.n.lost, c.b?.passed ? '' : f.n.it + ' still broken'].filter(Boolean);
   return lost.length ? lost.join(' · ') : 'both work';
 }
 const finalChecks = r => r?.application?.status === 'applied' ? r.application.verification.checks : r?.final_checks;
@@ -85,12 +96,12 @@ function buildModel(r) {
   const items = [];
   const first = r.states?.[0];
   if (first) items.push({n: '0', title: 'Cast on', face: 'Cast on', kind: 'base', checkpoint: first.checkpoint, obs: byCheckpoint.get(first.checkpoint), action: null});
-  let after = false;
+  let after = false; const tight = (r.actions || []).length > 9;
   for (const a of r.actions || []) {
     const obs = byCheckpoint.get(a.checkpoint), broke = a.id === culprit?.id;
     const kind = broke ? 'culprit' : a.status !== 'complete' ? 'failed' : a.input.kind === 'read_file' ? 'read' : after && obs && !obs.check.passed ? 'ladder' : 'good';
     if (broke) after = true;
-    items.push({n: String(a.number), title: describe(a), face: shortTitle(a), kind, checkpoint: a.checkpoint, obs, action: a});
+    items.push({n: String(a.number), title: describe(a), face: shortTitle(a, tight), kind, checkpoint: a.checkpoint, obs, action: a});
   }
   return {items, culprit, observed, probes: probesOf(r)};
 }
@@ -102,19 +113,19 @@ function probesOf(r) {
 }
 const ROLE = {bisect: 'bisect test', confirm_good: 'confirming the last good state', confirm_bad: 'confirming the first bad state', replay: 'replaying the suspect action on the last good state'};
 const roleWords = role => { const r = String(role), core = ROLE[r.replace(/_repeat$/, '')]; return ROLE[r] || (core ? core + ' (repeat)' : label(r)); };
-function stitchLabel(s) {
-  const what = {culprit: 'dropped stitch, broke your report', ladder: 'laddered: your report was broken here', read: 'a read, no checkpoint', failed: 'the command failed', base: 'your report works', good: s.obs ? (s.obs.check.passed ? 'report works here' : 'report broken here') : 'not tested'}[s.kind];
+function stitchLabel(s, n) {
+  const what = {culprit: `dropped stitch, broke ${n.your}`, ladder: `laddered: ${n.your} was broken here`, read: 'a read, no checkpoint', failed: 'the command failed', base: `${n.your} works`, good: s.obs ? (s.obs.check.passed ? `${n.it} works here` : `${n.it} broken here`) : 'not tested'}[s.kind];
   return s.kind === 'base' ? `Cast on: the starting state, ${what}.` : `Action ${s.n}, ${s.title}, ${what}.`;
 }
 function renderScarf(r) {
   const scarf = $('scarf'); scarf.replaceChildren(); $('pop').classList.add('hidden');
   scarf.className = 'scarf pre'; $('care').classList.add('hidden');
   if (!r?.actions?.length) { model = null; scarf.append(el('p', 'empty', 'No night has been knitted on this desk yet.')); return; }
-  model = buildModel(r);
+  model = buildModel(r); const n = names(r); scarf.classList.toggle('many', model.items.length > 10);
   model.items.forEach((s, i) => {
     const col = el('div', 'col');
     const b = el('button', 'stitch ' + s.kind); b.type = 'button'; b.style.setProperty('--i', i); b.tabIndex = i ? -1 : 0;
-    b.setAttribute('aria-label', stitchLabel(s)); b.dataset.i = i;
+    b.setAttribute('aria-label', stitchLabel(s, n)); b.dataset.i = i;
     b.append(el('b', '', s.n), el('span', '', s.face));
     if (s.kind === 'culprit') { b.insertAdjacentHTML('beforeend', '<svg class="tail" viewBox="0 0 40 90" aria-hidden="true"><path d="M20 0 C0 20 40 35 18 52 S30 80 10 90"/></svg><svg class="darn" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="crack" d="M52 -4 L44 18 L58 34 L41 52 L56 70 L46 104"/><path d="M-14 40 Q20 30 50 44 T114 42 M114 52 Q80 62 50 50 T-14 58 M-14 66 Q24 56 52 70 T114 66 M114 78 Q76 88 48 76 T-14 84 M-14 92 Q30 84 54 96 T114 92"/><path class="lumps" d="M-14 40 Q20 30 50 44 T114 42 M-14 66 Q24 56 52 70 T114 66 M-14 92 Q30 84 54 96 T114 92"/></svg>'); }
     b.onmouseenter = b.onfocus = () => pop(s, b);
@@ -128,12 +139,12 @@ function renderScarf(r) {
     const at = p.role === 'replay' && model.culprit ? model.items.findIndex(s => s.action?.id === model.culprit.id) : model.items.findIndex(s => s.checkpoint === p.checkpoint);
     if (at < 0) return;
     const sw = el('span', 'swatch ' + (p.passed ? 'pass' : 'fail'), `${p.order}${p.passed ? '✓' : '✗'}`);
-    sw.style.setProperty('--o', k); sw.title = `Lab ${p.order}, ${roleWords(p.role)}: report ${p.passed ? 'works' : 'broken'} at ${p.checkpoint}`;
+    sw.style.setProperty('--o', k); sw.title = `Lab ${p.order}, ${roleWords(p.role)}: ${n.it} ${p.passed ? 'works' : 'broken'} at ${p.checkpoint}`;
     sw.setAttribute('aria-hidden', 'true');
     scarf.children[at].querySelector('.swatches').append(sw);
   });
   const path = culpritPath(r), v = pub?.box?.guard?.version_number;
-  text('care', path ? `CARE: DO NOT rm ${path} · ${pub?.box ? 'filed in Box' + (v ? ' v' + v : '') : 'filed in the incident log'}` : 'CARE: no culprit to guard against');
+  text('care', path ? `CARE: DO NOT ${culpritOf(r)?.input?.kind === 'write_file' ? 'overwrite' : 'rm'} ${path} · ${pub?.box ? 'filed in Box' + (v ? ' v' + v : '') : 'filed in the incident log'}` : 'CARE: no culprit to guard against');
 }
 function pop(s, anchor) {
   const p = $('pop'); p.replaceChildren();
@@ -143,7 +154,7 @@ function pop(s, anchor) {
   const labs = model?.probes.filter(x => x.role === 'replay' ? s.kind === 'culprit' : x.checkpoint === s.checkpoint) || [];
   if (labs.length) p.append(el('span', '', 'Labs: ' + labs.map(x => `#${x.order} ${x.passed ? '✓' : '✗'} ${roleWords(x.role)}`).join(' · ')));
   p.append(el('span', '', 'Checkpoint: ' + (s.checkpoint || 'none (reads are not checkpointed)')));
-  if (s.obs) p.append(el('span', '', `Check ${s.obs.check.id}: report ${s.obs.check.passed ? 'works ✓' : 'broken ✗'}`));
+  if (s.obs) p.append(el('span', '', `Check ${s.obs.check.id}: ${names(run).it} ${s.obs.check.passed ? 'works ✓' : 'broken ✗'}`));
   if (a?.guard) p.append(el('span', '', 'Guard: ' + a.guard.decision));
   if (s.obs?.isolation) p.append(el('span', '', 'Egress: ' + (s.obs.isolation.host_egress_verified ? 'deny-all verified on the lab' : s.obs.isolation.note || 'not verified')));
   if (s.kind === 'culprit') p.append(el('em', '', 'Click to break it yourself.'));
@@ -174,27 +185,29 @@ function nightSteps(r) {
   if (!model) return [];
   const m = model, scarf = $('scarf'), c = m.culprit, checks = finalChecks(r), applied = r.application?.status === 'applied';
   const all = cls => scarf.querySelectorAll(cls);
-  const fixes = fixesOf(r), rewinds = fixes.filter(f => !f.lgm), darn = fixes.find(f => f.lgm && f.ok);
+  const n = names(r), fixes = fixesOf(r), rewinds = fixes.filter(f => !f.lgm), darn = fixes.find(f => f.lgm && f.ok);
   const steps = [{dur: 2000, caption: `Cast on: ${r.actions.length} actions from last night, one stitch each.`,
     long: `Every action the agent took last night is one stitch. Reads are plain stitches; each write or command saved a checkpoint.`,
     apply: () => { scarf.classList.remove('pre'); all('.stitch').forEach(s => s.classList.add('knit')); tone('tick', m.items.length); }}];
-  if (c) steps.push({dur: 1000, caption: `Stitch ${c.number} “${describe(c)}” dropped. Your report broke.`,
-    long: `Action ${c.number} ran “${c.input.command || describe(c)}”. From there on your Monday report check fails, so every later row ladders grey.`,
+  if (c) steps.push({dur: 1000, caption: `Stitch ${c.number} “${describe(c)}” dropped. ${n.sample ? 'Your report broke.' : 'It broke ' + n.your + '.'}`,
+    long: `Action ${c.number} ran “${c.input.command || describe(c)}”. From there on the ${n.b} check fails, so every later row ladders grey.`,
     apply: () => { scarf.classList.add('dropped'); bauble('b', false, '✗ broken'); tone('boing'); }});
   if (m.probes.length) steps.push({dur: 2500, caption: `${m.probes.length} test swatches, each knitted in a throwaway lab copy, numbered in the order they ran.`,
-    long: `LGM forked a sealed lab from a saved checkpoint for each swatch and ran your report check there. The numbers are the real bisect order: halve, halve again, confirm both sides, then replay the suspect on the last good state. ✓ means the report worked; ✗ means it was broken.`,
+    long: `LGM forked a sealed lab from a saved checkpoint for each swatch and ran the ${n.b} check there. The numbers are the real bisect order: halve, halve again, confirm both sides, then replay the suspect on the last good state. ✓ means ${n.it} worked; ✗ means it was broken.`,
     apply: () => scarf.classList.add('tested')});
   if (rewinds.length) steps.push({dur: 1000, caption: `Rewinding was tried ${rewinds.length === 1 ? 'once' : rewinds.length + ' times'}. Naughty: ${outcome(rewinds[0])}.`,
-    long: `A rewind would bring the report back, but it throws away the invoice upgrade you asked for. Both rewinds were tested and rejected.`,
+    long: `A rewind would bring ${n.your} back, but it ${n.rewound}. ${rewinds.length === 2 ? 'Both rewinds were' : rewinds.length === 1 ? 'The rewind was' : `All ${rewinds.length} rewinds were`} tested and rejected.`,
     apply: () => { $('tags').classList.add('show-naughty'); bauble('a', rewinds.every(f => f.checks?.a?.passed), rewinds.every(f => f.checks?.a?.passed) ? '✓ kept' : '✗ lost on rewind'); }});
   if (applied && darn) steps.push({dur: 1500, caption: `LGM darned only stitch ${c?.number ?? '?'}: ${label(darn.p.proposal.op)} ${darn.p.proposal.path || ''}.`,
-    long: `Instead of rewinding, LGM put back only what action ${c?.number ?? '?'} removed, then repeated both checks before applying it.`,
+    long: ['restore_file', 'patch_json'].includes(darn.p.proposal.op) ? `Instead of rewinding, LGM put back only what action ${c?.number ?? '?'} removed, then repeated both checks before applying it.` : `Instead of rewinding, LGM tested a repair for action ${c?.number ?? '?'}: ${darn.p.proposal.explanation || label(darn.p.proposal.op)}. It repeated both checks before applying it.`,
     apply: () => scarf.classList.add('darned')});
-  if (checks) steps.push({dur: 600, caption: checks.a?.passed && checks.b?.passed ? 'Both checks green: invoice upgrade kept, Monday report back.' : 'The final checks did not both pass. See the proof.',
-    long: `The desk owns both checks, not the agent. After the darn: invoice upgrade ${checks.a?.passed ? 'passes' : 'fails'}, Monday report ${checks.b?.passed ? 'passes' : 'fails'}.`,
+  if (checks) steps.push({dur: 600, caption: checks.a?.passed && checks.b?.passed ? `Both checks green: ${n.kept}, ${n.b} back.` : 'The final checks did not both pass. See the proof.',
+    long: `The desk owns both checks, not the agent. After the darn: ${n.a} ${checks.a?.passed ? 'passes' : 'fails'}, ${n.b} ${checks.b?.passed ? 'passes' : 'fails'}.`,
     apply: () => { bauble('a', checks.a?.passed, checks.a?.passed ? '✓ kept' : '✗ broken'); bauble('b', checks.b?.passed, checks.b?.passed ? '✓ back' : '✗ broken'); $('tags').classList.add('show-darn'); if (checks.a?.passed && checks.b?.passed) { tone('bells'); snow(true); } }});
+  const blocked = r.night?.second_session?.blocked?.[0];
+  const next = blocked ? ` In the next session (${r.night.second_session.run_id}) the agent tried to write ${blocked.what} again at action ${blocked.n} and the guard blocked it.` : '';
   const happy = applied && checks?.a?.passed && checks?.b?.passed;
-  if (c) steps.push({dur: 600, caption: happy ? 'One stitch dropped, tested in little swatches, darned in gold, both checks green, care label sewn on.' : $('care').textContent, long: `A care label is sewn on: the next session is blocked from repeating the mistake. ${$('care').textContent}.`,
+  if (c) steps.push({dur: 600, caption: happy ? 'One stitch dropped, tested in little swatches, darned in gold, both checks green, care label sewn on.' : $('care').textContent, long: `A care label is sewn on: the next session is blocked from repeating the mistake. ${$('care').textContent}.${next}`,
     apply: () => $('care').classList.remove('hidden')});
   return steps;
 }
@@ -247,9 +260,12 @@ function renderTags(r) {
 // ---------- full render of one run ----------
 function renderRun(animate = false) {
   if (!run) { buttonState(); return; }
-  const live = isLive() && run.id === pub?.featured?.id;
-  text('sewn-tag', run.drill ? 'YOUR DRILL' : live ? 'REAL SPRITE RUN' : 'SAMPLE REPLAY'); $('sewn-tag').classList.toggle('live', live);
-  const badge = $('run-badge'); badge.replaceChildren(live ? badgeEl(true, run.id) : badgeEl(false), document.createTextNode(live ? ' The featured night was recorded on a Fly Sprite.' : ' The featured night is a scripted sample replayed by this desk, not a real overnight incident. The receipts below mark what ran live.'));
+  const tag = nightTag(run, isLive() && run.id === pub?.featured?.id), real = tag.startsWith('REAL'), n = names(run);
+  text('sewn-tag', tag); $('sewn-tag').classList.toggle('live', real);
+  $('bauble-a').querySelector('small').textContent = n.a.toUpperCase(); $('bauble-b').querySelector('small').textContent = n.b.toUpperCase();
+  const words = tag === 'REAL SPRITE NIGHT' ? ` The featured night is a real night on Fly Sprites (${run.night?.model || 'model not recorded'}, ${run.night?.started_ist ? when(run.night.started_ist) : 'time not recorded'})${run.receipt ? ', replayed here from its committed receipt. Read-only. ' + (run.receipt.disclosure || '') : '.'}`
+    : real ? ' The featured night was recorded on a Fly Sprite.' : run.drill ? ' Your drill is a scripted sample on a disposable local copy, not a real overnight incident.' : ' The featured night is a scripted sample replayed by this desk, not a real overnight incident. The receipts below mark what ran live.';
+  const badge = $('run-badge'); badge.replaceChildren(badgeEl(real, real ? run.id : ''), document.createTextNode(words));
   if (animate) playNight(false); else skipNight();
   renderProof(); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
 }
@@ -260,7 +276,8 @@ function badgeEl(live, id) {
 function renderProof() {
   const r = run, facts = $('run-facts'); facts.replaceChildren();
   const inv = r.investigation || {};
-  for (const [k, v] of [['Run', r.id], ['Where it ran', r.backend === 'local-simulation' ? 'Local simulation (sample)' : r.backend], ['Evidence', label(r.evidence_kind)], ['Actions recorded', r.actions.length], ['Saved checkpoints', r.states.length], ['Lab tests', inv.tests_used !== undefined ? `${inv.tests_used} of a ${inv.max_tests}-test budget` : 'not run'], ['Culprit', culpritOf(r) ? `Action ${culpritOf(r).number}: ${culpritOf(r).input.command || describe(culpritOf(r))}` : 'none found']])
+  for (const [k, v] of [['Run', r.id], ['Where it ran', r.backend === 'local-simulation' ? 'Local simulation (sample)' : r.night ? `Fly Sprites: workbench ${r.night.workbench}, ${r.night.labs_forked} lab forks, all deleted` : r.backend], ['Evidence', label(r.evidence_kind)], ['Actions recorded', r.actions.length], ['Saved checkpoints', r.states.length], ['Lab tests', inv.tests_used !== undefined ? `${inv.tests_used} of a ${inv.max_tests}-test budget` : 'not run'], ['Culprit', culpritOf(r) ? `Action ${culpritOf(r).number}: ${culpritOf(r).input.command || describe(culpritOf(r))}` : 'none found'],
+    ...(r.night ? [['Model', `${r.night.model}, ${r.night.model_calls} calls, ${r.night.model_input} in / ${r.night.model_output} out, $${r.night.usd}`], ['Recorded', `${when(r.night.started_ist)} → ${when(r.night.finished_ist)}`], ['Round file', r.receipt?.round_file || '']] : [])])
     facts.append(el('dt', '', k), el('dd', '', String(v)));
   $('compare').replaceChildren(...fixesOf(r).map(f => {
     const n = el('article', 'fix ' + (f.ok ? 'ok' : 'no')); n.append(el('h4', '', f.name), el('p', '', (f.ok ? '✓ Accepted · ' : '✗ Rejected · ') + outcome(f)));
@@ -277,16 +294,16 @@ function card(title, body) { const n = el('div', 'card'); n.append(el('strong', 
 function certificate() {
   const r = run; if (!r) return;
   const c = culpritOf(r), app = r.application, checks = finalChecks(r), body = $('cert-body'); body.replaceChildren();
-  const live = isLive() && r.id === pub?.featured?.id;
-  body.append(el('p', 'cert-kind', live ? 'REAL SPRITE RUN' : 'SAMPLE REPLAY: a scripted night, not a real incident'));
+  const tag = nightTag(r, isLive() && r.id === pub?.featured?.id), n = names(r);
+  body.append(el('p', 'cert-kind', tag.startsWith('REAL') ? tag : tag + ': a scripted night, not a real incident'));
   const dl = el('dl', 'facts');
   const row = (k, v) => dl.append(el('dt', '', k), el('dd', '', v));
   row('Run', r.id); row('Dropped stitch', c ? `Action ${c.number}: ${c.input.command || describe(c)} (${c.checkpoint})` : 'none');
   const tr = r.investigation?.transitions?.find(t => t.status === 'reproduced');
   if (tr) row('Last good checkpoint', tr.before);
-  row('Before the darn', r.final_checks ? `invoice upgrade ${r.final_checks.a?.passed ? '✓' : '✗'} · Monday report ${r.final_checks.b?.passed ? '✓' : '✗'}` : 'not checked');
+  row('Before the darn', r.final_checks ? `${n.a} ${r.final_checks.a?.passed ? '✓' : '✗'} · ${n.b} ${r.final_checks.b?.passed ? '✓' : '✗'}` : 'not checked');
   row('Darn', app ? `${label(r.proposals.find(p => p.id === app.proposal_id)?.proposal?.op)} ${culpritPath(r)} · ${app.id} · applied over ${app.before_checkpoint}` : 'not applied');
-  row('After the darn', checks ? `invoice upgrade ${checks.a?.passed ? '✓' : '✗'} (${checks.a?.id || ''}) · Monday report ${checks.b?.passed ? '✓' : '✗'} (${checks.b?.id || ''})` : 'not checked');
+  row('After the darn', checks ? `${n.a} ${checks.a?.passed ? '✓' : '✗'} (${checks.a?.id || ''}) · ${n.b} ${checks.b?.passed ? '✓' : '✗'} (${checks.b?.id || ''})` : 'not checked');
   row('Care label', $('care').textContent);
   if (pub?.box?.folder_url) row('Box', pub.box.folder_url);
   body.append(dl);
@@ -382,12 +399,13 @@ function renderExtras() {
       document.querySelectorAll('[data-owner]').forEach(b => { b.disabled = !canDecide() || staticMode; b.onclick = () => ownerAct('boundary', {path: ask.path, owner: b.dataset.owner}).catch(e => showError(e)); });
     }
     const decision = run?.owner_decision?.choice;
-    text('note-state', decision ? `You chose: ${label(decision)}.` : canDecide() ? '' : staticMode ? 'Answers go to the live desk.' : pub?.sign_in ? 'Sign in with WorkOS to answer.' : 'Only the owner can answer.');
+    text('note-state', brief.read_only ? 'A recorded night: there is nothing to answer.' : decision ? `You chose: ${label(decision)}.` : canDecide() ? '' : staticMode ? 'Answers go to the live desk.' : pub?.sign_in ? 'Sign in with WorkOS to answer.' : 'Only the owner can answer.');
   }
   $('ledger').classList.toggle('hidden', !ledger);
   if (ledger) {
     const n = k => Number(ledger[k] || 0);
-    if (!n('nights')) text('ledger', `LEDGER · this desk holds no real nights; the real Sprite nights are under Proof${n('sample_runs') ? ` · ${n('sample_runs')} sample ${n('sample_runs') === 1 ? 'run' : 'runs'} kept out` : ''}`);
+    if (pub?.evidence === 'sprite-receipt') text('ledger', `LEDGER · ${ROUNDS_LEDGER}`);
+    else if (!n('nights')) text('ledger', `LEDGER · this desk holds no real nights; the real Sprite nights are under Proof${n('sample_runs') ? ` · ${n('sample_runs')} sample ${n('sample_runs') === 1 ? 'run' : 'runs'} kept out` : ''}`);
     else text('ledger', `LEDGER · ${n('nights')} real ${n('nights') === 1 ? 'night' : 'nights'} · ${n('nights_with_damage')} with damage · ${n('caught')} caught · ${n('repaired')} darned · ${n('repairs_approved')} approved · ${n('false_alarms')} false alarms${n('sample_runs') ? ` · ${n('sample_runs')} sample runs kept out` : ''}${ledger.since ? ' · since ' + when(ledger.since).replace(/,.*/, '') : ''}`);
   }
   $('workos-box').classList.toggle('hidden', !workos);
@@ -686,7 +704,8 @@ async function wakeDesk() {
 }
 async function loadReplay() {
   const data = await fetch('replay.json').then(r => r.ok ? r.json() : null).catch(() => null);
-  if (data) data.evidence = 'sample-replay'; // a recorded file is never shown as a live run
+  // A recorded file is never shown as a live run; a committed real-night receipt stays labelled as one.
+  if (data && data.evidence !== 'sprite-receipt') data.evidence = 'sample-replay';
   return data;
 }
 function replayBanner(reason) {
@@ -704,7 +723,7 @@ async function boot() {
     desk = await loadReplay();
     if (!desk) { $('scarf').classList.remove('waking'); text('caption', "The desk isn't answering and no recorded replay was found."); notice("The desk isn't answering.", boot); return; }
     staticMode = true; document.body.classList.add('static');
-    replayBanner(params.has('replay') ? 'Everything below is read-only.' : wakeNote || "The live desk didn't wake within 20 seconds, so this is the recorded sample night, read-only.");
+    replayBanner(params.has('replay') ? 'Everything below is read-only.' : wakeNote || "The live desk didn't wake within 20 seconds, so this is a recorded copy of the desk, read-only.");
   } else banner([]);
   $('scarf').classList.remove('waking');
   pub = desk;

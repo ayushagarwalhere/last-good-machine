@@ -90,6 +90,8 @@ h1 { font: 44px/1.1 var(--pixel); margin: 14px 0 2px; color: var(--red); text-sh
 .stitch b { font: 22px var(--pixel); color: #fff; text-shadow: 2px 2px 0 var(--ink); border-bottom: 3px dotted var(--gold); }
 .stitch span { position: relative; z-index: 2; font-size: 17px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 .stitch b { position: relative; z-index: 2; }
+/* long nights: 10+ stitches share the row, so faces get less padding and a smaller (14px floor) font */
+.scarf.many .stitch { padding: 8px 5px; } .scarf.many .stitch span { font-size: 14px; overflow-wrap: normal; word-break: normal; }
 .stitch.read { background-color: var(--cream); color: var(--ink); }
 .stitch.base { background-color: var(--gold); color: var(--ink); }
 .stitch.read b { color: var(--red); text-shadow: none; border-color: var(--red); }
