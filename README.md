@@ -14,6 +14,12 @@ the Ugly Sweater desk.
 
 *A real Sprite night, `run-045f5124f4b9` (Haiku 5.5, post-hoc N3 night 5), replayed from its committed receipt. The pre-registered headline is below.*
 
+The knitting *is* the bisect: stitch = one agent action, ladder = the culprit's dropped column, swatches = lab forks,
+FROGGED = a rewind (it rips out every row after its lifeline, your task work with it), gold pick-up = the one-action
+repair (drawn only when the receipt says it was applied), care label = the guard. The Machine, a beige box computer in a
+too-big sweater, wakes up aghast at the drop and beams only when both checks pass. The GIF above predates the frog and
+the Machine; current screenshots are in [`examples/sweater-knit/`](examples/sweater-knit/).
+
 | | |
 | --- | --- |
 | Live desk | https://lgm-controller-main-caqil.sprites.app (runs on a Fly Sprite; it sleeps when idle, so the first load takes a few seconds while it wakes). It features a **real** Sprite night, `run-045f5124f4b9` (post-hoc N3 night 5), from the committed receipt [`examples/featured-night/`](examples/featured-night/); the scripted sample is the "Break it yourself" drill |
@@ -232,4 +238,6 @@ MIT licensed, see [LICENSE](LICENSE).
 ## Credits
 
 - Knit canvas: two round-capped legs per V stitch, rows drawn bottom-up, after the Emergent Mind knitting visualization (https://www.emergentmind.com/visualizations/knitting). Our own code; no shader or art copied from any entry.
+- "Lifeline" for a checkpoint thread is standard knitting vocabulary, also used by Nana Purl (`nana-purl/README.md`); we only use the word, not their lifeline visual. Frogging, ladders and pick-up are plain knitting terms.
+- Sweater sounds are synthesized in the browser (off by default); the carol is Jingle Bells (J. Pierpont, 1857, public domain). Silkscreen font: SIL Open Font License. All art, including the Machine, is drawn in code.
 - Speaking only lines LGM already wrote (the TTS ticket gate) is the same idea as Not on the List's "he only reads what he has just said" (`not-on-the-list/src/voice.js`, `README.md`).

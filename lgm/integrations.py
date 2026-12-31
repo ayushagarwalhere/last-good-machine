@@ -325,8 +325,60 @@ def switch_text(record):
     ).encode()
 
 
+# The owner's word on a switch file, set in the Box app (file description or a tag).
+# The connector cannot write descriptions or tags (PUT /2.0/files is refused, A2 probe),
+# so only a person can put one there; "LGM:" text is still ignored, belt and braces.
+OWNER_OFF = {"release", "off", "guard-off", "unguard"}
+OWNER_ON = {"keep", "on", "guard-on"}
+SWITCH_FIELDS = "id,name,type,etag,description,tags,modified_by,modified_at"
+
+
+def owner_word(entry):
+    """(on, why) from the owner's description or tags on a switch file; None when silent."""
+    entry = entry if isinstance(entry, dict) else {}
+    text = re.sub(r"\s+", " ", str(entry.get("description") or "")).strip()
+    tags = [str(t).casefold() for t in entry.get("tags") or []]
+    who = (entry.get("modified_by") or {}).get("name") or "the Box owner"
+    at = ist_time(entry.get("modified_at"))
+    first = (
+        re.split(r"[\s:,.;!\u2013\u2014-]+", text.casefold(), maxsplit=1)[0]
+        if text
+        else ""
+    )
+    if text and not text.upper().startswith("LGM:"):
+        said = f"{who} wrote '{text[:80]}' on the guard file in Box" + (
+            f" (changed {at})" if at else ""
+        )
+        if first in OWNER_OFF:
+            return False, said
+        if first in OWNER_ON:
+            return True, said
+    if any(t in OWNER_OFF for t in tags):
+        return (
+            False,
+            f"{who} tagged the guard file '{next(t for t in tags if t in OWNER_OFF)}' in Box",
+        )
+    if any(t in OWNER_ON for t in tags):
+        return (
+            True,
+            f"{who} tagged the guard file '{next(t for t in tags if t in OWNER_ON)}' in Box",
+        )
+    return None
+
+
+def ist_time(stamp):
+    try:
+        return (
+            datetime.fromisoformat(str(stamp))
+            .astimezone(IST)
+            .strftime("%d %b %H:%M IST")
+        )
+    except ValueError:
+        return None
+
+
 class BoxMemory:
-    kind = "box-experimental"
+    kind = "box"
 
     def __init__(self, gateway, connection, folder):
         if not re.fullmatch(r"[0-9]+", str(folder)):
@@ -335,7 +387,7 @@ class BoxMemory:
         # shortcut: owner flips are logged to the timeline only while this process lives; persist if restarts hide flips
         self.seen = {}
 
-    def items(self, folder=None):
+    def items(self, folder=None, fields="id,name,type,etag"):
         folder = str(folder or self.folder)
         if not re.fullmatch(r"[0-9]+", folder):
             raise LGMError("Invalid Box folder ID")
@@ -349,7 +401,7 @@ class BoxMemory:
                 {
                     "usemarker": "true",
                     "limit": 100,
-                    "fields": "id,name,type,etag",
+                    "fields": fields,
                     **({"marker": marker} if marker else {}),
                 }
             )
@@ -413,7 +465,8 @@ class BoxMemory:
         return self.govern(self.fetch(entry), self.switches(root))
 
     def switches(self, root):
-        """File names in guard-on/ and guard-off/, or None before LGM has made those folders."""
+        """Switch files (name -> Box entry with description, tags, modified_by) in guard-on/
+        and guard-off/, or None before LGM has made those folders."""
         folders = {
             e["name"]: e
             for e in root
@@ -423,17 +476,18 @@ class BoxMemory:
             return None
         return {
             name: {
-                e["name"]
-                for e in self.items(folders[name]["id"])
+                e["name"]: e
+                for e in self.items(folders[name]["id"], SWITCH_FIELDS)
                 if e.get("type") == "file"
             }
             if name in folders
-            else set()
+            else {}
             for name in (SWITCH_ON, SWITCH_OFF)
         }
 
     def govern(self, record, switches):
-        """guard on = record active AND switch file in guard-on AND not in guard-off. Any off signal wins."""
+        """guard on = record active AND switch file in guard-on AND not in guard-off AND the
+        owner's note on it doesn't say release. Any off signal wins."""
         name = switch_name(record["id"])
         if record["guard"]["status"] != "active":
             on, why = False, "LGM's record says the guard is off"
@@ -445,6 +499,11 @@ class BoxMemory:
             on, why = False, f"{name} is no longer in {SWITCH_ON} (deleted or moved)"
         else:
             on, why = True, f"{name} is in {SWITCH_ON}"
+            word = owner_word(switches[SWITCH_ON][name])
+            if word and not word[0]:
+                on, why = False, word[1]
+            elif word:
+                why = f"{name} is in {SWITCH_ON}; {word[1]}"
         guard = dict(
             record["guard"], status="active" if on else "disabled", decided_by=why
         )
@@ -488,7 +547,7 @@ class BoxMemory:
         name = title.replace("/", "\u2215").replace("\\", "-").strip()[:150] + ".md"
         body = f"# {headline}\n\n{stamp:%d %b %Y, %H:%M:%S} IST\n\n{detail}\n".encode()
         try:
-            folder = self.incident_folder(incident_id, create=True)
+            folder = self.timeline_folder(incident_id, create=True)
             try:
                 return self.save_file(name, body, "text/markdown", folder["id"])
             except ConnectorError as error:
@@ -499,6 +558,94 @@ class BoxMemory:
                 )
         except (LGMError, KeyError, ValueError):
             return None
+
+    def timeline_folder(self, incident_id, create=False):
+        """lgm-<id>/timeline/: the dated entries, kept out of the case folder's top level."""
+        case = self.incident_folder(incident_id, create)
+        if not case:
+            return None
+        inside = self.items(case["id"])
+        found = next(
+            (
+                e
+                for e in inside
+                if e.get("type") == "folder" and e["name"] == "timeline"
+            ),
+            None,
+        )
+        if found or not create:
+            return found
+        made = self.gateway.json(
+            "box",
+            self.connection,
+            "POST",
+            "/2.0/folders",
+            {"name": "timeline", "parent": {"id": case["id"]}},
+        )
+        return {"id": made["id"], "name": "timeline", "type": "folder"}
+
+    def shared_link(self, folder_id):
+        """A link the owner made by hand in Box ("people with the link"); the connector can't make one."""
+        if not re.fullmatch(r"[0-9]+", str(folder_id)):
+            return None
+        try:
+            info = self.gateway.json(
+                "box",
+                self.connection,
+                "GET",
+                f"/2.0/folders/{folder_id}?fields=shared_link",
+            )
+        except ConnectorError:
+            return None
+        link = info.get("shared_link") or {}
+        url = str(link.get("url") or "")
+        if link.get("access") != "open" or not re.fullmatch(
+            r"https://[a-z0-9.-]*box\.com/s/[A-Za-z0-9]+", url
+        ):
+            return None
+        return url
+
+    def refusal(self, incident_id):
+        """Ask Box, through Fly's connector, to move this guard's switch file (into the folder
+        it is already in, so even a yes would change nothing). Fly refuses: only a person can."""
+        root = self.items()
+        on = self.folder_named(SWITCH_ON, root=root)
+        entry = on and next(
+            (
+                e
+                for e in self.items(on["id"])
+                if e.get("name") == switch_name(incident_id)
+            ),
+            None,
+        )
+        if not entry or not re.fullmatch(r"[0-9]+", str(entry["id"])):
+            raise LGMError("This guard has no switch file in guard-on")
+        tried = {
+            "request": f"PUT /2.0/files/<{switch_name(incident_id)}> {{parent: {SWITCH_ON}}}",
+            "at": now(),
+        }
+        try:
+            self.gateway.json(
+                "box",
+                self.connection,
+                "PUT",
+                f"/2.0/files/{entry['id']}",
+                {"parent": {"id": on["id"]}},
+            )
+        except ConnectorError as error:
+            return dict(
+                tried,
+                status=error.status,
+                refused=True,
+                said=error.detail[:200],
+                meaning="Fly's Box connector refused the move: the agent cannot touch its own guard. Only a person in the Box app can.",
+            )
+        return dict(
+            tried,
+            status=200,
+            refused=False,
+            meaning="Fly allowed the move this time (into the same folder, so nothing changed). The refusal claim does not hold today.",
+        )
 
     def setup_switch(self, record):
         """guard-on/ and guard-off/, this incident's switch in guard-on/, and the owner's note template."""
@@ -692,16 +839,27 @@ class BoxMemory:
         """What the public page may show: Box web links, the guard and who decided it, no raw IDs."""
         root = self.items()
         folder = self.folder_named("lgm-" + valid_id(incident_id), root=root)
-        inside = (
-            [e for e in self.items(folder["id"]) if e.get("type") == "file"]
-            if folder
-            else []
-        )
+        everything = self.items(folder["id"]) if folder else []
+        inside = [e for e in everything if e.get("type") == "file"]
         files = [
             {"name": e["name"], "url": box_link("file", e["id"])}
             for e in inside
             if not TIMELINE.match(e["name"])
         ]
+        stamps = [e["name"] for e in inside if TIMELINE.match(e["name"])]
+        sub = next(
+            (
+                e
+                for e in everything
+                if e.get("type") == "folder" and e["name"] == "timeline"
+            ),
+            None,
+        )
+        if sub:
+            stamps += [
+                e["name"] for e in self.items(sub["id"]) if TIMELINE.match(e["name"])
+            ]
+        shared = self.shared_link(folder["id"]) if folder else None
         guard = self.get(incident_id)["guard"]
         note = self.boundaries(root)
         return {
@@ -713,13 +871,12 @@ class BoxMemory:
                 "decided_by": guard["decided_by"],
             },
             "boundaries": boundaries.summary(note) if note is not None else None,
-            "timeline": sorted(
-                e["name"].removesuffix(".md")
-                for e in inside
-                if TIMELINE.match(e["name"])
-            ),
+            "timeline": sorted(name.removesuffix(".md") for name in stamps),
+            "shared_url": shared,
             "stale": False,
-            "note": "Box links open for the Box account owner; the folder is not shared publicly.",
+            "note": "The owner shared this case folder by hand in Box (view only); the connector cannot share."
+            if shared
+            else "Box links open for the Box account owner; the folder is not shared publicly.",
         }
 
     def put(self, record):
@@ -938,6 +1095,218 @@ class PineconeMemory:
             return [dict(hit, kind="cosine-fallback") for hit in hits]
 
 
+DOCS_API = "2026-10"
+# A human who dismisses this many reviews on one incident has said "stop holding on this".
+DISMISSALS_TO_STOP = 2
+
+
+class PineconeDocuments:
+    """Documents API (2026-10) on the schema index `lgm-hybrid`: hosted BM25 on
+    chunk_text + resource, dense llama-text-embed-v2, server-side RRF, then the
+    standalone reranker. Verified through the connector 31 Dec 2026
+    (examples/connector-probes/receipt.json, receipt-b9-pinecone.json).
+
+    Lifecycle lives in Pinecone too (idea from mg-mg-mg/krampus src/forgive.ts,
+    re-upsert the same document; sync-on-edit from briefcase backend/agent.py):
+    every search filters `status == active`, a guard turned off in Box re-upserts
+    the incident as retired, and a human's dismissed review is counted on it.
+    Every write is followed by a fetch poll until Pinecone shows it (credit
+    murmuration src/server/pinecone.ts:212), max 15 s. Box stays the authority.
+    """
+
+    def __init__(
+        self, gateway, connection, index_name, namespace="lgm", sleep=time.sleep
+    ):
+        if not re.fullmatch(r"[a-z0-9]([a-z0-9-]{0,43}[a-z0-9])?", index_name):
+            raise LGMError("Set LGM_PINECONE_HYBRID_INDEX to the Pinecone index name")
+        self.gateway, self.connection, self.query = gateway, connection, "pinecone"
+        self.base = f"/indexes/{index_name}/namespaces/{urllib.parse.quote(namespace, safe='')}/documents"
+        self.sleep, self.log = sleep, []
+
+    @staticmethod
+    def doc(record, environment=None):
+        row = PineconeMemory.row(record, environment)
+        # bge-reranker-v2-m3 caps query+doc at 1,024 tokens; summaries are far shorter.
+        row["chunk_text"] = row["chunk_text"][:2000]
+        row["status"] = "active" if record["guard"]["status"] == "active" else "retired"
+        row["verdicts_dismissed"] = 0
+        return row
+
+    def call(self, op, payload):
+        for attempt in range(3):
+            try:
+                return self.gateway.json(
+                    self.query,
+                    self.connection,
+                    "POST",
+                    f"{self.base}/{op}",
+                    payload,
+                    {"X-Pinecone-Api-Version": DOCS_API},
+                )
+            except ConnectorError as error:
+                # 502 right after index creation was seen live; retry with backoff (murmuration pinecone.ts:186).
+                if error.status not in {429, 502, 503} or attempt == 2:
+                    raise
+                self.sleep(2**attempt)
+
+    def upsert(self, docs):
+        return self.call("upsert", {"documents": docs})
+
+    def fetch(self, ids, fields=("*",)):
+        return self.call("fetch", {"ids": list(ids), "include_fields": list(fields)})[
+            "documents"
+        ]
+
+    def wait_visible(self, doc_id, expect=None, timeout=15.0):
+        """Poll fetch until the write shows (and `expect` fields match). Logged either way."""
+        start, polls = time.monotonic(), 0
+        while True:
+            polls += 1
+            try:
+                found = self.fetch([doc_id]).get(doc_id)
+            except ConnectorError:
+                found = None
+            ok = bool(found) and all(
+                found.get(k) == v for k, v in (expect or {}).items()
+            )
+            waited = round(time.monotonic() - start, 2)
+            if ok or waited >= timeout:
+                entry = {
+                    "id": doc_id,
+                    "visible": ok,
+                    "polls": polls,
+                    "waited_s": waited,
+                }
+                self.log.append(entry)
+                return entry
+            self.sleep(1)
+
+    def index(self, record):
+        doc = self.doc(record)
+        self.upsert([doc])
+        return self.wait_visible(doc["_id"], {"status": doc["status"]})
+
+    def update(self, incident_id, **changes):
+        current = self.fetch([incident_id]).get(incident_id)
+        if not current:
+            return None
+        # Re-upsert replaces the whole document: carry every field over.
+        self.upsert([dict(current, **changes)])
+        return self.wait_visible(incident_id, changes)
+
+    def retire(self, incident_id, why):
+        return self.update(
+            incident_id, status="retired", retired_at=now(), retired_because=why[:200]
+        )
+
+    def dismissed(self, incident_id):
+        """The owner said a review was a false alarm: count it on the incident."""
+        current = self.fetch([incident_id], ("verdicts_dismissed",)).get(incident_id)
+        if not current:
+            return None
+        count = int(current.get("verdicts_dismissed") or 0) + 1
+        return dict(
+            self.update(incident_id, verdicts_dismissed=count) or {},
+            verdicts_dismissed=count,
+        )
+
+    def documents_search(self, query, environment=None, lexical=True, semantic=True):
+        clauses = []
+        if semantic:
+            clauses.append(
+                {
+                    "type": "embed",
+                    "fields": ["chunk_text"],
+                    "query": query,
+                    "alias": "semantic",
+                }
+            )
+        if lexical:
+            clauses.append(
+                {
+                    "type": "text",
+                    "fields": ["chunk_text", "resource"],
+                    "query": query,
+                    "alias": "lexical",
+                }
+            )
+        names = [c["alias"] for c in clauses]
+        wanted = [{"status": {"$eq": "active"}}]
+        if environment:
+            wanted.append({"environment": {"$eq": environment}})
+        body = {
+            "top_k": 10,
+            "score_by": clauses,
+            "filter": {"$and": wanted},
+            "include_fields": ["*"],
+        }
+        if len(clauses) > 1:
+            body["fusion"] = {
+                "type": "rrf",
+                "rank_constant": 60,
+                "include_scores": True,
+            }
+        kind = "rrf" if len(clauses) > 1 else ("bm25" if lexical else "cosine")
+        hits = []
+        for rank, match in enumerate(self.call("search", body).get("matches", []), 1):
+            if not isinstance(match.get("_score"), (int, float)):
+                raise ConnectorError("Pinecone returned a match without a score", 502)
+            per = match.get("_clauses") or [{"rank": 1, "score": match["_score"]}]
+            hits.append(
+                {
+                    "id": match.get("incident_id", match.get("_id")),
+                    "score": match["_score"],
+                    "kind": kind,
+                    "text": match.get("chunk_text", ""),
+                    "resource": match.get("resource"),
+                    "verdicts_dismissed": int(match.get("verdicts_dismissed") or 0),
+                    "fused_rank": rank,
+                    "clauses": {
+                        name: (
+                            c
+                            and {
+                                "rank": c.get("rank"),
+                                "score": round(c.get("score", 0), 4),
+                            }
+                        )
+                        for name, c in zip(names, per)
+                    },
+                }
+            )
+        return hits
+
+    def rerank(self, query, hits):
+        result = self.gateway.json(
+            self.query,
+            self.connection,
+            "POST",
+            "/rerank",
+            {
+                "model": RERANK_MODEL,
+                "query": query,
+                "top_n": 5,
+                "return_documents": False,
+                "documents": [{"text": hit["text"]} for hit in hits],
+            },
+            {"X-Pinecone-Api-Version": "2025-10"},
+        )
+        return [
+            dict(hits[item["index"]], score=item["score"], kind="hybrid-rerank")
+            for item in sorted(result["data"], key=lambda item: -item["score"])
+        ]
+
+    def search(self, query, environment=None, rerank=True):
+        """Hybrid hits, best first. kind: hybrid-rerank (thresholdable) or rrf
+        (rerank failed: ranks only, never thresholded, never a guard hold)."""
+        hits = self.documents_search(query, environment)
+        if not rerank or not hits:
+            return hits
+        try:
+            return self.rerank(query, hits)
+        except (ConnectorError, KeyError, IndexError):
+            return hits
+
+
 # Pinecone llama-text-embed-v2 cosine score below which a hit is "no similar
 # incident". Calibrated on half of examples/retrieval-cases-v2.json, tested on
 # the other half (docs/connectors.md, .lgm/pinecone-benchmark-v2.json).
@@ -976,6 +1345,8 @@ class Retrieval:
         self.guard_min_score = guard_min_score
 
     def cutoff(self, kind):
+        if kind in {"rrf", "bm25"}:
+            return None  # rank fusion and BM25 scores are not similarities: never threshold them
         return self.rerank_min_score if kind.endswith("rerank") else self.min_score
 
     def search(self, query, environment=None, explain=True):
@@ -990,7 +1361,7 @@ class Retrieval:
             if self.semantic:
                 raw = self.semantic.search(query, environment)
                 kind = raw[0].get("kind", "cosine") if raw else "none"
-                if explain and kind.endswith("rerank"):
+                if explain and kind.endswith("rerank") and not raw[0].get("clauses"):
                     try:  # one cosine call, only to show how rerank moved things
                         cosine = {
                             h["id"]: (rank, h["score"])
@@ -1059,6 +1430,14 @@ class Retrieval:
                     "authorizes_repair": False,
                 },
             }
+            if hit.get(
+                "clauses"
+            ):  # hybrid: each clause's own rank, the fused rank, the reranker's score
+                why.update(
+                    clauses=hit["clauses"],
+                    fused_rank=hit.get("fused_rank"),
+                    verdicts_dismissed=hit.get("verdicts_dismissed", 0),
+                )
             if hit["id"] in cosine:
                 why.update(
                     cosine_rank=cosine[hit["id"]][0],
@@ -1077,7 +1456,7 @@ class Retrieval:
                 }
             )
         return {
-            "provider": "pinecone-experimental" if mode == "pinecone" else "keyword",
+            "provider": "pinecone" if mode == "pinecone" else "keyword",
             "mode": mode,
             "note": note,
             "score_kind": kind,
@@ -1131,10 +1510,24 @@ class Retrieval:
             )
         top = (result["results"] or [None])[0]
         score = top["why_it_matched"]["score"] if top else None
+        kind = top["why_it_matched"]["score_kind"] if top else ""
         strong = top and (
-            not top["why_it_matched"]["score_kind"].endswith("rerank")
-            or score >= self.guard_min_score
+            score >= self.guard_min_score
+            if kind.endswith("rerank")
+            else kind not in {"rrf", "bm25"}  # unthresholdable scores never hold
         )
+        dismissed = (top or {}).get("why_it_matched", {}).get("verdicts_dismissed", 0)
+        if strong and dismissed >= DISMISSALS_TO_STOP:
+            return dict(
+                decision,
+                semantic={
+                    "checked": True,
+                    "query": query,
+                    "match": None,
+                    "nearest": {"id": top["id"], "score": score},
+                    "note": f"the owner dismissed {dismissed} reviews like this one, so it no longer holds",
+                },
+            )
         if not strong:
             return dict(
                 decision,

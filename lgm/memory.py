@@ -64,6 +64,22 @@ class LocalMemory:
 class MemoryManager:
     def __init__(self, store, authority):
         self.store, self.authority = store, authority
+        self.semantic = None  # set by Application when Pinecone is connected
+
+    def retire(self, guard, why):
+        """Box turned a guard off: retire its incident in Pinecone too. Best effort, Box decides."""
+        if not hasattr(self.semantic, "retire"):
+            return None
+        try:
+            done = self.semantic.retire(guard["incident_id"], why)
+        except Exception:
+            done = {"visible": False, "error": "Pinecone unavailable"}
+        self.store.event(
+            "integrations",
+            "pinecone_retire",
+            {"incident_id": guard["incident_id"], "why": why[:200], "result": done},
+        )
+        return done
 
     def refresh(self):
         try:
@@ -83,6 +99,12 @@ class MemoryManager:
                 "source": self.authority.kind,
                 "error": None,
             }
+            was_on = {
+                g["id"] for g in previous.get("guards", []) if g["status"] == "active"
+            }
+            for guard in guards:
+                if guard["status"] != "active" and guard["id"] in was_on:
+                    self.retire(guard, guard.get("decided_by") or "guard off in Box")
         except Exception:
             state = dict(
                 previous,
@@ -100,6 +122,7 @@ class MemoryManager:
 
     def disable(self, key):
         self.authority.disable(key)
+        self.retire({"incident_id": key}, "turned off from LGM")
         # Deliberately do not refresh here: the UI can show the cached guard until
         # the next successful refresh, matching the Box lifecycle.
 

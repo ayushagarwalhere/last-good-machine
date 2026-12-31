@@ -155,3 +155,20 @@ def test_gold_pick_up_only_on_repaired_nights():
     )
     assert "YARN.gold" in app and app.count("YARN.gold") == 1
     assert "aria-hidden" in app[app.index("function knitCanvas") :][:300]
+
+
+def test_frog_only_with_a_tested_rewind_and_machine_is_decoration():
+    app, html = read("app.js"), read("index.html")
+    # FROG IT is a step only when the receipt has rewinds; the beaming face only on both checks green.
+    frog = [line for line in app.splitlines() if "fabricFrog(fromIdx)" in line]
+    assert len(frog) == 1 and "if (rewinds.length) steps.push" in "\n".join(
+        app.splitlines()[
+            app.splitlines().index(frog[0]) - 3 : app.splitlines().index(frog[0]) + 1
+        ]
+    )
+    beam = [line for line in app.splitlines() if "face('beaming')" in line]
+    assert len(beam) == 1 and "if (checks.a?.passed && checks.b?.passed)" in beam[0]
+    machine = re.search(r'<svg id="machine"[^>]*>', html).group(0)
+    assert 'aria-hidden="true"' in machine
+    # Frogging is undone before the darn: the bench itself was never frogged.
+    assert "fabricUnfrog()" in app

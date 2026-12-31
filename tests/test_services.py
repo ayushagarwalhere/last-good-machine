@@ -127,6 +127,13 @@ class FakeBox:
             return folder
         if path.endswith("/versions?fields=id,created_at,modified_at,size"):
             raise ConnectorError("denied", 403)
+        if method == "GET" and path.endswith("?fields=shared_link"):
+            return {"shared_link": getattr(self, "shared", None)}
+        if method == "PUT" and path.startswith("/2.0/files/"):
+            # Fly's Box connector refuses moves (A2 probe, 31 Dec 2026).
+            error = ConnectorError("refused", 403)
+            error.detail = '{"error":"endpoint is not supported by the Box connector"}'
+            raise error
         if "?fields=version_number" in path:
             return {
                 "version_number": str(
