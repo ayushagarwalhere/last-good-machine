@@ -1,13 +1,13 @@
 # Last Good Machine film: style and creative direction
 
-## Length: about 2:45 (164 s), whole case by ~1:48
+## Length: about 2:49 (169 s), whole case by ~1:48
 
 - Hack-mas states no length and video "won't actually affect your score"; the only word is "a short demo"
   (RULES.md). So skill policy case 2: the length the story needs.
 - The v2 storyboard (90 s) fits the hero night but has no room for what only we have: the misses in the same
   layout as the wins, the baseline table, the five connectors each doing a job, the owner's Box move, and a
   close. At 90 s each of those is a flashed card, which is exactly what the field already does.
-- Rivals run 66–112 s. Going past ~3:00 costs judges who watch a dozen films; 2:45 is still under
+- Rivals run 66–112 s. Going past ~3:00 costs judges who watch a dozen films; 2:49 is still under
   Bluesky's 3:00 and is one YouTube link on X (too long for a native free-X upload).
 - **Front-loaded**: by 1:48 a judge has seen the real night, the refusal, the darn, the blocked second
   session, the pre-registered scoreboard with misses, and the baselines. What follows is depth: under the hood

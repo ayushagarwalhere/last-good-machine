@@ -1,19 +1,19 @@
 # Shot plan: what a human records, what we fetch, what we capture
 
-## A. The owner records (one clip, ~30 s) → beat B13 at 2:07–2:16
+## A. Owner's Box footage: RECORDED (31 Dec) → beat B13 at 2:07–2:20
 
-Script: `hackmas-ideas/submission/box-clip-script.md` (unchanged). In the film we use ~6 s of it: the hover on
-`guard-incident-fd206f07662c.txt` (name readable), the drag into `guard-off`, and the file sitting there.
+Real, owner-filmed, no sound, 1918×972, in `scratchpad/boxclip/`:
+`box_move_27-51.mp4` (24 s: row selected, Move or Copy dialog, search "gu", pick guard-off, Move, toast
+"Your file was successfully moved to guard-off"), `box_in_guardoff_63-70.mp4` (7 s), `box_moveback_8-22.mp4`
+(14 s, toast "moved to guard-on"), `box_in_guardon_28-36.mp4` (8 s). Owner name "DAKSH K" visible: OK per owner.
+Use: zoom to the selected row, jump-cut the dialog search (label "cut for length"), zoom to the toast; never
+full frame. Copy the clips into `video/film/public/box/` before the scratchpad is cleared.
 
-- Screen 1920×1080 (or 1440×900), browser 100 %, bookmarks bar hidden, only the Box tab open.
-- Hold 1 s before the first move and 2 s after the last; move the cursor deliberately, no circling.
-- No email address, avatar name or other folder names beyond `lgm-incidents` in frame (we blur if needed).
-- Save as `~/Videos/last-good-machine/box-move.mp4` (or tell us where).
-- Then say "moved". We record the controller's guard refresh output (terminal, cropped to the result lines) as
-  `box-refresh.mp4`. Then move the file back to `guard-on`, say "back", and we confirm the guard is active
-  again. **The film must not leave the live guard off.**
-
-Nothing else needs the owner on screen or on mic: narration is Deepgram Flux.
+LGM's reaction (`guard refresh` on lgm-controller-main, ~16:00 IST 31 Dec): after the move
+`incident-fd206f07662c` status `disabled`, decided_by "you moved guard-incident-fd206f07662c.txt into guard-off";
+after moving back, status `active`, decided_by "guard-incident-fd206f07662c.txt is in guard-on".
+**To do:** commit that raw output (e.g. `examples/box-guard-switch/refresh.json`) so the on-screen card has a
+committed source; the guard is back on (active) per that output.
 
 ## B. Licensed b-roll (to fetch) → B1, B3, B16
 

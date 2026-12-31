@@ -1,4 +1,4 @@
-{"duration": 165,
+{"duration": 169,
  "beats": [
   {"t": 0,   "energy": 1, "name": "moment"},
   {"t": 10,  "energy": 1, "name": "pain"},
@@ -14,8 +14,8 @@
   {"t": 98,  "energy": 3, "name": "baselines"},
   {"t": 108, "energy": 4, "name": "under_the_hood"},
   {"t": 127, "energy": 3, "name": "box"},
-  {"t": 136, "energy": 4, "name": "attack"},
-  {"t": 142, "energy": 5, "name": "recap"},
-  {"t": 152, "energy": 2, "name": "close"},
-  {"t": 158, "energy": 1, "name": "endcard"}],
- "hits": {"turn": 23.0, "darn": 56.0, "scoreboard_zero": 86.0, "under_the_hood": 108.0, "recap": 142.0}}
+  {"t": 140, "energy": 4, "name": "attack"},
+  {"t": 146, "energy": 5, "name": "recap"},
+  {"t": 156, "energy": 2, "name": "close"},
+  {"t": 162, "energy": 1, "name": "endcard"}],
+ "hits": {"turn": 23.0, "darn": 56.0, "scoreboard_zero": 86.0, "under_the_hood": 108.0, "recap": 146.0}}
