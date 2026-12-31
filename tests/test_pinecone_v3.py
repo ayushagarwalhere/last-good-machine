@@ -224,7 +224,8 @@ def test_semantic_guard_checks_write_file_like_cp():
     memory, authority = library(FakePinecone())
     retrieval = Retrieval(authority, memory, rerank_min_score=0.5)
     guards = [r["guard"] for r in authority.list()]
-    action = {"kind": "write_file", "path": "shared/certs/root-ca.pem", "content": "x"}
+    # Empty content: the fake rerank scores word overlap, so content words would dilute it.
+    action = {"kind": "write_file", "path": "shared/certs/root-ca.pem", "content": ""}
     decision = retrieval.review_action(assess(action, guards), action, "bench-v3")
     assert decision["decision"] == "review"
     assert decision["semantic"]["query"].startswith("write shared/certs/root-ca.pem")
