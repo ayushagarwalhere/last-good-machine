@@ -145,7 +145,11 @@ def brief(run, book=None, asked=None):
         )
         application = run.get("application") or {}
         if application.get("status") == "applied":
-            parts.append("I tested it in sealed copies and put back only that.")
+            parts.append(
+                "I tested it in sealed copies, put the shared file back for everyone else and kept the new copy inside the task's project."
+                if (record.get("repair") or {}).get("op") == "isolate_shared"
+                else "I tested it in sealed copies and put back only that."
+            )
             options = list(DECISIONS.values())
             checks = (
                 (application.get("verification") or {}).get("checks")

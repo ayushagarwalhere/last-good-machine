@@ -13,7 +13,7 @@ from unittest.mock import Mock, patch
 from lgm import server as server_module
 from lgm.__main__ import sweep_labs
 from lgm.app import Application
-from lgm.server import IncidentServer, Limiter
+from lgm.server import FEATURED_RECEIPT, IncidentServer, Limiter
 
 TOKEN = "t" * 40
 SHORT = "lgm-controller-main-caqil.sprites.app"
@@ -23,13 +23,19 @@ CONNECTION = "conn-box-secret-999"
 
 class PublicDesk(unittest.TestCase):
     settings = {"LGM_BOX_CONNECTION_ID": CONNECTION}
+    receipt = None  # no committed real-night receipt unless a test asks for one
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.app = Application(Path(self.temp.name), dict(self.settings))
         self.seed()
         self.server = IncidentServer(
-            ("127.0.0.1", 0), self.app, TOKEN, "https://" + SHORT, [LONG]
+            ("127.0.0.1", 0),
+            self.app,
+            TOKEN,
+            "https://" + SHORT,
+            [LONG],
+            featured_receipt=self.receipt,
         )
         # Exercise the public (non-loopback) host rules without binding 0.0.0.0.
         self.server.local = False
@@ -464,3 +470,112 @@ class LabSweep(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+REAL_RUN = "run-045f5124f4b9"
+
+
+class FeaturedReceipt(PublicDesk):
+    receipt = FEATURED_RECEIPT
+
+    def public(self):
+        code, body = self.request("GET", "/api/public")
+        self.assertEqual(code, 200)
+        return json.loads(body)
+
+    def test_real_night_is_featured_from_the_committed_receipt(self):
+        data = self.public()
+        self.assertEqual(data["evidence"], "sprite-receipt")
+        run = data["featured"]
+        self.assertEqual(
+            (run["id"], run["evidence_kind"]), (REAL_RUN, "real-sprite-night")
+        )
+        self.assertTrue(run["receipt"]["read_only"])
+        self.assertEqual(len(run["actions"]), 13)
+        culprit = next(
+            t["action_id"]
+            for t in run["investigation"]["transitions"]
+            if t["status"] == "reproduced"
+        )
+        action = next(a for a in run["actions"] if a["id"] == culprit)
+        self.assertEqual(
+            (action["number"], action["input"]["path"]),
+            (10, ".local/lib/python3/site-packages/minireq/__init__.py"),
+        )
+        self.assertEqual(run["incident"]["repair"]["op"], "isolate_shared")
+        self.assertEqual(run["night"]["second_session"]["blocked"][0]["n"], 6)
+        self.assertEqual(
+            [p["order"] for p in run["investigation"]["probes"]], [1, 2, 3, 4, 5]
+        )
+        # The brief is about the real night, takes no answers, and never says sample.
+        self.assertNotIn("sample", data["brief"]["text"].lower())
+        self.assertEqual(data["brief"]["decision_options"], [])
+        self.assertIsNone(data["brief"]["asked_once"])
+        self.assertEqual(data["ledger"]["nights"], 1)
+        self.assertEqual(data["box"]["folder_url"], run["night"]["box"]["folder_url"])
+
+    def test_owner_and_operator_jobs_cannot_change_the_receipt(self):
+        before = self.public()["featured"]
+        auth = {"Authorization": "Bearer " + TOKEN, "Origin": "https://" + SHORT}
+        for operation in ("decide", "apply", "decline", "boundary", "investigate"):
+            code, body = self.request(
+                "POST",
+                "/api/jobs",
+                {
+                    "operation": operation,
+                    "data": {"run_id": REAL_RUN, "choice": "undo"},
+                },
+                headers=auth,
+            )
+            self.assertEqual(code, 400, operation)
+            self.assertIn("read-only", json.loads(body)["error"])
+        self.assertEqual(self.public()["featured"], before)
+        self.assertEqual(self.app.store.list("job"), [])
+        self.assertNotIn(REAL_RUN, [r["id"] for r in self.app.store.list("run")])
+
+    def test_visitors_can_still_ask_about_the_real_night(self):
+        code, body = self.request(
+            "POST", "/api/public/ask", {"question": "What broke?"}
+        )
+        self.assertEqual(code, 200)
+        self.assertTrue(json.loads(body)["answer"])
+
+    def test_committed_receipt_has_no_secrets_or_host_paths(self):
+        text = FEATURED_RECEIPT.read_text(encoding="utf-8")
+        for leak in (
+            "sk-ant",
+            "Bearer ",
+            "conn_",
+            "connection_id",
+            "C:\\\\",
+            "/Users/",
+            "/home/",
+        ):
+            self.assertNotIn(leak, text)
+
+
+class ReceiptFallback(PublicDesk):
+    receipt = Path(tempfile.gettempdir()) / "lgm-no-such-receipt.json"
+
+    def test_missing_receipt_falls_back_to_the_desks_own_night(self):
+        data = json.loads(self.request("GET", "/api/public")[1])
+        self.assertEqual(data["featured"]["id"], "run-featured0001")
+        self.assertEqual(data["evidence"], "sample-replay")
+
+    def test_a_scripted_run_is_never_loaded_as_the_real_receipt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fake.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "run": {
+                            "id": "run-x",
+                            "evidence_kind": "scripted-local-fixture",
+                            "actions": [{}],
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertIsNone(IncidentServer.load_receipt(path))
+            self.assertIsNone(IncidentServer.load_receipt(""))

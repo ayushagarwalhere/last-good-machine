@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from . import personal
 from .common import LGMError, identifier, now
 from .integrations import REFUSAL_LINE, approval_request, keyterms, map_terms, pkce_pair
 from .questions import answer
@@ -32,6 +33,16 @@ except ImportError:  # the drill is optional; the public desk works without it
     run_drill, DRILL_OPTIONS = None, []
 
 STATIC = Path(__file__).parent / "web"
+# The real Sprite night the public desk features (examples/featured-night/README.md).
+FEATURED_RECEIPT = (
+    Path(__file__).resolve().parents[1]
+    / "examples"
+    / "featured-night"
+    / "run-045f5124f4b9.json"
+)
+READ_ONLY_RECEIPT = (
+    "The featured night is a recorded receipt from a real Sprite night; it is read-only"
+)
 
 
 def ticket(text):
@@ -154,7 +165,15 @@ class Limiter:
 class IncidentServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, app, token=None, public_origin=None, public_hosts=()):
+    def __init__(
+        self,
+        address,
+        app,
+        token=None,
+        public_origin=None,
+        public_hosts=(),
+        featured_receipt=None,
+    ):
         local = address[0] in {"127.0.0.1", "localhost", "::1"}
         if not local and (
             not token
@@ -187,6 +206,7 @@ class IncidentServer(ThreadingHTTPServer):
             reverse=True,
         )
         self.featured_id = settings.get("LGM_FEATURED_RUN") or None
+        self.receipt = self.load_receipt(featured_receipt)
         self.drill_off = settings.get("LGM_DRILL_OFF") == "1"
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="lgm")
         self.drill_executor = ThreadPoolExecutor(
@@ -227,6 +247,30 @@ class IncidentServer(ThreadingHTTPServer):
             return json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
+
+    @classmethod
+    def load_receipt(cls, path):
+        """A committed real-night receipt, or None so the desk falls back to its own runs."""
+        data = cls.load_json(Path(path)) if path else None
+        run = data.get("run") if isinstance(data, dict) else None
+        if not (
+            isinstance(run, dict)
+            and run.get("evidence_kind") == "real-sprite-night"
+            and run.get("id")
+            and run.get("actions")
+        ):
+            return None
+        return dict(run, receipt=dict(data.get("source") or {}, read_only=True))
+
+    def is_receipt(self, run_id):
+        return bool(self.receipt and run_id and run_id == self.receipt["id"])
+
+    def run_record(self, run_id):
+        return (
+            self.receipt
+            if self.is_receipt(run_id)
+            else self.app.store.get("run", run_id)
+        )
 
     def mark(self, connector, ok, detail=None):
         """Remember each connector's last success/failure; /api/public/health reads only this."""
@@ -291,6 +335,8 @@ class IncidentServer(ThreadingHTTPServer):
         super().server_close()
 
     def job(self, operation, data):
+        if operation not in INLINE and self.is_receipt(data.get("run_id")):
+            raise LGMError(READ_ONLY_RECEIPT)
         if operation in INLINE:
             job = {"id": identifier("job"), "operation": operation, "started_at": now()}
             self.finish(job, operation, data)
@@ -375,7 +421,10 @@ class IncidentServer(ThreadingHTTPServer):
             )
             return {"status": "disabled_at_authority", "refresh_required": True}
         if operation == "guard":
-            return app.try_guard(data["command"], run_id)
+            # The receipt's run is not in this desk's store; check against the desk's own guards.
+            return app.try_guard(
+                data["command"], None if self.is_receipt(run_id) else run_id
+            )
         if operation == "night_two":
             return app.night_two(run_id)
         if operation == "publish":
@@ -398,7 +447,7 @@ class IncidentServer(ThreadingHTTPServer):
             # Answer to the brief's ask-once question; typed or voice on the page goes through here too.
             return app.answer_boundary(data.get("path"), data.get("owner"))
         if operation == "ask":
-            return answer(app.store.get("run", run_id), data["question"])
+            return answer(self.run_record(run_id), data["question"])
         if operation == "voice":
             if not app.speech:
                 raise LGMError(
@@ -407,7 +456,7 @@ class IncidentServer(ThreadingHTTPServer):
             audio = base64.b64decode(data["audio"], validate=True)
             if not MIN_AUDIO <= len(audio) <= MAX_AUDIO:
                 raise LGMError("Voice clips must be between 2 KB and 250 KB")
-            run = app.store.get("run", run_id)
+            run = self.run_record(run_id)
             terms = keyterms(run)
             full = getattr(app.speech, "transcribe_full", None)
             question, seconds, *heard = (
@@ -472,12 +521,18 @@ class IncidentServer(ThreadingHTTPServer):
         return redact(value, self.secret_values)
 
     def featured(self):
+        if self.receipt:
+            return self.receipt
         if self.featured_id:
             return self.app.store.get("run", self.featured_id)
         runs = [r for r in self.app.store.list("run") if "drill" not in r]
         return max(runs, key=lambda r: r.get("created_at", ""), default=None)
 
     def box_summary(self, run):
+        if run is not None and run is self.receipt:
+            # Only the Box folder this night itself wrote, never the desk's cached view of another incident.
+            box = (run.get("night") or {}).get("box")
+            return dict(box, note=BOX_NOTE, recorded=True) if box else None
         incident = (run or {}).get("incident") or {}
         if not incident.get("id") or not hasattr(self.app.authority, "public_view"):
             return None
@@ -518,14 +573,38 @@ class IncidentServer(ThreadingHTTPServer):
     def drill_options(self):
         return [{"id": o["id"], "label": o["label"]} for o in DRILL_OPTIONS]
 
+    def ledger(self):
+        runs = self.app.store.list("run")
+        if self.receipt and all(r.get("id") != self.receipt["id"] for r in runs):
+            runs = [*runs, self.receipt]
+        return personal.ledger(runs)
+
+    def brief(self, run):
+        if run is not self.receipt:
+            return self.app.brief(run)
+        # A recorded receipt takes no answers: no keep/undo, no ask-once question.
+        return dict(
+            personal.brief(run, self.ledger(), None),
+            decision_options=[],
+            read_only=READ_ONLY_RECEIPT,
+        )
+
     def public_summary(self):
         run = self.featured()
+        receipt = run is not None and run is self.receipt
         live = run is not None and run.get("backend") not in {None, "local-simulation"}
         features = self.app.status()["features"]
         busy = any(d["status"] in {"queued", "running"} for d in self.drills.values())
         return {
-            "featured": self.public(self.app.view(run["id"])) if run else None,
-            "evidence": "sprite-live" if live else "sample-replay",
+            "featured": self.public(run if receipt else self.app.view(run["id"]))
+            if run
+            else None,
+            # sprite-receipt: a real Sprite night, replayed from its committed receipt.
+            "evidence": "sprite-receipt"
+            if receipt
+            else "sprite-live"
+            if live
+            else "sample-replay",
             "box": self.box_summary(run),
             "briefing": "/api/public/briefing.mp3" if self.briefing_file(run) else None,
             # Read from the local count file, never a live WorkOS call per request.
@@ -534,8 +613,8 @@ class IncidentServer(ThreadingHTTPServer):
             else None,
             "sign_in": self.sign_in_ready(),
             # brief: {text, decision_options, asked_once: {path, question} | null}; ledger: see lgm/personal.py.
-            "brief": self.public(self.app.brief(run)) if run else None,
-            "ledger": self.app.ledger(),
+            "brief": self.public(self.brief(run)) if run else None,
+            "ledger": self.ledger(),
             "features": {
                 "box": getattr(self.app.authority, "kind", "").startswith("box"),
                 **features,
@@ -1102,6 +1181,7 @@ def serve(app, host="127.0.0.1", port=8080):
         app.settings.get("LGM_UI_TOKEN"),
         app.settings.get("LGM_PUBLIC_ORIGIN"),
         app.settings.get("LGM_PUBLIC_HOSTS", "").split(","),
+        app.settings.get("LGM_FEATURED_RECEIPT", FEATURED_RECEIPT),
     )
     print(f"Last Good Machine: http://{host}:{server.server_port}", flush=True)
     print("Evidence mode:", app.backend.kind, flush=True)

@@ -404,8 +404,11 @@ Over a limit the API answers 429 "Public demo limit reached...".
 
 Settings (in `/home/sprite/lgm-controller.env`, set by the deploy script from
 your shell): `LGM_PUBLIC_HOSTS`, `LGM_DRILL_OFF=1` (kill switch: drill off,
-the recorded night still shows), `LGM_FEATURED_RUN` (run id to feature;
-default is the newest run). Example: `LGM_DRILL_OFF=1 sh scripts/deploy_controller.sh`.
+the recorded night still shows), `LGM_FEATURED_RECEIPT` (committed receipt of
+the real Sprite night to feature, read-only; default
+`examples/featured-night/run-045f5124f4b9.json`, set it empty to feature the
+desk's own runs), `LGM_FEATURED_RUN` (run id to feature when no receipt is
+loaded; default is the newest run). Example: `LGM_DRILL_OFF=1 sh scripts/deploy_controller.sh`.
 
 Crash recovery: when the server starts it marks any queued or running job
 `incomplete` and releases leftover workbench leases, so a crash no longer
