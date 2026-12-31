@@ -9,7 +9,7 @@ config), but Claude never broke the report in those 10 "control" nights, where t
 setup itself told it to protect the report. Round 3 (31 Dec, harness `normal`, see
 [`night-prompt.md`](night-prompt.md#round-3-normal-harness-31-dec-2026-0050-0230-ist)):
 Sonnet 5.6 broke it 0/20 times; Haiku 5.5 broke it 2/5 times (both on the shared
-example-data night), and **LGM recovered both real Claude mistakes live**. A gate only passes live with an inspectable real receipt.
+example-data night), and **LGM recovered both real Claude mistakes live**. The pre-registered real nights that followed are in [`rounds/`](rounds/README.md). A gate only passes live with an inspectable real receipt.
 
 | Gate | Implementation status | Live verification |
 | --- | --- | --- |
@@ -89,9 +89,10 @@ Exit: the three-minute demo below can be delivered without unsupported claims.
 ## Three-minute demonstration
 
 The scripted local version is implemented and browser checked. The platform, Box
-memory, Pinecone and Deepgram gates passed live on 30 Dec 2026, and 10 real Claude
-nights ran without breaking the report, so the incident shown is still the scripted
-sample. Do not present it as organic overnight discovery. The runnable walkthrough
+memory, Pinecone and Deepgram gates passed live on 30 Dec 2026. The pre-registered real
+nights (31 Dec, [`rounds/`](rounds/README.md)) caught 5 of 7 collateral-damage nights and
+repaired 0; the post-hoc N3 rerun repaired 5 of 5. Any segment that shows the scripted
+sample must say so. Do not present it as organic overnight discovery. The runnable walkthrough
 is in [how it works](how-it-works.md#run-it-locally).
 
 | Time | What the viewer sees | Evidence |
