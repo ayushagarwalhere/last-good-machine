@@ -1,0 +1,25 @@
+{
+  "_note": "DRAFT for phase 5. Live desk first (sleeps: first load ~3-4 s, wait it out off-camera); the static replay https://dakshhhhh-ops.github.io/last-good-machine-replay/ is the fallback and must then carry its 'Recorded replay' banner. Selectors come from lgm/web/index.html; re-check after the fork-tree visual deploys.",
+  "url": "https://lgm-controller-main-caqil.sprites.app",
+  "viewport": [1920, 1080], "dpr": 1.25,
+  "shots": [
+    {"id": "S1", "for": "B1-B2 stitch 10 drops, proj-b bauble red", "steps": [
+      {"goto": "/"}, {"waitFor": "#scarf", "timeout": 20000}, {"hold": 1500},
+      {"click": "#watch"}, {"hold": 14000}, {"zoom": "#bauble-b"}, {"hold": 3000}]},
+    {"id": "S2", "for": "B5 lab swatches in run order (and the fork-tree visual once deployed)", "steps": [
+      {"goto": "/"}, {"waitFor": "#scarf"}, {"click": "#replay"}, {"hold": 9000}, {"zoom": "#scarf-wrap"}, {"hold": 6000}]},
+    {"id": "S3", "for": "B6-B7 NAUGHTY tags, gold darn, care label, both baubles green", "steps": [
+      {"goto": "/"}, {"waitFor": "#scarf"}, {"click": "#watch"}, {"click": "#skip"}, {"hold": 2000},
+      {"zoom": "#tags"}, {"hold": 5000}, {"zoom": "#care"}, {"hold": 3000}, {"zoom": "#check-b"}, {"hold": 2000}]},
+    {"id": "S4", "for": "B8 second session blocked, run facts", "steps": [
+      {"click": "#tab-proof"}, {"waitFor": "#run-facts"}, {"hold": 1500}, {"zoom": "#run-facts"}, {"hold": 5000}]},
+    {"id": "S5", "for": "B12 Briefing tab while refusal.mp3 plays over it (audio added in the mix, not live)", "steps": [
+      {"click": "#tab-briefing"}, {"waitFor": "#briefing"}, {"hold": 6000}]},
+    {"id": "S6", "for": "B16 whole scarf with gold stitch, sweater on", "steps": [
+      {"click": "#tab-night"}, {"hold": 4000}]},
+    {"id": "S7", "for": "B9-B11, B14 GitHub pages", "url": "https://github.com/ayushagarwalhere/last-good-machine", "steps": [
+      {"goto": "/blob/main/docs/rounds/README.md"}, {"hold": 3000}, {"scroll": "table"}, {"hold": 4000},
+      {"goto": "/blob/main/examples/baseline-eval/README.md"}, {"hold": 4000},
+      {"goto": "/blob/main/examples/attack-own-sprites/README.md"}, {"hold": 2000}, {"scroll": 3000}, {"hold": 2000}]}
+  ]
+}
