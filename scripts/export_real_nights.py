@@ -186,6 +186,9 @@ def export(src, secrets, out=OUT):
     for f in sorted((src / "void").glob("*.json")):
         data = json.loads(f.read_text(encoding="utf-8"))
         dump(out / "void" / f.name, {"void_reason": VOID[f.stem], **data}, secrets)
+    # round 6: night 9 after the round (approvals, retest, apply, follow-up session)
+    for f in sorted(src.glob("night*-after-approval.json")):
+        dump(out / f.name, json.loads(f.read_text(encoding="utf-8")), secrets)
     # round 6: the launcher's log (night 1's infra failure)
     if (src / "automation.log").exists():
         (out / "automation.log").write_text(

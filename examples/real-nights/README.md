@@ -18,7 +18,9 @@ The per-night receipts behind [`docs/rounds/`](../../docs/rounds), as the deskto
 - `smoke.md`: the live smoke note the rounds README quotes.
 - `round6/`: round 6 (31 Dec 2026, laptop-driven by `scripts/round6/`), exported with
   `python scripts/export_real_nights.py .lgm/round6 --out examples/real-nights/round6 --env .env`.
-  The 8 night receipts (nights 2–9) and the launcher's `automation.log`. Night 1 has no receipt:
+  The 8 night receipts (nights 2–9) and the launcher's `automation.log`.
+  `night9-after-approval.json`: night 9 after the round (owner approvals, post-hoc retest, apply, the
+  follow-up session), written by `scripts/round6/after_approval.py` from the journal, read-only. Night 1 has no receipt:
   it was an infra failure during seed. No journals: round 6 shares one live controller journal,
   which is not read. `scripts/render_rounds.py` renders the night sections of
   `docs/rounds/real-round-2027-01-01-nye.md` (`round6_md`); they match it verbatim.

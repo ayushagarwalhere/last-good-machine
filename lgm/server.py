@@ -827,14 +827,14 @@ class IncidentServer(ThreadingHTTPServer):
             "is being applied now; the desk shows the result."
         )
 
-    def refuse_step_up(self, user, pending, why):
+    def refuse_step_up(self, user, pending, why, role=None):
         self.app.store.event(
             pending["run_id"],
             "approval_refused",
             {
                 "user_id": user["id"],
                 "name": user["first_name"][:60],
-                "role": None,
+                "role": role,
                 "needs": "fresh sign-in bound to repair " + pending["digest"][:12],
                 "operation": "apply: " + why,
             },
@@ -879,6 +879,10 @@ class IncidentServer(ThreadingHTTPServer):
                 if pending:
                     return user, self.step_up_approve(user, pending)
                 return user, None
+            if pending:
+                self.refuse_step_up(
+                    user, pending, f"not {self.approver_role}", role or "not a member"
+                )
             return (
                 None,
                 f"You signed in, but WorkOS does not list this account as {self.approver_role} "

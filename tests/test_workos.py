@@ -698,6 +698,29 @@ class StepUp(OwnerSignIn):
             kinds = [e["kind"] for e in self.app.store.events(run["id"])]
             self.assertIn("approval_refused", kinds)
 
+    def test_non_member_step_up_is_journaled(self):
+        # Round 6 night 9, 01:06 IST: this refusal was shown but not journaled against the run.
+        self.server.approver_role, self.gateway.role = "admin", None
+        run = self.pending()
+        r, body, _ = self.approve(run["id"])
+        self.assertEqual(r.status, 403, body)
+        self.assertIn(b"role: not a member", body)
+        refused = [
+            e["body"]
+            for e in self.app.store.events(run["id"])
+            if e["kind"] == "approval_refused"
+        ]
+        self.assertEqual(
+            (len(refused), refused[0]["role"]), (1, "not a member"), refused
+        )
+        self.assertEqual(
+            audit_events("approval_refused", run["id"], refused[0])[0][0],
+            "repair.approval_refused",
+        )
+        self.assertEqual(
+            self.app.store.get("run", run["id"])["phase"], "awaiting_approval"
+        )
+
     def test_changed_repair_is_refused(self):
         run = self.pending()
 
