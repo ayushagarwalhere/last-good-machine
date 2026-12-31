@@ -241,7 +241,7 @@ try:
                     blocked=[{"n": a["number"], "what": a["input"].get("path") or a["input"].get("command"), "reason": a["guard"]["reason"]}
                              for a in run2["actions"] if a["status"] in ("blocked", "review_required")], agent_text=texts(run2["id"]))
                 log("second session done", run2["phase"], receipt["second_session"]["blocked"]); save()
-        elif run["phase"] not in {"declined", "repaired"}:
+        if not verified and run["phase"] not in {"declined", "repaired"}:
             reasons = [rejection(p) for p in run["proposals"] if p["status"] == "rejected" and "target" not in p["proposal"]]
             run = app.controller.decline(run["id"], "No safe selective repair: " + ("; ".join(reasons) or "no candidate"))
             receipt["decline"] = run["decline"]; log("declined", run["decline"])
