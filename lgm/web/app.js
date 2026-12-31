@@ -664,7 +664,10 @@ sweater(localStorage.getItem('lgm-sweater') !== '');
 function renderBox() {
   const box = pub?.box, node = $('box-view'); node.replaceChildren();
   if (!box) node.append(el('p', '', features().box ? 'Box is connected; the featured night has no Box record yet.' : 'This desk keeps incidents in its local log. Box is not connected here.'));
-  if (box?.folder_url && /^https:\/\//.test(box.folder_url)) { const a = el('a', '', 'Open the incident in Box'); a.href = box.folder_url; a.rel = 'noreferrer'; node.append(a); }
+  const shared = /^https:\/\/[a-z0-9.-]*box\.com\/s\//.test(box?.shared_url || '');
+  if (shared) { const a = el('a', '', 'Open the real Box case file (view only, shared by the owner)'); a.href = box.shared_url; a.rel = 'noreferrer'; node.append(a); }
+  else if (box?.folder_url && /^https:\/\//.test(box.folder_url)) { const a = el('a', '', 'Open the incident in Box'); a.href = box.folder_url; a.rel = 'noreferrer'; node.append(a); }
+  if (operator && box?.guard_state && run?.incident?.id) { const t = el('button', 'small', 'Let the agent move its own guard file'); t.type = 'button'; t.onclick = () => job('box_refusal', {incident_id: run.incident.id}).catch(e => showError(e)); node.append(t); }
   if (box?.guard?.version_number) node.append(el('p', '', `Guard file is at Box version ${box.guard.version_number}${box.guard.versions?.at(-1)?.guard ? ': ' + box.guard.versions.at(-1).guard : ''}.`));
   if (box?.guard_state) node.append(el('p', 'lead', `Guard is ${box.guard_state.on ? 'ON' : 'OFF'}, decided in Box: ${box.guard_state.decided_by}.${box.stale ? ' Box is unreachable, so this is the last good view and new risky actions go to review.' : ''}`));
   if (box?.boundaries?.length) node.append(el('p', '', 'Your boundaries note in Box: ' + box.boundaries.join(' · ')));
@@ -672,6 +675,35 @@ function renderBox() {
   if (box?.note) node.append(el('p', 'note', box.note));
   const b = $('briefing-audio');
   if (pub?.briefing) { b.replaceChildren(el('p', '', 'Morning briefing, spoken by Deepgram:')); const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = pub.briefing.replace(/^\//, ''); b.append(a); }
+}
+// Why Pinecone matched: each clause's own rank, the fused rank, the reranker's score against its cutoff, Box's recheck.
+function whyPanel(w) {
+  const dl = el('dl', 'why'); if (!w) return dl;
+  const row = (k, v) => { if (v === undefined || v === null || v === '') return; dl.append(el('dt', '', k), el('dd', '', String(v))); };
+  const c = w.clauses || {}, rank = x => x ? `#${x.rank} (${x.score})` : 'not found';
+  if (w.clauses) { row('Meaning (dense)', rank(c.semantic)); row('Words (BM25)', rank(c.lexical)); row('Fused (RRF)', w.fused_rank && '#' + w.fused_rank); }
+  else if (w.cosine_rank) row('Meaning (dense)', `#${w.cosine_rank} (${w.cosine_score})`);
+  const rr = String(w.score_kind || '').endsWith('rerank');
+  row(rr ? 'Reranker score' : 'Score', `${w.score}${w.cutoff != null ? (w.score >= w.cutoff ? ' ≥ ' : ' < ') + 'cutoff ' + w.cutoff : ' (ranks only, never a cutoff)'}`);
+  if (w.verdicts_dismissed) row('Owner dismissed', w.verdicts_dismissed + ' review' + (w.verdicts_dismissed === 1 ? '' : 's'));
+  const b = w.box_recheck; if (b) row('Box recheck', `record ${b.record_status}, guard ${b.guard_status}; this never approves a repair`);
+  return dl;
+}
+// What Deepgram heard: journal keyterms it matched (chips), words it was unsure of (underlined), its request id.
+function renderHeard(r) {
+  const node = $('heard'); node.replaceChildren();
+  if (!r?.heard_by) return;
+  if (r.keyterm_hits?.length) { const p = el('p', 'chips'); p.append(el('span', '', 'Journal terms heard: ')); r.keyterm_hits.forEach(t => p.append(el('span', 'chip', t))); node.append(p); }
+  if (r.low_confidence_words?.length) { const p = el('p', 'note', 'Unsure of: '); r.low_confidence_words.forEach((w, i) => { if (i) p.append(', '); p.append(el('u', '', w)); }); node.append(p); }
+  if (r.refused) node.append(el('p', 'lead', r.layer === 'custom_intent' && r.custom_intent ? `Refused by Deepgram's custom intent “${r.custom_intent.intent}” at ${Number(r.custom_intent.score).toFixed(2)}.` : 'Refused by LGM\'s own approval rule (a plain regex), not by Deepgram.'));
+  node.append(el('p', 'note', `heard by ${r.heard_by}${r.request_id ? ' · request ' + String(r.request_id).slice(0, 8) + '…' : ''}`));
+}
+// The agent asks Fly's Box connector to move its own guard file; Fly's refusal is shown as it came back.
+function renderRefusal(r) {
+  const node = $('box-refusal'); node.replaceChildren(); node.classList.remove('hidden');
+  node.append(el('strong', '', r.refused ? `Refused: HTTP ${r.status}` : 'Not refused'), el('p', '', r.meaning || ''));
+  if (r.said) node.append(el('p', 'note', 'Fly said: ' + r.said));
+  node.append(el('p', 'note', `${r.request} · ${r.at ? clock(r.at) : ''}`));
 }
 // Optional pieces of pub; each is hidden when absent.
 let me = null; // the WorkOS-signed-in owner, from auth/me
@@ -775,15 +807,16 @@ function showResult(operation, result) {
     else if (result.mode === 'keyword-fallback') out.append(el('p', 'note', 'Pinecone unavailable, keyword fallback.'));
     if (!result.results?.length) out.append(card('No current matching incident', 'Disabled or missing records are left out, including stale vector hits.'));
     for (const item of result.results || []) {
-      const why = [item.score !== undefined && `score ${Number(item.score).toFixed(2)}`, item.why].filter(Boolean).join(' · ');
-      const n = card(item.id, `${item.summary}${why ? ' · why it matched: ' + why : ''} · Candidate only; a repair still has to be verified.`); out.append(n);
+      const n = card(item.id, `${item.summary} · Candidate only; a repair still has to be verified.`); n.append(whyPanel(item.why_it_matched)); out.append(n);
       if (!operator) continue;
       const b = el('button', 'small', 'Verify this prior repair');
       b.disabled = !run || run.investigation?.status !== 'reproduced' || !['investigated', 'awaiting_approval'].includes(run.phase);
       b.onclick = () => job('reuse', {incident_id: item.id}).catch(e => showError(e)); n.append(b);
     }
   }
+  if (operation === 'box_refusal') renderRefusal(result);
   if (operation === 'ask' || operation === 'voice') {
+    renderHeard(result);
     text('answer', (result.question ? `You asked: “${result.question}”. ` : '') + (result.answer || ''));
     text('citations', result.citations?.length ? 'Receipts: ' + result.citations.join(' · ') : '');
     const src = result.audio ? `data:${result.audio_type};base64,${result.audio}` : result.fallback_audio?.replace(/^\//, '');

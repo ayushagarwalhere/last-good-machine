@@ -444,6 +444,10 @@ class IncidentServer(ThreadingHTTPServer):
                 None  # the Box guard line changed; refresh the cached public view
             )
             return {"status": "disabled_at_authority", "refresh_required": True}
+        if operation == "box_refusal":
+            if not hasattr(app.authority, "refusal"):
+                raise LGMError("Connect Box first")
+            return app.authority.refusal(data["incident_id"])
         if operation == "guard":
             # The receipt's run is not in this desk's store; check against the desk's own guards.
             return app.try_guard(

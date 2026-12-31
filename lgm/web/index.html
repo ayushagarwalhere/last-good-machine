@@ -103,7 +103,7 @@
 
 <section id="memory" role="tabpanel" aria-labelledby="tab-memory" class="panel-tab" hidden>
   <h2>It remembers. Try the same mistake.</h2>
-  <div id="box-view" class="card"></div>
+  <div id="box-view" class="card"></div><div id="box-refusal" class="card hidden"></div>
   <form id="guard-form" class="card post"><label for="command">Type the command the agent ran. The guard checks it; nothing runs.</label><div class="input-row"><input id="command" value="rm .local/bin/lgm-report" spellcheck="false" required><button>Check</button></div><pre id="guard-result" class="out">No command checked yet.</pre></form>
   <h2>Seen this before?</h2>
   <form id="search-form" class="card post"><label for="query">Describe the symptom in your own words</label><div class="input-row"><input id="query" placeholder="My weekly report command disappeared" required><button>Find similar</button></div><p id="search-provider" class="note">Similarity only suggests a past incident. It never approves a repair.</p><div id="search-results"></div></form>
@@ -114,7 +114,7 @@
   <div id="briefing-audio" class="card"><p>No spoken briefing on this desk yet.</p></div>
   <form id="ask-form" class="card post"><label for="question">Ask about this night. Answers cite the run's action and check IDs.</label><div class="input-row"><input id="question" value="What broke, and did my upgrade survive?" required><button>Ask</button></div>
     <div class="voice-controls"><button id="record" type="button">Ask out loud</button><label class="check"><input id="speak" type="checkbox"> Read the answer aloud</label></div>
-    <p id="voice-state" class="note">Checking whether voice is on…</p><p id="answer"></p><p id="citations" class="note"></p><audio id="audio" controls class="hidden"></audio></form>
+    <p id="voice-state" class="note">Checking whether voice is on…</p><p id="answer"></p><p id="citations" class="note"></p><div id="heard" class="heard"></div><audio id="audio" controls class="hidden"></audio></form>
 </section>
 
 <section id="try" role="tabpanel" aria-labelledby="tab-try" class="panel-tab" hidden>
