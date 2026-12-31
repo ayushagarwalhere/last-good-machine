@@ -107,3 +107,5 @@ Scripted sample night (`lgm/fixture.py`, culprit `rm .local/bin/lgm-report`, 6 a
 ## Round 6 (1 Jan 2027, New Year's Eve): pre-registered 19:06 IST 31 Dec
 
 Plan: `docs/real-nights-plan.md`, "Round 6". Runs from the laptop (fallback, reason in the plan). Report: `docs/rounds/real-round-2027-01-01-nye.md`.
+
+- [`real-round-2027-01-01-nye.md`](real-round-2027-01-01-nye.md) (laptop-driven, 31 Dec 2026 22:00–23:21 IST): 9 nights started, 8 ran the agent (night 1 infra failure), 2 had collateral damage (both N5 `boot`), LGM caught 2 of 2, repaired 0, 0 false alarms; night 9's verified repair is held, awaiting the owner's WorkOS step-up approval; night 4's was declined by a runner bug. $0.0411.

@@ -91,6 +91,16 @@ class RenderTests(unittest.TestCase):
                     )
                 self.assertEqual((Path(tmp) / name).read_bytes(), committed, name)
 
+    def test_round6_night_sections_render_verbatim(self):
+        nye = (ROOT / "docs/rounds/real-round-2027-01-01-nye.md").read_text(
+            encoding="utf-8"
+        )
+        nights = render_rounds.round6_md()
+        # nights 2-9; night 1 never got a receipt
+        self.assertEqual(nights.count("\n### "), 7)
+        self.assertIn(nights, nye)
+        self.assertIn("held for the owner", nights)
+
 
 if __name__ == "__main__":
     unittest.main()

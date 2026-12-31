@@ -2,6 +2,7 @@
 
     python scripts/export_real_nights.py NIGHTS_DIR [--env .env]   # writes examples/real-nights/raw/
     python scripts/export_real_nights.py --check [--env .env]       # scan only; exit 1 on any leak
+    python scripts/export_real_nights.py .lgm/round6 --out examples/real-nights/round6   # round 6
 
 NIGHTS_DIR is the desktop driver's output (scripts/real_nights_driver/): one <night>.json per
 night, void/<night>.json for voided attempts and state-<night>/controller/journal.sqlite3.
@@ -185,6 +186,12 @@ def export(src, secrets, out=OUT):
     for f in sorted((src / "void").glob("*.json")):
         data = json.loads(f.read_text(encoding="utf-8"))
         dump(out / "void" / f.name, {"void_reason": VOID[f.stem], **data}, secrets)
+    # round 6: the launcher's log (night 1's infra failure)
+    if (src / "automation.log").exists():
+        (out / "automation.log").write_text(
+            scrub((src / "automation.log").read_text(encoding="utf-8"), secrets),
+            encoding="utf-8",
+        )
     if (src / "smoke.md").exists():
         (out.parent / "smoke.md").write_text(
             scrub((src / "smoke.md").read_text(encoding="utf-8"), secrets),
@@ -206,10 +213,11 @@ def main():
     ap.add_argument("nights", nargs="?")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--env", default=str(ROOT / ".env"))
+    ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     secrets = env_values(args.env)
     if not args.check:
-        export(args.nights, list(secrets.values()))
+        export(args.nights, list(secrets.values()), Path(args.out))
     counts = check(secrets=secrets)
     print(json.dumps(counts, indent=1))  # counts only, never values
     print(f"env values checked: {len(secrets)} of {len(ENV_NAMES)}")
