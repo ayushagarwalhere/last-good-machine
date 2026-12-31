@@ -400,4 +400,16 @@ with the role WorkOS reported. An approval records `approved_by.role`, and `repa
 carries `status: workos:<role>`. With `LGM_REPAIR_APPROVAL=workos` the operator token on its own
 can no longer apply or decline a repair; every other operator job still works with the token.
 
+**A held repair goes stale when the machine changes.** A repair is verified against one exact
+final state (`final_manifest`). If anything on the workbench changes while the repair waits for
+the owner, even a file the platform adds by itself, `apply` refuses it ("Workbench changed after
+completion") and marks the proposal `invalidated`; nothing is written. The `retest` job
+(`lgm retest RUN_ID`, or the desk's Retest button for the operator or a signed-in approver)
+journals a `retested` event with the added, removed and changed paths (sha256 only, plus the old
+final checkpoint and manifest), checkpoints the live workbench as the new final state, and
+verifies the same repair (same op, path and source checkpoint) twice in fresh labs. If it
+verifies, the hold moves to the new proposal and the old one is kept as `superseded`; if not, the
+run is declined with the reason. Retest never applies anything: the owner has to approve the new
+proposal with a new sign-in. It was added after Round 6 (1 Jan 2027), when this happened on night 9.
+
 Receipt: [`examples/workos/receipt.json`](../examples/workos/receipt.json).
