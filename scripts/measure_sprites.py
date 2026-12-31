@@ -65,7 +65,10 @@ def live_backend(state, settings, bench):
     from lgm.store import Store
 
     backend = SpriteBackend(
-        Store(Path(state) / "controller"), settings["SPRITES_TOKEN"], settings["LGM_PLATFORM_RECEIPT"], PREFIXES
+        Store(Path(state) / "controller"),
+        settings["SPRITES_TOKEN"],
+        settings["LGM_PLATFORM_RECEIPT"],
+        PREFIXES,
     )
     fork_s = []
     original = backend.fork_call
@@ -94,23 +97,39 @@ def live_backend(state, settings, bench):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--n", type=int, action="append", help="night sizes (default 7, 24, 50)")
+    parser.add_argument(
+        "--n", type=int, action="append", help="night sizes (default 7, 24, 50)"
+    )
     parser.add_argument("--bench", help="existing persistent workbench Sprite to reuse")
-    parser.add_argument("--live", action="store_true", help="really create checkpoints/labs on Sprites")
-    parser.add_argument("--dry-run", action="store_true", help="default: no network, local simulator")
+    parser.add_argument(
+        "--live", action="store_true", help="really create checkpoints/labs on Sprites"
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="default: no network, local simulator"
+    )
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env")
-    parser.add_argument("--out", type=Path, default=ROOT / "examples/sprites-measured/results.json")
+    parser.add_argument(
+        "--out", type=Path, default=ROOT / "examples/sprites-measured/results.json"
+    )
     args = parser.parse_args()
     ns = args.n or [7, 24, 50]
     live = args.live and not args.dry_run
     if not live:
-        print("Sprites measurement dry run: no network, no token read. Steps a live run takes:")
+        print(
+            "Sprites measurement dry run: no network, no token read. Steps a live run takes:"
+        )
         for i, step in enumerate(plan(ns, args.bench), 1):
             print(f"{i:2}. {step}")
-        print("Checking the harness on the local simulator (these are NOT Sprite numbers):")
+        print(
+            "Checking the harness on the local simulator (these are NOT Sprite numbers):"
+        )
     settings = load_settings(args.env_file) if live else {}
-    if live and not (settings.get("SPRITES_TOKEN") and settings.get("LGM_PLATFORM_RECEIPT")):
-        print("Set SPRITES_TOKEN and LGM_PLATFORM_RECEIPT (env or .env)", file=sys.stderr)
+    if live and not (
+        settings.get("SPRITES_TOKEN") and settings.get("LGM_PLATFORM_RECEIPT")
+    ):
+        print(
+            "Set SPRITES_TOKEN and LGM_PLATFORM_RECEIPT (env or .env)", file=sys.stderr
+        )
         return 2
     nights = []
     for n in ns:
@@ -123,9 +142,13 @@ def main():
 
                 backend, fork_s, created = LocalBackend(Path(state) / "sim"), [], []
             try:
-                night = night_bench.run_night(state, backend, n, lambda m: m.startswith("lgm-lab") or not live)
+                night = night_bench.run_night(
+                    state, backend, n, lambda m: m.startswith("lgm-lab") or not live
+                )
                 if live:
-                    night.result["policy_apply_s"] = timed_policy(backend, night.machine)
+                    night.result["policy_apply_s"] = timed_policy(
+                        backend, night.machine
+                    )
                     night.result["fork_s"] = night_bench.stats(fork_s)
             finally:
                 for machine in created:
@@ -140,7 +163,9 @@ def main():
     out = {
         "what": "Sprites timings for the Last Good Machine sample night (lgm/fixture.py, culprit delete-helper)",
         "generated_by": "scripts/measure_sprites.py --live",
-        "measured_at": time.strftime("%Y-%m-%d %H:%M IST", time.gmtime(time.time() + 19800)),
+        "measured_at": time.strftime(
+            "%Y-%m-%d %H:%M IST", time.gmtime(time.time() + 19800)
+        ),
         "driver": "desktop process over the Sprites HTTPS API (includes desktop-to-API latency)",
         "client_os": platform.system(),
         "bench": "persistent" if args.bench else "temporary workbench per night",
@@ -148,7 +173,11 @@ def main():
         "nights": nights,
     }
     text = json.dumps(out, indent=2) + "\n"
-    if str(ROOT) in text or str(Path.home()) in text or settings["SPRITES_TOKEN"] in text:
+    if (
+        str(ROOT) in text
+        or str(Path.home()) in text
+        or settings["SPRITES_TOKEN"] in text
+    ):
         raise SystemExit("Results would contain a host path or the token")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text, encoding="utf-8")

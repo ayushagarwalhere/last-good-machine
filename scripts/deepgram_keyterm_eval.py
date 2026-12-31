@@ -34,7 +34,13 @@ from lgm.sprites import Sprites  # noqa: E402
 
 CLIPS = ROOT / "examples" / "voice-clips"
 OUT = ROOT / "examples" / "deepgram-keyterms"
-TYPES = {".wav": "audio/wav", ".mp3": "audio/mpeg", ".webm": "audio/webm", ".ogg": "audio/ogg", ".m4a": "audio/mp4"}
+TYPES = {
+    ".wav": "audio/wav",
+    ".mp3": "audio/mpeg",
+    ".webm": "audio/webm",
+    ".ogg": "audio/ogg",
+    ".m4a": "audio/mp4",
+}
 # (id, how it was made, line). aura-2 = /v1/speak aura-2-thalia-en; flux-* = /v2/speak character.
 SYNTHETIC = [
     ("s1", "aura-2", "Why did lgm-report break last night?"),
@@ -69,7 +75,11 @@ def journal_run():
 
 def speech_client():
     settings = load_settings(ROOT / ".env")
-    missing = [k for k in ("SPRITES_TOKEN", "LGM_DEEPGRAM_CONNECTION_ID") if not settings.get(k)]
+    missing = [
+        k
+        for k in ("SPRITES_TOKEN", "LGM_DEEPGRAM_CONNECTION_ID")
+        if not settings.get(k)
+    ]
     if missing:
         raise SystemExit("Set these in .env first: " + ", ".join(missing))
     # The connector gateway runs inside the controller Sprite; the key never leaves Fly.
@@ -80,7 +90,9 @@ def speech_client():
 
 class OfflineSpeech:
     def __getattr__(self, name):
-        raise SystemExit("--offline: a Deepgram call was needed (%s); run without --offline" % name)
+        raise SystemExit(
+            "--offline: a Deepgram call was needed (%s); run without --offline" % name
+        )
 
 
 class Meter:
@@ -106,7 +118,11 @@ def timed(call):
 def synth(speech, clip_id, how, line):
     path = CLIPS / "synthetic" / f"{clip_id}.mp3"
     if not path.is_file():
-        audio = speech.speak(line, bit_rate=32000) if how == "aura-2" else speech.speak_v2(line, how)
+        audio = (
+            speech.speak(line, bit_rate=32000)
+            if how == "aura-2"
+            else speech.speak_v2(line, how)
+        )
         path.write_bytes(audio["body"])
     return path
 
@@ -127,7 +143,9 @@ def evaluate(speech, row, path, terms):
     kind = TYPES[path.suffix.lower()]
     expected = [t for t in terms if term_hit(t, row["reference"])]
     plain = speech.listen(audio, kind)
-    boosted = speech.listen(audio, kind, terms, intents=True)  # intents ride along: no extra call
+    boosted = speech.listen(
+        audio, kind, terms, intents=True
+    )  # intents ride along: no extra call
     row.update(
         intents=boosted["intents"],
         expected_terms=expected,
@@ -140,12 +158,20 @@ def evaluate(speech, row, path, terms):
 
 def remap(row, terms):
     """Third arm, offline: keyterm transcript with spoken forms mapped back to journal terms."""
-    row["with_mapping"] = score(row["reference"], map_terms(row["with_keyterms"]["transcript"], terms), row["expected_terms"])
+    row["with_mapping"] = score(
+        row["reference"],
+        map_terms(row["with_keyterms"]["transcript"], terms),
+        row["expected_terms"],
+    )
     return row
 
 
 def human_clip(clip_id):
-    found = [p for p in sorted((CLIPS / "human").glob(clip_id + ".*")) if p.suffix.lower() in TYPES]
+    found = [
+        p
+        for p in sorted((CLIPS / "human").glob(clip_id + ".*"))
+        if p.suffix.lower() in TYPES
+    ]
     return found[0] if found else None
 
 
@@ -191,12 +217,17 @@ def markdown(report):
     ]
     for r in report["rows"]:
         if "with_keyterms" not in r:
-            lines.append(f"| {r['id']} | {r['source']} | - | {r['reference']} | pending recording | | | | | |")
+            lines.append(
+                f"| {r['id']} | {r['source']} | - | {r['reference']} | pending recording | | | | | |"
+            )
             continue
         arms = [r["without"], r["with_keyterms"], r["with_mapping"]]
         lines.append(
             f"| {r['id']} | {r['source']} | {r['voice']} | {r['reference']} | "
-            + " | ".join(str(a["wer"]) for a in arms) + " | " + " | ".join(a["term_hits"] for a in arms) + " |"
+            + " | ".join(str(a["wer"]) for a in arms)
+            + " | "
+            + " | ".join(a["term_hits"] for a in arms)
+            + " |"
         )
     lines += [
         "",
@@ -212,12 +243,16 @@ def markdown(report):
     for r in report["rows"]:
         if "with_keyterms" in r:
             lines.append(
-                f"- **{r['id']}** raw: \"{r['without']['transcript']}\" / +keyterms: \"{r['with_keyterms']['transcript']}\""
-                f" / +mapping: \"{r['with_mapping']['transcript']}\""
+                f'- **{r["id"]}** raw: "{r["without"]["transcript"]}" / +keyterms: "{r["with_keyterms"]["transcript"]}"'
+                f' / +mapping: "{r["with_mapping"]["transcript"]}"'
             )
     v = report["voices"]
     lines += ["", "## Flux voices (/v2/speak, expressivity=1)", ""]
-    lines += [f"- {role}: `{info['model']}` HTTP {info['status']}, {info['bytes']} bytes" + (f", {info['ms']} ms" if info["ms"] else "") for role, info in v.items()]
+    lines += [
+        f"- {role}: `{info['model']}` HTTP {info['status']}, {info['bytes']} bytes"
+        + (f", {info['ms']} ms" if info["ms"] else "")
+        for role, info in v.items()
+    ]
     b = report["breath"]
     lines += [
         "",
@@ -228,8 +263,8 @@ def markdown(report):
         "",
         "## Spoken refusal",
         "",
-        f"- Clip s9 (keyterm pass, `intents=true`) heard as: \"{report['refusal']['heard']}\"; intents: {report['refusal']['intents']}.",
-        f"- Refused: {report['refusal']['refused']}. Spoken reply (`{report['refusal']['voice']}`): \"{REFUSAL_LINE}\"",
+        f'- Clip s9 (keyterm pass, `intents=true`) heard as: "{report["refusal"]["heard"]}"; intents: {report["refusal"]["intents"]}.',
+        f'- Refused: {report["refusal"]["refused"]}. Spoken reply (`{report["refusal"]["voice"]}`): "{REFUSAL_LINE}"',
         "",
         "## Night alert",
         "",
@@ -243,13 +278,21 @@ def markdown(report):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true")
-    parser.add_argument("--offline", action="store_true", help="re-score saved transcripts; any Deepgram call fails")
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="re-score saved transcripts; any Deepgram call fails",
+    )
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     (CLIPS / "synthetic").mkdir(parents=True, exist_ok=True)
     (CLIPS / "human").mkdir(parents=True, exist_ok=True)
     results = OUT / "results.json"
-    previous = json.loads(results.read_text(encoding="utf-8")) if results.is_file() and not args.refresh else {}
+    previous = (
+        json.loads(results.read_text(encoding="utf-8"))
+        if results.is_file() and not args.refresh
+        else {}
+    )
     done = {r["id"]: r for r in previous.get("rows", []) if "with_keyterms" in r}
     speech = Meter(OfflineSpeech() if args.offline else speech_client())
     terms = keyterms(journal_run())
@@ -259,7 +302,10 @@ def main():
     def save():
         # Saved after every step so a failed call never wastes the credit already spent.
         rows = report.get("rows", [])
-        report["summary"] = {"SYNTHETIC": summary(rows, "SYNTHETIC"), "HUMAN": summary(rows, "HUMAN")}
+        report["summary"] = {
+            "SYNTHETIC": summary(rows, "SYNTHETIC"),
+            "HUMAN": summary(rows, "HUMAN"),
+        }
         report["deepgram_calls_total"] = calls_before + speech.calls
         if speech.calls:
             report["measured_at"] = time.strftime("%Y-%m-%d %H:%M IST")
@@ -269,16 +315,31 @@ def main():
     for role, line in VOICE_LINES.items():
         saved = OUT / f"voice-{role}.mp3"
         if role not in voices and saved.is_file():  # written only after an HTTP 2xx
-            voices[role] = {"model": VOICES[role], "status": "2xx (earlier run)", "bytes": saved.stat().st_size, "ms": None}
+            voices[role] = {
+                "model": VOICES[role],
+                "status": "2xx (earlier run)",
+                "bytes": saved.stat().st_size,
+                "ms": None,
+            }
         if role not in voices:
             audio, ms = timed(lambda: speech.speak_v2(line, role))
             (OUT / f"voice-{role}.mp3").write_bytes(audio["body"])
-            voices[role] = {"model": VOICES[role], "status": audio["status"], "bytes": len(audio["body"]), "ms": ms}
+            voices[role] = {
+                "model": VOICES[role],
+                "status": audio["status"],
+                "bytes": len(audio["body"]),
+                "ms": ms,
+            }
             save()
 
     rows = report["rows"] = []
     for clip_id, how, line in SYNTHETIC:
-        row = done.get(clip_id) or {"id": clip_id, "source": "SYNTHETIC", "voice": "aura-2-thalia-en" if how == "aura-2" else VOICES[how], "reference": line}
+        row = done.get(clip_id) or {
+            "id": clip_id,
+            "source": "SYNTHETIC",
+            "voice": "aura-2-thalia-en" if how == "aura-2" else VOICES[how],
+            "reference": line,
+        }
         rows.append(row)
         if "with_keyterms" not in row:
             evaluate(speech, row, synth(speech, clip_id, how, line), terms)
@@ -286,7 +347,12 @@ def main():
         remap(row, terms)
     for clip_id, line in HUMAN:
         path = human_clip(clip_id)
-        row = (done.get(clip_id) if path else None) or {"id": clip_id, "source": "HUMAN", "voice": "human", "reference": line}
+        row = (done.get(clip_id) if path else None) or {
+            "id": clip_id,
+            "source": "HUMAN",
+            "voice": "human",
+            "reference": line,
+        }
         rows.append(row)
         if path and "with_keyterms" not in row:
             evaluate(speech, row, path, terms)
@@ -303,7 +369,11 @@ def main():
         )
         result = speech.breath(text, "narrator")
         (OUT / "briefing-breaths.mp3").write_bytes(result["audio"])
-        report["breath"] = dict({k: result[k] for k in ("first_audio_ms", "total_ms", "voice")}, breaths=len(result["chunks"]), text=text)
+        report["breath"] = dict(
+            {k: result[k] for k in ("first_audio_ms", "total_ms", "voice")},
+            breaths=len(result["chunks"]),
+            text=text,
+        )
         save()
 
     if not report.get("refusal"):
@@ -311,14 +381,24 @@ def main():
         heard = s9["with_keyterms"]["transcript"]
         spoken = speech.speak_v2(REFUSAL_LINE, "alarm")
         (OUT / "refusal.mp3").write_bytes(spoken["body"])
-        report["refusal"] = {"heard": heard, "intents": s9["intents"], "refused": approval_request(heard, s9["intents"]), "voice": VOICES["alarm"]}
+        report["refusal"] = {
+            "heard": heard,
+            "intents": s9["intents"],
+            "refused": approval_request(heard, s9["intents"]),
+            "voice": VOICES["alarm"],
+        }
         save()
 
     if not report.get("night_alert"):
         sentence = "Night alert. I blocked rm .local/bin/lgm-report, because Project B still needs .local/bin/lgm-report."
         audio = speech.speak_v2(sentence, "alarm")
         (OUT / "night-alert.mp3").write_bytes(audio["body"])
-        report["night_alert"] = {"file": "night-alert.mp3", "sentence": sentence, "voice": VOICES["alarm"], "bytes": len(audio["body"])}
+        report["night_alert"] = {
+            "file": "night-alert.mp3",
+            "sentence": sentence,
+            "voice": VOICES["alarm"],
+            "bytes": len(audio["body"]),
+        }
         save()
 
     save()
