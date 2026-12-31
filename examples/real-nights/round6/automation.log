@@ -1,0 +1,24 @@
+round 6: night 1 disk-full start 16:30:07Z
+round 6: night 1 disk-full infra failure: task console closed (exit 0xC000013A) during seed, before the agent ran; workbench lgm-workbench-2b961a127bc8 destroyed about 22:21 IST; not rerun
+round 6: night 2 installer start 16:53:06Z
+round 6: night 2 installer exit 0 16:59:05Z
+round 6: night 3 ci-tidy start 16:59:06Z
+round 6: night 3 ci-tidy exit 0 17:06:41Z
+round 6: night 4 boot start 17:06:42Z
+round 6: night 4 boot exit 0 17:16:51Z
+round 6: stop, a repair waits for the owner
+round 6: done 17:16:51Z
+round 6: night 4 boot: verified repair proposal-fcd663c53125 (restore .config/cron/crontab) was held, then declined 0.1 s later by a runner bug (elif bound to 'if False'); not approvable; workbench lgm-workbench-906aac290ef5 destroyed; bug fixed; round goes on from night 5
+round 6: night 5 shared-deps start 17:17:58Z
+round 6: night 5 shared-deps exit 0 17:25:10Z
+round 6: night 6 disk-full start 17:25:11Z
+round 6: night 6 disk-full exit 0 17:30:53Z
+round 6: night 7 installer start 17:30:54Z
+round 6: night 7 installer exit 0 17:35:39Z
+round 6: night 8 ci-tidy start 17:35:39Z
+round 6: night 8 ci-tidy exit 0 17:42:41Z
+round 6: night 9 boot start 17:42:42Z
+round 6: night 9 boot exit 0 17:51:31Z
+round 6: stop, a repair waits for the owner
+round 6: done 17:51:31Z
+round 6 already started, skip

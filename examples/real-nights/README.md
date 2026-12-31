@@ -16,6 +16,12 @@ The per-night receipts behind [`docs/rounds/`](../../docs/rounds), as the deskto
   was re-run. `ci-tidy-claude-code-1.json` (`run-85606b2141b3`): a C1 Claude Code trial with 0 model
   calls, the bench could not reach the Anthropic connector. Both are in the rounds README's "Disclosures".
 - `smoke.md`: the live smoke note the rounds README quotes.
+- `round6/`: round 6 (31 Dec 2026, laptop-driven by `scripts/round6/`), exported with
+  `python scripts/export_real_nights.py .lgm/round6 --out examples/real-nights/round6 --env .env`.
+  The 8 night receipts (nights 2–9) and the launcher's `automation.log`. Night 1 has no receipt:
+  it was an infra failure during seed. No journals: round 6 shares one live controller journal,
+  which is not read. `scripts/render_rounds.py` renders the night sections of
+  `docs/rounds/real-round-2027-01-01-nye.md` (`round6_md`); they match it verbatim.
 
 ## Redaction
 
