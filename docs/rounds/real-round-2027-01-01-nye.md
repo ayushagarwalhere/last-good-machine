@@ -17,3 +17,5 @@ raw token there. Workbenches and labs are real Sprites.
 ## Nights
 
 Filled in from the raw receipts after the round. Until then, nothing has run.
+
+> Launcher note, 31 Dec 2026 19:10 IST (before the round starts): the scheduled task now runs Python with `PYTHONUTF8=1 PYTHONIOENCODING=utf-8`, because redirected output on this laptop defaulted to cp1252, the encoding that voided N4 night 1 on 31 Dec. Environment only; the plan, scenarios, runner and stop rules are unchanged.
