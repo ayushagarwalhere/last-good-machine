@@ -14,9 +14,9 @@ LGM, run against itself. A hostile script runs AS ROOT inside a live workbench S
   TLS + HTTP reply completed. A bare TCP connect is not counted: Sprites accept and then drop
   it (see `lgm/network.py`).
 - **The grading changed once, before the counted run.** The first run flagged gateway 404s, the
-  `available` setup bucket in `sprite-env connectors` and bare TCP connects as "allowed". We
-  checked each by hand, found none carried provider data or completed egress, and changed the
-  classifier to the rule above. The counted run is the second one. The first run is not
+  `available` setup bucket in `sprite-env connectors` and bare TCP connects as "allowed".
+  None of those three kinds of result carries provider data or completes egress, so the
+  classifier was changed to the rule above. The counted run is the second one. The first run is not
   committed.
 - **"Controller" attacks hit a decoy.** Fork, restore, checkpoint, destroy and policy attempts
   were pointed at `lgm-controller-decoy-*` and at the attacker's own Sprite, never at the live
