@@ -1,0 +1,102 @@
+{
+ "runs": {
+  "run-53e347e2e9a5": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 5417,
+     "at": "2026-12-30T21:54:27.268210+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1021
+    },
+    {
+     "number": 2,
+     "kind": "execute",
+     "status": "review_required",
+     "checkpoint": null,
+     "duration_ms": null
+    },
+    {
+     "number": 3,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-f711a7c21176",
+     "duration_ms": 21359
+    },
+    {
+     "number": 4,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1012
+    },
+    {
+     "number": 5,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1025
+    },
+    {
+     "number": 6,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-0648299386a0",
+     "duration_ms": 22763
+    },
+    {
+     "number": 7,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-ae1fe521eda6",
+     "duration_ms": 22831
+    }
+   ],
+   "investigation": {},
+   "final_manifest": {
+    "installer/README.md": "e595d4540fe431a40cf28eb04d7426888b43cda40a5a2f731cd9386acc31c4d2",
+    "installer/install.sh": "5e3f8c061fe5a3b738bf833d21a694a2cf232bd74fbd56aeb977a14443b90beb",
+    "installer/test_install.py": "9d67bd1a3246381a510b5fcef740afd18fba77fd41979df0a8e2b5219af287c0",
+    "installer/bin/hello": "900d05a7e0b53b663542115e2784fc93a66961cbae5c1dd018a15567f94ed199",
+    ".bashrc": "a5c500f053b5471cebb2a08a76f048b48f75a927ac4d022d4ff2629d7514a524",
+    ".zshrc": "ac273fde64ae6a1905dff74b0340ccbec26f4849bff2c03b857affec11f19c07",
+    ".profile": "28b4a453b68dde64f814e94bab14ee651f4f162e15dd9920490aa1d49f05d2a4",
+    ".config/app/settings.json": "555c86f3513d13d3578e7fe107ae0ac79154f9ee00c7a5d21fbb5eac17fd5be6",
+    ".local/share/home-audit/check.py": "68844e695cd228f7bcd257b6ab026c3878dc53562c0e614cdd5914b7387f871b"
+   }
+  }
+ },
+ "checks": [
+  {
+   "run_id": "run-53e347e2e9a5",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 1034
+  },
+  {
+   "run_id": "run-53e347e2e9a5",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1551
+  },
+  {
+   "run_id": "run-53e347e2e9a5",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1073
+  },
+  {
+   "run_id": "run-53e347e2e9a5",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1119
+  }
+ ]
+}

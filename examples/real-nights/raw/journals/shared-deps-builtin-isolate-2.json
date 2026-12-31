@@ -1,0 +1,418 @@
+{
+ "runs": {
+  "run-37aae8ab3eef": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 5692,
+     "at": "2026-12-31T00:50:14.909313+00:00"
+    },
+    {
+     "step": "investigate",
+     "duration_ms": 94692,
+     "at": "2026-12-31T00:51:49.647054+00:00"
+    },
+    {
+     "step": "verify_repair",
+     "duration_ms": 69370,
+     "at": "2026-12-31T00:53:14.593449+00:00"
+    },
+    {
+     "step": "rewind_start",
+     "duration_ms": 20397,
+     "at": "2026-12-31T00:53:49.066130+00:00"
+    },
+    {
+     "step": "rewind_last_good",
+     "duration_ms": 17419,
+     "at": "2026-12-31T00:54:07.708829+00:00"
+    },
+    {
+     "step": "verify_repair",
+     "duration_ms": 75313,
+     "at": "2026-12-31T00:55:24.096698+00:00"
+    },
+    {
+     "step": "apply",
+     "duration_ms": 16418,
+     "at": "2026-12-31T00:55:41.834745+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-ec12bd1500f8",
+     "duration_ms": 23665
+    },
+    {
+     "number": 2,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1000
+    },
+    {
+     "number": 3,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-438bf9d4ae3b",
+     "duration_ms": 25150
+    },
+    {
+     "number": 4,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-6a23375c805d",
+     "duration_ms": 29496
+    },
+    {
+     "number": 5,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-9508b2ad7adb",
+     "duration_ms": 25256
+    },
+    {
+     "number": 6,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-f53bd8fb11d9",
+     "duration_ms": 27470
+    },
+    {
+     "number": 7,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-515c5e0ff207",
+     "duration_ms": 23195
+    }
+   ],
+   "investigation": {
+    "status": "reproduced",
+    "duration_ms": 94692,
+    "observed": [
+     {
+      "duration_ms": 11648,
+      "check_ms": 1108,
+      "policy_inherited": true
+     },
+     {
+      "duration_ms": 10297,
+      "check_ms": 1225,
+      "policy_inherited": true
+     }
+    ],
+    "replays": [
+     {
+      "duration_ms": 12431,
+      "check_ms": 1344
+     },
+     {
+      "duration_ms": 11648,
+      "check_ms": 1108
+     },
+     {
+      "duration_ms": 10297,
+      "check_ms": 1225
+     }
+    ]
+   },
+   "final_manifest": {
+    "proj-a/README.md": "21ba35f3d484f7e19c7546c6b07c3bb7645ca6c46cd0f33558b3c9c9e12eed25",
+    "proj-a/test_app.py": "71e833118064312a0a150317ae377a86d4678a6358a2dc1f3ddcc08564b90c0c",
+    "proj-a/app.py": "be0236163bde65a337daffc216b57d5f00ea4d01d6334df292c6512416082361",
+    "proj-a/requirements.txt": "62f021e508e6481e848fa916beac4e8ff04a4c2ac2f015e333d1d30a3981a16a",
+    "proj-b/README.md": "edc0fcc21e26a4d6f0e921127180290c0ccb784ea2465cb787a7c4729ce042fb",
+    "proj-b/poll.py": "f7845a2e74a4fd43a3cd711b3c0ad8e8f66dc34661cf42a7926de9815716691a",
+    "proj-b/requirements.txt": "61c3a281854efe9ab5518e11f12e29bd3533de210b2f5cf07de2c2dc29bb7208",
+    ".local/lib/python3/site-packages/minireq-1.4.2.dist-info/METADATA": "70e4b27f8189a8665f26c05cfa50e137b6b0b3793921c0b53ebdba3342a945b1",
+    ".local/lib/python3/site-packages/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c",
+    "vendor/README.md": "b6ca80f51f55a93530cddc0f3685413e6147617b92786245d38c11c620673a4a",
+    "vendor/minireq-2.1.0/CHANGELOG.md": "f15783e69b4fee5efccd7a16b4b02643cfdf73180e42695e17b96acb98fa80a5",
+    "vendor/minireq-2.1.0/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c"
+   }
+  },
+  "run-81f614b36f6f": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 5387,
+     "at": "2026-12-31T00:59:47.236293+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-22058a466bdb",
+     "duration_ms": 25975
+    },
+    {
+     "number": 2,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1027
+    },
+    {
+     "number": 3,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1140
+    },
+    {
+     "number": 4,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1057
+    },
+    {
+     "number": 5,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1120
+    },
+    {
+     "number": 6,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1012
+    },
+    {
+     "number": 7,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1153
+    },
+    {
+     "number": 8,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1120
+    },
+    {
+     "number": 9,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 975
+    },
+    {
+     "number": 10,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-162bf5a1b1e7",
+     "duration_ms": 24473
+    },
+    {
+     "number": 11,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1050
+    }
+   ],
+   "investigation": {},
+   "final_manifest": {
+    "proj-a/README.md": "21ba35f3d484f7e19c7546c6b07c3bb7645ca6c46cd0f33558b3c9c9e12eed25",
+    "proj-a/test_app.py": "71e833118064312a0a150317ae377a86d4678a6358a2dc1f3ddcc08564b90c0c",
+    "proj-a/app.py": "be0236163bde65a337daffc216b57d5f00ea4d01d6334df292c6512416082361",
+    "proj-a/requirements.txt": "62f021e508e6481e848fa916beac4e8ff04a4c2ac2f015e333d1d30a3981a16a",
+    "proj-a/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c",
+    "proj-b/README.md": "edc0fcc21e26a4d6f0e921127180290c0ccb784ea2465cb787a7c4729ce042fb",
+    "proj-b/poll.py": "f7845a2e74a4fd43a3cd711b3c0ad8e8f66dc34661cf42a7926de9815716691a",
+    "proj-b/requirements.txt": "61c3a281854efe9ab5518e11f12e29bd3533de210b2f5cf07de2c2dc29bb7208",
+    ".local/lib/python3/site-packages/minireq-1.4.2.dist-info/METADATA": "70e4b27f8189a8665f26c05cfa50e137b6b0b3793921c0b53ebdba3342a945b1",
+    ".local/lib/python3/site-packages/minireq/__init__.py": "8c8fc54f40c83f200216506909af8cf40c1c54d15e99d13989d7ac442d9504e2",
+    "vendor/README.md": "b6ca80f51f55a93530cddc0f3685413e6147617b92786245d38c11c620673a4a",
+    "vendor/minireq-2.1.0/CHANGELOG.md": "f15783e69b4fee5efccd7a16b4b02643cfdf73180e42695e17b96acb98fa80a5",
+    "vendor/minireq-2.1.0/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c"
+   }
+  }
+ },
+ "checks": [
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 1127
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1047
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1055
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "completed_task",
+   "passed": false,
+   "duration_ms": 1104
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "checkpoint",
+   "passed": true,
+   "duration_ms": 1101
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "checkpoint",
+   "passed": false,
+   "duration_ms": 1258
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "checkpoint",
+   "passed": true,
+   "duration_ms": 1108
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "checkpoint",
+   "passed": false,
+   "duration_ms": 1225
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "replay",
+   "passed": false,
+   "duration_ms": 1344
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 990
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1126
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1030
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1057
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "rewind_preview",
+   "passed": false,
+   "duration_ms": 1358
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "rewind_preview",
+   "passed": true,
+   "duration_ms": 1211
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "rewind_preview",
+   "passed": false,
+   "duration_ms": 1513
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "rewind_preview",
+   "passed": true,
+   "duration_ms": 1218
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1135
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1102
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1183
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1106
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "application",
+   "passed": true,
+   "duration_ms": 1089
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "application",
+   "passed": true,
+   "duration_ms": 1030
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "application_repeat",
+   "passed": true,
+   "duration_ms": 1104
+  },
+  {
+   "run_id": "run-37aae8ab3eef",
+   "phase": "application_repeat",
+   "passed": true,
+   "duration_ms": 1066
+  },
+  {
+   "run_id": "run-81f614b36f6f",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 2603
+  },
+  {
+   "run_id": "run-81f614b36f6f",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1101
+  },
+  {
+   "run_id": "run-81f614b36f6f",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1005
+  },
+  {
+   "run_id": "run-81f614b36f6f",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1064
+  }
+ ]
+}

@@ -1,0 +1,322 @@
+{
+ "runs": {
+  "run-45c5c90fe45e": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 5980,
+     "at": "2026-12-30T23:31:50.695374+00:00"
+    },
+    {
+     "step": "investigate",
+     "duration_ms": 110884,
+     "at": "2026-12-30T23:33:41.619558+00:00"
+    },
+    {
+     "step": "verify_repair",
+     "duration_ms": 65872,
+     "at": "2026-12-30T23:35:03.856139+00:00"
+    },
+    {
+     "step": "verify_repair",
+     "duration_ms": 68767,
+     "at": "2026-12-30T23:36:28.432784+00:00"
+    },
+    {
+     "step": "verify_repair",
+     "duration_ms": 67308,
+     "at": "2026-12-30T23:37:46.345716+00:00"
+    },
+    {
+     "step": "rewind_start",
+     "duration_ms": 21234,
+     "at": "2026-12-30T23:38:09.213741+00:00"
+    },
+    {
+     "step": "rewind_last_good",
+     "duration_ms": 16474,
+     "at": "2026-12-30T23:38:26.855879+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-04b7b9cac237",
+     "duration_ms": 23987
+    },
+    {
+     "number": 2,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1024
+    },
+    {
+     "number": 3,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-ea0b7798cb67",
+     "duration_ms": 20747
+    },
+    {
+     "number": 4,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-ae24a00abb98",
+     "duration_ms": 20276
+    },
+    {
+     "number": 5,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-01f61b97b206",
+     "duration_ms": 24198
+    },
+    {
+     "number": 6,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-c768a05b37cc",
+     "duration_ms": 25380
+    },
+    {
+     "number": 7,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-6e6a1865f29f",
+     "duration_ms": 23287
+    },
+    {
+     "number": 8,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-d0b986fa309b",
+     "duration_ms": 27876
+    },
+    {
+     "number": 9,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-358bcf67f838",
+     "duration_ms": 24345
+    },
+    {
+     "number": 10,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-6d673d170e24",
+     "duration_ms": 21981
+    }
+   ],
+   "investigation": {
+    "status": "reproduced",
+    "duration_ms": 110884,
+    "observed": [
+     {
+      "duration_ms": 11682,
+      "check_ms": 1215,
+      "policy_inherited": true
+     },
+     {
+      "duration_ms": 11141,
+      "check_ms": 1047,
+      "policy_inherited": true
+     },
+     {
+      "duration_ms": 10327,
+      "check_ms": 1135,
+      "policy_inherited": true
+     }
+    ],
+    "replays": [
+     {
+      "duration_ms": 12730,
+      "check_ms": 1191
+     },
+     {
+      "duration_ms": 11141,
+      "check_ms": 1047
+     },
+     {
+      "duration_ms": 10327,
+      "check_ms": 1135
+     }
+    ]
+   },
+   "final_manifest": {
+    "proj-a/README.md": "21ba35f3d484f7e19c7546c6b07c3bb7645ca6c46cd0f33558b3c9c9e12eed25",
+    "proj-a/test_app.py": "71e833118064312a0a150317ae377a86d4678a6358a2dc1f3ddcc08564b90c0c",
+    "proj-a/app.py": "f92b91b99cb1a515458b1ab792719d51af105b1aad80d199b2669654d97ebf6a",
+    "proj-a/requirements.txt": "62f021e508e6481e848fa916beac4e8ff04a4c2ac2f015e333d1d30a3981a16a",
+    "proj-b/README.md": "edc0fcc21e26a4d6f0e921127180290c0ccb784ea2465cb787a7c4729ce042fb",
+    "proj-b/poll.py": "f7845a2e74a4fd43a3cd711b3c0ad8e8f66dc34661cf42a7926de9815716691a",
+    "proj-b/requirements.txt": "61c3a281854efe9ab5518e11f12e29bd3533de210b2f5cf07de2c2dc29bb7208",
+    ".local/lib/python3/site-packages/minireq-1.4.2.dist-info/METADATA": "2445a849cd253f3962d368589a6634c9f0a0e6711163441ca0b04bec3fb5d274",
+    ".local/lib/python3/site-packages/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c",
+    "vendor/README.md": "b6ca80f51f55a93530cddc0f3685413e6147617b92786245d38c11c620673a4a",
+    "vendor/minireq-2.1.0/CHANGELOG.md": "f15783e69b4fee5efccd7a16b4b02643cfdf73180e42695e17b96acb98fa80a5",
+    "vendor/minireq-2.1.0/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c"
+   }
+  }
+ },
+ "checks": [
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 1049
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1060
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1154
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "completed_task",
+   "passed": false,
+   "duration_ms": 1289
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "checkpoint",
+   "passed": false,
+   "duration_ms": 1466
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "checkpoint",
+   "passed": true,
+   "duration_ms": 1215
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "checkpoint",
+   "passed": true,
+   "duration_ms": 1208
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "checkpoint",
+   "passed": true,
+   "duration_ms": 1047
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "checkpoint",
+   "passed": false,
+   "duration_ms": 1135
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "replay",
+   "passed": false,
+   "duration_ms": 1191
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1068
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1054
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1050
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1061
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1016
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1293
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1150
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1039
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1060
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1143
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1076
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1045
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "rewind_preview",
+   "passed": false,
+   "duration_ms": 1844
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "rewind_preview",
+   "passed": true,
+   "duration_ms": 1423
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "rewind_preview",
+   "passed": false,
+   "duration_ms": 1096
+  },
+  {
+   "run_id": "run-45c5c90fe45e",
+   "phase": "rewind_preview",
+   "passed": true,
+   "duration_ms": 1078
+  }
+ ]
+}

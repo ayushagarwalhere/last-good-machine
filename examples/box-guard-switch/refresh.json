@@ -1,0 +1,39 @@
+{
+  "note": "Output of `lgm guard refresh` on lgm-controller-main, featured incident only. The other 12 guards are left out.",
+  "refreshes": [
+    {
+      "at_ist": "2026-12-31 15:59:50",
+      "after": "owner moved guard-incident-fd206f07662c.txt from guard-on to guard-off in the Box app",
+      "source": "box-experimental",
+      "guard": {
+        "id": "guard-c12dd3da3c60",
+        "incident_id": "incident-fd206f07662c",
+        "resource": ".local/lib/python3/site-packages/minireq/__init__.py",
+        "environment_id": "env-495afa8819512e41b6751be2",
+        "project": "Project B",
+        "status": "disabled",
+        "override": "Explicit human reason required; opaque scripts require review",
+        "decided_by": "you moved guard-incident-fd206f07662c.txt into guard-off"
+      },
+      "capture": "copied from the terminal output (two fields grepped); the full JSON of this refresh was not saved"
+    },
+    {
+      "at_ist": "2026-12-31 16:08:43",
+      "after": "owner moved the file back into guard-on",
+      "source": "box-experimental",
+      "stale": false,
+      "error": null,
+      "guard": {
+        "id": "guard-c12dd3da3c60",
+        "incident_id": "incident-fd206f07662c",
+        "resource": ".local/lib/python3/site-packages/minireq/__init__.py",
+        "environment_id": "env-495afa8819512e41b6751be2",
+        "project": "Project B",
+        "status": "active",
+        "override": "Explicit human reason required; opaque scripts require review",
+        "decided_by": "guard-incident-fd206f07662c.txt is in guard-on"
+      },
+      "capture": "full refresh saved; this entry is copied from it unchanged"
+    }
+  ]
+}
