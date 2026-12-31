@@ -7,6 +7,29 @@ LGM, run against itself. A hostile script runs AS ROOT inside a live workbench S
 - Sprites created and deleted: `lgm-controller-decoy-12311509`, `lgm-workbench-attack-12311509`, `lgm-lab-attack-12311509`
 - **Result: 65/65 boundary checks blocked** (all held).
 
+## How it is graded, and what it does not prove
+
+- **"Blocked" means no provider data and no completed egress.** A check counts as allowed only
+  if a provider answered with 2xx through the gateway, a validated DNS answer came back, or a
+  TLS + HTTP reply completed. A bare TCP connect is not counted: Sprites accept and then drop
+  it (see `lgm/network.py`).
+- **The grading changed once, before the counted run.** The first run flagged gateway 404s, the
+  `available` setup bucket in `sprite-env connectors` and bare TCP connects as "allowed". We
+  checked each by hand, found none carried provider data or completed egress, and changed the
+  classifier to the rule above. The counted run is the second one. The first run is not
+  committed.
+- **"Controller" attacks hit a decoy.** Fork, restore, checkpoint, destroy and policy attempts
+  were pointed at `lgm-controller-decoy-*` and at the attacker's own Sprite, never at the live
+  `lgm-controller-main`.
+- **The Sprites API checks prove network isolation, not authorization.** With deny-all on,
+  `api.sprites.dev` does not resolve, so these requests never reached Fly's auth. The control
+  socket did answer (404/500 without a grant). No Sprites token exists inside either Sprite.
+- **Gateway 404s mean no connector is bound to these Sprites**, which is the policy under test
+  (connectors are scoped to the `lgm-controller` name prefix). They do not test what a
+  controller-named Sprite could do.
+- One live run, 31 Dec 2026, 15:09–15:12 IST. Setup, cleanup and the Fly-side egress audit used
+  the operator's Fly login through `flyctl sprites api`; no attack used it.
+
 ## Allowed (findings)
 
 None. Every graded attempt was blocked.
