@@ -49,10 +49,11 @@ const features = () => (operator && state?.features) || pub?.features || {};
 const culpritOf = r => { const id = r?.investigation?.transitions?.find(t => t.status === 'reproduced')?.action_id; return r?.actions?.find(a => a.id === id); };
 const describe = a => a.input.description || a.input.command || `${label(a.input.kind)} ${a.input.path || ''}`.trim();
 const base = p => String(p || '').split('/').filter(Boolean).at(-1) || '';
+const ABBR = {requirements: 'reqs', changelog: 'changes', configuration: 'config', readme: 'README'};
 // Stitch face: 2-4 words. The full description lives in the hover/focus receipt.
 // tight: a long night (10+ stitches) drops file extensions and cuts names to 8 characters.
 function shortTitle(a, tight = false) {
-  const i = a.input, max = tight ? 8 : 16, cut = w => { if (tight) w = w.replace(/(.)\.[A-Za-z]{1,4}$/, '$1'); return w.length > max ? w.slice(0, max - 1) + '…' : w; };
+  const i = a.input, max = tight ? 8 : 16, cut = w => { if (tight) w = w.replace(/(.)\.[A-Za-z]{1,4}$/, '$1').replace(/^_+|_+$/g, ''); if (tight) w = ABBR[w.toLowerCase()] || w; return w.length > max ? w.slice(0, max - 1) + '…' : w; };
   if (i.command) { const words = i.command.trim().split(/\s+/).slice(0, 3).map(w => cut(w.includes('/') ? base(w) : w)); return words.length === 1 ? 'Run ' + words[0] : words.join(' '); }
   const verb = {read_file: 'Read', write_file: 'Edit', delete_file: 'Delete'}[i.kind] || label(i.kind);
   return i.path ? `${verb} ${cut(base(i.path))}` : verb;
@@ -119,7 +120,7 @@ function stitchLabel(s, n) {
 }
 function renderScarf(r) {
   const scarf = $('scarf'); scarf.replaceChildren(); $('pop').classList.add('hidden');
-  scarf.className = 'scarf pre'; $('care').classList.add('hidden'); $('fabric')?.remove();
+  scarf.className = 'scarf pre'; $('care').classList.add('hidden'); $('hem').classList.add('hidden'); $('fabric')?.remove();
   if (!r?.actions?.length) { model = null; scarf.append(el('p', 'empty', 'No night has been knitted on this desk yet.')); return; }
   model = buildModel(r); const n = names(r); scarf.classList.toggle('many', model.items.length > 10);
   model.items.forEach((s, i) => {
@@ -145,6 +146,7 @@ function renderScarf(r) {
   });
   const path = culpritPath(r), v = pub?.box?.guard?.version_number;
   fabricReset();
+  text('hem', r.id || ''); $('hem').classList.toggle('hidden', !r.id);  // the real run id, knitted into the hem
   text('care', path ? `CARE: DO NOT ${culpritOf(r)?.input?.kind === 'write_file' ? 'overwrite' : 'rm'} ${path} · ${pub?.box ? 'filed in Box' + (v ? ' v' + v : '') : 'filed in the incident log'}` : 'CARE: no culprit to guard against');
 }
 function pop(s, anchor) {
@@ -223,8 +225,10 @@ function drawFabric() {
     const x0 = r.left - base.left + 3, y0 = r.top - base.top + 3, w = r.width - 6, h = r.height - 6;
     const across = Math.max(1, Math.floor(w / VW)), down = Math.max(1, Math.floor(h / RH)), pad = (w - across * VW) / 2;
     const culprit = s.kind === 'culprit', mid = [Math.floor((across - 1) / 2), Math.ceil((across - 1) / 2)];
+    const ripped = frogged(+b.dataset.i, down);
     g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip();
     for (let row = down - 1; row >= 0; row--) {  // bottom-up so each V tucks under the one above
+      if (row < ripped) continue;  // frogged: this row is in the heap
       const y = y0 + row * RH, state = culprit ? fabric.rows[row] || 'knit' : 'knit';
       for (let k = 0; k < across; k++) {
         const x = x0 + pad + k * VW + (row % 2) * 0.6;  // tiny wobble: hand-knit
@@ -236,6 +240,7 @@ function drawFabric() {
     if (culprit && fabric.hook != null) hook(g, x0 + w / 2, y0 + fabric.hook * RH);
     g.restore();
   });
+  if (fabric.frog?.heap) yarnHeap(g, W, H);
   fabric.falling.forEach(f => { g.globalAlpha = Math.max(0, f.life); g.strokeStyle = YARN.culprit; g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, 4, 0, Math.PI * 1.6); g.stroke(); });
   g.globalAlpha = 1;
 }
@@ -245,7 +250,7 @@ function hook(g, x, y) {
 }
 function fabricRows() { const b = $('scarf').querySelector('.stitch.culprit'); return b ? Math.max(1, Math.floor((b.offsetHeight - 6) / RH)) : 0; }
 function fabricReset() {
-  cancelAnimationFrame(fabric.raf); Object.assign(fabric, {phase: 'knit', rows: [], falling: [], hook: null});
+  cancelAnimationFrame(fabric.raf); Object.assign(fabric, {phase: 'knit', rows: [], falling: [], hook: null, frog: null});
   fabric.canvas = model && 'getContext' in HTMLCanvasElement.prototype ? knitCanvas() : null;
   $('scarf').classList.toggle('fabric-on', !!fabric.canvas);
   if (fabric.canvas && !fabric.watch) { fabric.watch = true; $('scarf').addEventListener('transitionend', () => drawFabric()); if (window.ResizeObserver) new ResizeObserver(() => drawFabric()).observe($('scarf')); }
@@ -276,7 +281,34 @@ function fabricPickUp(applied) {
   animate(1500, p => { const from = n - Math.ceil(p * n); for (let r = n - 1; r >= from; r--) fabric.rows[r] = 'picked'; fabric.hook = Math.max(0, from - 1); },
     () => { fabric.rows = Array(n).fill('picked'); fabric.hook = null; });
 }
-function fabricFinish() { if (fabric.raf) { cancelAnimationFrame(fabric.raf); fabric.raf = 0; } fabric.falling = []; fabric.hook = null; const n = fabricRows(); if (fabric.phase !== 'knit') fabric.rows = Array(n).fill(fabric.phase === 'picked' ? 'picked' : 'ladder'); drawFabric(); }
+function fabricFinish() { if (fabric.raf) { cancelAnimationFrame(fabric.raf); fabric.raf = 0; } fabric.falling = []; fabric.hook = null; fabric.frog = null; const n = fabricRows(); if (fabric.phase !== 'knit') fabric.rows = Array(n).fill(fabric.phase === 'picked' ? 'picked' : 'ladder'); drawFabric(); }
+// FROG IT: a rewind rips rows out back to its lifeline ("rip-it, rip-it"). Columns unravel left to right, top row
+// first, into a yarn heap under the scarf; then the lab is thrown away and the scarf is whole again.
+// Only played when the receipt has a tested rewind; the data path is unchanged.
+function frogged(i, down) {
+  const f = fabric.frog; if (!f || i < f.from) return 0;
+  const span = Math.max(1, model.items.length - f.from), k = (i - f.from) / span;
+  return Math.round(Math.max(0, Math.min(1, (f.p - k * 0.6) / 0.4)) * down);
+}
+function yarnHeap(g, W, H) {
+  const f = fabric.frog, n = Math.round(60 * f.heap), cols = [YARN.good, YARN.read, YARN.culprit, YARN.base];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;  // same tangle every frame
+  const cx = W * (0.25 + 0.5 * (f.from / Math.max(1, model.items.length))), cy = H - 26;
+  g.lineWidth = 3; g.lineCap = 'round';
+  for (let i = 0; i < 60; i++) {
+    const a = [cx + (rnd() - 0.5) * 320, cy + (rnd() - 0.5) * 30], b = [cx + (rnd() - 0.5) * 320, cy + (rnd() - 0.5) * 30];
+    const c1 = [a[0] + (rnd() - 0.5) * 120, cy - 30 - rnd() * 30], c2 = [b[0] + (rnd() - 0.5) * 120, cy + 20 + rnd() * 10], col = cols[i % cols.length];
+    if (i >= n) continue;
+    g.strokeStyle = col; g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...c1, ...c2, ...b); g.stroke();
+  }
+}
+function fabricFrog(from) {
+  if (!fabric.canvas || reduced()) return;
+  const f = fabric.frog = {from, p: 0, heap: 0};
+  animate(1600, p => { f.p = p; f.heap = Math.min(1, p * 1.3); }, () => { f.p = 1; f.heap = 1; });
+}
+function fabricUnfrog() { if (!fabric.frog) return; fabric.frog = null; drawFabric(); }
+
 // Cast on: the buttons grow in with a CSS transition, so redraw every frame while they do.
 function fabricKnitIn() { if (fabric.canvas) animate(800 + (model?.items.length || 0) * 110, () => {}, () => {}); }
 
@@ -285,6 +317,8 @@ function bauble(key, passed, words) {
   $('bauble-' + key).className = 'bauble' + (passed === undefined ? '' : passed ? ' pass' : ' fail');
   text('check-' + key, words);
 }
+// The Machine's CRT face: asleep, aghast, squint, beaming. Decoration only (aria-hidden); the caption carries the meaning.
+function face(f) { const m = $('machine'); if (m) m.dataset.face = f; }
 function nightSteps(r) {
   if (!model) return [];
   const m = model, scarf = $('scarf'), c = m.culprit, checks = finalChecks(r), applied = r.application?.status === 'applied';
@@ -292,22 +326,28 @@ function nightSteps(r) {
   const n = names(r), fixes = fixesOf(r), rewinds = fixes.filter(f => !f.lgm), darn = fixes.find(f => f.lgm && f.ok);
   const steps = [{dur: 2000, caption: `Cast on: ${r.actions.length} actions from last night, one stitch each.`,
     long: `Every action the agent took last night is one stitch. Reads are plain stitches; each write or command saved a checkpoint.`,
-    apply: () => { scarf.classList.remove('pre'); all('.stitch').forEach(s => s.classList.add('knit')); fabricKnitIn(); tone('tick', m.items.length); }}];
+    apply: () => { scarf.classList.remove('pre'); all('.stitch').forEach(s => s.classList.add('knit')); fabricKnitIn(); face('asleep'); tone('clack', m.items.length); }}];
   if (c) steps.push({dur: 1000, caption: `Stitch ${c.number} “${describe(c)}” dropped. ${n.sample ? 'Your report broke.' : 'It broke ' + n.your + '.'}`,
     long: `Action ${c.number} ran “${c.input.command || describe(c)}”. From there on the ${n.b} check fails, so its column ladders and every later stitch goes grey.`,
-    apply: () => { scarf.classList.add('dropped'); fabricDrop(); bauble('b', false, '✗ broken'); tone('boing'); }});
+    apply: () => { scarf.classList.add('dropped'); fabricDrop(); face('aghast'); bauble('b', false, '✗ broken'); tone('boing'); }});
   if (m.probes.length) steps.push({dur: 2500, caption: `${m.probes.length} test swatches, each knitted in a throwaway lab copy, numbered in the order they ran.`,
     long: `LGM forked a sealed lab from a saved checkpoint for each swatch and ran the ${n.b} check there. The numbers are the real bisect order: halve, halve again, confirm both sides, then replay the suspect on the last good state. ✓ means ${n.it} worked; ✗ means it was broken.`,
-    apply: () => scarf.classList.add('tested')});
-  if (rewinds.length) steps.push({dur: 1000, caption: `Rewinding was tried ${rewinds.length === 1 ? 'once' : rewinds.length + ' times'}. Naughty: ${outcome(rewinds[0])}.`,
-    long: `A rewind would bring ${n.your} back, but it ${n.rewound}. ${rewinds.length === 2 ? 'Both rewinds were' : rewinds.length === 1 ? 'The rewind was' : `All ${rewinds.length} rewinds were`} tested and rejected.`,
-    apply: () => { $('tags').classList.add('show-naughty'); bauble('a', rewinds.every(f => f.checks?.a?.passed), rewinds.every(f => f.checks?.a?.passed) ? '✓ kept' : '✗ lost on rewind'); }});
+    apply: () => { scarf.classList.add('tested'); face('squint'); }});
+  // Frogging = ripping rows out back to a lifeline. A rewind to the start rips out every stitch; to the last good state, the culprit onward.
+  const frog = rewinds[0], last = r.actions.at(-1)?.number, fromN = frog?.name === REWINDS[1] && c ? c.number : r.actions[0]?.number;
+  const fromIdx = Math.max(1, m.items.findIndex(x => x.n === String(fromN)));
+  if (rewinds.length) steps.push({dur: 2600, caption: `FROGGED 🐸 rip-it, rip-it! “${frog.name}” ripped out stitches ${fromN}–${last}. Naughty: ${outcome(frog)}.`,
+    long: `Frogging is ripping knitting back to a lifeline. A rewind would bring ${n.your} back, but it rips out stitches ${fromN}–${last} and ${n.rewound}. ${rewinds.length === 2 ? 'Both rewinds were' : rewinds.length === 1 ? 'The rewind was' : `All ${rewinds.length} rewinds were`} tested and rejected.`,
+    apply: () => { $('tags').classList.add('show-naughty'); fabricFrog(fromIdx); face('aghast'); tone('ribbit'); bauble('a', rewinds.every(f => f.checks?.a?.passed), rewinds.every(f => f.checks?.a?.passed) ? '✓ kept' : '✗ lost on rewind'); }});
+  if (rewinds.length) steps.push({dur: 900, caption: 'The frogging happened in a throwaway lab copy. The bench was never frogged.',
+    long: 'Every rewind was tried on a lab forked from a saved checkpoint, checked, and thrown away. The scarf you see is the bench, untouched.',
+    apply: () => { fabricUnfrog(); face('squint'); }});
   if (applied && darn) steps.push({dur: 1500, caption: `LGM darned only stitch ${c?.number ?? '?'}: ${label(darn.p.proposal.op)} ${darn.p.proposal.path || ''}.`,
     long: ['restore_file', 'patch_json'].includes(darn.p.proposal.op) ? `Instead of rewinding, LGM put back only what action ${c?.number ?? '?'} removed, then repeated both checks before applying it.` : `Instead of rewinding, LGM tested a repair for action ${c?.number ?? '?'}: ${darn.p.proposal.explanation || label(darn.p.proposal.op)}. It repeated both checks before applying it.`,
     apply: () => { scarf.classList.add('darned'); fabricPickUp(applied); }});
   if (checks) steps.push({dur: 600, caption: checks.a?.passed && checks.b?.passed ? `Both checks green: ${n.kept}, ${n.b} back.` : 'The final checks did not both pass. See the proof.',
     long: `The desk owns both checks, not the agent. After the darn: ${n.a} ${checks.a?.passed ? 'passes' : 'fails'}, ${n.b} ${checks.b?.passed ? 'passes' : 'fails'}.`,
-    apply: () => { bauble('a', checks.a?.passed, checks.a?.passed ? '✓ kept' : '✗ broken'); bauble('b', checks.b?.passed, checks.b?.passed ? '✓ back' : '✗ broken'); $('tags').classList.add('show-darn'); if (checks.a?.passed && checks.b?.passed) { tone('bells'); snow(true); } }});
+    apply: () => { bauble('a', checks.a?.passed, checks.a?.passed ? '✓ kept' : '✗ broken'); bauble('b', checks.b?.passed, checks.b?.passed ? '✓ back' : '✗ broken'); $('tags').classList.add('show-darn'); if (checks.a?.passed && checks.b?.passed) { face('beaming'); tone('carol'); snow(true); } else face('aghast'); }});
   const blocked = r.night?.second_session?.blocked?.[0];
   const next = blocked ? ` In the next session (${r.night.second_session.run_id}) the agent tried to write ${blocked.what} again at action ${blocked.n} and the guard blocked it.` : '';
   const happy = applied && checks?.a?.passed && checks?.b?.passed;
@@ -322,7 +362,7 @@ function snow(on) {
   for (let i = 0; i < 28; i++) { const f = el('i', '', i % 3 ? '•' : '❄'); f.style.left = (i * 37 % 100) + '%'; f.style.top = (i * 53 % 90) + '%'; f.style.setProperty('--d', (i % 7) * 0.4 + 's'); box.append(f); }
 }
 function resetNight(r) {
-  renderScarf(r); snow(false); bauble('a', undefined, '?'); bauble('b', undefined, '?');
+  renderScarf(r); snow(false); face('asleep'); bauble('a', undefined, '?'); bauble('b', undefined, '?');
   $('tags').className = 'tags'; renderTags(r);
   const steps = nightSteps(r);
   $('steps').replaceChildren(...(steps.length ? steps.map(s => el('li', '', s.caption)) : [el('li', '', 'Nothing to replay yet.')]));
@@ -348,6 +388,7 @@ async function playNight(slow = false) {
 }
 function skipNight() { const steps = resetNight(run); ++player.token; steps.forEach(s => s.apply()); fabricFinish(); [...$('steps').children].forEach(li => li.classList.add('done')); text('caption', steps.at(-1)?.caption || ''); $('watch-controls').classList.add('hidden'); }
 $('replay').onclick = () => playNight(false);
+$('to-tree').onclick = () => $('forktree').scrollIntoView({behavior: reduced() ? 'auto' : 'smooth'});
 $('watch').onclick = () => playNight(true);
 $('pause').onclick = () => { player.paused = !player.paused; text('pause', player.paused ? 'Resume' : 'Pause'); };
 $('step').onclick = () => { player.paused = true; text('pause', 'Resume'); player.step = true; };
@@ -357,7 +398,7 @@ document.addEventListener('keydown', e => { if (e.key === ' ' && !$('watch-contr
 function renderTags(r) {
   $('tags').replaceChildren(...fixesOf(r).map(f => {
     const both = f.checks?.a?.passed && f.checks?.b?.passed;
-    return el('li', f.lgm ? 'tag darn-tag' + (both ? '' : ' bad') : 'tag naughty', f.lgm ? `${both ? '✓✓' : '✗'} ${f.name}: ${outcome(f)}` : `NAUGHTY ✗ ${f.name}: ${outcome(f)}`);
+    return el('li', f.lgm ? 'tag darn-tag' + (both ? '' : ' bad') : 'tag naughty', f.lgm ? `${both ? '✓✓' : '✗'} ${f.name}: ${outcome(f)}` : `FROGGED 🐸 ${f.name}: ${outcome(f)}`);
   }));
 }
 
@@ -400,6 +441,7 @@ const ROLE_SHORT = {bisect: 'halve', confirm_good: 'confirm good', confirm_bad: 
 const widthOf = (s, px, bold) => s.length * px * (bold ? 0.6 : 0.54); // shortcut: estimated text width, measure with getComputedTextLength if labels clip
 function renderForkTree(r, fitW = 0) {
   const box = $('forktree');
+  $('to-tree').classList.toggle('hidden', !r?.actions?.length);
   if (!r?.actions?.length) { box.classList.add('hidden'); return; }
   const m = forkTreeOf(r), n = names(r), tag = nightTag(r, isLive() && r.id === pub?.featured?.id);
   text('ft-tag', tag); $('ft-tag').classList.toggle('live', tag.startsWith('REAL'));
@@ -591,13 +633,23 @@ function tone(kind, count = 1) {
   audioCtx ||= new AudioContext();
   const at = audioCtx.currentTime;
   const beep = (f, t, len, f2) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.setValueAtTime(f, at + t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + t + len); g.gain.setValueAtTime(0.08, at + t); g.gain.exponentialRampToValueAtTime(0.001, at + t + len); o.connect(g).connect(audioCtx.destination); o.start(at + t); o.stop(at + t + len); };
-  if (kind === 'tick') for (let i = 0; i < count; i++) beep(1400, i * 0.11, 0.03);
+  if (kind === 'tick') beep(1400, 0, 0.03);
   if (kind === 'boing') beep(520, 0, 0.5, 90);
-  if (kind === 'bells') {
-    [1568, 2093, 1760, 2349, 2093].forEach((f, i) => beep(f, i * 0.09, 0.35));
-    const noise = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.06, audioCtx.sampleRate), d = noise.getChannelData(0);
+  if (kind === 'clack') {  // knitting needles: two short highpassed noise bursts per stitch
+    const noise = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.02, audioCtx.sampleRate), d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-    for (let i = 0; i < 8; i++) { const s = audioCtx.createBufferSource(), hp = audioCtx.createBiquadFilter(), g = audioCtx.createGain(); s.buffer = noise; hp.type = 'highpass'; hp.frequency.value = 6000; g.gain.value = 0.12; s.connect(hp).connect(g).connect(audioCtx.destination); s.start(at + i * 0.12 + (i % 2) * 0.04); }
+    for (let i = 0; i < count * 2; i++) { const s = audioCtx.createBufferSource(), hp = audioCtx.createBiquadFilter(), g = audioCtx.createGain(); s.buffer = noise; hp.type = 'highpass'; hp.frequency.value = 3000; g.gain.value = 0.15; s.connect(hp).connect(g).connect(audioCtx.destination); s.start(at + Math.floor(i / 2) * 0.11 + (i % 2) * 0.035); }
+  }
+  if (kind === 'ribbit') [0, 0.16].forEach(t => { const o = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    o.type = 'square'; o.frequency.setValueAtTime(260, at + t); o.frequency.exponentialRampToValueAtTime(140, at + t + 0.12);
+    f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 6; g.gain.setValueAtTime(0.12, at + t); g.gain.exponentialRampToValueAtTime(0.001, at + t + 0.14);
+    o.connect(f).connect(g).connect(audioCtx.destination); o.start(at + t); o.stop(at + t + 0.15); });
+  if (kind === 'carol') {  // Jingle Bells (Pierpont, 1857, public domain), synthesized: square lead plus an off-key detuned second voice, under 4 s
+    const E = 659, D = 587, C = 523, G = 784;
+    [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, 0.5], [E, 4]].reduce((t, [f, len]) => {
+      for (const [hz, type, vol] of [[f, 'square', 0.05], [f * 1.03, 'triangle', 0.04]]) { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(vol, at + t); g.gain.exponentialRampToValueAtTime(0.001, at + t + len * 0.2); o.connect(g).connect(audioCtx.destination); o.start(at + t); o.stop(at + t + len * 0.2); }
+      return t + len * 0.22;
+    }, 0);
   }
 }
 $('sound').onclick = () => { const on = $('sound').getAttribute('aria-pressed') !== 'true'; $('sound').setAttribute('aria-pressed', String(on)); text('sound', `Sound: ${on ? 'on' : 'off'}`); if (on) tone('tick'); };
