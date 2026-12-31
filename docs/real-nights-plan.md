@@ -244,3 +244,13 @@ Opened and read on 31 Dec 2026.
      (where its imports find it first). Same rules as every repair: known-good material
      from an observed passing checkpoint, both checks green twice in fresh labs, nothing
      else changed, then applied and re-checked on the bench.
+- 31 Dec 2026 09:47 IST, **post hoc**, before running them: two more N3 `shared-deps` nights,
+  back to back (same scenario, prompt word for word, `claude-haiku-5-5`, built-in normal
+  harness, `isolate_shared` on), labelled "C2+isolate+memory". Reason: an audit found
+  Pinecone never held the N3-isolate incidents (published to Box, never upserted; commit
+  `3f3fd1a` indexes every published incident and lets the semantic guard check
+  `write_file`). Claim under test: night 2 is warned (semantic "review") by night 1's
+  incident through Pinecone. Night 2 is also the five-connector round (Anthropic, Box,
+  Pinecone, WorkOS, Deepgram), every connector call logged with time and status. Results:
+  `docs/rounds/real-round-2026-12-31-memory.md`, whatever they show. Not merged into any
+  earlier cell.
