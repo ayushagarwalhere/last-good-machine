@@ -227,6 +227,15 @@ body:not(.sweater) .stitch { border-radius: 8px; background-image: none; transfo
 body:not(.sweater) .top { background: var(--red); }
 body:not(.sweater) .scarf-wrap::before, body:not(.sweater) .scarf-wrap::after, body:not(.sweater) .pom, body:not(.sweater) .yarn-ends, body:not(.sweater) .tinsel, body:not(.sweater) .snow { display: none; }
 
+/* knit fabric canvas (sweater mode): the canvas draws V stitches, the buttons keep text, focus and labels */
+.fabric { position: absolute; z-index: 0; pointer-events: none; }
+.scarf.fabric-on .stitch { z-index: 1; }
+body:not(.sweater) .fabric { display: none; }
+.sweater .scarf.fabric-on .stitch, .sweater .scarf.fabric-on.dropped .stitch, .sweater .scarf.fabric-on.darned .stitch { background-color: transparent; background-image: none; box-shadow: none; }
+.sweater .scarf.fabric-on .stitch span { background: var(--cream); color: var(--ink); padding: 0 5px; border-radius: 6px; box-shadow: 0 0 0 2px var(--ink); }
+.sweater .scarf.fabric-on .stitch b { color: #fff; text-shadow: 2px 2px 0 var(--ink), -1px -1px 0 var(--ink); }
+.sweater .scarf.fabric-on .darn { display: none; }
+.sweater .scarf.fabric-on.dropped .stitch.culprit { border-style: dashed; }
 @media (max-width: 1100px) { h1 { white-space: normal; font-size: 36px; } .tabs a { padding: 10px 8px; font-size: 15px; } }
 @media (max-width: 680px) {
   .top { padding: 0 10px; gap: 8px; } .brand span:last-child { display: none; }

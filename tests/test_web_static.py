@@ -138,3 +138,20 @@ console.log(JSON.stringify([forkTreeOf(r), forkTreeOf({{id: 'empty', actions: []
     assert tree["egress"] is True and len(tree["unplaced"]) == 4
     # No run data, nothing invented.
     assert empty["branches"] == [] and empty["app"] is None and empty["next"] is None
+
+
+def test_gold_pick_up_only_on_repaired_nights():
+    app = read("app.js")
+    # The canvas draws gold only in fabricPickUp, which returns unless the receipt says applied,
+    # and is only called from the darn step, which exists only when the repair was applied.
+    assert "if (!fabric.canvas || !applied) return;" in app
+    calls = [line for line in app.splitlines() if "fabricPickUp(applied)" in line]
+    assert len(calls) == 2, calls  # the definition and the one call
+    assert any(
+        "if (applied && darn) steps.push" in line
+        for line in app.splitlines()[
+            app.splitlines().index(calls[1]) - 3 : app.splitlines().index(calls[1]) + 1
+        ]
+    )
+    assert "YARN.gold" in app and app.count("YARN.gold") == 1
+    assert "aria-hidden" in app[app.index("function knitCanvas") :][:300]
