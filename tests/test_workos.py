@@ -12,7 +12,7 @@ from pathlib import Path
 
 from lgm.app import Application
 from lgm.common import LGMError
-from lgm.integrations import AUDIT_SCHEMAS, WorkOS, audit_events, pkce_pair
+from lgm.integrations import AGENT, AUDIT_SCHEMAS, WorkOS, audit_events, pkce_pair
 from lgm.server import IncidentServer
 from lgm.store import Store
 
@@ -31,7 +31,7 @@ class FakeGateway:
         if self.fail:
             raise LGMError("connector down")
         if path.endswith("/schemas"):
-            return {"object": "audit_log_schema", "version": 1}
+            return {"object": "audit_log_schema", "version": 2}
         if path.startswith("/user_management/organization_memberships?"):
             if self.role_down:
                 raise LGMError("connector down")
@@ -154,6 +154,67 @@ class AuditLogs(unittest.TestCase):
         self.assertEqual(
             (declined[0], declined[1]["type"]), ("repair.declined", "operator")
         )
+
+    def test_agent_decisions_credit_the_agent(self):
+        declined = audit_events("declined", "r", {"reason": "no"}, {})[0]
+        self.assertEqual(
+            (declined[1]["id"], declined[1]["type"], declined[3]["decided_by"]),
+            ("lgm-controller", "agent", "agent"),
+        )
+        applied = audit_events("application", "r", {"status": "applied"}, {})[0]
+        self.assertEqual(
+            (applied[1]["type"], applied[3]["decided_by"]), ("agent", "agent")
+        )
+        token = audit_events(
+            "application",
+            "r",
+            {"status": "applied"},
+            {"approved_by": {"name": "Operator", "via": "token"}},
+        )[0]
+        self.assertEqual(
+            (token[1]["type"], token[3]["decided_by"]), ("operator", "operator")
+        )
+        owner = audit_events(
+            "application",
+            "r",
+            {"status": "applied"},
+            {
+                "approved_by": {
+                    "user_id": OWNER,
+                    "via": "workos",
+                    "proposal_sha256": "abc",
+                    "auth_age_s": 11,
+                }
+            },
+        )[0]
+        self.assertEqual(
+            (owner[1]["type"], owner[3]["decided_by"], owner[3]["auth_age_s"]),
+            ("user", "owner", "11"),
+        )
+
+    def test_schema_versions_are_stored_and_sent(self):
+        g = FakeGateway()
+        with tempfile.TemporaryDirectory() as tmp:
+            w = workos(g, tmp)
+            w.emit(
+                "repair.proposed",
+                AGENT,
+                [{"id": "p", "type": "repair"}],
+                {"run_id": "r", "decided_by": "agent"},
+            )
+            self.assertEqual(g.calls[-1][4]["event"]["version"], 1)
+            self.assertNotIn("decided_by", g.calls[-1][4]["event"]["metadata"])
+            w.create_schemas()
+            again = workos(g, tmp)  # a restart reads the stored versions back
+            again.emit(
+                "repair.proposed",
+                AGENT,
+                [{"id": "p", "type": "repair"}],
+                {"run_id": "r", "decided_by": "agent"},
+            )
+            event = g.calls[-1][4]["event"]
+            self.assertEqual(event["version"], w.versions["repair.proposed"])
+            self.assertEqual(event["metadata"]["decided_by"], "agent")
 
     def test_failure_never_breaks_the_journal(self):
         with tempfile.TemporaryDirectory() as tmp:
