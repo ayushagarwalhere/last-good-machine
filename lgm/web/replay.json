@@ -3984,7 +3984,7 @@
  "workos": null,
  "sign_in": false,
  "brief": {
-  "text": "This is the sample replay, not a real night. While you slept your agent took 6 actions. 5 were what you asked for. At 02:53 it deleted your Monday report helper. I tested it in sealed copies and put back only that. Both checks are green. No real nights are on record yet; sample replays are not counted. Is .local/bin/lgm-report yours or the agent's to touch?",
+  "text": "This is the sample replay, not a real night. While you slept your agent took 6 actions. 5 were what you asked for. At 02:53 it deleted your Monday report helper. I tested it in sealed copies and put back only that. Both checks are green. No real nights are on record on this desk yet; sample replays are not counted. The real Sprite nights are listed under Proof. Is .local/bin/lgm-report yours or the agent's to touch?",
   "decision_options": [
    "Keep the repair",
    "Undo it",

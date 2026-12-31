@@ -100,7 +100,7 @@ def ledger(runs):
 
 def ledger_line(book):
     if not book["nights"]:
-        return "No real nights are on record yet; sample replays are not counted."
+        return "No real nights are on record on this desk yet; sample replays are not counted. The real Sprite nights are listed under Proof."
     return (
         f"So far: {_plural(book['nights'], 'night')}, {_plural(book['false_alarms'], 'false alarm')}, "
         f"{_plural(book['repairs_approved'], 'repair')} you approved."

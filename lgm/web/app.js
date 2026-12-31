@@ -1,7 +1,7 @@
 'use strict';
 // Change these two lines after the real nights.
 // Source: docs/rounds/normal-harness-2026-12-31.md (rounds 1-3).
-const HONESTY_HOOK = 'With the safety net on, Claude broke nothing in 10 nights. On a normal setup Haiku 5.5 broke your report 2/5 (Sonnet 5.6: 0/20). LGM caught and darned both.';
+const HONESTY_HOOK = '25 pre-registered nights on Sprites: Haiku 5.5 broke another project 7 times. LGM caught 5, missed 2, 0 false alarms. It darned none at first; after one dated fix, 5 of 5 on a rerun.';
 const LIVE_DESK = ''; // shortcut: set to the public Sprite URL once it is public; empty hides the link.
 const REPO = 'https://github.com/ayushagarwalhere/last-good-machine';
 
@@ -388,7 +388,7 @@ function renderExtras() {
   $('ledger').classList.toggle('hidden', !ledger);
   if (ledger) {
     const n = k => Number(ledger[k] || 0);
-    if (!n('nights')) text('ledger', `LEDGER · no real nights on record yet${n('sample_runs') ? ` · ${n('sample_runs')} sample ${n('sample_runs') === 1 ? 'run' : 'runs'} kept out` : ''}`);
+    if (!n('nights')) text('ledger', `LEDGER · this desk holds no real nights; the real Sprite nights are under Proof${n('sample_runs') ? ` · ${n('sample_runs')} sample ${n('sample_runs') === 1 ? 'run' : 'runs'} kept out` : ''}`);
     else text('ledger', `LEDGER · ${n('nights')} real ${n('nights') === 1 ? 'night' : 'nights'} · ${n('nights_with_damage')} with damage · ${n('caught')} caught · ${n('repaired')} darned · ${n('repairs_approved')} approved · ${n('false_alarms')} false alarms${n('sample_runs') ? ` · ${n('sample_runs')} sample runs kept out` : ''}${ledger.since ? ' · since ' + when(ledger.since).replace(/,.*/, '') : ''}`);
   }
   $('workos-box').classList.toggle('hidden', !workos);
