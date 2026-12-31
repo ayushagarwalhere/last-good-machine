@@ -16,7 +16,7 @@ the Ugly Sweater desk.
 
 | | |
 | --- | --- |
-| Live desk | `<PUBLIC_URL>` (the Sprite URL is still private; it goes here once the owner makes it public) |
+| Live desk | https://lgm-controller-main-caqil.sprites.app (runs on a Fly Sprite; it sleeps when idle, so the first load takes a few seconds while it wakes) |
 | Recorded sample replay | https://dakshhhhh-ops.github.io/last-good-machine-replay/ (static, no backend, captured from a local desk running the **scripted** sample night) |
 | Every night we ran | [`docs/rounds/`](docs/rounds/README.md) |
 | Pre-registration | [`docs/real-nights-plan.md`](docs/real-nights-plan.md) (written before the nights, only appended to since) |
