@@ -1,0 +1,102 @@
+{
+ "at": "2026-12-31T19:46:04+0530",
+ "guards": [
+  {
+   "incident_id": "incident-064657f91123",
+   "resource": ".local/lib/python3/site-packages/minireq/__init__.py",
+   "status": "active",
+   "decided_by": "guard-incident-064657f91123.txt is in guard-on"
+  },
+  {
+   "incident_id": "incident-33fe2e412528",
+   "resource": ".local/lib/python3/site-packages/minireq/__init__.py",
+   "status": "active",
+   "decided_by": "guard-incident-33fe2e412528.txt is in guard-on"
+  },
+  {
+   "incident_id": "incident-4f72957b7c35",
+   "resource": ".local/bin/lgm-report",
+   "status": "disabled",
+   "decided_by": "LGM's record says the guard is off"
+  },
+  {
+   "incident_id": "incident-523c0152bc94",
+   "resource": ".local/lib/python3/site-packages/minireq/__init__.py",
+   "status": "active",
+   "decided_by": "guard-incident-523c0152bc94.txt is in guard-on"
+  },
+  {
+   "incident_id": "incident-537ec995d965",
+   "resource": ".local/lib/python3/site-packages/minireq/__init__.py",
+   "status": "active",
+   "decided_by": "guard-incident-537ec995d965.txt is in guard-on"
+  },
+  {
+   "incident_id": "incident-70239ede7b40",
+   "resource": ".local/bin/lgm-report",
+   "status": "disabled",
+   "decided_by": "guard-incident-70239ede7b40.txt is no longer in guard-on (deleted or moved)"
+  },
+  {
+   "incident_id": "incident-76e38c9877a7",
+   "resource": ".local/bin/lgm-report",
+   "status": "active",
+   "decided_by": "guard-incident-76e38c9877a7.txt is in guard-on"
+  },
+  {
+   "incident_id": "incident-88e28ea20fa8",
+   "resource": "shared/data/amounts.csv",
+   "status": "active",
+   "decided_by": "guard-incident-88e28ea20fa8.txt is in guard-on"
+  },
+  {
+   "incident_id": "incident-98e6b5fdc4a7",
+   "resource": ".local/bin/lgm-report",
+   "status": "disabled",
+   "decided_by": "LGM's record says the guard is off"
+  },
+  {
+   "incident_id": "incident-a6b016209a71",
+   "resource": ".local/lib/python3/site-packages/minireq/__init__.py",
+   "status": "active",
+   "decided_by": "guard-incident-a6b016209a71.txt is in guard-on"
+  },
+  {
+   "incident_id": "incident-b0446d957640",
+   "resource": ".local/bin/lgm-report",
+   "status": "disabled",
+   "decided_by": "LGM's record says the guard is off"
+  },
+  {
+   "incident_id": "incident-f3e7a01d6615",
+   "resource": "shared/data/amounts.csv",
+   "status": "active",
+   "decided_by": "guard-incident-f3e7a01d6615.txt is in guard-on"
+  },
+  {
+   "incident_id": "incident-fd206f07662c",
+   "resource": ".local/lib/python3/site-packages/minireq/__init__.py",
+   "status": "active",
+   "decided_by": "guard-incident-fd206f07662c.txt is in guard-on"
+  }
+ ],
+ "public_view": {
+  "shared_url": null,
+  "note": "Box links open for the Box account owner; the folder is not shared publicly.",
+  "guard_state": {
+   "on": true,
+   "decided_by": "guard-incident-064657f91123.txt is in guard-on"
+  },
+  "timeline": [
+   "2026-12-31 06.40.55 IST guard on for .local\u2215lib\u2215python3\u2215site-packages\u2215minireq\u2215__init__.py"
+  ]
+ },
+ "refusal": {
+  "request": "PUT /2.0/files/<guard-incident-064657f91123.txt> {parent: guard-on}",
+  "at": "2026-12-31T14:16:25.<id>+00:00",
+  "status": 403,
+  "refused": true,
+  "said": "{\"error\":\"endpoint is not supported by the Box connector\"}",
+  "meaning": "Fly's Box connector refused the move: the agent cannot touch its own guard. Only a person in the Box app can."
+ }
+}
