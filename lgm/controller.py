@@ -830,7 +830,12 @@ class Controller:
                 raise LGMError(
                     "A stable reproduced regression is required before repair verification"
                 )
-            if len([p for p in run["proposals"] if not is_rewind(p)]) >= 3:
+            live = [
+                p
+                for p in run["proposals"]
+                if not is_rewind(p) and p["status"] != "superseded"
+            ]
+            if len(live) >= 3:
                 raise LGMError("Three repair proposals is the incident limit")
             self.assert_final(run)
             started = time.monotonic()
@@ -1069,6 +1074,75 @@ class Controller:
                         }
                     )
         return proposals[:3]
+
+    def retest(self, run_id):
+        """The workbench changed while a verified repair waited for the owner: record what changed
+        (hashes only), checkpoint the live workbench as the new final state, and verify the same
+        repair again in a lab. Never applies; the owner approves the new proposal or nothing."""
+        with self.workbench_lock(run_id):
+            run = self.load(run_id)
+            hold = run.get("owner_hold") or {}
+            held = next(
+                (p for p in run["proposals"] if p["id"] == hold.get("proposal_id")),
+                None,
+            )
+            if (
+                run["phase"] != "awaiting_approval"
+                or not held
+                or held["status"] not in {"verified", "invalidated"}
+            ):
+                raise LGMError(
+                    "Only a run holding a verified repair for the owner can be retested"
+                )
+            old, old_checkpoint = run["final_manifest"], run["final_checkpoint"]
+            checkpoint = self.backend.checkpoint(
+                run["machine"], "retest of held repair"
+            )
+            new = self.backend.manifest(run["machine"])
+            event = {
+                "proposal_id": held["id"],
+                "added": {p: new[p]["sha256"] for p in sorted(set(new) - set(old))},
+                "removed": {p: old[p]["sha256"] for p in sorted(set(old) - set(new))},
+                "changed": {
+                    p: {"before": old[p]["sha256"], "after": new[p]["sha256"]}
+                    for p in sorted(set(old) & set(new))
+                    if old[p] != new[p]
+                },
+                "old_final_checkpoint": old_checkpoint,
+                "old_final_manifest": old,
+                "new_final_checkpoint": checkpoint,
+                "old_owner_hold": hold,
+                "at": now(),
+            }
+            run["final_checkpoint"], run["final_manifest"] = checkpoint, new
+            held.update(
+                status="superseded",
+                reason="Workbench changed while the repair waited; retested as a new proposal",
+            )
+            # Fail closed: until the retest verifies, nothing is held and nothing is verified.
+            run.pop("owner_hold")
+            self.save(run)
+            self.store.event(run_id, "retested", event)
+        try:
+            candidate = self.verify_repair(run_id, held["proposal"])
+            reason = candidate.get("reason") or "lab checks did not pass"
+        except LGMError as error:
+            candidate, reason = None, str(error)
+        if not candidate or candidate["status"] != "verified":
+            run = self.decline(
+                run_id, "Retest: the held repair no longer verifies: " + reason
+            )
+            return {"retested": event, "proposal": candidate, "phase": run["phase"]}
+        with self.workbench_lock(run_id):
+            run = self.load(run_id)
+            run["owner_hold"] = dict(
+                hold, proposal_id=candidate["id"], supersedes=held["id"], since=now()
+            )
+            old_entry = next(p for p in run["proposals"] if p["id"] == held["id"])
+            old_entry["superseded_by"] = candidate["id"]
+            self.save(run)
+            self.store.event(run_id, "owner_hold", run["owner_hold"])
+        return {"retested": event, "proposal": candidate, "phase": run["phase"]}
 
     def decline(self, run_id, reason):
         with self.workbench_lock(run_id):

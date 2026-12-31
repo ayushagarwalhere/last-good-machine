@@ -105,7 +105,7 @@ BOX_NOTE = (
 )
 # Owner sign-in (WorkOS AuthKit, PKCE): a signed-in owner may approve or decline a repair and
 # answer the morning note (keep/undo, whose file is this), nothing else.
-OWNER_OPERATIONS = {"apply", "decline", "decide", "boundary"}
+OWNER_OPERATIONS = {"apply", "decline", "decide", "boundary", "retest"}
 # With LGM_REPAIR_APPROVAL=workos these two need a WorkOS approver; the operator token alone is refused.
 REPAIR_DECISIONS = {"apply", "decline"}
 LOGIN_TTL, SESSION_TTL, MAX_PENDING_LOGINS = 600, 12 * HOUR, 200
@@ -424,6 +424,8 @@ class IncidentServer(ThreadingHTTPServer):
                 if data.get("proposal")
                 else app.propose(run_id)
             )
+        if operation == "retest":
+            return controller.retest(run_id)
         if operation == "apply":
             return app.apply(run_id, data["proposal_id"], data.get("approved_by"))
         if operation == "decline":

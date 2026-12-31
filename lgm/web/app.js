@@ -756,7 +756,13 @@ function renderApproval() {
   const box = $('approve'), f = run; box.replaceChildren();
   const who = f?.approved_by || f?.declined_by;
   const proposal = (f?.proposals || []).find(p => !isRewind(p) && p.status === 'verified');
-  if (who) {
+  // The held repair's apply was refused because the workbench changed after it was checked.
+  const stale = f?.phase === 'awaiting_approval' && (f.proposals || []).some(p => p.id === f.owner_hold?.proposal_id && p.status === 'invalidated');
+  if (stale && !staticMode) {
+    box.append(el('p', '', 'The machine changed since this repair was checked.'));
+    const b = el('button', 'primary', 'Retest'); b.type = 'button'; b.disabled = busy || !canDecide();
+    b.onclick = () => ownerAct('retest', {}).catch(e => showError(e)); box.append(b);
+  } else if (who) {
     box.append(el('p', '', `${f.approved_by ? 'Approved' : 'Declined'} by ${who.name || 'the owner'}${who.via === 'workos' ? ' (signed in with WorkOS)' : who.via === 'token' ? ' (operator token)' : ''}.`));
   } else if (f?.phase === 'awaiting_approval' && proposal && pub?.sign_in && !staticMode) {
     // Every approval is its own fresh WorkOS sign-in, bound server-side to this exact repair.
