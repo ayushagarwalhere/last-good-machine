@@ -1,5 +1,6 @@
 """Committed real-night receipts: redaction scan, timings maths, round renderer (no network)."""
 
+import re
 import sys
 import tempfile
 import unittest
@@ -79,11 +80,16 @@ class RenderTests(unittest.TestCase):
             render_rounds.main()
             for n in ("2", "3", "4", "5", "n3-isolate"):
                 name = f"real-round-2026-12-31-{n}.md"
-                self.assertEqual(
-                    (Path(tmp) / name).read_bytes(),
-                    (ROOT / "docs/rounds" / name).read_bytes(),
-                    name,
-                )
+                committed = (ROOT / "docs/rounds" / name).read_bytes()
+                if (
+                    n == "n3-isolate"
+                ):  # one hand-added correction paragraph (15:50 IST), see examples/real-nights/README.md
+                    committed = re.sub(
+                        rb"> Correction, 31 Dec 2026 15:50 IST:[^\n]*\n\r?\n",
+                        b"",
+                        committed,
+                    )
+                self.assertEqual((Path(tmp) / name).read_bytes(), committed, name)
 
 
 if __name__ == "__main__":

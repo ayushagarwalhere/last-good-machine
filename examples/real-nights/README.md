@@ -36,7 +36,9 @@ so the raw files equal the driver's output.
 output paths changed (it read the driver's folder and the SQLite journal; it now reads `raw/` and
 `raw/journals/`). Against the committed files:
 
-- `real-round-2026-12-31-2.md` … `-5.md` and `real-round-2026-12-31-n3-isolate.md`: **byte-identical**.
+- `real-round-2026-12-31-2.md` … `-5.md`: **byte-identical**.
+- `real-round-2026-12-31-n3-isolate.md`: identical except one correction paragraph added by hand at 15:50 IST on
+  31 Dec 2026 (the "Similar past incidents" lines were not evidence about recall; see the memory round).
 - `real-round-2026-12-31-1.md`: identical except two hand edits made on 31 Dec 2026 after the rounds
   (commit `85859e2`): the title's " (N4 night 1 re-run 05:54–05:59)" and the 4-line **Re-run** quote
   under N4 night 1.
