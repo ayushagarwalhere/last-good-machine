@@ -127,6 +127,7 @@ are in [`examples/attack-own-sprites/`](examples/attack-own-sprites/README.md).
 | Recovery baselines | Measured on Sprites where LGM ran them; other cells computed locally from recorded actions | [`examples/baseline-eval/`](examples/baseline-eval/README.md) |
 | Attack on our own Sprites | **Real** Sprites, one live run, 65/65 blocked | [`examples/attack-own-sprites/`](examples/attack-own-sprites/README.md) |
 | Docker comparison | Real Docker on a laptop, scripted night | [`examples/docker-baseline/`](examples/docker-baseline/README.md) |
+| Raw night receipts, round renderer, Sprites timings | **Real**: the 30 nights' receipts as recorded (redacted, scan 0 leaks), the generator of the round files, timings from the nights' journals (desktop driver over the public API) | [`examples/real-nights/`](examples/real-nights/README.md), [`examples/sprites-timings/`](examples/sprites-timings/README.md) |
 
 The scripted night: the agent upgrades an invoice app, and its tidy-up deletes the helper a
 second project needs from `~/.local/bin`. LGM still finds the culprit by testing
@@ -176,6 +177,15 @@ Tests:
 ```sh
 python -m pip install -e ".[dev]"
 python -m pytest -q
+```
+
+Reproduce the evidence (no network, no spend; the installer only prints its steps):
+
+```sh
+sh scripts/install.sh --dry-run
+python scripts/render_rounds.py                                # re-render docs/rounds from examples/real-nights/raw, compare
+python scripts/sprites_timings.py                              # examples/sprites-timings/
+python scripts/baseline_eval.py examples/real-nights/raw       # examples/baseline-eval/results.json
 ```
 
 Last full run ([examples/test-run](examples/test-run/README.md), 31 Dec): 361 passed, 2 skipped, 1,732 subtests, 1,014 injected faults. CI

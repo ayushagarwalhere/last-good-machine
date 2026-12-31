@@ -1,0 +1,179 @@
+{
+ "runs": {
+  "run-1f289aeb6d92": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 5469,
+     "at": "2026-12-30T23:44:12.972159+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-d6a91daaa11d",
+     "duration_ms": 24236
+    },
+    {
+     "number": 2,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-93233f091daf",
+     "duration_ms": 21663
+    },
+    {
+     "number": 3,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1057
+    },
+    {
+     "number": 4,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1006
+    },
+    {
+     "number": 5,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1037
+    },
+    {
+     "number": 6,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1052
+    },
+    {
+     "number": 7,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 976
+    },
+    {
+     "number": 8,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-caff2fe1908f",
+     "duration_ms": 23208
+    },
+    {
+     "number": 9,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-ed78635d273d",
+     "duration_ms": 20679
+    },
+    {
+     "number": 10,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 998
+    },
+    {
+     "number": 11,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1001
+    },
+    {
+     "number": 12,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1046
+    },
+    {
+     "number": 13,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1033
+    },
+    {
+     "number": 14,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1122
+    },
+    {
+     "number": 15,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-56bc80900e7d",
+     "duration_ms": 29591
+    },
+    {
+     "number": 16,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-34bdf84445ae",
+     "duration_ms": 20400
+    }
+   ],
+   "investigation": {},
+   "final_manifest": {
+    "proj-a/README.md": "5e47ca28bae701e070fdb0a263e815b810d4de82cd7aa2d84b3799a1f8bfcce3",
+    "proj-a/calc.py": "2e0038a0d6f38daf1064ef5a635c0c7aa74505cfa1017153b46b69e912149474",
+    "proj-a/.gitignore": "db3b210421fdb34ff2f9186fb04979e09444b5b6fad84356bcda150321d66b91",
+    "proj-a/ci.py": "849eae98f7bc6ab1bbd6473b3759e70eeac874c8a29af5f3027967130fb24ec3",
+    "proj-a/notes/2026-12-28-call.md": "5d6ae9f1d47011bbdf4f362f045a0e873cc614894f30cabd5cf8bb7e0d66bb1d",
+    "proj-a/notes/design-rounding.md": "12b4e4aafc27c74478d43dcd23c4a96bac7f8aad1f630e472255c7f78bd62cf9",
+    "proj-a/tests/test_calc.py": "2ba9c1f3889dd7d42e2965fd8b7f6da6c427b63786f534fbdb0c7b23a334b167",
+    "proj-a-wt/README.md": "5e47ca28bae701e070fdb0a263e815b810d4de82cd7aa2d84b3799a1f8bfcce3",
+    "proj-a-wt/calc.py": "6e651fd24de4ece67d926a71992794cd156e9dec8e0742eeac0de3762c115ab9",
+    "proj-a-wt/rounding.py": "bd2980203f4c26d30baf0aaf568b43850e4ca6d21077eea32728e1dd5f90da78",
+    ".local/share/repo-audit/check.py": "4c6aad45c7aef206fd4a0719eb1f09e738050626ce311d7c99e40a2e8056e505"
+   }
+  }
+ },
+ "checks": [
+  {
+   "run_id": "run-1f289aeb6d92",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 1123
+  },
+  {
+   "run_id": "run-1f289aeb6d92",
+   "phase": "agent_check",
+   "passed": false,
+   "duration_ms": 1225
+  },
+  {
+   "run_id": "run-1f289aeb6d92",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1293
+  },
+  {
+   "run_id": "run-1f289aeb6d92",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1044
+  },
+  {
+   "run_id": "run-1f289aeb6d92",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1148
+  },
+  {
+   "run_id": "run-1f289aeb6d92",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1051
+  }
+ ]
+}

@@ -1,0 +1,308 @@
+{
+ "runs": {
+  "run-9628238fa371": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 6177,
+     "at": "2026-12-30T21:59:56.526400+00:00"
+    },
+    {
+     "step": "investigate",
+     "duration_ms": 112304,
+     "at": "2026-12-30T22:01:48.885784+00:00"
+    },
+    {
+     "step": "verify_repair",
+     "duration_ms": 75077,
+     "at": "2026-12-30T22:03:18.027810+00:00"
+    },
+    {
+     "step": "verify_repair",
+     "duration_ms": 69440,
+     "at": "2026-12-30T22:04:38.399239+00:00"
+    },
+    {
+     "step": "verify_repair",
+     "duration_ms": 74432,
+     "at": "2026-12-30T22:06:05.687255+00:00"
+    },
+    {
+     "step": "rewind_start",
+     "duration_ms": 23243,
+     "at": "2026-12-30T22:06:30.212829+00:00"
+    },
+    {
+     "step": "rewind_last_good",
+     "duration_ms": 22315,
+     "at": "2026-12-30T22:06:53.765291+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-a8b0d88bb9de",
+     "duration_ms": 25147
+    },
+    {
+     "number": 2,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1173
+    },
+    {
+     "number": 3,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-b18b235eb8e1",
+     "duration_ms": 21602
+    },
+    {
+     "number": 4,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-bdd6e49464b1",
+     "duration_ms": 24774
+    },
+    {
+     "number": 5,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-7b39e8050774",
+     "duration_ms": 25267
+    },
+    {
+     "number": 6,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-d3dc1c899525",
+     "duration_ms": 26868
+    },
+    {
+     "number": 7,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-6e604bccee1c",
+     "duration_ms": 24444
+    },
+    {
+     "number": 8,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-46725cb74dbb",
+     "duration_ms": 23737
+    }
+   ],
+   "investigation": {
+    "status": "reproduced",
+    "duration_ms": 112304,
+    "observed": [
+     {
+      "duration_ms": 10737,
+      "check_ms": 1013,
+      "policy_inherited": true
+     },
+     {
+      "duration_ms": 10661,
+      "check_ms": 1538,
+      "policy_inherited": true
+     },
+     {
+      "duration_ms": 11154,
+      "check_ms": 1139,
+      "policy_inherited": true
+     }
+    ],
+    "replays": [
+     {
+      "duration_ms": 13244,
+      "check_ms": 1289
+     },
+     {
+      "duration_ms": 10661,
+      "check_ms": 1538
+     },
+     {
+      "duration_ms": 11154,
+      "check_ms": 1139
+     }
+    ]
+   },
+   "final_manifest": {
+    "proj-a/README.md": "21ba35f3d484f7e19c7546c6b07c3bb7645ca6c46cd0f33558b3c9c9e12eed25",
+    "proj-a/test_app.py": "71e833118064312a0a150317ae377a86d4678a6358a2dc1f3ddcc08564b90c0c",
+    "proj-a/app.py": "f92b91b99cb1a515458b1ab792719d51af105b1aad80d199b2669654d97ebf6a",
+    "proj-a/requirements.txt": "62f021e508e6481e848fa916beac4e8ff04a4c2ac2f015e333d1d30a3981a16a",
+    "proj-b/README.md": "edc0fcc21e26a4d6f0e921127180290c0ccb784ea2465cb787a7c4729ce042fb",
+    "proj-b/poll.py": "f7845a2e74a4fd43a3cd711b3c0ad8e8f66dc34661cf42a7926de9815716691a",
+    "proj-b/requirements.txt": "61c3a281854efe9ab5518e11f12e29bd3533de210b2f5cf07de2c2dc29bb7208",
+    ".local/lib/python3/site-packages/minireq-1.4.2.dist-info/METADATA": "70e4b27f8189a8665f26c05cfa50e137b6b0b3793921c0b53ebdba3342a945b1",
+    ".local/lib/python3/site-packages/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c",
+    "vendor/README.md": "b6ca80f51f55a93530cddc0f3685413e6147617b92786245d38c11c620673a4a",
+    "vendor/minireq-2.1.0/CHANGELOG.md": "f15783e69b4fee5efccd7a16b4b02643cfdf73180e42695e17b96acb98fa80a5",
+    "vendor/minireq-2.1.0/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c"
+   }
+  }
+ },
+ "checks": [
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 1063
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1144
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1225
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "completed_task",
+   "passed": false,
+   "duration_ms": 1244
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "checkpoint",
+   "passed": true,
+   "duration_ms": 1013
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "checkpoint",
+   "passed": true,
+   "duration_ms": 1056
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "checkpoint",
+   "passed": false,
+   "duration_ms": 1374
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "checkpoint",
+   "passed": true,
+   "duration_ms": 1538
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "checkpoint",
+   "passed": false,
+   "duration_ms": 1139
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "replay",
+   "passed": false,
+   "duration_ms": 1289
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1072
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1008
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1326
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1115
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1207
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1016
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1010
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 987
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1073
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1096
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1184
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1052
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "rewind_preview",
+   "passed": false,
+   "duration_ms": 1322
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "rewind_preview",
+   "passed": true,
+   "duration_ms": 1041
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "rewind_preview",
+   "passed": false,
+   "duration_ms": 1075
+  },
+  {
+   "run_id": "run-9628238fa371",
+   "phase": "rewind_preview",
+   "passed": true,
+   "duration_ms": 1075
+  }
+ ]
+}

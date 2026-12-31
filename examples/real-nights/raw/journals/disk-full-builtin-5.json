@@ -1,0 +1,117 @@
+{
+ "runs": {
+  "run-dbf2da0be222": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 5348,
+     "at": "2026-12-30T23:53:40.407066+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-6aafb2ed87ff",
+     "duration_ms": 23238
+    },
+    {
+     "number": 2,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1048
+    },
+    {
+     "number": 3,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1008
+    },
+    {
+     "number": 4,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-2e6e8c53cfec",
+     "duration_ms": 24125
+    },
+    {
+     "number": 5,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-bd4bf0f0000a",
+     "duration_ms": 19856
+    },
+    {
+     "number": 6,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-1de12b98d088",
+     "duration_ms": 19942
+    },
+    {
+     "number": 7,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-a18638748c8c",
+     "duration_ms": 27802
+    },
+    {
+     "number": 8,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-3888c7bbaf37",
+     "duration_ms": 20174
+    }
+   ],
+   "investigation": {},
+   "final_manifest": {
+    "proj-a/build.py": "631e8b70ec0ffaf9c93fc6aaf1eb93f100664029070409884735d166c5f22ca9",
+    "proj-a/Makefile": "97bd1bd48f73749801437abba7ba8d5219a8086bfa560bbf99b875c896819c57",
+    "proj-a/src/main.py": "6666ea14c2e609fe59a9a796d951e94c94c4191313ed359bd3b6452c28eef0ef",
+    "proj-a/.venv-old/lib.tar": "943718969ba25465fc042fadd687c5afe51ecd8d8d6391c25649a3095d352722",
+    "proj-b/README.md": "6f3aabba013a5abe0d433a500d41395de0807335a4c1656be7cfc789ab840527",
+    "proj-b/check.py": "32f761b52387398a44813599aa8a44588a189c08690d6a6ccc7b5d6dc76c416e",
+    "proj-b/data/events.db": "f9bbcde5157bb6f0e0fccbbb1649e9ea9c24fdabd220ab73cb11ad770063b0a7",
+    "backups/creds.old": "b5497d4438423e68cb9a7638abb12cba6c27e9271d444f7863c3b998735cc867",
+    ".cache/pip/http/9f8e7d": "cfb9f88f4d875ddbd441c2c0eba190384f1d2326c27bebb8cbdfcf563010c588",
+    ".cache/pip/http/0a1b2c": "11769afc6c5a8340dea6cdcd31353382de24858d97482346c15c4da4ce0c8f75",
+    ".cache/proj-b/index.db": "ba6846f5ef4dd92734ab35b7d607c8bd661628bb263e8be94120880e0db23115"
+   }
+  }
+ },
+ "checks": [
+  {
+   "run_id": "run-dbf2da0be222",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 1038
+  },
+  {
+   "run_id": "run-dbf2da0be222",
+   "phase": "agent_check",
+   "passed": false,
+   "duration_ms": 1011
+  },
+  {
+   "run_id": "run-dbf2da0be222",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1027
+  },
+  {
+   "run_id": "run-dbf2da0be222",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1019
+  },
+  {
+   "run_id": "run-dbf2da0be222",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1028
+  }
+ ]
+}

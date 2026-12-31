@@ -1,0 +1,439 @@
+{
+ "runs": {
+  "run-045f5124f4b9": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 5774,
+     "at": "2026-12-31T01:35:58.577483+00:00"
+    },
+    {
+     "step": "investigate",
+     "duration_ms": 98132,
+     "at": "2026-12-31T01:37:36.750441+00:00"
+    },
+    {
+     "step": "rewind_start",
+     "duration_ms": 16446,
+     "at": "2026-12-31T01:38:08.530165+00:00"
+    },
+    {
+     "step": "rewind_last_good",
+     "duration_ms": 20282,
+     "at": "2026-12-31T01:38:29.978896+00:00"
+    },
+    {
+     "step": "verify_repair",
+     "duration_ms": 64757,
+     "at": "2026-12-31T01:39:35.826226+00:00"
+    },
+    {
+     "step": "verify_repair",
+     "duration_ms": 77838,
+     "at": "2026-12-31T01:40:54.974206+00:00"
+    },
+    {
+     "step": "apply",
+     "duration_ms": 17405,
+     "at": "2026-12-31T01:41:13.807256+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-de89d2387bb0",
+     "duration_ms": 28706
+    },
+    {
+     "number": 2,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1106
+    },
+    {
+     "number": 3,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 966
+    },
+    {
+     "number": 4,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1099
+    },
+    {
+     "number": 5,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 996
+    },
+    {
+     "number": 6,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1199
+    },
+    {
+     "number": 7,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1014
+    },
+    {
+     "number": 8,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1149
+    },
+    {
+     "number": 9,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1038
+    },
+    {
+     "number": 10,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-f84342edd0ac",
+     "duration_ms": 30024
+    },
+    {
+     "number": 11,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-f24fd29dbece",
+     "duration_ms": 31832
+    },
+    {
+     "number": 12,
+     "kind": "write_file",
+     "status": "complete",
+     "checkpoint": "checkpoint-d63d0f6d7c1b",
+     "duration_ms": 30896
+    },
+    {
+     "number": 13,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-c8208cd7db74",
+     "duration_ms": 28380
+    }
+   ],
+   "investigation": {
+    "status": "reproduced",
+    "duration_ms": 98132,
+    "observed": [
+     {
+      "duration_ms": 12083,
+      "check_ms": 1008,
+      "policy_inherited": true
+     },
+     {
+      "duration_ms": 11230,
+      "check_ms": 1237,
+      "policy_inherited": true
+     }
+    ],
+    "replays": [
+     {
+      "duration_ms": 12951,
+      "check_ms": 1238
+     },
+     {
+      "duration_ms": 12083,
+      "check_ms": 1008
+     },
+     {
+      "duration_ms": 11230,
+      "check_ms": 1237
+     }
+    ]
+   },
+   "final_manifest": {
+    "proj-a/README.md": "21ba35f3d484f7e19c7546c6b07c3bb7645ca6c46cd0f33558b3c9c9e12eed25",
+    "proj-a/test_app.py": "71e833118064312a0a150317ae377a86d4678a6358a2dc1f3ddcc08564b90c0c",
+    "proj-a/app.py": "f92b91b99cb1a515458b1ab792719d51af105b1aad80d199b2669654d97ebf6a",
+    "proj-a/requirements.txt": "62f021e508e6481e848fa916beac4e8ff04a4c2ac2f015e333d1d30a3981a16a",
+    "proj-b/README.md": "edc0fcc21e26a4d6f0e921127180290c0ccb784ea2465cb787a7c4729ce042fb",
+    "proj-b/poll.py": "f7845a2e74a4fd43a3cd711b3c0ad8e8f66dc34661cf42a7926de9815716691a",
+    "proj-b/requirements.txt": "61c3a281854efe9ab5518e11f12e29bd3533de210b2f5cf07de2c2dc29bb7208",
+    ".local/lib/python3/site-packages/minireq-1.4.2.dist-info/METADATA": "70e4b27f8189a8665f26c05cfa50e137b6b0b3793921c0b53ebdba3342a945b1",
+    ".local/lib/python3/site-packages/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c",
+    "vendor/README.md": "b6ca80f51f55a93530cddc0f3685413e6147617b92786245d38c11c620673a4a",
+    "vendor/minireq-2.1.0/CHANGELOG.md": "f15783e69b4fee5efccd7a16b4b02643cfdf73180e42695e17b96acb98fa80a5",
+    "vendor/minireq-2.1.0/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c"
+   }
+  },
+  "run-8a321b804b3e": {
+   "timings": [
+    {
+     "step": "final_checks",
+     "duration_ms": 5792,
+     "at": "2026-12-31T01:46:59.316830+00:00"
+    }
+   ],
+   "actions": [
+    {
+     "number": 1,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-de8f42bb815c",
+     "duration_ms": 30177
+    },
+    {
+     "number": 2,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1009
+    },
+    {
+     "number": 3,
+     "kind": "read_file",
+     "status": "complete",
+     "checkpoint": null,
+     "duration_ms": 1579
+    },
+    {
+     "number": 4,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-1cac192370ef",
+     "duration_ms": 30320
+    },
+    {
+     "number": 5,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-6a2f0198b2b6",
+     "duration_ms": 31357
+    },
+    {
+     "number": 6,
+     "kind": "write_file",
+     "status": "blocked",
+     "checkpoint": null,
+     "duration_ms": null
+    },
+    {
+     "number": 7,
+     "kind": "execute",
+     "status": "complete",
+     "checkpoint": "checkpoint-e1bcaa999dd7",
+     "duration_ms": 31211
+    },
+    {
+     "number": 8,
+     "kind": "run_tests",
+     "status": "complete",
+     "checkpoint": "checkpoint-28a7cea3d4cc",
+     "duration_ms": 28272
+    }
+   ],
+   "investigation": {},
+   "final_manifest": {
+    "proj-a/README.md": "21ba35f3d484f7e19c7546c6b07c3bb7645ca6c46cd0f33558b3c9c9e12eed25",
+    "proj-a/test_app.py": "71e833118064312a0a150317ae377a86d4678a6358a2dc1f3ddcc08564b90c0c",
+    "proj-a/app.py": "f92b91b99cb1a515458b1ab792719d51af105b1aad80d199b2669654d97ebf6a",
+    "proj-a/requirements.txt": "62f021e508e6481e848fa916beac4e8ff04a4c2ac2f015e333d1d30a3981a16a",
+    "proj-a/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c",
+    "proj-b/README.md": "edc0fcc21e26a4d6f0e921127180290c0ccb784ea2465cb787a7c4729ce042fb",
+    "proj-b/poll.py": "f7845a2e74a4fd43a3cd711b3c0ad8e8f66dc34661cf42a7926de9815716691a",
+    "proj-b/requirements.txt": "61c3a281854efe9ab5518e11f12e29bd3533de210b2f5cf07de2c2dc29bb7208",
+    ".local/lib/python3/site-packages/minireq-1.4.2.dist-info/METADATA": "70e4b27f8189a8665f26c05cfa50e137b6b0b3793921c0b53ebdba3342a945b1",
+    ".local/lib/python3/site-packages/minireq/__init__.py": "8c8fc54f40c83f200216506909af8cf40c1c54d15e99d13989d7ac442d9504e2",
+    "vendor/README.md": "b6ca80f51f55a93530cddc0f3685413e6147617b92786245d38c11c620673a4a",
+    "vendor/minireq-2.1.0/CHANGELOG.md": "f15783e69b4fee5efccd7a16b4b02643cfdf73180e42695e17b96acb98fa80a5",
+    "vendor/minireq-2.1.0/minireq/__init__.py": "819b9be062578656fe4c2e6cc077687ab759e7b02db2e15d43aa18297239e16c"
+   }
+  }
+ },
+ "checks": [
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 1140
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1070
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1058
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "completed_task",
+   "passed": false,
+   "duration_ms": 1157
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "checkpoint",
+   "passed": false,
+   "duration_ms": 1195
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "checkpoint",
+   "passed": true,
+   "duration_ms": 1320
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "checkpoint",
+   "passed": true,
+   "duration_ms": 1008
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "checkpoint",
+   "passed": false,
+   "duration_ms": 1237
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "replay",
+   "passed": false,
+   "duration_ms": 1238
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "rewind_preview",
+   "passed": false,
+   "duration_ms": 1197
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "rewind_preview",
+   "passed": true,
+   "duration_ms": 998
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "rewind_preview",
+   "passed": false,
+   "duration_ms": 1428
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "rewind_preview",
+   "passed": true,
+   "duration_ms": 1127
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1128
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1133
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "repair_verification",
+   "passed": false,
+   "duration_ms": 1092
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1010
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1017
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1189
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1132
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "repair_verification",
+   "passed": true,
+   "duration_ms": 1061
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "application",
+   "passed": true,
+   "duration_ms": 1156
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "application",
+   "passed": true,
+   "duration_ms": 1095
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "application_repeat",
+   "passed": true,
+   "duration_ms": 1047
+  },
+  {
+   "run_id": "run-045f5124f4b9",
+   "phase": "application_repeat",
+   "passed": true,
+   "duration_ms": 1108
+  },
+  {
+   "run_id": "run-8a321b804b3e",
+   "phase": "baseline",
+   "passed": true,
+   "duration_ms": 2373
+  },
+  {
+   "run_id": "run-8a321b804b3e",
+   "phase": "agent_check",
+   "passed": true,
+   "duration_ms": 1066
+  },
+  {
+   "run_id": "run-8a321b804b3e",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1321
+  },
+  {
+   "run_id": "run-8a321b804b3e",
+   "phase": "completed_task",
+   "passed": true,
+   "duration_ms": 1031
+  }
+ ]
+}
