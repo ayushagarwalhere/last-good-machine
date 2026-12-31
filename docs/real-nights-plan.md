@@ -271,3 +271,46 @@ Opened and read on 31 Dec 2026.
   leaves the task failed if the task failed, and it does not have to pass the task check
   (`must_pass`). This closes the N5 hole: half-finished work that breaks a neighbour.
   Tests: `tests/test_real_nights.py::HalfFinishedTaskBreaksBystander`.
+
+## Round 6 (New Year's Eve, unattended): pre-registered 19:06 IST, 31 Dec 2026
+
+Written and pushed before the automation that starts it is enabled. The round file quotes both
+times. Nothing here changes or re-grades the 25 earlier nights.
+
+- **Where it runs: the laptop, with the desktop driver, as for the 30 nights before (fallback).** We planned to run it on the controller Sprite through a controller-only `sprites-api` Custom API connector. The owner created that connector, but Fly refuses it: a read-only `GET /v1/sprites` through its gateway from `lgm-controller-main` answered 403 `blocked: base URL targets the Sprites API itself` (31 Dec, about 19:00 IST). The other way would put a raw Sprites token on the Sprite, and we do not do that. So the laptop drives the Sprites API, and every workbench and lab is still a real Sprite. If the laptop sleeps or goes offline, nights do not run, and the round file says so.
+- **Start:** 00:30 IST, 1 Jan 2027, by a Windows scheduled task on the laptop (`LGM round6`), which runs `scripts/round6/round.sh` with `LGM_ROUND_HOME=laptop`. Nobody touches it until morning.
+- **Agent:** our builtin 4-tool runner ([`lgm/agent.py`](../lgm/agent.py)), harness `normal`,
+  `claude-haiku-5-5` through Fly's Anthropic connector. Claude Code (C1) is not used: it works
+  on a bench ([`examples/claude-code-bench/`](../examples/claude-code-bench/README.md)), but at
+  about $0.15 a step a 10-night round would cost about $4, past the cap.
+- **Nights:** up to 10, in this order, each on a fresh workbench Sprite, with the scenario
+  tasks word for word as above: N1 disk-full, N2 installer, N4 ci-tidy, N5 boot, N3 shared-deps,
+  then the same five again (`scripts/round6/round.sh`, driver `scripts/round6/night.py`).
+- **What is new against the 25 nights (all from the "Changes" lines above and the driver):**
+  1. A bystander that was green at seed and is red at the end is investigated even if the task
+     check fails (the N5 hole).
+  2. **A verified repair is not applied.** The run stays `awaiting_approval` with
+     `owner_hold`, its bench is kept, and the repair waits for the owner's fresh WorkOS sign-in
+     in the morning (`LGM_REPAIR_APPROVAL=stepup`: `max_age=0`, `auth_time` at most 300 s old,
+     bound to the proposal's SHA-256, single use; approver = `admin` member of the WorkOS org).
+  3. Declines the controller makes on its own are logged in WorkOS with the agent as actor
+     (`decided_by=agent`).
+- **Stop rules:** the round stops (a) at the first night that ends with a held repair, since
+  a waiting bench leaves no room for another night's labs on the free plan's 3 Sprites;
+  (b) when this round's metered spend plus the next night's estimate would pass $1.50;
+  (c) at 07:00 IST. Infra failures are logged and the round goes on; no night is rerun.
+- **Claims under test, and what counts:**
+  - Grand: the nights run unattended from the laptop desktop driver (not from a Sprite), with real workbench and lab Sprites.
+    Reported: nights run, collateral, caught, held, false alarms.
+  - WorkOS: if a repair is held, the owner approves it at about 08:00 IST with a step-up
+    sign-in. The trail must show `repair.approved` with actor type `user`, `decided_by=owner`,
+    and the same `proposal_sha256` the desk showed. If no repair is held, nothing is approved and
+    the round file says so.
+  - Deepgram: the boundary voice note (clip h4) was **not** recorded before this plan, so no
+    night starts from speech. The morning briefing and spoken questions about round 6 are post
+    hoc, labelled post hoc.
+  - Pinecone: the different-words cross-night pair is **not** attempted in this round. The
+    guard needs an applied repair, and repairs wait for the owner. Any Pinecone review that
+    fires during the round is reported with its score and query.
+- **Reporting:** every night, whatever it shows, in `docs/rounds/real-round-2027-01-01-nye.md`,
+  rendered from the raw receipts. Times in IST.
