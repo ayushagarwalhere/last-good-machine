@@ -17,6 +17,7 @@ from .integrations import (
     Gateway,
     GatewaySprites,
     InSpriteGateway,
+    PineconeDocuments,
     PineconeMemory,
     Retrieval,
     WorkOS,
@@ -60,6 +61,16 @@ class Application:
                     self.settings.get("LGM_CLAUDE_QUERY", "anthropic"),
                 )
             if self.settings.get("LGM_PINECONE_CONNECTION_ID") and self.settings.get(
+                "LGM_PINECONE_HYBRID_INDEX"
+            ):
+                # Documents API index: hybrid BM25 + dense, RRF, rerank, lifecycle (bench v4).
+                self.semantic = PineconeDocuments(
+                    self.gateway,
+                    self.settings["LGM_PINECONE_CONNECTION_ID"],
+                    self.settings["LGM_PINECONE_HYBRID_INDEX"],
+                    self.settings.get("LGM_PINECONE_NAMESPACE", "lgm"),
+                )
+            elif self.settings.get("LGM_PINECONE_CONNECTION_ID") and self.settings.get(
                 "LGM_PINECONE_INDEX"
             ):
                 self.semantic = PineconeMemory(
@@ -141,6 +152,7 @@ class Application:
                 self.settings["LGM_BOX_FOLDER_ID"],
             )
         self.memory = MemoryManager(self.store, self.authority)
+        self.memory.semantic = self.semantic
         self.controller = Controller(self.store, self.backend, self.memory)
         self.retrieval = Retrieval(self.authority, self.semantic)
         self.controller.retrieval = self.retrieval
@@ -564,8 +576,24 @@ class Application:
             if not entry:
                 raise LGMError("Current Box file is missing")
             record = dict(record, _box_record_id=entry["id"])
-        self.semantic.index(record)
-        return {"indexed": incident_id, "authorizes_repair": False}
+        seen = self.semantic.index(record)
+        return {
+            "indexed": incident_id,
+            "visible": seen if isinstance(seen, dict) else None,
+            "authorizes_repair": False,
+        }
+
+    def dismiss_review(self, incident_id):
+        """The owner says a semantic review was a false alarm; Pinecone counts it on the incident."""
+        if not hasattr(self.semantic, "dismissed"):
+            raise LGMError("Connect the hybrid Pinecone index first")
+        result = self.semantic.dismissed(valid_id(incident_id))
+        if result is None:
+            raise LGMError("Pinecone has no such incident")
+        self.store.event(
+            "integrations", "pinecone_dismissed", dict(result, incident_id=incident_id)
+        )
+        return dict(result, incident_id=incident_id, authorizes_repair=False)
 
     def view(self, run_id):
         run = self.store.get("run", run_id)

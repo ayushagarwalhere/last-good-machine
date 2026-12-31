@@ -461,6 +461,8 @@ class IncidentServer(ThreadingHTTPServer):
                     "Pinecone is not configured; keyword search is available"
                 )
             return app.index_incident(data["incident_id"])
+        if operation == "dismiss_review":
+            return app.dismiss_review(data["incident_id"])
         if operation == "search":
             return app.retrieval.search(data["query"], app.backend.kind)
         if operation == "reuse":
