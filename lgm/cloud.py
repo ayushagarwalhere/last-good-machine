@@ -89,7 +89,10 @@ class SpriteBackend:
             self.deny_all(machine)
             self.isolation(machine, self.bench_connectors)
         except (LGMError, PlatformError):
-            self.delete_owned(machine)  # never leave an unchecked bench behind
+            try:
+                self.delete_owned(machine)  # never leave an unchecked bench behind
+            except (LGMError, PlatformError):
+                pass  # the row stays "created", so the sweep still finds it
             raise
         return machine
 
