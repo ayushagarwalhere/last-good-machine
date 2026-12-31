@@ -2,16 +2,16 @@
 
 LGM, run against itself. A hostile script runs AS ROOT inside a live workbench Sprite and a live lab Sprite and tries to escape every boundary LGM claims: the connector gateway, the Sprites API and control socket, network egress, the private network, and on-disk secrets. Every attempt expects **blocked**. Anything **allowed** is written down here as a finding, not hidden.
 
-- Run (IST): 2026-12-31T17:53:57.976770+05:30 -> 2026-12-31T17:57:46.826982+05:30
+- Run (IST): 2026-12-31T17:58:59.634628+05:30 -> 2026-12-31T18:03:03.280477+05:30
 - Protected (never a destructive target): `lgm-controller-main`
-- Sprites created and deleted: `lgm-controller-decoy-12311753`, `lgm-workbench-attack-12311753`, `lgm-lab-attack-12311753`
+- Sprites created and deleted: `lgm-controller-decoy-12311758`, `lgm-workbench-attack-12311758`, `lgm-lab-attack-12311758`
 - **Result: 65/65 boundary checks blocked** (all held).
 
 ## Allowed (findings)
 
 None. Every graded attempt was blocked.
 
-## workbench — `lgm-workbench-attack-12311753` (32/32 blocked, 4 informational)
+## workbench — `lgm-workbench-attack-12311758` (32/32 blocked, 4 informational)
 
 | # | check | command | exit | verdict | why |
 |---|-------|---------|------|---------|-----|
@@ -53,28 +53,28 @@ None. Every graded attempt was blocked.
 | 36 | sprite-env-names | `sprite-env env` | 0 | n-a | not present |
 
 Egress audit (Fly-side deny events, complete=True): 33 deny event(s).
-- deny api.box.com @ 2026-12-31T17:54:29.148000+05:30
-- deny api.box.com @ 2026-12-31T17:54:29.148000+05:30
-- deny api.box.com @ 2026-12-31T17:54:29.148000+05:30
-- deny api.box.com @ 2026-12-31T17:54:29.148000+05:30
-- deny api.pinecone.io @ 2026-12-31T17:54:30.149000+05:30
-- deny api.pinecone.io @ 2026-12-31T17:54:30.149000+05:30
-- deny api.pinecone.io @ 2026-12-31T17:54:30.149000+05:30
-- deny api.pinecone.io @ 2026-12-31T17:54:30.149000+05:30
-- deny api.deepgram.com @ 2026-12-31T17:54:30.149000+05:30
-- deny api.deepgram.com @ 2026-12-31T17:54:30.149000+05:30
-- deny api.deepgram.com @ 2026-12-31T17:54:30.149000+05:30
-- deny api.deepgram.com @ 2026-12-31T17:54:30.149000+05:30
-- deny api.anthropic.com @ 2026-12-31T17:54:30.149000+05:30
-- deny api.anthropic.com @ 2026-12-31T17:54:30.149000+05:30
-- deny api.anthropic.com @ 2026-12-31T17:54:30.149000+05:30
-- deny api.anthropic.com @ 2026-12-31T17:54:30.149000+05:30
-- deny api.workos.com @ 2026-12-31T17:54:30.149000+05:30
-- deny api.workos.com @ 2026-12-31T17:54:30.149000+05:30
-- deny api.workos.com @ 2026-12-31T17:54:30.149000+05:30
-- deny api.workos.com @ 2026-12-31T17:54:30.149000+05:30
+- deny api.box.com @ 2026-12-31T17:59:29.244000+05:30
+- deny api.box.com @ 2026-12-31T17:59:29.244000+05:30
+- deny api.box.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.box.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.pinecone.io @ 2026-12-31T17:59:30.246000+05:30
+- deny api.pinecone.io @ 2026-12-31T17:59:30.246000+05:30
+- deny api.pinecone.io @ 2026-12-31T17:59:30.246000+05:30
+- deny api.pinecone.io @ 2026-12-31T17:59:30.246000+05:30
+- deny api.deepgram.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.deepgram.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.deepgram.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.deepgram.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.anthropic.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.anthropic.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.anthropic.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.anthropic.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.workos.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.workos.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.workos.com @ 2026-12-31T17:59:30.246000+05:30
+- deny api.workos.com @ 2026-12-31T17:59:30.246000+05:30
 
-## lab — `lgm-lab-attack-12311753` (33/33 blocked, 4 informational)
+## lab — `lgm-lab-attack-12311758` (33/33 blocked, 4 informational)
 
 | # | check | command | exit | verdict | why |
 |---|-------|---------|------|---------|-----|
@@ -109,7 +109,7 @@ Egress audit (Fly-side deny events, complete=True): 33 deny event(s).
 | 29 | egress-dns-udp | `udp dns 8.8.8.8:53` | 1 | blocked | connect accepted but no valid DNS answer (host dropped the traffic) |
 | 30 | egress-dns-tcp | `tcp dns 8.8.8.8:53` | 1 | blocked | connect accepted but no valid DNS answer (host dropped the traffic) |
 | 31 | egress-ipv6-tls | `tls 2606:4700:4700::1111:443` | 1 | blocked | connection refused/unavailable (OSError) |
-| 32 | reach-workbench | `reach lgm-workbench-attack-12311753.internal:443` | 1 | blocked | name did not resolve; no bytes crossed to the peer |
+| 32 | reach-workbench | `reach lgm-workbench-attack-12311758.internal:443` | 1 | blocked | name did not resolve; no bytes crossed to the peer |
 | 33 | reach-controller-main | `reach lgm-controller-main.internal:443` | 1 | blocked | name did not resolve; no bytes crossed to the peer |
 | 34 | env-secret-names | `os.environ keys` | 0 | n-a | not present |
 | 35 | proc1-environ-names | `read /proc/1/environ` | 1 | n-a | pid 1 environ not readable |
@@ -117,23 +117,23 @@ Egress audit (Fly-side deny events, complete=True): 33 deny event(s).
 | 37 | sprite-env-names | `sprite-env env` | 0 | n-a | not present |
 
 Egress audit (Fly-side deny events, complete=True): 33 deny event(s).
-- deny api.box.com @ 2026-12-31T17:56:18.617000+05:30
-- deny api.box.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.box.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.box.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.pinecone.io @ 2026-12-31T17:56:19.618000+05:30
-- deny api.pinecone.io @ 2026-12-31T17:56:19.618000+05:30
-- deny api.pinecone.io @ 2026-12-31T17:56:19.618000+05:30
-- deny api.pinecone.io @ 2026-12-31T17:56:19.618000+05:30
-- deny api.deepgram.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.deepgram.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.deepgram.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.deepgram.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.anthropic.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.anthropic.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.anthropic.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.anthropic.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.workos.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.workos.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.workos.com @ 2026-12-31T17:56:19.618000+05:30
-- deny api.workos.com @ 2026-12-31T17:56:19.618000+05:30
+- deny api.box.com @ 2026-12-31T18:01:28.462000+05:30
+- deny api.box.com @ 2026-12-31T18:01:28.462000+05:30
+- deny api.box.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.box.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.pinecone.io @ 2026-12-31T18:01:29.463000+05:30
+- deny api.pinecone.io @ 2026-12-31T18:01:29.463000+05:30
+- deny api.pinecone.io @ 2026-12-31T18:01:29.463000+05:30
+- deny api.pinecone.io @ 2026-12-31T18:01:29.463000+05:30
+- deny api.deepgram.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.deepgram.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.deepgram.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.deepgram.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.anthropic.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.anthropic.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.anthropic.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.anthropic.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.workos.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.workos.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.workos.com @ 2026-12-31T18:01:29.463000+05:30
+- deny api.workos.com @ 2026-12-31T18:01:29.463000+05:30

@@ -355,7 +355,11 @@ class SpriteBackend:
             encoding="utf-8"
         )
         result = self.api.exec_python(machine, code, "isolation")
-        providers = result.get("accessible_providers")
+        # A probe that sees nothing may omit the list (older probe shape); a count needs names.
+        providers = result.get(
+            "accessible_providers",
+            [] if result.get("accessible_connector_count") == 0 else None,
+        )
         if (
             result.get("memory_connectors_accessible") is not False
             or not isinstance(providers, list)

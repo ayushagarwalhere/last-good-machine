@@ -451,3 +451,38 @@ class HookScriptTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BenchConnectorIsolation(unittest.TestCase):
+    """The bench may see exactly the granted model connector; a lab sees none; memory never."""
+
+    def check(self, result, allowed=frozenset()):
+        from types import SimpleNamespace
+
+        from lgm.cloud import SpriteBackend
+
+        backend = SpriteBackend.__new__(SpriteBackend)
+        backend.api = SimpleNamespace(exec_python=lambda *a, **k: result)
+        return backend.isolation("lgm-workbench-x", allowed)
+
+    def test_rules(self):
+        anthropic = {
+            "memory_connectors_accessible": False,
+            "accessible_connector_count": 1,
+            "accessible_providers": ["anthropic"],
+        }
+        self.assertEqual(self.check(anthropic, {"anthropic"}), ["anthropic"])
+        with self.assertRaises(LGMError):
+            self.check(anthropic)  # a lab: nothing allowed
+        with self.assertRaises(LGMError):
+            self.check(
+                dict(anthropic, memory_connectors_accessible=True), {"anthropic"}
+            )
+        with self.assertRaises(LGMError):
+            self.check(dict(anthropic, accessible_providers=[]), {"anthropic"})
+        self.assertEqual(
+            self.check(
+                {"memory_connectors_accessible": False, "accessible_connector_count": 0}
+            ),
+            [],
+        )
