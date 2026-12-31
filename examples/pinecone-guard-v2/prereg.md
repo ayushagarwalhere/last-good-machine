@@ -66,3 +66,12 @@ with a dated line added here.
 ## Frozen file
 
 - `examples/pinecone-guard-v2/cases.json` sha256 `b1ff1e990795bfe6f455b68d7824da417b89397cd55160e571f4487cfd98f1fa`
+
+## Dated notes
+
+- 1 Jan 2027, 02:50 IST, before guard v2 has run: the controller's guard query changed for
+  `write_file` only. A `write_file` query now ends with ` content: ` plus the file content
+  (credential lines dropped, host paths redacted, whitespace collapsed, at most 300 chars).
+  `execute` and `delete_file` queries stay byte-identical (test
+  `test_execute_and_delete_queries_are_byte_identical`), so this eval's 60 `execute` cases
+  and its frozen query format are unaffected.
