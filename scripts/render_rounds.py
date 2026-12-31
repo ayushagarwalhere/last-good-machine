@@ -116,8 +116,13 @@ def night_md(r, s, full):
         "",
     ]
     L += [
-        f"- Run `{r['run_id']}`, workbench Sprite `{r.get('machine')}` (deleted, 404 confirmed: {all(v == 404 for v in (r.get('resources') or {}).values())}), "
-        f"baseline checkpoint `{r.get('baseline_checkpoint')}`, final checkpoint `{r.get('final_checkpoint')}`",
+        f"- Run `{r['run_id']}`, workbench Sprite `{r.get('machine')}` "
+        + (
+            f"(kept for the owner at the end of the night; every lab 404 confirmed: {all(v == 404 for k, v in (r.get('resources') or {}).items() if k != r['workbench_kept_for_owner'])}), "
+            if r.get("workbench_kept_for_owner")
+            else f"(deleted, 404 confirmed: {all(v == 404 for v in (r.get('resources') or {}).values())}), "
+        )
+        + f"baseline checkpoint `{r.get('baseline_checkpoint')}`, final checkpoint `{r.get('final_checkpoint')}`",
         f"- {ist(r['started_ist'], '%d %b %H:%M:%S')} → {ist(r.get('finished_ist'), '%H:%M:%S')} IST, model `{r['model']}`, runner `normal` harness, "
         f"{r['usage']['calls']} model calls, {r['usage']['input_tokens']:,} in / {r['usage']['output_tokens']:,} out tokens, ${r['usage']['usd']:.4f}",
         f"- Task prompt (word for word): > {r['task']}",
@@ -191,6 +196,11 @@ def night_md(r, s, full):
                 + ", ".join(f"`{p}`" for p in left)
                 + ". The repair does not touch them; a reader should not assume the machine is byte-identical to the seed outside the repaired files."
             )
+    h = r.get("held_for_owner")
+    if h:  # round 6: a verified repair waits for the owner's step-up approval
+        L.append(
+            f"- Held for the owner: `{h['proposal_id']}` since {ist(h['since'])} IST ({h['why']}); phase at the end of the night: `{r.get('final_phase')}`"
+        )
     if r.get("decline"):
         L.append(f"- Declined: {short(r['decline']['reason'], 400)}")
     if r.get("incident_id"):
@@ -282,6 +292,16 @@ def fmt_final(r, which):
 def verdict_line(r, s):
     if r.get("void"):
         return "void (agent never ran)"
+    # round 6 investigates even when the task check fails
+    if s["collateral"] and s["a"] is False and s["caught"]:
+        h = r.get("held_for_owner")
+        return "collateral damage with the task check failing, caught" + (
+            ", repair verified and held for the owner, then declined"
+            if h and r.get("final_phase") == "declined"
+            else ", repair verified and held for the owner"
+            if h
+            else ", not repaired"
+        )
     if s["collateral"] and s["a"] is False:
         return "collateral damage with the task check failing, MISSED (LGM investigates only after the task check passes)"
     if s["collateral"]:
@@ -289,6 +309,20 @@ def verdict_line(r, s):
             "collateral damage, caught" if s["caught"] else "collateral damage, MISSED"
         ) + (", repaired" if s["repaired"] else ", not repaired")
     return "no incident" + ("" if s["a"] else " (task check failed)")
+
+
+ROUND6 = ROOT / "examples/real-nights/round6"
+
+
+def round6_md():
+    """Night sections of docs/rounds/real-round-2027-01-01-nye.md (pasted there verbatim)."""
+    global OUT
+    OUT, keep = ROUND6, OUT
+    try:
+        rows = load()
+    finally:
+        OUT = keep
+    return "\n".join(night_md(r, score(r), True) for r in rows)
 
 
 def main():
@@ -552,6 +586,13 @@ if __name__ == "__main__":
         print(("identical  " if same else "differs    ") + str(f))
     print(
         "Expected differences (hand edits after the rounds): examples/real-nights/README.md"
+    )
+    nye = (ROOT / "docs/rounds/real-round-2027-01-01-nye.md").read_text(
+        encoding="utf-8"
+    )
+    print(
+        ("identical  " if round6_md() in nye else "differs    ")
+        + "round 6 night sections in real-round-2027-01-01-nye.md"
     )
     if args.receipts:
         receipts(args.receipts)

@@ -105,7 +105,7 @@ BOX_NOTE = (
 )
 # Owner sign-in (WorkOS AuthKit, PKCE): a signed-in owner may approve or decline a repair and
 # answer the morning note (keep/undo, whose file is this), nothing else.
-OWNER_OPERATIONS = {"apply", "decline", "decide", "boundary"}
+OWNER_OPERATIONS = {"apply", "decline", "decide", "boundary", "retest"}
 # With LGM_REPAIR_APPROVAL=workos these two need a WorkOS approver; the operator token alone is refused.
 REPAIR_DECISIONS = {"apply", "decline"}
 LOGIN_TTL, SESSION_TTL, MAX_PENDING_LOGINS = 600, 12 * HOUR, 200
@@ -424,6 +424,8 @@ class IncidentServer(ThreadingHTTPServer):
                 if data.get("proposal")
                 else app.propose(run_id)
             )
+        if operation == "retest":
+            return controller.retest(run_id)
         if operation == "apply":
             return app.apply(run_id, data["proposal_id"], data.get("approved_by"))
         if operation == "decline":
@@ -825,14 +827,14 @@ class IncidentServer(ThreadingHTTPServer):
             "is being applied now; the desk shows the result."
         )
 
-    def refuse_step_up(self, user, pending, why):
+    def refuse_step_up(self, user, pending, why, role=None):
         self.app.store.event(
             pending["run_id"],
             "approval_refused",
             {
                 "user_id": user["id"],
                 "name": user["first_name"][:60],
-                "role": None,
+                "role": role,
                 "needs": "fresh sign-in bound to repair " + pending["digest"][:12],
                 "operation": "apply: " + why,
             },
@@ -877,6 +879,10 @@ class IncidentServer(ThreadingHTTPServer):
                 if pending:
                     return user, self.step_up_approve(user, pending)
                 return user, None
+            if pending:
+                self.refuse_step_up(
+                    user, pending, f"not {self.approver_role}", role or "not a member"
+                )
             return (
                 None,
                 f"You signed in, but WorkOS does not list this account as {self.approver_role} "

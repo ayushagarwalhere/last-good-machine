@@ -1,0 +1,41 @@
+{
+ "what": "Round 6 night 9: the owner's WorkOS step-up approvals on the laptop desk (LGM_REPAIR_APPROVAL=stepup, LGM_WORKOS_APPROVER_ROLE=admin), 1 Jan 2027, times IST",
+ "attempts": [
+  {
+   "at_ist": "01:06",
+   "result": "refused",
+   "message": "WorkOS does not list this account as admin in this desk's organization (role: not a member). Nothing was changed.",
+   "account": "the owner's new WorkOS staging account, not yet a member of the LGM organization",
+   "journaled": false,
+   "audit_event": null,
+   "note": "Shown on the desk but not journaled as approval_refused, so no repair.approval_refused audit event: the refusal came from the sign-in path, which had no run id. Fixed after the round: finish_login now journals the refusal against the pending run (tests/test_workos.py, test_non_member_step_up_is_journaled)."
+  },
+  {
+   "at_ist": "about 01:08",
+   "result": "operator added the owner's user to the LGM WorkOS organization with role admin",
+   "how": "WorkOS API POST /user_management/organization_memberships"
+  },
+  {
+   "at_ist": "01:09",
+   "result": "approved by the gate; apply refused by the controller",
+   "error": "Workbench changed after completion; invalidate the proposal and retest",
+   "audit_event": null,
+   "note": "The platform had added 13 files to $HOME after the workbench woke; none of the night's 11 files changed. Nothing was written."
+  },
+  {
+   "at_ist": "01:32:47",
+   "result": "approved and applied",
+   "step_up": true,
+   "auth_age_s": 5,
+   "auth_method": "GoogleOAuth",
+   "auth_method_note": "Google sign-in through AuthKit, not password + TOTP",
+   "proposal_sha256": "89ee6324d09f0ad8",
+   "audit_event": {
+    "action": "repair.approved",
+    "sent_ist": "01:33:04",
+    "status": "sent"
+   }
+  }
+ ],
+ "source": "controller journal (read-only) and the owner's screen recordings (kept locally, not committed); full receipt examples/real-nights/round6/night9-after-approval.json"
+}

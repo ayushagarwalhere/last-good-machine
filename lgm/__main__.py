@@ -117,6 +117,7 @@ def arguments():
         "rewind",
         "propose",
         "apply",
+        "retest",
         "night-two",
         "publish",
         "seed",
@@ -405,6 +406,8 @@ def main():
             )
         elif command == "apply":
             emit(c.apply(args.run_id, args.proposal_id))
+        elif command == "retest":
+            emit(c.retest(args.run_id))
         elif command == "night-two":
             emit(app.night_two(args.run_id))
         elif command == "publish":
