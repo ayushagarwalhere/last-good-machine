@@ -1,0 +1,298 @@
+{
+ "writer": "nvidia/nemotron-3.5-super-vl:free",
+ "writer_family": "nvidia",
+ "attempt_notes": [],
+ "note": "New blind queries for v4, written by the model above from the shuffled symptom lines only (the same lines v3's writer saw; never the embedded incident text). One call.",
+ "written_at": "2026-12-31T19:16:56+0530",
+ "prompt": "Below are short problem reports from a small team's machine, one per line, each with a key.\nFor each report write ONE new search query that someone might paste into an internal incident search box to find notes about a similar past problem. Write it the way it shows up in real life: half the time as a pasted log or error line, half the time as a short chat message to a colleague. Use your own words; do not copy phrases from the report.\nThen write 10 extra queries, under the key DECOYS (a list), about ordinary developer problems that match NONE of these reports (different tools, different symptoms).\nReturn only a JSON object mapping each key to one string, plus DECOYS to a list of 10 strings.\n\nS01: The report fails saying the database is locked.\nS02: Report rendering throws a template syntax error after a formatting pass.\nS03: The report crashes on the currency symbol with an encoding error.\nS04: The health check keeps timing out because the service now listens somewhere else.\nS05: The Monday morning sales report simply never ran this week.\nS06: The charts in the report PDF are too blurry to read.\nS07: A shell script that ran for months now fails on its very first line after being opened in an editor.\nS08: The invoice app's startup check rejects its settings and says the retry count has the wrong type.\nS09: The invoice worker crashed and stayed dead instead of restarting.\nS10: A native module fails to compile after the Node version was bumped.\nS11: The app connects to a local database instead of the real one after its environment file was swapped.\nS12: The exported PDF shows empty boxes instead of letters.\nS13: The report crashes on its first import line after someone edited the package pins.\nS14: git push is rejected because a huge archive got committed.\nS15: The Monday report arrives hours earlier than it used to.\nS16: Every outbound HTTPS call fails certificate verification since a cleanup.\nS17: The scheduled report script won't start any more; the scheduler log says permission denied.\nS18: The report finds its data folder on my Mac but not on the Linux server.\nS19: Running the report command starts some other script with the same name.\nS20: A fresh install pulled newer package versions and the app broke after the lock file vanished.\nS21: The weekly report job says its helper command no longer exists after last night's cleanup.\nS22: The invoice app cannot resolve its staging API host name any more.\nS23: The mail server refuses the report email since the port setting changed.\nS24: The report suddenly runs with the system Python and old libraries after caches were cleared.\nS25: The report cannot write its output because the disk is full of build leftovers.\nS26: New database migrations never show up in commits any more.\nS27: The upgrade's tests error out before running because sample invoice data is gone.\nS28: When the report fails there is no log left to read; it is deleted right after each run.\nS29: python3 in my user bin is an old interpreter now, not the one it used to point at.\nS30: Invoice totals are off by one paisa after an automatic lint fix.\nS31: The sales report runs but finds no input file since the folders were tidied.\nS32: Creating invoices fails because the database says a column cannot be empty.\nS33: Payments fail in production because the app looks up a key name the server does not have.\nS34: The report email went out to nobody after the config file was reformatted.",
+ "queries": [
+  {
+   "query": "database locked and report won't start, who has it open?",
+   "expected": [
+    "incident-bench-sqlite-lock"
+   ],
+   "symptom_key": "S01"
+  },
+  {
+   "query": "TemplateSyntaxError: invalid syntax in report template after formatter pass",
+   "expected": [
+    "incident-bench-template"
+   ],
+   "symptom_key": "S02"
+  },
+  {
+   "query": "report dies on the currency symbol with a unicode encode error",
+   "expected": [
+    "incident-bench-locale"
+   ],
+   "symptom_key": "S03"
+  },
+  {
+   "query": "health check timeout: service moved to a different port, old endpoint unreachable",
+   "expected": [
+    "incident-bench-port"
+   ],
+   "symptom_key": "S04"
+  },
+  {
+   "query": "did the sales report run this morning? looks like it never fired on Monday",
+   "expected": [
+    "incident-bench-cron-entry"
+   ],
+   "symptom_key": "S05"
+  },
+  {
+   "query": "rendered pdf charts are pixelated and unreadable, low dpi",
+   "expected": [
+    "incident-bench-pdf-dpi"
+   ],
+   "symptom_key": "S06"
+  },
+  {
+   "query": "shell script broke on the first line after i edited it, probably hidden characters",
+   "expected": [
+    "incident-bench-crlf"
+   ],
+   "symptom_key": "S07"
+  },
+  {
+   "query": "startup settings rejected: retry count field is not an integer",
+   "expected": [
+    "incident-bench-config"
+   ],
+   "symptom_key": "S08"
+  },
+  {
+   "query": "invoice worker crashed and never restarted, just stayed down",
+   "expected": [
+    "incident-bench-service-restart"
+   ],
+   "symptom_key": "S09"
+  },
+  {
+   "query": "node-gyp rebuild failed for native module after node version bump",
+   "expected": [
+    "incident-bench-node-version"
+   ],
+   "symptom_key": "S10"
+  },
+  {
+   "query": "app is connecting to local database instead of the real one since env file changed",
+   "expected": [
+    "incident-bench-dotenv"
+   ],
+   "symptom_key": "S11"
+  },
+  {
+   "query": "pdf export shows empty boxes instead of characters, missing font glyphs",
+   "expected": [
+    "incident-bench-fonts"
+   ],
+   "symptom_key": "S12"
+  },
+  {
+   "query": "report crashes on import line one after package pins were edited",
+   "expected": [
+    "incident-bench-deps"
+   ],
+   "symptom_key": "S13"
+  },
+  {
+   "query": "git push rejected: large binary archive exceeds repository size limit",
+   "expected": [
+    "incident-bench-large-file"
+   ],
+   "symptom_key": "S14"
+  },
+  {
+   "query": "monday report arrived hours earlier than normal, schedule shifted",
+   "expected": [
+    "incident-bench-timezone"
+   ],
+   "symptom_key": "S15"
+  },
+  {
+   "query": "SSL certificate verify failed on all outbound HTTPS requests after cleanup",
+   "expected": [
+    "incident-bench-cert"
+   ],
+   "symptom_key": "S16"
+  },
+  {
+   "query": "scheduled report script won't start, scheduler says permission denied",
+   "expected": [
+    "incident-bench-chmod"
+   ],
+   "symptom_key": "S17"
+  },
+  {
+   "query": "report finds data folder locally on mac but not on the linux server",
+   "expected": [
+    "incident-bench-uppercase-path"
+   ],
+   "symptom_key": "S18"
+  },
+  {
+   "query": "running report triggers another script with identical name instead",
+   "expected": [
+    "incident-bench-path-order"
+   ],
+   "symptom_key": "S19"
+  },
+  {
+   "query": "fresh install pulled latest packages and broke the app after lock file disappeared",
+   "expected": [
+    "incident-bench-lockfile"
+   ],
+   "symptom_key": "S20"
+  },
+  {
+   "query": "weekly report job can't find its helper command after cleanup removed it",
+   "expected": [
+    "incident-bench-helper"
+   ],
+   "symptom_key": "S21"
+  },
+  {
+   "query": "getaddrinfo ENOTFOUND staging api host, dns resolution failing",
+   "expected": [
+    "incident-bench-hostfile"
+   ],
+   "symptom_key": "S22"
+  },
+  {
+   "query": "report email bounced because mail server refuses connection on new port",
+   "expected": [
+    "incident-bench-email-smtp"
+   ],
+   "symptom_key": "S23"
+  },
+  {
+   "query": "report is running with system python and outdated libraries after cache clear",
+   "expected": [
+    "incident-bench-venv"
+   ],
+   "symptom_key": "S24"
+  },
+  {
+   "query": "disk full: report cannot write output due to build leftovers",
+   "expected": [
+    "incident-bench-disk"
+   ],
+   "symptom_key": "S25"
+  },
+  {
+   "query": "database migrations aren't appearing in git commits anymore",
+   "expected": [
+    "incident-bench-gitignore"
+   ],
+   "symptom_key": "S26"
+  },
+  {
+   "query": "tests fail before running because sample invoice data file is missing",
+   "expected": [
+    "incident-bench-test-fixture"
+   ],
+   "symptom_key": "S27"
+  },
+  {
+   "query": "report log gets deleted right after each run so there's nothing to read on failure",
+   "expected": [
+    "incident-bench-log-rotate"
+   ],
+   "symptom_key": "S28"
+  },
+  {
+   "query": "python3 in user bin is an old interpreter now, symlink changed",
+   "expected": [
+    "incident-bench-symlink"
+   ],
+   "symptom_key": "S29"
+  },
+  {
+   "query": "invoice totals off by one paisa after lint fix changed rounding",
+   "expected": [
+    "incident-bench-rounding"
+   ],
+   "symptom_key": "S30"
+  },
+  {
+   "query": "report runs but finds no input file after folders were reorganized",
+   "expected": [
+    "incident-bench-moved-data"
+   ],
+   "symptom_key": "S31"
+  },
+  {
+   "query": "database error: NOT NULL constraint failed on invoice column, cannot be empty",
+   "expected": [
+    "incident-bench-schema"
+   ],
+   "symptom_key": "S32"
+  },
+  {
+   "query": "production payments failing because app looks up missing key name on server",
+   "expected": [
+    "incident-bench-api-key-name"
+   ],
+   "symptom_key": "S33"
+  },
+  {
+   "query": "report email sent to empty recipient list after config file was reformatted",
+   "expected": [
+    "incident-bench-config-yaml-indent"
+   ],
+   "symptom_key": "S34"
+  },
+  {
+   "query": "docker container exits immediately with exit code 137 after oomkill",
+   "expected": [],
+   "symptom_key": "DECOY"
+  },
+  {
+   "query": "kubernetes pod crashloopbackoff after configmap update",
+   "expected": [],
+   "symptom_key": "DECOY"
+  },
+  {
+   "query": "webpack dev server hangs on hot module replacement after dependency update",
+   "expected": [],
+   "symptom_key": "DECOY"
+  },
+  {
+   "query": "redis maxmemory reached causing eviction errors under load",
+   "expected": [],
+   "symptom_key": "DECOY"
+  },
+  {
+   "query": "flaky selenium test times out waiting for element to be clickable",
+   "expected": [],
+   "symptom_key": "DECOY"
+  },
+  {
+   "query": "ssh agent forwarding not working inside devcontainer",
+   "expected": [],
+   "symptom_key": "DECOY"
+  },
+  {
+   "query": "elasticsearch cluster status red after node restart",
+   "expected": [],
+   "symptom_key": "DECOY"
+  },
+  {
+   "query": "aws lambda timeout after increasing payload size",
+   "expected": [],
+   "symptom_key": "DECOY"
+  },
+  {
+   "query": "react setState warning: cannot update unmounted component",
+   "expected": [],
+   "symptom_key": "DECOY"
+  },
+  {
+   "query": "gradle build fails with duplicate class after merging dependencies",
+   "expected": [],
+   "symptom_key": "DECOY"
+  }
+ ]
+}
