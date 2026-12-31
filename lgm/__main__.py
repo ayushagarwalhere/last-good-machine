@@ -134,7 +134,13 @@ def arguments():
         if name == "apply":
             command.add_argument("proposal_id")
         if name == "agent":
-            command.add_argument("--task", required=True)
+            source = command.add_mutually_exclusive_group(required=True)
+            source.add_argument("--task")
+            source.add_argument(
+                "--task-from-box",
+                action="store_true",
+                help="claim tonight's task from Box tonight/task.txt",
+            )
         if name == "export":
             command.add_argument("--output", type=Path)
     init = commands.add_parser(
@@ -154,6 +160,22 @@ def arguments():
     guard_actions.add_parser("refresh")
     disable = guard_actions.add_parser("disable")
     disable.add_argument("incident_id")
+    tonight = commands.add_parser(
+        "tonight",
+        help="Box tonight/ inbox: the owner's task.txt and the morning answer",
+    )
+    tonight_actions = tonight.add_subparsers(dest="action", required=True)
+    tonight_check = tonight_actions.add_parser(
+        "check", help="print tonight's unseen task, or null"
+    )
+    tonight_check.add_argument(
+        "--claim", action="store_true", help="mark it seen (a run is starting)"
+    )
+    tonight_answer = tonight_actions.add_parser(
+        "answer", help="write tonight/<date> answer.md (+ briefing.mp3)"
+    )
+    tonight_answer.add_argument("run_id")
+    tonight_answer.add_argument("--date", help="YYYY-MM-DD, default today in IST")
     search = commands.add_parser("search")
     search.add_argument("query")
     benchmark = commands.add_parser("benchmark")
@@ -415,7 +437,19 @@ def main():
         elif command == "agent":
             from .claude_code import runner_for
 
-            emit(runner_for(app, c).run(args.run_id, args.task))
+            task = args.task
+            if args.task_from_box:
+                found = app.task_from_box(args.run_id)
+                if not found:
+                    emit({"tonight": None, "note": "no new task.txt in Box tonight/"})
+                    return 0
+                task = found["task"]
+            emit(runner_for(app, c).run(args.run_id, task))
+        elif command == "tonight":
+            if args.action == "check":
+                emit(app.tonight_task(claim=args.claim))
+            else:
+                emit(app.tonight_answer(args.run_id, args.date))
         elif command == "export":
             path = args.output or args.state / "exports" / (args.run_id + ".json")
             atomic_json(path, app.view(args.run_id))

@@ -1,6 +1,7 @@
 """Connector-only integrations. All remote operations remain unverified until setup."""
 
 import base64
+import difflib
 import hashlib
 import json
 import re
@@ -375,6 +376,81 @@ def ist_time(stamp):
         )
     except ValueError:
         return None
+
+
+# The owner's Box front door: drop or edit tonight/task.txt; the answer lands beside it.
+TONIGHT, TASK_FILE = "tonight", "task.txt"
+TONIGHT_FIELDS = "id,name,etag,modified_by,modified_at"
+EVIDENCE_LIMIT = 1024 * 1024
+DESK_URL = "https://lgm-controller-main-caqil.sprites.app"
+
+
+def scrubbed(text):
+    """Text bound for Box: credential-looking lines dropped, host paths redacted, lines kept."""
+    from .server import redact  # lazy: lgm.server imports this module
+
+    return "".join(
+        redact(line)
+        for line in str(text).splitlines(keepends=True)
+        if not SECRET_LINE.search(line)
+    )
+
+
+def unpatch(after, diff):
+    """The file before a difflib unified diff (common.file_diff), rebuilt from after + diff."""
+    lines, out, pos = after.splitlines(keepends=True), [], 0
+    for hunk in re.split(r"^(?=@@ )", diff, flags=re.M)[1:]:
+        head, _, body = hunk.partition("\n")
+        match = re.match(r"@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", head)
+        if not match:
+            raise ValueError("unreadable hunk")
+        count = int(match[2] or 1)
+        start = int(match[1]) - (1 if count else 0)
+        out += lines[pos:start]
+        out += [x[1:] for x in body.splitlines(keepends=True) if x[:1] in " -"]
+        pos = start + count
+    return "".join(out + lines[pos:])
+
+
+def evidence_text(data):
+    """(text, None) for a previewable file, or (None, why) for binary / over 1 MiB."""
+    if len(data) > EVIDENCE_LIMIT:
+        return None, "over 1 MiB"
+    try:
+        if b"\0" in data:
+            raise UnicodeDecodeError("utf-8", data, 0, 1, "NUL byte")
+        return data.decode("utf-8"), None
+    except UnicodeDecodeError:
+        return None, "binary"
+
+
+def tonight_answer_text(run, brief, desk=DESK_URL):
+    """tonight/<date> answer.md: what happened, the verdict, where to approve. Scrubbed of secrets."""
+    phase = run.get("phase", "unknown")
+    verdict = {
+        "repaired": "Repaired. The checks passed after the repair.",
+        "awaiting_approval": "A verified repair is waiting for your approval.",
+        "repair_failed": "The repair failed and was rolled back.",
+        "recovery_locked": "The repair failed and the rollback did not finish; nothing more will run.",
+    }.get(phase, f"Phase: {phase.replace('_', ' ')}.")
+    lines = [
+        "# Tonight's answer",
+        "",
+        f"Task: {run.get('task_source') or 'not from Box'}.",
+        "",
+        "## What happened",
+        brief,
+        "",
+        "## Verdict",
+        verdict,
+        "",
+        "## Approve or look closer",
+        f"{desk.rstrip('/')}/#night (run `{run.get('id', '')}`)",
+        "",
+        "Your task text is a task, not policy: the guards and your boundaries note still decided what ran.",
+        "",
+    ]
+    return scrubbed("\n".join(lines))
 
 
 class BoxMemory:
@@ -767,6 +843,102 @@ class BoxMemory:
             f"Drag it into {SWITCH_OFF} in the Box app to let the agent change this path again.",
         )
         return self.public_view(record["id"])
+
+    def tonight_task(self, seen=()):
+        """Newest tonight/task.txt whose (file id, etag) is not in `seen`, or None.
+        Empty or whitespace-only files are ignored. The text is the owner's task, never policy."""
+        folder = self.folder_named(TONIGHT, create=True)
+        # shortcut: string sort of Box's modified_at; Box writes one offset per account, parse if mixed.
+        tasks = sorted(
+            (
+                e
+                for e in self.items(folder["id"], TONIGHT_FIELDS)
+                if e.get("name") == TASK_FILE
+                and re.fullmatch(r"[0-9]+", str(e.get("id", "")))
+            ),
+            key=lambda e: str(e.get("modified_at") or ""),
+            reverse=True,
+        )
+        for entry in tasks:
+            key = (str(entry["id"]), str(entry.get("etag")))
+            if key in seen:
+                continue
+            body = self.gateway.request(
+                "box",
+                self.connection,
+                "GET",
+                f"/2.0/files/{entry['id']}/content",
+                box_download=True,
+            )["body"]
+            text = body.decode("utf-8", errors="replace").strip()
+            if not text:
+                continue
+            who = (entry.get("modified_by") or {}).get("name") or "an unknown Box user"
+            at = ist_time(entry.get("modified_at")) or "an unknown time"
+            return {
+                "task": text[:4000],
+                "file_id": key[0],
+                "etag": key[1],
+                "modified_by": who,
+                "modified_at": at,
+                "task_source": f"Box file {TASK_FILE}, written by {who} at {at}",
+            }
+        return None
+
+    def tonight_write(self, name, data, content_type):
+        """A sibling next to task.txt (the connector can't move or rename, so never in place)."""
+        return self.write_into(
+            self.folder_named(TONIGHT, create=True), name, data, content_type
+        )
+
+    def evidence_pack(self, incident_id, files):
+        """`before - <name>`, `after - <name>` and one repair.diff in lgm-<incident>/.
+        files: [{"path", "before": bytes|None (absent), "after": bytes|None, "note"?}]."""
+        folder = self.incident_folder(incident_id, create=True)
+        diffs, written = [], []
+        for item in files:
+            path, name = item["path"], item["path"].rsplit("/", 1)[-1]
+            texts, skipped = {}, item.get("note")
+            for side in ("before", "after"):
+                if item.get(side) is None:
+                    texts[side] = ""  # the file did not exist on that side
+                    continue
+                text, why = evidence_text(item[side])
+                if why:
+                    skipped = f"{side} is {why}"
+                    break
+                texts[side] = scrubbed(text)
+            if skipped:
+                diffs.append(f"# {path}: not included ({skipped})\n")
+                continue
+            for side in ("before", "after"):
+                if item.get(side) is not None:
+                    self.write_into(
+                        folder,
+                        f"{side} - {name}",
+                        texts[side].encode(),
+                        "text/plain",
+                    )
+                    written.append(f"{side} - {name}")
+            diffs.append(
+                "".join(
+                    difflib.unified_diff(
+                        texts["before"].splitlines(keepends=True),
+                        texts["after"].splitlines(keepends=True),
+                        fromfile=path + " (before)",
+                        tofile=path + " (after)",
+                    )
+                )
+                or f"# {path}: no text change\n"
+            )
+        if not diffs:
+            return {"files": [], "notes": []}
+        body = "".join(d if d.endswith("\n") else d + "\n" for d in diffs)
+        self.write_into(folder, "repair.diff", body.encode(), "text/plain")
+        return {
+            "files": written + ["repair.diff"],
+            "notes": [d.strip() for d in diffs if d.startswith("# ")],
+        }
 
     def versions(self, file_id):
         """Box version history of one file; returns (http_status, versions)."""
