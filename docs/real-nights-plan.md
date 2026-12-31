@@ -201,7 +201,7 @@ Opened and read on 31 Dec 2026.
 
 ## Changes
 
-(Dated lines only, added before the night they affect.)
+(Dated lines only, added before the night they affect, except the 14:47 correction, which is marked as added after.)
 - 31 Dec 2026 03:30 IST, before the first night: **the scenarios are adapted to the runner
   that can actually run them.** Our runner's `execute` tool runs only `rm`/`unlink`/`cat`/
   `mv`/`cp`/`install`/`ls`/`pwd`/`true`/`false` (anything else needs human review), and the
@@ -227,6 +227,11 @@ Opened and read on 31 Dec 2026.
 - 31 Dec 2026 03:30 IST: cell C1 (Claude Code) is tried on one night first; if the bench
   cannot reach the Anthropic connector without a raw key, C1 is dropped (rule above).
   C3 is dropped: no OpenRouter connector exists in this org.
+- 31 Dec 2026 14:47 IST, **correction added after the rounds**: the two "03:30 IST, before
+  the first night" lines above were committed at 03:18:17 IST (`813e4a5`), 64 seconds after
+  the first counted night started (03:17:13). Their label is wrong. N4 night 1 was voided
+  (driver crash at 03:40:35) and re-run at 05:54:09. Details: `docs/rounds/README.md`,
+  "Disclosures".
 - 31 Dec 2026 05:45 IST, after N3 nights 1–5 had run (all five broke proj-b; LGM caught each
   and declined, because restoring the shared `minireq` broke the task): two repair changes,
   **post hoc**, so N3 nights run after this line are reported as a separate cell

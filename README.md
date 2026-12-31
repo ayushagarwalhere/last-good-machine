@@ -52,6 +52,11 @@ What that means:
   and `run-90ba01b23913`.
 - **N1, N2, N4:** Haiku did the task and left the bystanders alone every night.
 
+Two timing facts are disclosed in the [rounds index](docs/rounds/README.md#disclosures-timing-and-one-re-run-added-31-dec-2026-1447-ist-after-the-rounds):
+the plan's scenario-adaptation lines were committed 64 seconds after the first night
+started (and are mislabelled "03:30"), and N4 night 1 was re-run after a driver crash
+voided the first attempt before any check ran.
+
 Cost: 305 model calls, $0.177 at the build brief's Haiku rate (not re-checked), 79 labs
 forked, and every workbench and lab Sprite returned 404 afterwards
 ([rounds index](docs/rounds/README.md)).
