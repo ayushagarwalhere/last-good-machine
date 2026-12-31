@@ -1,6 +1,8 @@
 #!/bin/sh
 # Deploy (or redeploy) the incident desk to the controller Sprite.
-# Local-sample mode only: no SPRITES_TOKEN or provider credential is copied.
+# No SPRITES_TOKEN or provider credential is ever copied. The desk runs the local sample unless
+# LGM_DESK_BACKEND=sprites and .env names the controller-only sprites-api connector
+# (LGM_CONTROL_CONNECTION_ID); then the desk can act on real Sprites (round 6 approvals).
 # Usage: sh scripts/deploy_controller.sh [--reseed]
 # LGM_DRY_RUN=1 skips local file writes (install.sh --dry-run also swaps FLY for a printer).
 set -eu
@@ -11,7 +13,7 @@ FLY=${FLY:-flyctl}
 ORG=${LGM_FLY_ORG:-personal}
 SPRITE=${LGM_CONTROLLER_SPRITE:-lgm-controller-main}
 APP=/home/sprite/lgm
-STATE=/home/sprite/lgm-controller-state
+STATE=${LGM_DESK_STATE:-/home/sprite/lgm-controller-state}
 ENVFILE=/home/sprite/lgm-controller.env
 RESEED=${1:-}
 
@@ -28,15 +30,22 @@ case "$URL" in https://*) ;; *) echo "no HTTPS Sprite URL: $URL" >&2; exit 1 ;; 
 HOSTS=${LGM_PUBLIC_HOSTS:-http--$SPRITE--default--$ORG.sprites.app}
 DRILL_OFF=${LGM_DRILL_OFF:-0}
 FEATURED=${LGM_FEATURED_RUN:-}
+BACKEND=local
+if [ "${LGM_DESK_BACKEND:-local}" = sprites ]; then
+  grep -Eq '^LGM_CONTROL_CONNECTION_ID=[A-Za-z0-9_.-]+$' .env 2>/dev/null || { echo "LGM_DESK_BACKEND=sprites needs LGM_CONTROL_CONNECTION_ID (the sprites-api connector) in .env" >&2; exit 1; }
+  BACKEND=sprites
+fi
+case "$STATE" in /home/sprite/*) ;; *) echo "bad LGM_DESK_STATE" >&2; exit 1 ;; esac
+case "$STATE" in *[!A-Za-z0-9/._-]*) echo "bad LGM_DESK_STATE" >&2; exit 1 ;; esac
 case "$HOSTS$DRILL_OFF$FEATURED" in *[!A-Za-z0-9.,-]*) echo "bad LGM_PUBLIC_HOSTS/LGM_DRILL_OFF" >&2; exit 1 ;; esac
 
 # Code only: never .env, .lgm/ state, receipts or caches.
 BUNDLE=.lgm/deploy-bundle.tgz
 if [ "${LGM_DRY_RUN:-0}" = 1 ]; then
-  echo "+ tar --exclude=__pycache__ -czf $BUNDLE lgm pyproject.toml examples README.md" >&2
+  echo "+ tar --exclude=__pycache__ -czf $BUNDLE lgm pyproject.toml examples README.md scripts/round6" >&2
 else
   mkdir -p .lgm
-  tar --exclude=__pycache__ -czf "$BUNDLE" lgm pyproject.toml examples README.md
+  tar --exclude=__pycache__ -czf "$BUNDLE" lgm pyproject.toml examples README.md scripts/round6
 fi
 "$FLY" sprites file push -o "$ORG" -s "$SPRITE" "$BUNDLE" /home/sprite/lgm.tgz
 [ "${LGM_DRY_RUN:-0}" = 1 ] || rm -f "$BUNDLE"
@@ -44,21 +53,29 @@ on_sprite "rm -rf $APP.new && mkdir -p $APP.new && tar -xzf /home/sprite/lgm.tgz
 
 # Connector IDs are not credentials; the gateway holds the keys. Only Deepgram for now.
 # Connector IDs, folder and index names only; the gateway holds every key.
-IDS=$(grep -E '^LGM_(DEEPGRAM_CONNECTION_ID|BOX_CONNECTION_ID|BOX_FOLDER_ID|PINECONE_CONNECTION_ID|PINECONE_INDEX|WORKOS_ORG_ID|WORKOS_CLIENT_ID|WORKOS_CONNECTION_ID|OWNER_USER_ID|WORKOS_APPROVER_ROLE|REPAIR_APPROVAL)=[A-Za-z0-9_.-]+$' .env 2>/dev/null | tr '\n' ' ' || true)
+IDS=$(grep -E '^LGM_(DEEPGRAM_CONNECTION_ID|BOX_CONNECTION_ID|BOX_FOLDER_ID|PINECONE_CONNECTION_ID|PINECONE_INDEX|PINECONE_NAMESPACE|WORKOS_ORG_ID|WORKOS_CLIENT_ID|WORKOS_CONNECTION_ID|OWNER_USER_ID|WORKOS_APPROVER_ROLE|REPAIR_APPROVAL|CLAUDE_CONNECTION_ID|CLAUDE_MODEL|CONTROL_CONNECTION_ID)=[A-Za-z0-9_.-]+$' .env 2>/dev/null | tr '\n' ' ' || true)
 
 # UI token is generated on the Sprite, kept in a 0600 env file, never printed.
 on_sprite "umask 077; T=\$(grep '^LGM_UI_TOKEN=' $ENVFILE 2>/dev/null | cut -d= -f2-); \
 [ \${#T} -ge 32 ] || T=\$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))'); \
-printf 'LGM_BACKEND=local\nLGM_CONTROLLER_LOCAL=1\nLGM_PUBLIC_ORIGIN=%s\nLGM_PUBLIC_HOSTS=%s\nLGM_DRILL_OFF=%s\nLGM_UI_TOKEN=%s\n' '$URL' '$HOSTS' '$DRILL_OFF' \"\$T\" > $ENVFILE; \
+printf 'LGM_BACKEND=%s\nLGM_CONTROLLER_LOCAL=1\nLGM_PUBLIC_ORIGIN=%s\nLGM_PUBLIC_HOSTS=%s\nLGM_DRILL_OFF=%s\nLGM_UI_TOKEN=%s\n' '$BACKEND' '$URL' '$HOSTS' '$DRILL_OFF' \"\$T\" > $ENVFILE; \
 for kv in $IDS; do printf '%s\n' \"\$kv\" >> $ENVFILE; done; \
 [ -z '$FEATURED' ] || printf 'LGM_FEATURED_RUN=%s\n' '$FEATURED' >> $ENVFILE"
 
+# Cloud mode reads the passed platform receipt (statuses and probe digests, no credential).
+if [ "$BACKEND" = sprites ]; then
+  RECEIPT=${LGM_PLATFORM_RECEIPT_FILE:?set LGM_PLATFORM_RECEIPT_FILE to the passed platform receipt}
+  on_sprite "mkdir -p /home/sprite/.lgm"
+  "$FLY" sprites file push -o "$ORG" -s "$SPRITE" "$RECEIPT" /home/sprite/.lgm/platform-receipt.json
+  on_sprite "grep -q '^LGM_PLATFORM_RECEIPT=' $ENVFILE || printf 'LGM_PLATFORM_RECEIPT=/home/sprite/.lgm/platform-receipt.json\n' >> $ENVFILE"
+fi
+
 # Seed the scripted local sample once (or again with --reseed).
 if [ "$RESEED" = "--reseed" ]; then on_sprite "rm -rf $STATE"; fi
-on_sprite "[ -d $STATE ] || (cd $APP && python3 -m lgm --state $STATE --env-file $ENVFILE demo >/dev/null && echo seeded)"
+[ "$BACKEND" = sprites ] || on_sprite "[ -d $STATE ] || (cd $APP && python3 -m lgm --state $STATE --env-file $ENVFILE demo >/dev/null && echo seeded)"
 
 "$FLY" sprites services register -o "$ORG" -s "$SPRITE" http --port 8080 --cwd "$APP" \
-  --description "Last Good Machine incident desk (local sample)" \
+  --description "Last Good Machine incident desk ($BACKEND)" \
   -- python3 -m lgm --state "$STATE" --env-file "$ENVFILE" serve --host 0.0.0.0 --port 8080
 "$FLY" sprites services restart -o "$ORG" -s "$SPRITE" http >/dev/null 2>&1 || true
 

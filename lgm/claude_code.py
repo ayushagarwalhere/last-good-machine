@@ -309,7 +309,10 @@ class ClaudeCodeRunner:
         if not self.retrieval or action["kind"] != "claude_bash":
             return []
         try:
-            return self.retrieval.search(action["command"], self.inner.kind)
+            found = self.retrieval.search(action["command"], self.inner.kind)
+            # search() returns a report dict; only hits above the cutoff count (a 31 Dec smoke
+            # sent a no-match report to review because a non-empty dict is truthy).
+            return (found.get("results") or []) if isinstance(found, dict) else found
         except Exception as error:  # similarity never blocks, not even by failing
             self.store.event(
                 run["id"], "similarity_unavailable", {"error": type(error).__name__}

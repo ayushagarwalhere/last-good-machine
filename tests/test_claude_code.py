@@ -291,6 +291,28 @@ class RunnerTests(unittest.TestCase):
         )
         self.assertEqual(done["actions"][0]["status"], "complete")
 
+    def test_a_no_match_report_does_not_pause(self):
+        controller, run = self.start()
+
+        class Retrieval:
+            def search(self, query, environment=None):
+                return {"results": [], "no_match": True, "rejected": [{"id": "i"}]}
+
+        calls = [
+            {
+                "id": "toolu_1",
+                "name": "Bash",
+                "input": {"command": "echo x > project-a/x.txt"},
+                "effect": lambda b: b.put("project-a/x.txt", "x\n"),
+            }
+        ]
+        bench = FakeBench(self.app.backend, run["machine"], calls)
+        done = ClaudeCodeRunner(
+            controller, bench, retrieval=Retrieval(), require_isolated=False
+        ).run(run["id"], "x")
+        self.assertNotEqual(done.get("status"), "review_required")
+        self.assertEqual(done["actions"][0]["status"], "complete")
+
 
 class GuardTests(unittest.TestCase):
     def test_shell_paths(self):

@@ -51,6 +51,9 @@ try:
                         is_memory_connector(c) for c in connections
                     ),
                     "accessible_connector_count": len(connections),
+                    "accessible_providers": sorted(
+                        str(c.get("provider")) for c in connections
+                    ),
                 }
             )
         )

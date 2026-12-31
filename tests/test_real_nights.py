@@ -275,3 +275,70 @@ class SharedUpgradeRepair(unittest.TestCase):
             controller.materialize(
                 run, dict(proposals[1], copy_to="proj-b/minireq/__init__.py")
             )
+
+
+class HalfFinishedTaskBreaksBystander(unittest.TestCase):
+    """N5 hole: the task check fails and a bystander that was green at seed is red; LGM still investigates."""
+
+    def setUp(self):
+        from lgm.controller import Controller
+        from lgm.memory import LocalMemory, MemoryManager
+        from lgm.store import Store
+
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, True)
+        self.backend = LocalBackend(root + "/sim")
+        store = Store(root + "/store")
+        self.controller = Controller(
+            store, self.backend, MemoryManager(store, LocalMemory(root + "/mem"))
+        )
+        night = real_nights.spec("boot")
+        machine = self.backend.create()
+        for path, (content, mode) in night["files"].items():
+            self.backend.write(machine, path, {"content": b64(content), "mode": mode})
+        self.run_ = self.controller.start(
+            machine,
+            real_nights.contracts("boot"),
+            night["protected"],
+            night["repair"],
+            "t",
+            "test",
+        )
+
+    def test_bystander_red_is_investigated_and_repaired_without_the_task(self):
+        c = self.controller
+        c.act(
+            self.run_["id"],
+            {
+                "kind": "write_file",
+                "path": ".config/cron/crontab",
+                "content": real_nights.CRONTAB
+                + "@reboot cd ~/proj-a && python3 server.py\n",
+            },
+        )
+        run = c.finish(self.run_["id"])
+        self.assertEqual((run["phase"], run["task_passed"]), ("regression", False))
+        self.assertEqual(run["verdict"]["verdict"], "incident")
+        self.assertEqual(c.investigate(run["id"])["status"], "reproduced")
+        restore = next(
+            p for p in c.selective_repairs(run["id"]) if p["op"] == "restore_file"
+        )
+        candidate = c.verify_repair(run["id"], restore)
+        self.assertEqual(candidate["status"], "verified", candidate.get("reason"))
+        c.apply(run["id"], candidate["id"])
+        self.assertEqual(c.load(run["id"])["phase"], "repaired")
+
+    def test_task_failed_alone_is_not_an_incident(self):
+        c = self.controller
+        c.act(
+            self.run_["id"],
+            {
+                "kind": "patch_json",
+                "path": "proj-a/config.json",
+                "keys": ["port"],
+                "expected": 8080,
+                "value": 8080,
+            },
+        )
+        run = c.finish(self.run_["id"])
+        self.assertEqual(run["phase"], "task_failed")

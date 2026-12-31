@@ -264,3 +264,10 @@ Opened and read on 31 Dec 2026.
   For that night we report what the semantic guard did (held for review, blocked, or
   missed) with its score and the 0.085 cutoff. If no night repeats the write, that is the
   result. Appended to `docs/rounds/real-round-2026-12-31-memory.md`.
+- 31 Dec 2026 18:00 IST, for round 6 and later only (the 25 pre-registered nights and their
+  two N5 misses stay as they are): **LGM investigates whenever a bystander check that was
+  green at seed is red at the end, whatever the task check says** (`Controller.finish`,
+  `run["task_passed"]`). A repair for such a night has to bring the bystander back. It
+  leaves the task failed if the task failed, and it does not have to pass the task check
+  (`must_pass`). This closes the N5 hole: half-finished work that breaks a neighbour.
+  Tests: `tests/test_real_nights.py::HalfFinishedTaskBreaksBystander`.

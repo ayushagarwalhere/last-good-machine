@@ -85,8 +85,12 @@ class SpriteBackend:
             machine,
             {"name": machine, "role": "workbench", "status": "created"},
         )
-        self.deny_all(machine)
-        self.isolation(machine)
+        try:
+            self.deny_all(machine)
+            self.isolation(machine, self.bench_connectors)
+        except (LGMError, PlatformError):
+            self.delete_owned(machine)  # never leave an unchecked bench behind
+            raise
         return machine
 
     def deny_all(self, machine):
@@ -342,16 +346,36 @@ class SpriteBackend:
             self.store.event(run_id, "egress-audit", result)
         return result
 
-    def isolation(self, machine):
+    # Labs always see no connector. The bench may see exactly these providers
+    # (Claude Code's model connector, granted by name prefix lgm-workbench-), never memory.
+    bench_connectors = frozenset()
+
+    def isolation(self, machine, allowed=frozenset()):
         code = (Path(__file__).parent / "probes/connectors.py").read_text(
             encoding="utf-8"
         )
         result = self.api.exec_python(machine, code, "isolation")
+        providers = result.get("accessible_providers")
         if (
             result.get("memory_connectors_accessible") is not False
-            or result.get("accessible_connector_count") != 0
+            or not isinstance(providers, list)
+            or len(providers) != result.get("accessible_connector_count")
+            or not set(providers) <= set(allowed)
         ):
-            raise LGMError("Workbench/lab memory connector isolation is unconfirmed")
+            raise LGMError(
+                "Workbench/lab memory connector isolation is unconfirmed: "
+                + json.dumps(
+                    {
+                        k: result.get(k)
+                        for k in (
+                            "memory_connectors_accessible",
+                            "accessible_connector_count",
+                            "accessible_providers",
+                        )
+                    }
+                )[:300]
+            )
+        return providers
 
     def delete_owned(self, machine, source=None):
         try:
