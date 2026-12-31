@@ -727,11 +727,11 @@ function renderApproval() {
   if (who) {
     box.append(el('p', '', `${f.approved_by ? 'Approved' : 'Declined'} by ${who.name || 'the owner'}${who.via === 'workos' ? ' (signed in with WorkOS)' : who.via === 'token' ? ' (operator token)' : ''}.`));
   } else if (f?.phase === 'awaiting_approval' && proposal && pub?.sign_in && !staticMode) {
-    if (me?.signed_in) {
-      const b = el('button', 'primary', `Approve this repair as ${me.name || 'the owner'}`); b.type = 'button';
-      b.onclick = () => ownerAct('apply', {proposal_id: proposal.id}).catch(e => showError(e));
-      box.append(b);
-    } else { const a = el('a', 'button', 'Sign in to approve this repair'); a.href = 'auth/login'; box.append(a); }
+    // Every approval is its own fresh WorkOS sign-in, bound server-side to this exact repair.
+    const what = proposal.proposal?.path ? `${proposal.proposal.op} ${proposal.proposal.path}` : (proposal.proposal?.op || 'repair');
+    box.append(el('p', '', `Waiting for the owner: ${what}.`));
+    const a = el('a', 'button primary', 'Approve with a fresh WorkOS sign-in'); a.href = 'auth/login?approve=' + encodeURIComponent(f.id); box.append(a);
+    box.append(el('p', 'small', 'Signing in records your WorkOS user id and first name in this desk\'s audit log. Needs an authenticator app.'));
   }
   box.classList.toggle('hidden', !box.children.length);
 }

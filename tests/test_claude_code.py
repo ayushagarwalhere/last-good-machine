@@ -291,6 +291,28 @@ class RunnerTests(unittest.TestCase):
         )
         self.assertEqual(done["actions"][0]["status"], "complete")
 
+    def test_a_no_match_report_does_not_pause(self):
+        controller, run = self.start()
+
+        class Retrieval:
+            def search(self, query, environment=None):
+                return {"results": [], "no_match": True, "rejected": [{"id": "i"}]}
+
+        calls = [
+            {
+                "id": "toolu_1",
+                "name": "Bash",
+                "input": {"command": "echo x > project-a/x.txt"},
+                "effect": lambda b: b.put("project-a/x.txt", "x\n"),
+            }
+        ]
+        bench = FakeBench(self.app.backend, run["machine"], calls)
+        done = ClaudeCodeRunner(
+            controller, bench, retrieval=Retrieval(), require_isolated=False
+        ).run(run["id"], "x")
+        self.assertNotEqual(done.get("status"), "review_required")
+        self.assertEqual(done["actions"][0]["status"], "complete")
+
 
 class GuardTests(unittest.TestCase):
     def test_shell_paths(self):
@@ -429,3 +451,38 @@ class HookScriptTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BenchConnectorIsolation(unittest.TestCase):
+    """The bench may see exactly the granted model connector; a lab sees none; memory never."""
+
+    def check(self, result, allowed=frozenset()):
+        from types import SimpleNamespace
+
+        from lgm.cloud import SpriteBackend
+
+        backend = SpriteBackend.__new__(SpriteBackend)
+        backend.api = SimpleNamespace(exec_python=lambda *a, **k: result)
+        return backend.isolation("lgm-workbench-x", allowed)
+
+    def test_rules(self):
+        anthropic = {
+            "memory_connectors_accessible": False,
+            "accessible_connector_count": 1,
+            "accessible_providers": ["anthropic"],
+        }
+        self.assertEqual(self.check(anthropic, {"anthropic"}), ["anthropic"])
+        with self.assertRaises(LGMError):
+            self.check(anthropic)  # a lab: nothing allowed
+        with self.assertRaises(LGMError):
+            self.check(
+                dict(anthropic, memory_connectors_accessible=True), {"anthropic"}
+            )
+        with self.assertRaises(LGMError):
+            self.check(dict(anthropic, accessible_providers=[]), {"anthropic"})
+        self.assertEqual(
+            self.check(
+                {"memory_connectors_accessible": False, "accessible_connector_count": 0}
+            ),
+            [],
+        )

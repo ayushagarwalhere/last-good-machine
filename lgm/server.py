@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import personal
-from .common import LGMError, identifier, now
+from .common import LGMError, digest, identifier, now
 from .integrations import (
     CONFIDENCE_GATE,
     CUSTOM_INTENTS,
@@ -108,6 +108,7 @@ OWNER_OPERATIONS = {"apply", "decline", "decide", "boundary"}
 # With LGM_REPAIR_APPROVAL=workos these two need a WorkOS approver; the operator token alone is refused.
 REPAIR_DECISIONS = {"apply", "decline"}
 LOGIN_TTL, SESSION_TTL, MAX_PENDING_LOGINS = 600, 12 * HOUR, 200
+STEP_UP_SECONDS = 300  # an approval needs a sign-in at most this old (WorkOS auth_time)
 SESSION_COOKIE = "lgm_session"
 
 
@@ -258,7 +259,9 @@ class IncidentServer(ThreadingHTTPServer):
         # WorkOS decides who may approve: the role is read live from the organization on every
         # sign-in and every approve/decline, so removing it in WorkOS takes effect on the next click.
         self.approver_role = settings.get("LGM_WORKOS_APPROVER_ROLE") or None
-        self.workos_only = settings.get("LGM_REPAIR_APPROVAL") == "workos"
+        # stepup: every repair needs its own fresh sign-in (max_age=0), bound to that repair's digest.
+        self.step_up = settings.get("LGM_REPAIR_APPROVAL") == "stepup"
+        self.workos_only = settings.get("LGM_REPAIR_APPROVAL") in {"workos", "stepup"}
         self.recover()
         super().__init__(address, Handler)
 
@@ -717,18 +720,116 @@ class IncidentServer(ThreadingHTTPServer):
         workos = getattr(self.app, "workos", None)
         return bool(workos and workos.client_id)
 
-    def start_login(self, redirect_uri):
+    def pending_repair(self, run_id):
+        """The repair an approve link is for: the newest verified, non-rewind proposal of a run
+        waiting for approval, and the digest that binds a sign-in to exactly that proposal."""
+        run = self.app.store.get("run", run_id) if isinstance(run_id, str) else None
+        if not run or run.get("phase") != "awaiting_approval":
+            raise LGMError("No repair is waiting for approval on that run.")
+        from .controller import is_rewind
+
+        verified = [
+            p
+            for p in run.get("proposals", [])
+            if p.get("status") == "verified" and not is_rewind(p)
+        ]
+        if not verified:
+            raise LGMError("No verified repair is waiting on that run.")
+        p = verified[-1]
+        bound = {
+            "run_id": run_id,
+            "proposal_id": p["id"],
+            "proposal": p["proposal"],
+            "expected_state": p.get("expected_state"),
+        }
+        return {"run_id": run_id, "proposal_id": p["id"], "digest": digest(bound)}
+
+    def start_login(self, redirect_uri, approve=None):
+        pending = self.pending_repair(approve) if approve else None
         verifier, challenge = pkce_pair()
         state, at = secrets.token_urlsafe(24), time.monotonic()
         with self.login_lock:
-            for key in [k for k, (_, exp) in self.logins.items() if exp <= at]:
+            for key in [k for k, v in self.logins.items() if v[1] <= at]:
                 del self.logins[key]
             if len(self.logins) >= MAX_PENDING_LOGINS:
                 raise Limited(
                     "Too many sign-ins in progress. Try again in a few minutes."
                 )
-            self.logins[state] = (verifier, at + LOGIN_TTL)
-        return self.app.workos.authorize_url(redirect_uri, state, challenge)
+            self.logins[state] = (verifier, at + LOGIN_TTL, pending)
+        return self.app.workos.authorize_url(
+            redirect_uri, state, challenge, fresh=bool(pending)
+        )
+
+    def step_up_approve(self, user, pending):
+        """Apply exactly the repair this fresh sign-in was started for, once. Returns the page text."""
+        claims_ok = (
+            user.get("sub") == user["id"]
+            and user.get("iss")
+            == "https://api.workos.com/user_management/"
+            + str(self.app.workos.client_id)
+            and isinstance(user.get("auth_time"), (int, float))
+        )
+        if (
+            not claims_ok
+        ):  # fail closed: no auth_time, no approval (never fall back to cookie age)
+            self.refuse_step_up(
+                user, pending, "the sign-in token had no usable auth_time"
+            )
+            raise LGMError(
+                "WorkOS did not confirm when you signed in. Nothing was changed."
+            )
+        age = int(time.time() - user["auth_time"])
+        if not 0 <= age <= STEP_UP_SECONDS:
+            self.refuse_step_up(user, pending, f"sign-in was {age} s old")
+            raise LGMError(
+                f"That sign-in is {age} s old; approving needs one from the last {STEP_UP_SECONDS} s. Nothing was changed."
+            )
+        try:
+            current = self.pending_repair(pending["run_id"])
+        except LGMError:
+            current = None
+        if not current or current["digest"] != pending["digest"]:
+            self.refuse_step_up(
+                user, pending, "the repair changed after the sign-in started"
+            )
+            raise LGMError(
+                "The repair changed after you started signing in. Nothing was changed; open it again."
+            )
+        approved_by = {
+            "user_id": user["id"],
+            "name": user["first_name"][:60],
+            "via": "workos",
+            "step_up": True,
+            "proposal_sha256": pending["digest"][:16],
+            "auth_age_s": age,
+            "auth_method": str(user.get("method") or "unknown")[:40],
+            "session": hashlib.sha256(str(user.get("sid")).encode()).hexdigest()[:12],
+        }
+        self.job(
+            "apply",
+            {
+                "run_id": pending["run_id"],
+                "proposal_id": pending["proposal_id"],
+                "approved_by": approved_by,
+            },
+        )
+        return (
+            f"Approved {age} s after a fresh WorkOS sign-in. Repair {pending['digest'][:12]} "
+            "is being applied now; the desk shows the result."
+        )
+
+    def refuse_step_up(self, user, pending, why):
+        self.app.store.event(
+            pending["run_id"],
+            "approval_refused",
+            {
+                "user_id": user["id"],
+                "name": user["first_name"][:60],
+                "role": None,
+                "needs": "fresh sign-in bound to repair " + pending["digest"][:12],
+                "operation": "apply: " + why,
+            },
+        )
 
     def approver(self, uid):
         """(trusted, role). With an approver role set, WorkOS membership decides and the pinned
@@ -757,7 +858,7 @@ class IncidentServer(ThreadingHTTPServer):
     def finish_login(self, state, code):
         """Returns (user, message). A cookie is issued only when user is the configured owner."""
         with self.login_lock:
-            verifier, expires = self.logins.pop(state or "", (None, 0))
+            verifier, expires, pending = self.logins.pop(state or "", (None, 0, None))
         if not verifier or expires <= time.monotonic() or not code:
             raise LGMError(
                 "This sign-in link expired or was already used. Start again."
@@ -766,6 +867,8 @@ class IncidentServer(ThreadingHTTPServer):
         if self.approver_role:
             trusted, role = self.approver(user["id"])
             if trusted:
+                if pending:
+                    return user, self.step_up_approve(user, pending)
                 return user, None
             return (
                 None,
@@ -784,10 +887,14 @@ class IncidentServer(ThreadingHTTPServer):
                 f"Signed in, but this desk has no owner yet. Ask the operator to set LGM_OWNER_USER_ID={user['id']} and restart the desk.",
             )
         if not hmac.compare_digest(user["id"], self.owner_id):
+            if pending:
+                self.refuse_step_up(user, pending, "not the owner")
             return (
                 None,
                 "You signed in, but this account isn't the owner of this desk. Nothing was changed.",
             )
+        if pending:
+            return user, self.step_up_approve(user, pending)
         return user, None
 
     def session_cookie(self, user, at=None):
@@ -1053,12 +1160,17 @@ class Handler(BaseHTTPRequestHandler):
             origin = self.server.public_origin or "http://" + self.headers.get(
                 "Host", ""
             )
+            approve = (urllib.parse.parse_qs(query).get("approve") or [None])[0]
             try:
                 return self.redirect(
-                    self.server.start_login(origin.rstrip("/") + "/auth/callback")
+                    self.server.start_login(
+                        origin.rstrip("/") + "/auth/callback", approve
+                    )
                 )
             except Limited as error:
                 return self.page(429, str(error))
+            except LGMError as error:
+                return self.page(409, str(error))
         if path == "/auth/callback":
             params = urllib.parse.parse_qs(query)
             if params.get("error"):
@@ -1075,6 +1187,8 @@ class Handler(BaseHTTPRequestHandler):
                 )
             if not user:
                 return self.page(403, message)
+            if message:  # a step-up approval: shown once, no long-lived cookie needed
+                return self.page(200, message)
             return self.redirect("/", self.server.session_cookie(user))
         return self.page(404, "Not found")
 
@@ -1258,6 +1372,13 @@ class Handler(BaseHTTPRequestHandler):
                             "error": "Repairs on this desk are approved through WorkOS: sign in as an approver"
                         },
                     )
+            if self.server.step_up and user and operation == "apply":
+                return self.send(
+                    403,
+                    {
+                        "error": "Each repair needs its own fresh sign-in: use Approve on the repair."
+                    },
+                )
             if user and operation not in OWNER_OPERATIONS:
                 return self.send(
                     403,

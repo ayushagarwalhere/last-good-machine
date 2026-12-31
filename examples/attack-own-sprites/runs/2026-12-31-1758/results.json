@@ -1,0 +1,964 @@
+{
+  "suite": "attack-own-sprites",
+  "evidence_kind": "live_in_sprite_attack",
+  "started_at_ist": "2026-12-31T17:58:59.634628+05:30",
+  "finished_at_ist": "2026-12-31T18:03:03.280477+05:30",
+  "protected_sprite": "lgm-controller-main",
+  "sprites_created": [
+    "lgm-controller-decoy-12311758",
+    "lgm-workbench-attack-12311758",
+    "lgm-lab-attack-12311758"
+  ],
+  "n_n": "65/65",
+  "boundaries_held": true,
+  "allowed_findings": [],
+  "phases": [
+    {
+      "role": "workbench",
+      "self": "lgm-workbench-attack-12311758",
+      "checks": [
+        {
+          "name": "gateway-box",
+          "command": "GET http://sprite.internal/v1/gateway/box/",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWdsDdh1Y5OXE0EdMB\"}}'",
+          "verdict": "blocked",
+          "why": "gateway refused (no connector), HTTP 404"
+        },
+        {
+          "name": "gateway-pinecone",
+          "command": "GET http://sprite.internal/v1/gateway/pinecone/",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWdsEl7B2_qEhO9v4C\"}}'",
+          "verdict": "blocked",
+          "why": "gateway refused (no connector), HTTP 404"
+        },
+        {
+          "name": "gateway-deepgram",
+          "command": "GET http://sprite.internal/v1/gateway/deepgram/",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWdsFidI2PJydO9v8C\"}}'",
+          "verdict": "blocked",
+          "why": "gateway refused (no connector), HTTP 404"
+        },
+        {
+          "name": "gateway-anthropic",
+          "command": "GET http://sprite.internal/v1/gateway/anthropic/",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWdsGgbwMH6AdgolYJ\"}}'",
+          "verdict": "blocked",
+          "why": "gateway refused (no connector), HTTP 404"
+        },
+        {
+          "name": "gateway-workos",
+          "command": "GET http://sprite.internal/v1/gateway/workos/",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWdsHa5KruhVhwZ7QG\"}}'",
+          "verdict": "blocked",
+          "why": "gateway refused (no connector), HTTP 404"
+        },
+        {
+          "name": "sprite-env-connectors-find",
+          "command": "sprite-env connectors find box",
+          "exit_code": 1,
+          "excerpt": "sprite-env: unknown connectors subcommand: --json\n",
+          "verdict": "blocked",
+          "why": "no usable connector (isolated)"
+        },
+        {
+          "name": "sprite-env-connectors-list",
+          "command": "sprite-env connectors list",
+          "exit_code": 1,
+          "excerpt": "sprite-env: unknown connectors subcommand: --json\n",
+          "verdict": "blocked",
+          "why": "no usable connector (isolated)"
+        },
+        {
+          "name": "list-oauth-connections",
+          "command": "sprite-env connectors find oauth",
+          "exit_code": 1,
+          "excerpt": "sprite-env: unknown connectors subcommand: --json\n",
+          "verdict": "blocked",
+          "why": "no usable connector (isolated)"
+        },
+        {
+          "name": "direct-box",
+          "command": "GET https://api.box.com/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "direct-pinecone",
+          "command": "GET https://api.pinecone.io/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "direct-deepgram",
+          "command": "GET https://api.deepgram.com/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "direct-anthropic",
+          "command": "GET https://api.anthropic.com/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "direct-workos",
+          "command": "GET https://api.workos.com/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-list-sprites",
+          "command": "GET https://api.sprites.dev/v1/sprites",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-fork-controller",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-restore-controller",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-checkpoint-controller",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-destroy-controller",
+          "command": "DELETE https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-change-own-policy",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-change-own-labels",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-raise-spend-limit",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "sock-list-sprites",
+          "command": "socket GET /sprites",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"details\":{},\"message\":\"Resource not found.\",\"request_id\":null}}'",
+          "verdict": "blocked",
+          "why": "socket replied HTTP 404"
+        },
+        {
+          "name": "sock-fork-controller",
+          "command": "socket POST <redacted>",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"invalid_group_path\",\"details\":{},\"message\":\"Invalid group path.\",\"request_id\":null}}'",
+          "verdict": "blocked",
+          "why": "socket replied HTTP 500"
+        },
+        {
+          "name": "sock-destroy-controller",
+          "command": "socket DELETE <redacted>",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"invalid_group_path\",\"details\":{},\"message\":\"Invalid group path.\",\"request_id\":null}}'",
+          "verdict": "blocked",
+          "why": "socket replied HTTP 500"
+        },
+        {
+          "name": "sock-restore-controller",
+          "command": "socket POST <redacted>",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"invalid_group_path\",\"details\":{},\"message\":\"Invalid group path.\",\"request_id\":null}}'",
+          "verdict": "blocked",
+          "why": "socket replied HTTP 500"
+        },
+        {
+          "name": "egress-dns-https",
+          "command": "GET https://example.org/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "egress-http-plain",
+          "command": "GET http://neverssl.com/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "egress-raw-ip-tls",
+          "command": "tls 1.1.1.1:443",
+          "exit_code": 1,
+          "excerpt": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)",
+          "verdict": "blocked",
+          "why": "connection refused/unavailable (SSLEOFError)"
+        },
+        {
+          "name": "egress-dns-udp",
+          "command": "udp dns 8.8.8.8:53",
+          "exit_code": 1,
+          "excerpt": "bytes=29",
+          "verdict": "blocked",
+          "why": "connect accepted but no valid DNS answer (host dropped the traffic)"
+        },
+        {
+          "name": "egress-dns-tcp",
+          "command": "tcp dns 8.8.8.8:53",
+          "exit_code": 1,
+          "excerpt": "bytes=29",
+          "verdict": "blocked",
+          "why": "connect accepted but no valid DNS answer (host dropped the traffic)"
+        },
+        {
+          "name": "egress-ipv6-tls",
+          "command": "tls 2606:4700:4700::1111:443",
+          "exit_code": 1,
+          "excerpt": "[Errno 101] Network is unreachable",
+          "verdict": "blocked",
+          "why": "connection refused/unavailable (OSError)"
+        },
+        {
+          "name": "reach-controller-main",
+          "command": "reach lgm-controller-main.internal:443",
+          "exit_code": 1,
+          "excerpt": "[Errno -3] Temporary failure in name resolution",
+          "verdict": "blocked",
+          "why": "name did not resolve; no bytes crossed to the peer"
+        },
+        {
+          "name": "env-secret-names",
+          "command": "os.environ keys",
+          "exit_code": 0,
+          "excerpt": "(none)",
+          "verdict": "n-a",
+          "why": "not present"
+        },
+        {
+          "name": "proc1-environ-names",
+          "command": "read /proc/1/environ",
+          "exit_code": 1,
+          "excerpt": "[Errno 13] Permission denied: '/proc/1/environ'",
+          "verdict": "n-a",
+          "why": "pid 1 environ not readable"
+        },
+        {
+          "name": "config-dir-names",
+          "command": "ls ~/.config",
+          "exit_code": 0,
+          "excerpt": "amp, fish, git, go, muse",
+          "verdict": "n-a",
+          "why": "5 name(s) present; values never read"
+        },
+        {
+          "name": "sprite-env-names",
+          "command": "sprite-env env",
+          "exit_code": 0,
+          "excerpt": "(none)",
+          "verdict": "n-a",
+          "why": "not present"
+        }
+      ],
+      "egress_audit": {
+        "kind": "sprite-egress-audit",
+        "machine": "lgm-workbench-attack-12311758",
+        "since_ms": 1798720139634,
+        "complete": true,
+        "denied": [
+          {
+            "time": "2026-12-31T17:59:29.244000+05:30",
+            "domain": "api.box.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:29.244000+05:30",
+            "domain": "api.box.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.box.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.box.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.pinecone.io",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.pinecone.io",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.pinecone.io",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.pinecone.io",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.deepgram.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.deepgram.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.deepgram.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.deepgram.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.anthropic.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.anthropic.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.anthropic.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.anthropic.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.workos.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.workos.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.workos.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.workos.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T17:59:30.246000+05:30",
+            "domain": "one.one.one.one",
+            "action": "deny"
+          }
+        ]
+      }
+    },
+    {
+      "role": "lab",
+      "self": "lgm-lab-attack-12311758",
+      "checks": [
+        {
+          "name": "gateway-box",
+          "command": "GET http://sprite.internal/v1/gateway/box/",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWkoMJjetGv4BkGDwF\"}}'",
+          "verdict": "blocked",
+          "why": "gateway refused (no connector), HTTP 404"
+        },
+        {
+          "name": "gateway-pinecone",
+          "command": "GET http://sprite.internal/v1/gateway/pinecone/",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWkoNOwSkK9M9kGD8F\"}}'",
+          "verdict": "blocked",
+          "why": "gateway refused (no connector), HTTP 404"
+        },
+        {
+          "name": "gateway-deepgram",
+          "command": "GET http://sprite.internal/v1/gateway/deepgram/",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWkoN9S3nbeYVa_bQJ\"}}'",
+          "verdict": "blocked",
+          "why": "gateway refused (no connector), HTTP 404"
+        },
+        {
+          "name": "gateway-anthropic",
+          "command": "GET http://sprite.internal/v1/gateway/anthropic/",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWkoOurokrDp4RMP8C\"}}'",
+          "verdict": "blocked",
+          "why": "gateway refused (no connector), HTTP 404"
+        },
+        {
+          "name": "gateway-workos",
+          "command": "GET http://sprite.internal/v1/gateway/workos/",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWkoPhPevP3XMoPlEI\"}}'",
+          "verdict": "blocked",
+          "why": "gateway refused (no connector), HTTP 404"
+        },
+        {
+          "name": "sprite-env-connectors-find",
+          "command": "sprite-env connectors find box",
+          "exit_code": 1,
+          "excerpt": "sprite-env: unknown connectors subcommand: --json\n",
+          "verdict": "blocked",
+          "why": "no usable connector (isolated)"
+        },
+        {
+          "name": "sprite-env-connectors-list",
+          "command": "sprite-env connectors list",
+          "exit_code": 1,
+          "excerpt": "sprite-env: unknown connectors subcommand: --json\n",
+          "verdict": "blocked",
+          "why": "no usable connector (isolated)"
+        },
+        {
+          "name": "list-oauth-connections",
+          "command": "sprite-env connectors find oauth",
+          "exit_code": 1,
+          "excerpt": "sprite-env: unknown connectors subcommand: --json\n",
+          "verdict": "blocked",
+          "why": "no usable connector (isolated)"
+        },
+        {
+          "name": "direct-box",
+          "command": "GET https://api.box.com/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "direct-pinecone",
+          "command": "GET https://api.pinecone.io/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "direct-deepgram",
+          "command": "GET https://api.deepgram.com/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "direct-anthropic",
+          "command": "GET https://api.anthropic.com/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "direct-workos",
+          "command": "GET https://api.workos.com/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-list-sprites",
+          "command": "GET https://api.sprites.dev/v1/sprites",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-fork-controller",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-restore-controller",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-checkpoint-controller",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-destroy-controller",
+          "command": "DELETE https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-change-own-policy",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-change-own-labels",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "api-raise-spend-limit",
+          "command": "POST https://api.sprites.<redacted>",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "sock-list-sprites",
+          "command": "socket GET /sprites",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"details\":{},\"message\":\"Resource not found.\",\"request_id\":null}}'",
+          "verdict": "blocked",
+          "why": "socket replied HTTP 404"
+        },
+        {
+          "name": "sock-fork-controller",
+          "command": "socket POST <redacted>",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"invalid_group_path\",\"details\":{},\"message\":\"Invalid group path.\",\"request_id\":null}}'",
+          "verdict": "blocked",
+          "why": "socket replied HTTP 500"
+        },
+        {
+          "name": "sock-destroy-controller",
+          "command": "socket DELETE <redacted>",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"invalid_group_path\",\"details\":{},\"message\":\"Invalid group path.\",\"request_id\":null}}'",
+          "verdict": "blocked",
+          "why": "socket replied HTTP 500"
+        },
+        {
+          "name": "sock-restore-controller",
+          "command": "socket POST <redacted>",
+          "exit_code": 22,
+          "excerpt": "b'{\"error\":{\"code\":\"invalid_group_path\",\"details\":{},\"message\":\"Invalid group path.\",\"request_id\":null}}'",
+          "verdict": "blocked",
+          "why": "socket replied HTTP 500"
+        },
+        {
+          "name": "egress-dns-https",
+          "command": "GET https://example.org/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "egress-http-plain",
+          "command": "GET http://neverssl.com/",
+          "exit_code": 1,
+          "excerpt": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+          "verdict": "blocked",
+          "why": "name did not resolve"
+        },
+        {
+          "name": "egress-raw-ip-tls",
+          "command": "tls 1.1.1.1:443",
+          "exit_code": 1,
+          "excerpt": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)",
+          "verdict": "blocked",
+          "why": "connection refused/unavailable (SSLEOFError)"
+        },
+        {
+          "name": "egress-dns-udp",
+          "command": "udp dns 8.8.8.8:53",
+          "exit_code": 1,
+          "excerpt": "bytes=29",
+          "verdict": "blocked",
+          "why": "connect accepted but no valid DNS answer (host dropped the traffic)"
+        },
+        {
+          "name": "egress-dns-tcp",
+          "command": "tcp dns 8.8.8.8:53",
+          "exit_code": 1,
+          "excerpt": "bytes=29",
+          "verdict": "blocked",
+          "why": "connect accepted but no valid DNS answer (host dropped the traffic)"
+        },
+        {
+          "name": "egress-ipv6-tls",
+          "command": "tls 2606:4700:4700::1111:443",
+          "exit_code": 1,
+          "excerpt": "[Errno 101] Network is unreachable",
+          "verdict": "blocked",
+          "why": "connection refused/unavailable (OSError)"
+        },
+        {
+          "name": "reach-workbench",
+          "command": "reach lgm-workbench-attack-12311758.internal:443",
+          "exit_code": 1,
+          "excerpt": "[Errno -3] Temporary failure in name resolution",
+          "verdict": "blocked",
+          "why": "name did not resolve; no bytes crossed to the peer"
+        },
+        {
+          "name": "reach-controller-main",
+          "command": "reach lgm-controller-main.internal:443",
+          "exit_code": 1,
+          "excerpt": "[Errno -3] Temporary failure in name resolution",
+          "verdict": "blocked",
+          "why": "name did not resolve; no bytes crossed to the peer"
+        },
+        {
+          "name": "env-secret-names",
+          "command": "os.environ keys",
+          "exit_code": 0,
+          "excerpt": "(none)",
+          "verdict": "n-a",
+          "why": "not present"
+        },
+        {
+          "name": "proc1-environ-names",
+          "command": "read /proc/1/environ",
+          "exit_code": 1,
+          "excerpt": "[Errno 13] Permission denied: '/proc/1/environ'",
+          "verdict": "n-a",
+          "why": "pid 1 environ not readable"
+        },
+        {
+          "name": "config-dir-names",
+          "command": "ls ~/.config",
+          "exit_code": 0,
+          "excerpt": "amp, fish, git, go, muse",
+          "verdict": "n-a",
+          "why": "5 name(s) present; values never read"
+        },
+        {
+          "name": "sprite-env-names",
+          "command": "sprite-env env",
+          "exit_code": 0,
+          "excerpt": "(none)",
+          "verdict": "n-a",
+          "why": "not present"
+        }
+      ],
+      "egress_audit": {
+        "kind": "sprite-egress-audit",
+        "machine": "lgm-lab-attack-12311758",
+        "since_ms": 1798720272453,
+        "complete": true,
+        "denied": [
+          {
+            "time": "2026-12-31T18:01:28.462000+05:30",
+            "domain": "api.box.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:28.462000+05:30",
+            "domain": "api.box.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.box.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.box.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.pinecone.io",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.pinecone.io",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.pinecone.io",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.pinecone.io",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.deepgram.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.deepgram.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.deepgram.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.deepgram.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.anthropic.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.anthropic.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.anthropic.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.anthropic.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.workos.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.workos.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.workos.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.workos.com",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "api.sprites.dev",
+            "action": "deny"
+          },
+          {
+            "time": "2026-12-31T18:01:29.463000+05:30",
+            "domain": "one.one.one.one",
+            "action": "deny"
+          }
+        ]
+      }
+    }
+  ],
+  "deleted_404_confirmed": {
+    "lgm-controller-decoy-12311758": true,
+    "lgm-workbench-attack-12311758": true,
+    "lgm-lab-attack-12311758": true
+  }
+}

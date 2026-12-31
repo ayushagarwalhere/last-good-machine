@@ -1745,6 +1745,18 @@ def audit_events(kind, run_id, body, run=None):
     return []
 
 
+def token_claims(token):
+    """The payload of a JWT, or {} when it is not one."""
+    try:
+        payload = str(token).split(".")[1]
+        claims = json.loads(
+            base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
+        )
+    except (IndexError, ValueError, TypeError):
+        return {}
+    return claims if isinstance(claims, dict) else {}
+
+
 def journal_time(body):
     """The journal's own timestamp, so a replayed emit has the same body (WorkOS dedupes on key + body)."""
     body = body if isinstance(body, dict) else {}
@@ -1952,21 +1964,22 @@ class WorkOS:
                 return (member.get("role") or {}).get("slug")
         return None
 
-    def authorize_url(self, redirect_uri, state, challenge):
-        return (
-            WORKOS_BASE
-            + "/user_management/authorize?"
-            + urllib.parse.urlencode(
-                {
-                    "client_id": self.client_id,
-                    "redirect_uri": redirect_uri,
-                    "response_type": "code",
-                    "code_challenge": challenge,
-                    "code_challenge_method": "S256",
-                    "provider": "authkit",
-                    "state": state,
-                }
+    def authorize_url(self, redirect_uri, state, challenge, fresh=False):
+        params = {
+            "client_id": self.client_id,
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "code_challenge": challenge,
+            "code_challenge_method": "S256",
+            "provider": "authkit",
+            "state": state,
+        }
+        if fresh:
+            params["max_age"] = (
+                0  # AuthKit: 0 forces a fresh sign-in, even with a live session
             )
+        return (
+            WORKOS_BASE + "/user_management/authorize?" + urllib.parse.urlencode(params)
         )
 
     def authenticate(self, code, verifier):
@@ -1983,9 +1996,17 @@ class WorkOS:
         user = result.get("user") or {}
         if not isinstance(user.get("id"), str):
             raise LGMError("WorkOS returned no user")
+        # The access token came to us server to server (gateway, TLS), never from a browser,
+        # so its claims are read without a signature check; the token itself is dropped here.
+        claims = token_claims(result.get("access_token"))
         return {
             "id": user["id"],
             "first_name": user.get("first_name")
             or user.get("email", "").split("@")[0]
             or "Owner",
+            "auth_time": claims.get("auth_time"),
+            "iss": claims.get("iss"),
+            "sub": claims.get("sub"),
+            "sid": claims.get("sid"),
+            "method": result.get("authentication_method"),
         }

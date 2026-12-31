@@ -6,6 +6,7 @@ import http.client
 import json
 import tempfile
 import threading
+import time
 import unittest
 import urllib.parse
 from pathlib import Path
@@ -25,6 +26,7 @@ class FakeGateway:
         self.calls, self.fail = [], fail
         self.user = {"id": OWNER, "first_name": "Daksh", "email": "d@example.com"}
         self.role, self.role_down = "admin", False
+        self.auth_age, self.claims = 5, {}
 
     def json(self, query, connection, method, path, payload=None, headers=None):
         self.calls.append((query, connection, method, path, payload, headers or {}))
@@ -44,7 +46,21 @@ class FakeGateway:
             }
             return {"data": [member] if self.role else []}
         if path == "/user_management/authenticate":
-            return {"user": self.user, "access_token": "jwt"}
+            claims = dict(
+                {
+                    "iss": "https://api.workos.com/user_management/client_1",
+                    "sub": self.user["id"],
+                    "sid": "session_1",
+                    "auth_time": int(time.time()) - self.auth_age,
+                },
+                **self.claims,
+            )
+            body = base64.urlsafe_b64encode(json.dumps(claims).encode()).decode()
+            return {
+                "user": self.user,
+                "access_token": "h." + body.rstrip("=") + ".sig",
+                "authentication_method": "Password",
+            }
         if path == "/audit_logs/exports":
             return {"id": "export_1", "state": "pending", "created_at": "x"}
         if path.startswith("/audit_logs/exports/"):
@@ -475,8 +491,8 @@ class OwnerSignIn(unittest.TestCase):
         self.assertIsNone(r.getheader("Set-Cookie"))
         self.call("GET", "/auth/login")
         state = next(iter(self.server.logins))
-        verifier, _ = self.server.logins[state]
-        self.server.logins[state] = (verifier, 0)  # expired
+        verifier = self.server.logins[state][0]
+        self.server.logins[state] = (verifier, 0, None)  # expired
         r, _ = self.call("GET", f"/auth/callback?code=c&state={state}")
         self.assertEqual(r.status, 400)
         self.assertFalse(
@@ -603,3 +619,113 @@ class RoleGate(OwnerSignIn):
 
     def test_refusal_schema_exists(self):
         self.assertEqual(AUDIT_SCHEMAS["repair.approval_refused"], "repair")
+
+
+class StepUp(OwnerSignIn):
+    """LGM_REPAIR_APPROVAL=stepup: a fresh sign-in (max_age=0) bound to one repair, used once."""
+
+    extra = {"LGM_REPAIR_APPROVAL": "stepup"}
+    test_owner_apply_records_approver = None
+
+    def pending(self):
+        run = self.app.sample()
+        self.app.controller.investigate(run["id"])
+        self.app.propose(run["id"])
+        return self.app.store.get("run", run["id"])
+
+    def approve(self, run_id, before_callback=None):
+        r, _ = self.call("GET", "/auth/login?approve=" + run_id)
+        self.assertEqual(r.status, 302, _)
+        query = dict(
+            urllib.parse.parse_qsl(urllib.parse.urlsplit(r.getheader("Location")).query)
+        )
+        self.assertEqual(query["max_age"], "0")
+        if before_callback:
+            before_callback()
+        return self.call(
+            "GET",
+            "/auth/callback?"
+            + urllib.parse.urlencode({"code": "c", "state": query["state"]}),
+        ) + (query["state"],)
+
+    def wait_applied(self, run_id):
+        for _ in range(100):
+            stored = self.app.store.get("run", run_id)
+            if stored.get("phase") == "repaired":
+                return stored
+            threading.Event().wait(0.1)
+        return stored
+
+    def test_fresh_sign_in_applies_once_with_metadata(self):
+        run = self.pending()
+        r, body, state = self.approve(run["id"])
+        self.assertEqual(r.status, 200, body)
+        self.assertIn(b"Approved", body)
+        stored = self.wait_applied(run["id"])
+        self.assertEqual(stored["phase"], "repaired")
+        who = stored["approved_by"]
+        self.assertEqual(
+            (who["via"], who["step_up"], who["auth_method"]),
+            ("workos", True, "Password"),
+        )
+        self.assertLessEqual(who["auth_age_s"], 300)
+        self.assertEqual(len(who["proposal_sha256"]), 16)
+        self.assertNotIn("access_token", json.dumps(stored))
+        event = audit_events("application", run["id"], {"status": "applied"}, stored)[0]
+        self.assertEqual((event[1]["type"], event[3]["decided_by"]), ("user", "owner"))
+        self.assertEqual(event[3]["proposal_sha256"], who["proposal_sha256"])
+        # The same state cannot be replayed.
+        r, _ = self.call(
+            "GET",
+            "/auth/callback?" + urllib.parse.urlencode({"code": "c", "state": state}),
+        )
+        self.assertEqual(r.status, 400)
+
+    def test_stale_or_missing_auth_time_is_refused(self):
+        for age, claims in ((301, {}), (5, {"auth_time": None})):
+            run = self.pending()
+            self.gateway.auth_age, self.gateway.claims = age, claims
+            r, body, _ = self.approve(run["id"])
+            self.assertEqual(r.status, 400, body)
+            self.assertEqual(
+                self.app.store.get("run", run["id"])["phase"], "awaiting_approval"
+            )
+            kinds = [e["kind"] for e in self.app.store.events(run["id"])]
+            self.assertIn("approval_refused", kinds)
+
+    def test_changed_repair_is_refused(self):
+        run = self.pending()
+
+        def tamper():
+            stored = self.app.store.get("run", run["id"])
+            stored["proposals"][-1]["expected_state"] = "changed"
+            self.app.store.put("run", run["id"], stored)
+
+        r, body, _ = self.approve(run["id"], tamper)
+        self.assertEqual(r.status, 400, body)
+        self.assertIn(b"changed", body)
+        self.assertEqual(
+            self.app.store.get("run", run["id"])["phase"], "awaiting_approval"
+        )
+
+    def test_cookie_alone_cannot_apply(self):
+        run = self.pending()
+        response, _ = self.sign_in()
+        cookie = response.getheader("Set-Cookie").split(";")[0]
+        r, body = self.call(
+            "POST",
+            "/api/jobs",
+            {
+                "operation": "apply",
+                "data": {
+                    "run_id": run["id"],
+                    "proposal_id": run["proposals"][-1]["id"],
+                },
+            },
+            {"Cookie": cookie},
+        )
+        self.assertEqual(r.status, 403, body)
+
+    def test_nothing_waiting(self):
+        r, body = self.call("GET", "/auth/login?approve=run-nope")
+        self.assertEqual(r.status, 409)

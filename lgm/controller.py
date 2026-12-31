@@ -33,6 +33,11 @@ def is_rewind(candidate):
     return candidate["proposal"]["op"] in REWINDS.values()
 
 
+def must_pass(run):
+    """Checks a repair must leave green: the bystander always, the task only if it passed at the end."""
+    return ("a", "b") if run.get("task_passed", True) else ("b",)
+
+
 def repeats(run, proposal):
     """True when an earlier candidate already tested this same repair (op, path, keys)."""
     key = (proposal.get("op"), proposal.get("path"), tuple(proposal.get("keys") or ()))
@@ -343,10 +348,13 @@ class Controller:
                 run["final_checkpoint"] = self.backend.checkpoint(
                     machine, "completed task"
                 )
+                # A bystander that was green at seed and is red now is an incident even when
+                # the task itself failed (N5: half-finished work that breaks a neighbour).
+                run["task_passed"] = checks["a"]["passed"]
                 run["phase"] = (
-                    "task_failed"
-                    if not checks["a"]["passed"]
-                    else ("healthy" if checks["b"]["passed"] else "regression")
+                    "regression"
+                    if not checks["b"]["passed"]
+                    else ("healthy" if checks["a"]["passed"] else "task_failed")
                 )
                 # Explicit, journaled watcher verdict, so a clean night can say "no incident".
                 run["verdict"] = {
@@ -791,7 +799,7 @@ class Controller:
             for path, fingerprint in run["source_fingerprints"].items()
         )
         passed = (
-            all(c["passed"] for c in checks.values())
+            all(checks[name]["passed"] for name in must_pass(run))
             and sources_intact
             and diff
             == sorted(
@@ -1115,7 +1123,7 @@ class Controller:
                 }
                 if (
                     not result["passed"]
-                    or not all(c["passed"] for c in repeat.values())
+                    or not all(repeat[name]["passed"] for name in must_pass(run))
                     or self.backend.manifest(run["machine"])
                     != candidate["verification"][0]["manifest"]
                 ):

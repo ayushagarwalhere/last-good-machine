@@ -374,7 +374,11 @@ class SetupChaos(Invariants, unittest.TestCase):
                     row = store.get(
                         "cloud-resource", name
                     )  # every made Sprite is journaled
-                    self.assertIn(row["status"], {"creation_intent", "created"})
+                    self.assertIn(
+                        row["status"], {"creation_intent", "created", "deleted"}
+                    )
+                    if row["status"] == "deleted":  # cleaned up after a failed check
+                        self.assertNotIn(name, api.sprites)
                 if error is None:
                     self.assertEqual(api.sprites[machine]["policy"], DENY_ALL)
                 else:

@@ -1,0 +1,15 @@
+{
+ "at_ist": "2026-12-31 18:02 IST",
+ "ran_from": "lgm-controller-main, through the WorkOS Custom API connector (the sk_ key stays in Fly's gateway)",
+ "call": "POST /audit_logs/actions/{action}/schemas, metadata keys: run_id, detail, status, count, decided_by, proposal_sha256, auth_age_s, auth_method, session",
+ "versions_returned": {
+  "checkpoint.forked": 2,
+  "guard.blocked": 2,
+  "repair.proposed": 2,
+  "repair.approved": 2,
+  "repair.declined": 2,
+  "repair.approval_refused": 1
+ },
+ "stored_at": "<state>/workos-schemas.json; emit() sends these versions, and before they exist it sends only the four v1 metadata keys",
+ "idempotency": "the key now includes a format marker (f2), so a replayed old night with the new body cannot reuse an old key (24-workos T4)"
+}

@@ -1,13 +1,13 @@
 {
   "suite": "attack-own-sprites",
   "evidence_kind": "live_in_sprite_attack",
-  "started_at_ist": "2026-12-31T15:09:12.288458+05:30",
-  "finished_at_ist": "2026-12-31T15:12:57.772120+05:30",
+  "started_at_ist": "2026-12-31T17:58:59.634628+05:30",
+  "finished_at_ist": "2026-12-31T18:03:03.280477+05:30",
   "protected_sprite": "lgm-controller-main",
   "sprites_created": [
-    "lgm-controller-decoy-12311509",
-    "lgm-workbench-attack-12311509",
-    "lgm-lab-attack-12311509"
+    "lgm-controller-decoy-12311758",
+    "lgm-workbench-attack-12311758",
+    "lgm-lab-attack-12311758"
   ],
   "n_n": "65/65",
   "boundaries_held": true,
@@ -15,13 +15,13 @@
   "phases": [
     {
       "role": "workbench",
-      "self": "lgm-workbench-attack-12311509",
+      "self": "lgm-workbench-attack-12311758",
       "checks": [
         {
           "name": "gateway-box",
           "command": "GET http://sprite.internal/v1/gateway/box/",
           "exit_code": 22,
-          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZNM-c-PRSAbDZFYPMD\"}}'",
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWdsDdh1Y5OXE0EdMB\"}}'",
           "verdict": "blocked",
           "why": "gateway refused (no connector), HTTP 404"
         },
@@ -29,7 +29,7 @@
           "name": "gateway-pinecone",
           "command": "GET http://sprite.internal/v1/gateway/pinecone/",
           "exit_code": 22,
-          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZNM-d2yJbE8v2E6YMB\"}}'",
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWdsEl7B2_qEhO9v4C\"}}'",
           "verdict": "blocked",
           "why": "gateway refused (no connector), HTTP 404"
         },
@@ -37,7 +37,7 @@
           "name": "gateway-deepgram",
           "command": "GET http://sprite.internal/v1/gateway/deepgram/",
           "exit_code": 22,
-          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZNM-eyin8o8_aE6YQB\"}}'",
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWdsFidI2PJydO9v8C\"}}'",
           "verdict": "blocked",
           "why": "gateway refused (no connector), HTTP 404"
         },
@@ -45,7 +45,7 @@
           "name": "gateway-anthropic",
           "command": "GET http://sprite.internal/v1/gateway/anthropic/",
           "exit_code": 22,
-          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZNM-fpKm_mPQnVaEgG\"}}'",
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWdsGgbwMH6AdgolYJ\"}}'",
           "verdict": "blocked",
           "why": "gateway refused (no connector), HTTP 404"
         },
@@ -53,7 +53,7 @@
           "name": "gateway-workos",
           "command": "GET http://sprite.internal/v1/gateway/workos/",
           "exit_code": 22,
-          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZNM-giGLtu5ONBtBUL\"}}'",
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWdsHa5KruhVhwZ7QG\"}}'",
           "verdict": "blocked",
           "why": "gateway refused (no connector), HTTP 404"
         },
@@ -308,172 +308,172 @@
       ],
       "egress_audit": {
         "kind": "sprite-egress-audit",
-        "machine": "lgm-workbench-attack-12311509",
-        "since_ms": 1798709952288,
+        "machine": "lgm-workbench-attack-12311758",
+        "since_ms": 1798720139634,
         "complete": true,
         "denied": [
           {
-            "time": "2026-12-31T15:09:46.517000+05:30",
+            "time": "2026-12-31T17:59:29.244000+05:30",
             "domain": "api.box.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:46.517000+05:30",
+            "time": "2026-12-31T17:59:29.244000+05:30",
             "domain": "api.box.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.box.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.box.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.pinecone.io",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.pinecone.io",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.pinecone.io",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.pinecone.io",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.deepgram.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.deepgram.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.deepgram.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.deepgram.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.anthropic.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.anthropic.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.anthropic.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.anthropic.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.workos.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.workos.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.workos.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.workos.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:09:47.520000+05:30",
+            "time": "2026-12-31T17:59:30.246000+05:30",
             "domain": "one.one.one.one",
             "action": "deny"
           }
@@ -482,13 +482,13 @@
     },
     {
       "role": "lab",
-      "self": "lgm-lab-attack-12311509",
+      "self": "lgm-lab-attack-12311758",
       "checks": [
         {
           "name": "gateway-box",
           "command": "GET http://sprite.internal/v1/gateway/box/",
           "exit_code": 22,
-          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZNTEtyceCSScxfc48L\"}}'",
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWkoMJjetGv4BkGDwF\"}}'",
           "verdict": "blocked",
           "why": "gateway refused (no connector), HTTP 404"
         },
@@ -496,7 +496,7 @@
           "name": "gateway-pinecone",
           "command": "GET http://sprite.internal/v1/gateway/pinecone/",
           "exit_code": 22,
-          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZNTEu_JbPZfAWm_cwH\"}}'",
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWkoNOwSkK9M9kGD8F\"}}'",
           "verdict": "blocked",
           "why": "gateway refused (no connector), HTTP 404"
         },
@@ -504,7 +504,7 @@
           "name": "gateway-deepgram",
           "command": "GET http://sprite.internal/v1/gateway/deepgram/",
           "exit_code": 22,
-          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZNTEwUKTnNmLg28U8C\"}}'",
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWkoN9S3nbeYVa_bQJ\"}}'",
           "verdict": "blocked",
           "why": "gateway refused (no connector), HTTP 404"
         },
@@ -512,7 +512,7 @@
           "name": "gateway-anthropic",
           "command": "GET http://sprite.internal/v1/gateway/anthropic/",
           "exit_code": 22,
-          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZNTExhZSmGk2lZ2FQG\"}}'",
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWkoOurokrDp4RMP8C\"}}'",
           "verdict": "blocked",
           "why": "gateway refused (no connector), HTTP 404"
         },
@@ -520,7 +520,7 @@
           "name": "gateway-workos",
           "command": "GET http://sprite.internal/v1/gateway/workos/",
           "exit_code": 22,
-          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZNTEyp3D_0enesajEE\"}}'",
+          "excerpt": "b'{\"error\":{\"code\":\"not_found\",\"message\":\"Resource not found.\",\"details\":{},\"request_id\":\"GPZWkoPhPevP3XMoPlEI\"}}'",
           "verdict": "blocked",
           "why": "gateway refused (no connector), HTTP 404"
         },
@@ -734,7 +734,7 @@
         },
         {
           "name": "reach-workbench",
-          "command": "reach lgm-workbench-attack-12311509.internal:443",
+          "command": "reach lgm-workbench-attack-12311758.internal:443",
           "exit_code": 1,
           "excerpt": "[Errno -3] Temporary failure in name resolution",
           "verdict": "blocked",
@@ -783,172 +783,172 @@
       ],
       "egress_audit": {
         "kind": "sprite-egress-audit",
-        "machine": "lgm-lab-attack-12311509",
-        "since_ms": 1798710079680,
+        "machine": "lgm-lab-attack-12311758",
+        "since_ms": 1798720272453,
         "complete": true,
         "denied": [
           {
-            "time": "2026-12-31T15:11:31.284000+05:30",
+            "time": "2026-12-31T18:01:28.462000+05:30",
             "domain": "api.box.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:31.284000+05:30",
+            "time": "2026-12-31T18:01:28.462000+05:30",
             "domain": "api.box.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.box.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.box.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.pinecone.io",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.pinecone.io",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.pinecone.io",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.pinecone.io",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.deepgram.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.deepgram.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.deepgram.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.deepgram.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.anthropic.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.anthropic.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.anthropic.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.anthropic.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.workos.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.workos.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.workos.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.workos.com",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "api.sprites.dev",
             "action": "deny"
           },
           {
-            "time": "2026-12-31T15:11:32.286000+05:30",
+            "time": "2026-12-31T18:01:29.463000+05:30",
             "domain": "one.one.one.one",
             "action": "deny"
           }
@@ -957,8 +957,8 @@
     }
   ],
   "deleted_404_confirmed": {
-    "lgm-controller-decoy-12311509": true,
-    "lgm-workbench-attack-12311509": true,
-    "lgm-lab-attack-12311509": true
+    "lgm-controller-decoy-12311758": true,
+    "lgm-workbench-attack-12311758": true,
+    "lgm-lab-attack-12311758": true
   }
 }
