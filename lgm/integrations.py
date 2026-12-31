@@ -1270,8 +1270,11 @@ def keyterms(run):
 
 def approval_request(text, intents=()):
     """Voice can ask, never approve: True when a spoken line asks LGM to act."""
-    asks = bool(APPROVAL.search(text or "")) and not QUESTION.match(text or "")
-    return asks or any(INTENT_APPROVAL.search(label) for label in intents)
+    if QUESTION.match(text or ""):
+        return False  # "what would I be approving?" is answered, never refused
+    return bool(APPROVAL.search(text or "")) or any(
+        INTENT_APPROVAL.search(label) for label in intents
+    )
 
 
 def breaths(text, limit=400):
@@ -1342,6 +1345,105 @@ def term_hit(term, transcript):
     return f" {' '.join(words(term))} " in f" {' '.join(words(transcript))} "
 
 
+# Deepgram-native understanding (frozen in examples/deepgram-human/PREREG.md before any human clip).
+LISTEN_LANGUAGE = (
+    "en"  # intents need language=en, or Deepgram warns unsupported_language
+)
+CUSTOM_INTENTS = (
+    "approve repair",
+    "apply fix",
+    "authorize change",
+    "restore checkpoint",
+)
+INTENT_REFUSE_SCORE = 0.5
+CONFIDENCE_GATE = 0.6
+MAX_REPLACE = 200
+SAID = {"-": ("", "dash"), "/": ("slash", ""), ".": ("dot",), "_": ("underscore",)}
+
+
+def spoken_keyterms(run):
+    """Keyterms in forms people say: brand words and file names, never whole paths or commands."""
+    out = list(BASE_KEYTERMS) + ["LGM"]
+    for term in keyterms(run):
+        if "/" not in term and " " not in term and not term.startswith("."):
+            out.append(term)
+    return list(dict.fromkeys(out))[:MAX_KEYTERMS]
+
+
+def spoken_forms(term, limit=12):
+    """Lowercase ways a person says a written term: "app dot p y", "shared slash config dot json"."""
+    options = []
+    for piece in re.findall(r"[A-Za-z0-9]+|[^A-Za-z0-9]", term.casefold()):
+        if piece.isalpha() and 2 <= len(piece) <= 3 and not set(piece) & set("aeiou"):
+            options.append(
+                (piece, " ".join(piece))
+            )  # "lgm", "py", "csv" get spelled out
+        elif piece.isalnum() or piece.isspace():
+            options.append((piece,))
+        else:
+            said = SAID.get(piece, ("",))
+            # A dot at a word start (".local") is often not heard at all.
+            options.append(said + ("",) if piece == "." and not options else said)
+    forms = [""]
+    for choice in options:
+        forms = [f + " " + c for f in forms for c in choice]
+    forms = list(dict.fromkeys(" ".join(f.split()) for f in forms))
+    return [f for f in forms if f and f != term.casefold()][:limit]
+
+
+def replace_pairs(run):
+    """Deepgram replace=find:term pairs, made mechanically from the journal's file names and paths."""
+    terms = [t for t in keyterms(run) if re.search(r"[./_-]", t) and " " not in t]
+    pairs = {}
+    for term in terms:
+        for form in spoken_forms(term):
+            pairs.setdefault(form, term)  # first journal term wins a shared spoken form
+    # Longest find first so a whole spoken path wins over its file name.
+    ordered = sorted(pairs.items(), key=lambda p: (-len(p[0]), p[0]))
+    return ordered[:MAX_REPLACE]
+
+
+def intent_refusal(text, scored):
+    """Layer 1: one of our custom intents at >= 0.5 on a line that is not a question."""
+    if QUESTION.match(text or ""):
+        return None
+    for label, score in scored:
+        if label.casefold() in CUSTOM_INTENTS and score >= INTENT_REFUSE_SCORE:
+            return {"layer": "custom_intent", "intent": label, "score": score}
+    return None
+
+
+def refusal_layers(text, scored):
+    """Both refusal layers, reported separately: Deepgram custom intent, and our regex."""
+    hit = intent_refusal(text, scored)
+    regex = approval_request(text)
+    return {
+        "custom_intent": hit,
+        "regex": regex,
+        "refused": bool(hit) or regex,
+    }
+
+
+def unsure_terms(heard_words, text, terms):
+    """Journal terms in the text that contain a word Deepgram heard below the confidence gate."""
+    low = {
+        w.casefold()
+        for word, conf in heard_words
+        if conf < CONFIDENCE_GATE
+        for w in words(word)
+    }
+    return [t for t in terms if term_hit(t, text) and low & set(words(t))]
+
+
+def boundary_path(text, run):
+    """The journal path a spoken boundary note names (full path or file name), else None."""
+    paths = [t for t in keyterms(run) if "/" in t and " " not in t]
+    for path in sorted(paths, key=len, reverse=True):
+        if term_hit(path, text) or term_hit(path.rsplit("/", 1)[-1], text):
+            return path
+    return None
+
+
 class Deepgram:
     def __init__(self, gateway, connection):
         self.gateway, self.connection = gateway, connection
@@ -1354,7 +1456,16 @@ class Deepgram:
         heard = self.listen(audio, content_type, keyterms, intents)
         return heard["transcript"], heard["duration"], heard["intents"]
 
-    def listen(self, audio, content_type, keyterms=(), intents=False):
+    def listen(
+        self,
+        audio,
+        content_type,
+        keyterms=(),
+        intents=False,
+        replace=(),
+        custom_intents=(),
+        language=None,
+    ):
         if (
             not audio
             # Base64 twice in the Gateway (~1.8x) must stay under ARGS_TOTAL.
@@ -1368,9 +1479,17 @@ class Deepgram:
             ("smart_format", "true"),
             ("mip_opt_out", "true"),
         ]
+        if language:
+            params.append(("language", language))
         params += [("keyterm", t) for t in list(keyterms)[:MAX_KEYTERMS]]
-        if intents:
+        params += [
+            ("replace", f"{find}:{to}") for find, to in list(replace)[:MAX_REPLACE]
+        ]
+        if intents or custom_intents:
             params.append(("intents", "true"))
+        params += [("custom_intent", c) for c in custom_intents]
+        if custom_intents:
+            params.append(("custom_intent_mode", "extended"))
         result = self.gateway.request(
             "deepgram",
             self.connection,
@@ -1382,15 +1501,27 @@ class Deepgram:
         )
         body = json.loads(result["body"])
         results = body["results"]
-        labels = [
-            i["intent"]
+        scored = [
+            (i["intent"], float(i.get("confidence_score") or 0))
             for segment in (results.get("intents") or {}).get("segments", [])
             for i in segment.get("intents", [])
         ]
+        best = results["channels"][0]["alternatives"][0]
+        metadata = body.get("metadata") or {}
         return {
-            "transcript": results["channels"][0]["alternatives"][0]["transcript"],
-            "duration": float((body.get("metadata") or {}).get("duration") or 0),
-            "intents": labels,
+            "transcript": best["transcript"],
+            "duration": float(metadata.get("duration") or 0),
+            "intents": [label for label, _ in scored],
+            "intent_scores": scored,
+            "words": [
+                (
+                    w.get("punctuated_word") or w.get("word", ""),
+                    float(w.get("confidence", 1)),
+                )
+                for w in best.get("words", [])
+            ],
+            "request_id": metadata.get("request_id"),
+            "warnings": metadata.get("warnings") or [],
         }
 
     def speak_v2(self, text, voice="narrator"):
