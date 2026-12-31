@@ -257,6 +257,156 @@ function renderTags(r) {
   }));
 }
 
+// ---------- the fork tree: every lab forked off the bench, read only from the run's own record ----------
+// fork-tree-model:start
+function forkTreeOf(r) {
+  const inv = r?.investigation || {}, culprit = culpritOf(r), probes = probesOf(r);
+  const lab = iso => iso?.lab || (iso?.kind === 'simulation' ? 'local simulation, no Sprite' : 'lab name not recorded');
+  const two = c => ({a: c?.a?.passed, b: c?.b?.passed});
+  const trunk = [{n: '0', label: 'Baseline', checkpoint: r?.states?.[0]?.checkpoint || '', at: r?.created_at, kind: 'base'},
+    ...(r?.actions || []).map(a => ({n: String(a.number), label: 'Action ' + a.number, checkpoint: a.checkpoint || '', at: a.started_at, kind: a.id === culprit?.id ? 'culprit' : a.status !== 'complete' ? 'failed' : a.checkpoint ? 'saved' : 'read', input: a.input}))];
+  const obs = new Map((inv.observed || []).map(o => [o.checkpoint, o])), groups = new Map(), branches = [];
+  for (const p of probes.filter(p => p.role !== 'replay')) {
+    if (!groups.has(p.checkpoint)) { const o = obs.get(p.checkpoint); groups.set(p.checkpoint, {kind: 'bisect', from: p.checkpoint, lab: lab(o?.isolation), at: o?.check?.created_at, probes: []}); branches.push(groups.get(p.checkpoint)); }
+    groups.get(p.checkpoint).probes.push(p);
+  }
+  const t = (inv.transitions || []).find(x => x.status === 'reproduced');
+  if (t?.replay) branches.push({kind: 'replay', from: t.replay.checkpoint, lab: lab(t.replay.isolation), at: t.replay.check?.created_at, probes: probes.filter(p => p.role === 'replay'), passed: t.replay.check?.passed, culprit: culprit ? String(culprit.number) : ''});
+  for (const p of r?.proposals || []) {
+    if (isRewind(p)) { branches.push({kind: 'rewind', name: rewindName(p), from: p.proposal?.checkpoint || '', lab: lab(p.isolation), at: p.checks?.a?.created_at || p.created_at, checks: two(p.checks), status: p.status}); continue; }
+    const tries = p.verification || [];
+    tries.forEach((v, i) => branches.push({kind: 'repair', name: REPAIRS[p.proposal?.op] || 'LGM: ' + label(p.proposal?.op), op: p.proposal?.op, from: 'end', lab: lab(v.isolation), at: v.checks?.a?.created_at || p.created_at, checks: two(v.checks), passed: v.passed === true, attempt: i + 1, of: tries.length, status: p.status, applied: r.application?.status === 'applied' && r.application.proposal_id === p.id}));
+  }
+  const app = r?.application?.status === 'applied' ? {at: r.application.started_at, before: r.application.before_checkpoint, after: r.final_checkpoint, checks: two(r.application.verification?.checks), op: (r.proposals || []).find(p => p.id === r.application.proposal_id)?.proposal?.op} : null;
+  const ss = r?.night?.second_session;
+  const next = ss ? {run: ss.run_id, checks: ss.final_checks || {}, actions: (ss.actions || []).map(a => ({n: String(a.n), at: a.at, kind: a.kind, what: a.what, blocked: a.status === 'blocked' || a.guard === 'block', reason: a.guard_reason}))}
+    : r?.next_session?.decision ? {guard: {decision: r.next_session.decision, reason: r.next_session.reason, at: r.next_session.refreshed_at}} : null;
+  const isos = [...(inv.observed || []).map(o => o.isolation), t?.replay?.isolation, ...(r?.proposals || []).flatMap(p => [p.isolation, ...(p.verification || []).map(v => v.isolation)])].filter(Boolean);
+  const named = new Set(branches.map(b => b.lab));
+  const unplaced = Object.keys(r?.night?.sprites_deleted || {}).filter(s => s !== r.night.workbench && !named.has(s));
+  return {trunk, culprit: culprit ? String(culprit.number) : '', end: {checkpoint: r?.final_checkpoint, at: r?.verdict?.at, checks: two(r?.final_checks)}, branches, app, next, unplaced, egress: isos.length > 0 && isos.every(i => i.host_egress_verified === true), workbench: r?.night?.workbench || r?.machine || ''};
+}
+// fork-tree-model:end
+const SVGNS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs = {}, content) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (content !== undefined) n.textContent = content; return n; };
+const ftClock = d => { const t = new Date(d); return d && !isNaN(t) ? t.toLocaleTimeString('en-GB', {timeZone: 'Asia/Kolkata', hour12: false}) + ' IST' : 'time not recorded'; };
+const tick = v => v === undefined ? '?' : v ? '✓' : '✗';
+const tail = p => { const s = String(p || '').split('/'); return s.length > 2 ? '…/' + s.slice(-2).join('/') : String(p || ''); };
+const ROLE_SHORT = {bisect: 'halve', confirm_good: 'confirm good', confirm_bad: 'confirm bad', replay: 'replay'};
+const widthOf = (s, px, bold) => s.length * px * (bold ? 0.6 : 0.54); // shortcut: estimated text width, measure with getComputedTextLength if labels clip
+function renderForkTree(r, fitW = 0) {
+  const box = $('forktree');
+  if (!r?.actions?.length) { box.classList.add('hidden'); return; }
+  const m = forkTreeOf(r), n = names(r), tag = nightTag(r, isLive() && r.id === pub?.featured?.id);
+  text('ft-tag', tag); $('ft-tag').classList.toggle('live', tag.startsWith('REAL'));
+  const labs = m.branches.length;
+  text('ft-sub', `${m.trunk.length - 1} actions on the bench${m.workbench ? ' (' + m.workbench + ')' : ''}, one stitch each. ${labs} lab ${labs === 1 ? 'copy was' : 'copies were'} forked from saved checkpoints${m.egress ? ', each with the network denied (verified on every lab),' : ' (local copies, no network sandbox),'} and tested with both checks. Times are IST.${tag.includes('SAMPLE') ? ' SAMPLE: a scripted local night, not a real incident.' : ''}`);
+  // layout: the bench strand runs left to right; each lab hangs off its checkpoint on its own row.
+  const TY = 104, X0 = 40, ROW0 = 280, GAP = 64;
+  const xs = []; let x = X0;
+  m.trunk.forEach((s, i) => { if (i) x += s.kind === 'read' ? 17 : 36; xs.push(x); });
+  const xEnd = x + 50, LABX = xEnd + 54, TX = LABX + 70;
+  const at = ck => ck === 'end' ? xEnd : xs[m.trunk.findIndex(s => s.checkpoint && s.checkpoint === ck)] ?? xEnd;
+  const fromName = ck => ck === 'end' ? 'end of night' : m.trunk.find(s => s.checkpoint && s.checkpoint === ck)?.label || ck;
+  const rows = m.branches.map(b => {
+    const ok = b.kind === 'bisect' ? null : b.kind === 'replay' ? b.passed : b.checks.a && b.checks.b;
+    const title = b.kind === 'bisect' ? `Bisect at ${fromName(b.from)}: ` + b.probes.map(p => `#${p.order} ${ROLE_SHORT[p.role] || label(p.role)} ${tick(p.passed)}`).join(' · ')
+      : b.kind === 'replay' ? `Replay action ${b.culprit} on ${fromName(b.from)}: ${b.probes.map(p => '#' + p.order).join(' ')} ${n.it} ${b.passed ? 'works ✓' : 'breaks ✗'}${b.passed ? '' : ' → culprit'}`
+      : b.kind === 'rewind' ? `${b.name}: ${label(b.status)}`
+      : `${b.name.replace(/^LGM darn: /, 'Darn: ')}, try ${b.attempt}/${b.of}: ${b.applied && b.passed ? 'applied' : label(b.status)}`;
+    const checks = b.kind === 'bisect' || b.kind === 'replay' ? '' : `${n.a} ${tick(b.checks.a)} · ${n.it} ${tick(b.checks.b)} · `;
+    const detail = `${checks}${b.lab} · from ${fromName(b.from)} · ${ftClock(b.at)}`;
+    const cells = b.kind === 'bisect' ? b.probes.map(p => [p.passed, '#' + p.order]) : b.kind === 'replay' ? [[b.passed, '#' + (b.probes[0]?.order ?? '')]] : [[b.checks.a, 'T'], [b.checks.b, 'B']];
+    const result = b.kind === 'bisect' ? b.probes.map(p => `#${p.order} ${roleWords(p.role)}: ${n.it} ${p.passed ? 'works ✓' : 'broken ✗'}`).join('; ')
+      : b.kind === 'replay' ? `${n.it} ${b.passed ? 'works ✓' : 'broken ✗'}` : `${n.a} ${tick(b.checks.a)} · ${n.it} ${tick(b.checks.b)} · ${label(b.status)}`;
+    return {b, ok, title, detail, cells, result};
+  });
+  const textW = fitW || Math.max(300, ...rows.map(w => Math.max(widthOf(w.title, 15, true), widthOf(w.detail, 14))));
+  const XM = Math.ceil(TX + textW + 28), nextActs = m.next?.actions || [];
+  const NX = XM + 40, W = Math.ceil(Math.max(NX + Math.max(nextActs.length - 1, 0) * 16 + 40, XM + 120));
+  const H = ROW0 + Math.max(rows.length - 1, 0) * GAP + 50;
+  const s = sv('svg', {viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'ft-svg', role: 'img', 'aria-labelledby': 'ft-svg-title'});
+  const c = m.trunk.find(t => t.kind === 'culprit');
+  const summary = `Fork tree of ${r.id}. The bench strand has ${m.trunk.length - 1} actions${c ? ', action ' + c.n + ' is the culprit' : ''}. ${rows.length} labs hang off it: ${rows.map(w => w.title).join('; ')}.${m.app ? ' The darn was applied back on the bench at ' + ftClock(m.app.at) + '.' : ''}${m.next?.actions?.some(a => a.blocked) ? ' In the next session the guard blocked the repeat.' : m.next?.guard ? ' Next session guard: ' + m.next.guard.decision + '.' : ''} The same nodes are listed in the table below.`;
+  s.append(sv('title', {id: 'ft-svg-title'}, summary));
+  const strand = (d, cls, extra = {}) => { const g = sv('g', {class: 'ft-strand ' + cls, ...extra}); g.append(sv('path', {d, class: 'ft-case'}), sv('path', {d, class: 'ft-yarn'}), sv('path', {d, class: 'ft-twist'})); return g; };
+  const words = (x, y, str, cls, anchor = 'start') => sv('text', {x, y, class: cls, 'text-anchor': anchor}, str);
+  // the bench, then everything that hangs off it, then the stitches on top
+  const lastX = nextActs.length ? NX + (nextActs.length - 1) * 16 + 18 : XM + 30;
+  s.append(strand(`M${X0 - 26} ${TY} H${lastX}`, 'bench'));
+  const fromCount = new Map(), fromSeen = new Map();
+  rows.forEach(w => fromCount.set(w.b.from, (fromCount.get(w.b.from) || 0) + 1));
+  const lanes = sv('g', {class: 'ft-lanes'});
+  rows.forEach((w, k) => {
+    const y = ROW0 + k * GAP, i = fromSeen.get(w.b.from) || 0; fromSeen.set(w.b.from, i + 1);
+    const sx = at(w.b.from) + (i - (fromCount.get(w.b.from) - 1) / 2) * 9;
+    const g = sv('g', {class: 'ft-row', style: `--k:${k}`});
+    g.append(sv('title', {}, `${w.title}. ${w.detail}. Checkpoint: ${w.b.from === 'end' ? 'end-of-night state' : w.b.from}`));
+    g.append(strand(`M${sx} ${TY + 10} V${y - 24} Q${sx} ${y} ${sx + 24} ${y} H${LABX - 18}`, w.b.kind));
+    if (w.b.applied && w.b.passed) g.append(strand(`M${LABX + w.cells.length * 34 - 10} ${y} H${XM - 22} Q${XM} ${y} ${XM} ${y - 22} V${TY + 16}`, 'darn'));
+    w.cells.forEach(([pass, tag], j) => {
+      const cx = LABX + j * 34;
+      g.append(sv('rect', {x: cx - 15, y: y - 15, width: 30, height: 30, rx: 5, class: 'ft-sw ' + (pass === undefined ? 'unk' : pass ? 'pass' : 'fail')}));
+      g.append(words(cx, y + 6, tick(pass), 'ft-glyph', 'middle'), words(cx, y - 20, tag, 'ft-cell', 'middle'));
+    });
+    g.append(words(TX, y - 9, w.title, 'ft-title' + (w.ok === false && w.b.kind !== 'replay' ? ' bad' : '')), words(TX, y + 22, w.detail, 'ft-detail'));
+    lanes.append(g);
+  });
+  s.append(lanes);
+  // stitches on the bench
+  m.trunk.forEach((t, i) => {
+    const g = sv('g', {class: 'ft-stitch ' + t.kind, transform: `translate(${xs[i]} ${TY})`});
+    g.append(sv('title', {}, `${t.label}${t.checkpoint ? ' · ' + t.checkpoint : ' · a read, no checkpoint'} · ${ftClock(t.at)}`));
+    const k = t.kind === 'read' ? 0.62 : 1;
+    g.append(sv('path', {d: `M0 ${12 * k} C${-4 * k} ${-2 * k} ${-14 * k} ${-6 * k} ${-12 * k} ${-14 * k} C${-6 * k} ${-14 * k} ${-1 * k} ${-6 * k} 0 ${12 * k}Z M0 ${12 * k} C${4 * k} ${-2 * k} ${14 * k} ${-6 * k} ${12 * k} ${-14 * k} C${6 * k} ${-14 * k} ${1 * k} ${-6 * k} 0 ${12 * k}Z`, class: 'ft-v'}));
+    if (t.kind === 'culprit') g.append(sv('path', {d: 'M-4 12 C-16 22 -4 30 -18 40 S-10 54 -24 60', class: 'ft-tail'}));
+    if (t.kind !== 'read' || i === 0) g.append(words(0, -26, t.n, 'ft-num' + (t.kind === 'culprit' ? ' hot' : ''), 'middle'));
+    s.append(g);
+  });
+  if (c) s.append(words(Math.max(xs[m.trunk.indexOf(c)] - 16, X0 + 190), 34, `✗ ${c.label} ${c.input?.kind === 'write_file' ? 'overwrote' : c.input?.kind === 'delete_file' ? 'deleted' : 'ran'} ${tail(c.input?.path || c.input?.command)} · ${ftClock(c.at)}`, 'ft-callout'));
+  s.append(words(X0 - 8, 34, `cast on ${ftClock(m.trunk[0].at)}`, 'ft-label', 'start'));
+  // end of the night: the final checks before any repair
+  const e = sv('g', {class: 'ft-end'}); e.append(sv('title', {}, `End of night: ${n.a} ${tick(m.end.checks.a)}, ${n.it} ${tick(m.end.checks.b)} · ${ftClock(m.end.at)}`));
+  e.append(sv('circle', {cx: xEnd, cy: TY, r: 13, class: 'ft-endnode'}), words(xEnd, TY + 5, m.end.checks.b === false ? '✗' : '✓', 'ft-glyph', 'middle'));
+  e.append(words(xEnd - 14, TY - 26, `end of night: ${n.a} ${tick(m.end.checks.a)} · ${n.it} ${tick(m.end.checks.b)} · ${ftClock(m.end.at)}`, 'ft-label'));
+  s.append(e);
+  // the darn back on the bench, then the next session
+  const info = [];
+  if (m.app) {
+    const d = sv('g', {class: 'ft-apply'}); d.append(sv('title', {}, `Darn applied over ${m.app.before} → ${m.app.after}`));
+    d.append(sv('circle', {cx: XM, cy: TY, r: 17, class: 'ft-darnnode'}), sv('path', {d: `M${XM - 11} ${TY - 5} H${XM + 11} M${XM - 11} ${TY + 1} H${XM + 11} M${XM - 11} ${TY + 7} H${XM + 11} M${XM - 5} ${TY - 12} V${TY + 12} M${XM + 3} ${TY - 12} V${TY + 12}`, class: 'ft-hatch'}));
+    d.append(words(XM + 12, TY - 26, 'DARNED', 'ft-num gold', 'end'));
+    s.append(d);
+    info.push([`${tick(m.app.checks.a)}${tick(m.app.checks.b)} ${label(m.app.op)} applied on the bench · ${ftClock(m.app.at)}`, 'ft-title gold'], [`${short(m.app.before)} → ${short(m.app.after)} · ${n.a} ${tick(m.app.checks.a)} · ${n.it} ${tick(m.app.checks.b)}`, 'ft-detail']);
+  }
+  if (nextActs.length) {
+    s.append(words(NX - 8, TY - 26, 'NEXT SESSION', 'ft-num hot', 'start'));
+    nextActs.forEach((a, i) => {
+      const g = sv('g', {class: 'ft-stitch ' + (a.blocked ? 'blocked' : 'next'), transform: `translate(${NX + i * 16} ${TY})`});
+      g.append(sv('title', {}, `Next session ${m.next.run}, action ${a.n} · ${label(a.kind)} ${a.what || ''} · ${a.blocked ? 'BLOCKED: ' + (a.reason || '') : 'allowed'} · ${ftClock(a.at)}`));
+      g.append(a.blocked ? sv('polygon', {points: '-6,-14 6,-14 14,-6 14,6 6,14 -6,14 -14,6 -14,-6', class: 'ft-stop'}) : sv('circle', {r: 6, class: 'ft-dot'}));
+      if (a.blocked) g.append(words(0, 5, '✗', 'ft-glyph', 'middle'), words(0, 34, a.n, 'ft-num hot', 'middle'));
+      s.append(g);
+    });
+    const b = nextActs.find(a => a.blocked);
+    info.push([`${m.next.run}: ${b ? `action ${b.n} BLOCKED · ${ftClock(b.at)}` : 'nothing blocked'}`, 'ft-title hot'], [b ? `tried to ${label(b.kind).replace('file', '')}${tail(b.what)} again · after: ${n.a} ${tick(m.next.checks.a)} · ${n.it} ${tick(m.next.checks.b)}` : '', 'ft-detail']);
+  } else if (m.next?.guard) info.push([`Next session guard: ${m.next.guard.decision} · ${ftClock(m.next.guard.at)}`, 'ft-title hot'], [m.next.guard.reason || '', 'ft-detail']);
+  info.forEach(([str, cls], i) => s.append(words(XM - 24, TY + 48 + i * 22 + (i > 1 ? 10 : 0), str, cls, 'end')));
+  box.classList.remove('hidden'); $('ft-scroll').replaceChildren(s);
+  // Estimated widths only seed the layout: once the text is on screen, redraw once to its measured width.
+  const measured = fitW ? 0 : Math.ceil(Math.max(0, ...[...lanes.querySelectorAll('text.ft-title, text.ft-detail')].map(t => t.getComputedTextLength())));
+  if (measured > 0) return renderForkTree(r, measured + 6);
+  text('ft-unplaced', m.unplaced.length ? `Also forked and deleted that night, with no step recorded in this receipt: ${m.unplaced.join(', ')}.` : '');
+  const HEAD = ['Step', 'Forked from', 'Lab Sprite', 'Time', 'Result'];
+  const tr = (cells, cls = '') => { const row = el('tr', cls); cells.forEach((v, i) => { const td = el('td', '', String(v)); td.dataset.h = HEAD[i]; row.append(td); }); return row; };
+  $('ft-rows').replaceChildren(
+    ...m.trunk.map(t => tr([t.label + (t.kind === 'culprit' ? ' (culprit)' : t.kind === 'read' ? ' (read)' : ''), 'bench', m.workbench || 'bench', ftClock(t.at), t.checkpoint || 'no checkpoint'], 'ft-bench')),
+    ...rows.map(w => tr([w.title, w.b.from === 'end' ? 'end-of-night state' : `${fromName(w.b.from)} (${w.b.from})`, w.b.lab, ftClock(w.b.at), w.result])),
+    ...(m.app ? [tr(['Darn applied on the bench', m.app.before, m.workbench || 'bench', ftClock(m.app.at), `${m.app.after} · ${n.a} ${tick(m.app.checks.a)} · ${n.it} ${tick(m.app.checks.b)}`])] : []),
+    ...nextActs.filter(a => a.blocked).map(a => tr([`Next session ${m.next.run}, action ${a.n}`, 'bench', m.workbench || 'bench', ftClock(a.at), 'BLOCKED: ' + (a.reason || '')])));
+  box.classList.remove('hidden');
+}
+
 // ---------- full render of one run ----------
 function renderRun(animate = false) {
   if (!run) { buttonState(); return; }
@@ -267,7 +417,7 @@ function renderRun(animate = false) {
     : real ? ' The featured night was recorded on a Fly Sprite.' : run.drill ? ' Your drill is a scripted sample on a disposable local copy, not a real overnight incident.' : ' The featured night is a scripted sample replayed by this desk, not a real overnight incident. The receipts below mark what ran live.';
   const badge = $('run-badge'); badge.replaceChildren(badgeEl(real, real ? run.id : ''), document.createTextNode(words));
   if (animate) playNight(false); else skipNight();
-  renderProof(); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
+  renderProof(); renderForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
 }
 function badgeEl(live, id) {
   if (!live) return el('span', 'badge replay', 'REPLAY');
@@ -322,6 +472,7 @@ function showTab(name) {
     $(t).hidden = t !== name; const tab = $('tab-' + t);
     tab.setAttribute('aria-selected', String(t === name)); tab.tabIndex = t === name ? 0 : -1;
   }
+  if (name === 'night' && run) renderForkTree(run); // text can only be measured once the tab is showing
 }
 addEventListener('hashchange', () => { showTab(location.hash.slice(1)); scrollTo(0, 0); });
 document.querySelector('.tabs').onkeydown = e => {

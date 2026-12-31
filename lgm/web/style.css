@@ -269,3 +269,71 @@ body:not(.sweater) .scarf-wrap::before, body:not(.sweater) .scarf-wrap::after, b
 .note-buttons { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
 .approve { margin-top: 8px; } .approve p { margin: 0; font-weight: 800; background: var(--gold); color: var(--ink); display: inline-block; padding: 4px 10px; border: 2px solid var(--ink); }
 .stitch.culprit span { background: var(--cream); color: var(--ink); padding: 0 6px; border-radius: 6px; box-shadow: 0 0 0 2px var(--ink); }
+
+/* the fork tree: one knitted bench strand, every lab on its own row */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.forktree { position: relative; margin: 34px 0 0; padding: 18px 20px 14px; color: var(--cream); background-color: var(--ink); background-image: var(--knit); background-size: 24px 20px; border: 4px solid var(--ink); border-radius: 16px 22px 14px 20px; box-shadow: 0 0 0 4px var(--gold), 0 0 0 8px var(--red), 7px 9px 0 8px var(--pink); }
+.ft-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.forktree h2 { font: 22px/1.2 var(--pixel); margin: 0; color: var(--gold); text-shadow: 2px 2px 0 var(--red); }
+.forktree .ft-tag { position: static; transform: rotate(-2deg); }
+.ft-sub { margin: 6px 0 10px; font-size: 16px; max-width: 980px; }
+.ft-scroll { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 10px; background: rgba(255,250,240,.04); padding: 4px 0; }
+.ft-scroll:focus-visible { outline: 3px solid var(--gold); }
+.ft-svg { display: block; max-width: none; }
+.ft-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.ft-case, .ft-yarn, .ft-twist { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ft-case { stroke: var(--ink); stroke-width: 13; }
+.ft-yarn { stroke-width: 8; }
+.ft-twist { stroke: rgba(255,255,255,.55); stroke-width: 2.5; stroke-dasharray: 3 7; }
+.ft-strand.bench .ft-case { stroke-width: 19; stroke: var(--cream); } .ft-strand.bench .ft-yarn { stroke: var(--red); stroke-width: 12; } .ft-strand.bench .ft-twist { stroke: var(--gold); stroke-width: 3; stroke-dasharray: 5 6; }
+.ft-strand.bisect .ft-yarn, .ft-strand.replay .ft-yarn { stroke: var(--pink); }
+.ft-strand.replay .ft-twist { stroke: var(--ink); stroke-dasharray: 8 5; stroke-width: 3; }
+.ft-strand.rewind .ft-yarn { stroke: #B9A8FF; }
+.ft-strand.repair .ft-yarn { stroke: var(--lime); }
+.ft-strand.darn .ft-case { stroke-width: 12; } .ft-strand.darn .ft-yarn { stroke: var(--gold); stroke-width: 6; stroke-dasharray: 10 6; } .ft-strand.darn .ft-twist { display: none; }
+.ft-v { fill: var(--red); stroke: var(--gold); stroke-width: 2; }
+.ft-stitch.base .ft-v { fill: var(--gold); stroke: var(--ink); }
+.ft-stitch.read .ft-v { fill: var(--cream); stroke: var(--ink); }
+.ft-stitch.culprit .ft-v { fill: var(--ink); stroke: var(--pink); stroke-width: 3; stroke-dasharray: 4 3; }
+.ft-stitch.failed .ft-v { fill: var(--grey); }
+.ft-tail { fill: none; stroke: var(--pink); stroke-width: 4; stroke-linecap: round; }
+.ft-num { font: 15px var(--pixel) !important; fill: var(--cream); }
+.ft-num.hot, .ft-title.hot { fill: var(--pink); } .ft-num.gold, .ft-title.gold { fill: var(--gold); }
+.ft-label { font-size: 15px; font-weight: 700; fill: var(--cream); }
+.ft-callout { font-size: 15px; font-weight: 800; fill: var(--pink); }
+.ft-title { font-size: 15px; font-weight: 800; fill: var(--cream); }
+.ft-title.bad { fill: #FFB3C1; }
+.ft-detail { font-size: 14px; fill: #E9DFD0; }
+.ft-cell { font: 14px var(--pixel) !important; fill: var(--cream); }
+.ft-glyph { font-size: 18px; font-weight: 900; fill: var(--ink); }
+.ft-sw { stroke: var(--ink); stroke-width: 3; }
+.ft-sw.pass { fill: var(--lime); } .ft-sw.fail { fill: #FF5C7A; } .ft-sw.unk { fill: var(--grey); }
+.ft-endnode { fill: #FF5C7A; stroke: var(--cream); stroke-width: 4; }
+.ft-darnnode { fill: var(--gold); stroke: var(--ink); stroke-width: 4; }
+.ft-hatch { fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; }
+.ft-stop { fill: #FF5C7A; stroke: var(--cream); stroke-width: 3; }
+.ft-dot { fill: var(--cream); stroke: var(--ink); stroke-width: 2; }
+.ft-key { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 10px 0 0; font-size: 15px; }
+.ft-key i { display: inline-block; width: 26px; height: 8px; border-radius: 4px; margin-right: 6px; vertical-align: middle; border: 2px solid var(--ink); box-shadow: 0 0 0 2px var(--cream); }
+.ft-key .k-bench { background: var(--red); } .ft-key .k-bisect { background: var(--pink); } .ft-key .k-rewind { background: #B9A8FF; } .ft-key .k-repair { background: var(--lime); }
+.ft-key .k-darn { background: repeating-linear-gradient(90deg, var(--gold) 0 8px, transparent 8px 12px); }
+.ft-key .sw { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 4px; color: var(--ink); border: 2px solid var(--ink); border-radius: 4px; font-size: 14px; }
+.ft-key .sw.pass { background: var(--lime); } .ft-key .sw.fail { background: #FF5C7A; }
+.ft-unplaced { margin: 8px 0 0; font-size: 14px; color: #E9DFD0; overflow-wrap: anywhere; }
+.ft-unplaced:empty { display: none; }
+@media (prefers-reduced-motion: no-preference) { .ft-row { animation: ftin .5s ease-out both; animation-delay: calc(var(--k) * 90ms); } }
+@keyframes ftin { from { opacity: 0; transform: translateX(-14px); } }
+@media (max-width: 700px) { .forktree { padding: 14px 10px; margin-top: 24px; } .forktree h2 { font-size: 18px; } }
+@media (min-width: 900px) { .ft-svg { width: 100%; height: auto; } }
+.ft-swipe { display: none; }
+@media (max-width: 700px) {
+  .ft-swipe { display: block; margin: 0 0 6px; font: 700 15px var(--comic); color: var(--lime); }
+  #ft-table.sr-only { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; display: block; margin-top: 12px; }
+  #ft-table caption { display: block; text-align: left; font: 15px var(--pixel); color: var(--gold); margin-bottom: 4px; }
+  #ft-table thead, #ft-table tr.ft-bench { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #ft-table tbody, #ft-table tr, #ft-table td { display: block; }
+  #ft-table tr { border: 2px dashed var(--gold); border-radius: 8px; padding: 6px 10px; margin: 8px 0; background: rgba(255,250,240,.06); font-size: 15px; overflow-wrap: anywhere; }
+  #ft-table td:first-child { font-weight: 800; color: var(--cream); }
+  #ft-table td + td { color: #E9DFD0; }
+  #ft-table td + td::before { content: attr(data-h) ": "; font-weight: 700; color: var(--lime); }
+}
