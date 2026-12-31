@@ -140,7 +140,7 @@ python -m pip install -e ".[dev]"
 python -m pytest -q
 ```
 
-Last full run (31 Dec): 361 passed, 2 skipped, 1,732 subtests, 1,014 injected faults. CI
+Last full run ([examples/test-run](examples/test-run/README.md), 31 Dec): 361 passed, 2 skipped, 1,732 subtests, 1,014 injected faults. CI
 runs on Ubuntu and Windows with Python 3.11 and 3.13.
 
 ## What's not done
