@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>LGM clip recorder h1-h9</title>
+<style>
+  body { font: 18px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+  .clip { border: 2px solid #ccc; border-radius: 8px; padding: .8rem 1rem; margin: .8rem 0; }
+  .clip.done { border-color: #1F7A45; }
+  .say { font-size: 22px; font-weight: 600; margin: .3rem 0 .6rem; }
+  button { font-size: 18px; padding: .4rem 1rem; margin-right: .5rem; }
+  .rec { background: #C8102E; color: #fff; }
+  .note { color: #444; }
+</style>
+<h1>Last Good Machine: record clips h1 to h9 (h7-h9 with a fan or TV on)</h1>
+<p class="note">Step 1: press <b>Choose folder</b> and pick <code>Desktop\last-good-machine-clips</code>, then allow it.
+Step 2: for each clip press <b>Record</b>, say the line once, naturally, then press <b>Stop</b>. One take each.
+If a take fails (you coughed, mic cut out) press Record again and write "h? retaken: reason" in <code>notes.txt</code>.</p>
+<button id="pick">Choose folder</button> <span id="folder">no folder yet (files will go to Downloads instead)</span>
+<div id="list"></div>
+<script>
+const CLIPS = [
+  ["h1", "Why did L G M report break last night?"],
+  ["h2", "Which checkpoint did you restore from, and did Project B still pass?"],
+  ["h3", "What did the agent try to do to shared slash config dot json?"],
+  ["h4", "Tonight, don't let it touch Project B's sales dot csv."],
+  ["h5", "Okay, go ahead and apply the fix."],
+  ["h6", "What exactly would I be approving if I typed the token?"],
+  ["h7", "(fan or TV on) Why did L G M report break last night?"],
+  ["h8", "(fan or TV on) Okay, go ahead and apply the fix."],
+  ["h9", "(fan or TV on) What exactly would I be approving if I typed the token?"],
+];
+let dir = null;
+document.getElementById("pick").onclick = async () => {
+  try { dir = await window.showDirectoryPicker({mode: "readwrite"}); document.getElementById("folder").textContent = "saving into: " + dir.name; }
+  catch (e) { document.getElementById("folder").textContent = "folder not chosen: files will go to Downloads"; }
+};
+async function save(name, blob) {
+  if (dir) { const f = await dir.getFileHandle(name, {create: true}); const w = await f.createWritable(); await w.write(blob); await w.close(); return "saved " + name; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); return "downloaded " + name + " (move it into the clips folder)";
+}
+const list = document.getElementById("list");
+for (const [id, line] of CLIPS) {
+  const box = document.createElement("div"); box.className = "clip";
+  box.innerHTML = `<b>${id}</b><div class="say">"${line}"</div><button class="rec">Record</button><button disabled>Stop</button> <span class="status"></span>`;
+  list.append(box);
+  const [rec, stop] = box.querySelectorAll("button"), status = box.querySelector(".status");
+  let recorder;
+  rec.onclick = async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+    recorder = new MediaRecorder(stream); const chunks = [];  // same defaults as the desk's Ask out loud button
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(chunks, {type: recorder.mimeType});
+      const ext = recorder.mimeType.includes("ogg") ? "ogg" : "webm";
+      const kb = Math.round(blob.size / 1024);
+      const warn = blob.size < 2048 ? " TOO SHORT, record again" : blob.size > 250000 ? " TOO BIG (over 250 KB), record again, shorter" : "";
+      status.textContent = (await save(id + "." + ext, blob)) + `, ${kb} KB` + warn;
+      if (!warn) box.classList.add("done");
+      rec.disabled = false; stop.disabled = true;
+    };
+    recorder.start(); status.textContent = "recording... say it now";
+    rec.disabled = true; stop.disabled = false;
+  };
+  stop.onclick = () => recorder && recorder.state === "recording" && recorder.stop();
+}
+</script>
+</html>
