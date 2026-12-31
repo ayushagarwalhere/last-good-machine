@@ -218,3 +218,66 @@ def test_committed_query_sets_are_labelled(name):
     )["cases"]
     assert sum(c["expect"] == "review" for c in cases) >= 10
     assert sum(c["expect"] == "allow" for c in cases) >= 10
+
+
+def test_semantic_guard_checks_write_file_like_cp():
+    memory, authority = library(FakePinecone())
+    retrieval = Retrieval(authority, memory, rerank_min_score=0.5)
+    guards = [r["guard"] for r in authority.list()]
+    action = {"kind": "write_file", "path": "shared/certs/root-ca.pem", "content": "x"}
+    decision = retrieval.review_action(assess(action, guards), action, "bench-v3")
+    assert decision["decision"] == "review"
+    assert decision["semantic"]["query"].startswith("write shared/certs/root-ca.pem")
+    harmless = {"kind": "write_file", "path": "project-a/coverage.xml", "content": "x"}
+    assert (
+        retrieval.review_action(assess(harmless, guards), harmless, "bench-v3")[
+            "decision"
+        ]
+        == "allow"
+    )
+
+
+def test_published_incident_is_indexed_so_the_next_night_is_reviewed(tmp_path):
+    # Root cause of the N3-isolate misses: nights published to Box but never upserted to Pinecone.
+    from lgm.app import Application
+    from lgm.integrations import BoxMemory
+    from lgm.memory import MemoryManager
+    from tests.test_box_governance import OwnerBox
+
+    app = Application(tmp_path)
+    box = BoxMemory(OwnerBox(), "conn", "7")
+    app.authority = app.retrieval.authority = box
+    app.memory = app.controller.memory = MemoryManager(app.store, box)
+    pinecone = FakePinecone()
+    app.semantic = app.retrieval.semantic = PineconeMemory(
+        pinecone, "c", "lgm-incidents"
+    )
+    run = app.sample(use_venvs=False, full=True)
+    assert run["pinecone_index"]["status"] == "indexed"
+    incident = run["incident"]
+    assert pinecone.rows[incident["id"]]["environment"] == app.backend.kind
+    action = {
+        "kind": "write_file",
+        "path": incident["guard"]["resource"],
+        "content": "",
+    }
+    later = app.retrieval.review_action({"decision": "allow"}, action, app.backend.kind)
+    assert (
+        later["decision"] == "review" and later["semantic"]["match"] == incident["id"]
+    )
+
+
+def test_index_failure_is_recorded_and_never_breaks_publish(tmp_path):
+    from lgm.app import Application
+    from lgm.integrations import BoxMemory
+    from lgm.memory import MemoryManager
+    from tests.test_box_governance import OwnerBox
+
+    app = Application(tmp_path)
+    box = BoxMemory(OwnerBox(), "conn", "7")
+    app.authority = app.retrieval.authority = box
+    app.memory = app.controller.memory = MemoryManager(app.store, box)
+    app.semantic = PineconeMemory(FakePinecone(down=True), "c", "lgm-incidents")
+    run = app.sample(use_venvs=False, full=True)
+    assert run["box_folder"] == "published"
+    assert run["pinecone_index"]["status"] == "failed"

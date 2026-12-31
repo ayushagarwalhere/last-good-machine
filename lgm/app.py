@@ -256,6 +256,17 @@ class Application:
             return None
         view = self.authority.publish_incident(record, run)
         run["box_folder"] = "published"
+        if self.semantic:
+            # Without this a later night's semantic guard searches an empty namespace.
+            try:
+                self.index_incident(record["id"])
+                run["pinecone_index"] = {"status": "indexed", "at": now()}
+            except Exception as error:
+                run["pinecone_index"] = {
+                    "status": "failed",
+                    "at": now(),
+                    "error": str(error)[:200],
+                }
         self.controller.save(run)
         run["delivery"] = personal.deliver(
             self.brief(run)["text"], self.delivery_backends(record, run)

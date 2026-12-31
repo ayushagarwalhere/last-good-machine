@@ -956,6 +956,7 @@ GUARD_VERBS = {
     "cp": "overwrite",
     "install": "overwrite",
     "delete_file": "delete",
+    "write_file": "overwrite",
 }
 
 
@@ -1101,6 +1102,13 @@ class Retrieval:
                 "delete_file",
                 [action.get("path")],
                 f"delete {action.get('path')}",
+            )
+        elif action.get("kind") == "write_file":
+            # Agents overwrite shared files with write_file as often as with cp.
+            executable, paths, text = (
+                "write_file",
+                [action.get("path")],
+                f"write {action.get('path')}",
             )
         else:
             return decision
