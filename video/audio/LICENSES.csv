@@ -7,3 +7,7 @@ sfx/stamp.wav,synthesised in code (sfx.py),original work of the project,none
 sfx/toast_click.wav,synthesised in code (sfx.py),original work of the project,none
 sfx/lift_hit.wav,synthesised in code (sfx.py using compose.py piano),original work of the project,none
 sfx/room_tone.wav,synthesised in code (sfx.py),original work of the project,none
+narration/takes/*.wav,"Deepgram Flux TTS (flux-haley-en, /v2/speak) via the project's own Fly Deepgram connector on lgm-controller-main, 31 Dec 2026",generated on the project's own Deepgram account (sponsor product),none
+narration/refusal.mp3,"the product's own committed clip examples/deepgram-keyterms/refusal.mp3 (Deepgram flux-wade-en)",project's own output,none
+film/public/fonts/Silkscreen-Regular.ttf,"Silkscreen by Jason Kottke, copied from lgm/web/fonts",SIL Open Font License 1.1,none required (OFL text kept in lgm/web/fonts)
+Inter / IBM Plex Mono,"Google Fonts via @remotion/google-fonts at render time",SIL Open Font License 1.1,none required

@@ -2,3 +2,5 @@ final*.mp4
 master.wav
 qa/out/
 *.mp4
+premaster.wav
+qa/*.jpg
