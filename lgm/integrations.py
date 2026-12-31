@@ -1453,10 +1453,12 @@ class Deepgram:
     def transcribe(self, audio, content_type):
         return self.transcribe_full(audio, content_type)[0]
 
-    def transcribe_full(self, audio, content_type, keyterms=(), intents=False):
-        """(transcript, billed audio seconds, intent labels) so the desk can meter minutes."""
-        heard = self.listen(audio, content_type, keyterms, intents)
-        return heard["transcript"], heard["duration"], heard["intents"]
+    def transcribe_full(
+        self, audio, content_type, keyterms=(), intents=False, **native
+    ):
+        """(transcript, billed audio seconds, intent labels, full listen result) so the desk can meter minutes."""
+        heard = self.listen(audio, content_type, keyterms, intents, **native)
+        return heard["transcript"], heard["duration"], heard["intents"], heard
 
     def listen(
         self,
