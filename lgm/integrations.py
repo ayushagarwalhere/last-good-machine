@@ -31,7 +31,7 @@ from .sprites import (
 
 class ConnectorError(LGMError):
     def __init__(self, message, status=None):
-        self.status = status
+        self.status, self.detail = status, ""
         super().__init__(message)
 
 
@@ -79,10 +79,12 @@ class Gateway:
             or not isinstance(result.get("status"), int)
             or not 200 <= result["status"] < 300
         ):
-            raise ConnectorError(
+            error = ConnectorError(
                 f"{query} connector call failed (HTTP {result.get('status', 'unknown')}); inspect connection policy",
                 result.get("status"),
             )
+            error.detail = str(result.get("detail") or "")[:600]
+            raise error
         if self.store:
             self.store.event(
                 "integrations",

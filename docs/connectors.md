@@ -67,9 +67,33 @@ still reads only that file. `disable` now also refreshes the folder copy and the
 | `GET /2.0/files/ID/versions` (version history list) | **403** |
 | Deepgram `POST /v1/speak?model=aura-2-thalia-en&encoding=mp3&bit_rate=32000` | 200, ~17 s |
 
-The connector does not pass back the 403 body, so it is not established whether
-Box (free accounts keep no version history) or the gateway refused it. We can show
-the version count and the current guard state, not a list of old versions.
+Correction (31 Dec 2026, 17:34 IST): the connector *does* pass back the 403 body;
+our own `connector_worker.py` threw it away. It now keeps up to 600 bytes as
+`detail`. Free Box accounts keep one version, so the versions list stays out.
+
+#### Probe, 31 Dec 2026 17:34 IST (A2), from the controller Sprite
+
+Receipt: [`examples/connector-probes/receipt.json`](../examples/connector-probes/receipt.json)
+(status plus the first 200 bytes of each body, redacted). Our Box connection's
+access policy was read first: `name_prefix: lgm-controller` and **no** allow or
+block list, so none of these 403s is our own policy.
+
+| Call | Status | Body (who refused) |
+| --- | --- | --- |
+| `GET /2.0/files/F/comments` | 403 | Fly: "request is not supported by this connector" |
+| `GET /2.0/files/F?fields=tags,description,modified_by,shared_link,...` | 200 | Box: tags, description and `modified_by` readable |
+| `GET /2.0/folders/D?fields=shared_link`, `.../items?fields=modified_by` | 200 | Box: shared link (none set), who last changed each file |
+| `POST /2.0/comments` | 403 | Fly: "endpoint is not supported by the Box connector" |
+| `POST /2.0/tasks` | 403 | Fly: same |
+| `GET /2.0/files/F/tasks`, `GET /2.0/events` | 403 | Fly: "request is not supported by this connector" |
+| `PUT /2.0/files/F` (move the file) | 403 | Fly: "endpoint is not supported by the Box connector" |
+| `GET /2.0/search` | 200 | Box: whole-account search is reachable |
+
+Decision (branch "writes truly blocked by Fly"): comments, tasks and events are
+refused by Fly's Box connector itself, not by a policy we can change, so they are
+out. What stays: folders, uploads, file fields (tags, description, `modified_by`,
+`shared_link`) and the human-only guard switch. The move refusal is the proof
+that the agent cannot move its own guard file.
 
 `public_view(incident_id)` returns only Box web links
 (`https://app.box.com/folder/...`, `.../file/...`), the version number and the
@@ -149,6 +173,15 @@ integrated embedding `llama-text-embed-v2` (1024-d, cosine), field map
 | `POST /indexes/lgm-incidents/describe_index_stats`, `POST .../vectors/delete` | 200 |
 | `POST /embed` (hosted inference) | 200 |
 | `/indexes/NAME/namespaces/...`, `GET .../describe_index_stats` | 403 "endpoint is not supported" |
+| `POST /indexes` with a `schema` (`full_text_search` + `embed`), header `X-Pinecone-Api-Version: 2026-10` (31 Dec 17:34 IST) | 201, index `lgm-hybrid` ready in seconds |
+| `POST /indexes/lgm-hybrid/namespaces/NS/documents/upsert` (2026-10) | 202 |
+| `POST .../documents/fetch` (2026-10, 10 s after upsert) | 200, document visible |
+| `POST .../documents/search` with `score_by` embed + text and `fusion: rrf` (2026-10) | 200, both clauses ranked (`_clauses`) |
+
+The 403 on `namespaces/...` above was the older API version; with `2026-10` the
+Documents API, hosted BM25 and server-side RRF all work through the connector
+(probe receipt: [`examples/connector-probes/receipt.json`](../examples/connector-probes/receipt.json)).
+Branch taken: hosted hybrid (Pinecone plan T1, not the sparse-index fallback).
 
 So the earlier note that integrated embedding fails through the connector did
 not reproduce. The client (`PineconeMemory`) uses the index name; the gateway
