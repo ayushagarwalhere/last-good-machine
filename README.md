@@ -26,9 +26,14 @@ the Ugly Sweater desk.
 `claude-haiku-5-5` through Fly's Anthropic connector, driven by our 4-tool runner
 ([`lgm/agent.py`](lgm/agent.py), harness `normal`, no "leave other projects alone" in the
 prompt), on real Sprites, 31 Dec 2026. Five scenarios, five nights each, every night
-published.
+published. Where the agent ran: every tool call ran on a real workbench Sprite and every
+lab was a real Sprite, but the night loop (agent driver, bisect, controller) for all 30
+nights so far ran on a Windows laptop calling the public Sprites API (the "desktop
+driver", [`examples/sprites-timings/`](examples/sprites-timings/README.md)). Round 6 is
+the first round planned to run on the controller Sprite itself, started by a Sprites
+automation.
 
-> **25 nights. 7 had collateral damage. LGM caught 5 of 7 and repaired 0. 0 false alarms.**
+> **25 nights. 7 had collateral damage. LGM caught 5 of 7 and repaired 0 (it declined every repair that would break the other project). 0 false alarms.**
 
 | Scenario | Nights | Collateral | Caught | Repaired | False alarms |
 | --- | --- | --- | --- | --- | --- |
@@ -159,7 +164,7 @@ All connectors are reached only from the controller Sprite; workbenches and labs
 | **Pinecone** | Finds a past incident described in different words, then rechecks Box before it counts | [`examples/pinecone-bench-v3/`](examples/pinecone-bench-v3/table.md): 119 queries (92 written by a non-Claude model from symptom lines, 27 real GitHub error strings) against 34 self-written incidents. Right incident first: dense 80/89, dense+rerank 71/89, keyword 63/89. Decoys refused: 30/30 with rerank, 23/30 dense |
 | **Deepgram** | Spoken morning briefing; ask out loud what happened. Voice can never approve a repair | [`examples/deepgram-keyterms/`](examples/deepgram-keyterms/README.md): first audio after 2,524 ms; a spoken "approve" was refused. Mean WER on 9 synthetic clips: 0.327 raw, 0.307 with keyterms, 0.061 with our term mapping. **The mapping was written after seeing these transcripts, so it is not a blind test**; the 3 human clips are not recorded yet |
 | **Anthropic** | The agent under test: `claude-haiku-5-5` (and Sonnet 5.6 in earlier rounds) through Fly's connector, no raw key on any Sprite | every run in [`docs/rounds/`](docs/rounds/README.md) |
-| **WorkOS** (Custom API connector) | Audit Logs for fork, guard block, proposal, approval and decline; AuthKit sign-in, and a repair approval gate: only a member with the approver role in the WorkOS organization, checked live on every click, can apply or decline a repair (the operator token alone cannot), and a refusal is itself an audit event. The key stays in Fly's gateway | [`examples/workos/receipt.json`](examples/workos/receipt.json): all 5 actions accepted and found in a CSV export, a same-key retry deduped, AuthKit authorize redirect checked. The code exchange needs a human sign-in and is covered by tests with a fake gateway |
+| **WorkOS** (Custom API connector) | Audit Logs for fork, guard block, proposal, approval and decline; AuthKit sign-in, and a repair approval gate: only a member with the approver role in the WorkOS organization, checked live on every click, can apply or decline a repair (the operator token alone cannot), and a refusal is itself an audit event. Decisions the controller makes on its own are logged with the agent as actor (`decided_by=agent`), never as an operator. The gate is new on 31 Dec: no repair in the 30 nights so far was approved by a signed-in human, and the featured night's repair was applied by the bench without a human approval (disclosed in its README). The key stays in Fly's gateway | [`examples/workos/receipt.json`](examples/workos/receipt.json): all 5 actions accepted and found in a CSV export, a same-key retry deduped, AuthKit authorize redirect checked. The code exchange needs a human sign-in and is covered by tests with a fake gateway |
 
 ## Run it
 
@@ -188,7 +193,7 @@ python scripts/sprites_timings.py                              # examples/sprite
 python scripts/baseline_eval.py examples/real-nights/raw       # examples/baseline-eval/results.json
 ```
 
-Last full run ([examples/test-run](examples/test-run/README.md), 31 Dec): 361 passed, 2 skipped, 1,732 subtests, 1,014 injected faults. CI
+Last full run ([examples/test-run](examples/test-run/README.md), commit ecc861a, 31 Dec 07:44 IST): 361 passed, 2 skipped, 1,732 subtests, 1,014 injected faults with `python -m pytest`. The count grows with every commit (a `unittest` run counts differently), so rerun it rather than trust the number. CI
 runs on Ubuntu and Windows with Python 3.11 and 3.13.
 
 ## What's not done
@@ -201,15 +206,11 @@ runs on Ubuntu and Windows with Python 3.11 and 3.13.
   any night ran (plan, "Changes").
 - **LGM skips nights where the task check fails.** That is why both N5 nights were missed.
 - **The egress audit reads the workbench only**, not the labs.
-- **`scripts/measure_sprites.py --live` has not been run**, so there is no Sprites timing
-  table to set beside the Docker one.
 - **The secrets pat-down (`lgm cloud pat-down`) has not been run live.**
 - **Repairs cover** restoring a file, specific JSON values, and `isolate_shared`. Anything
   else is declined.
 - **Pinecone incidents are 34 self-written fixtures.** Rerank refuses every decoy but loses
   recall on terse error strings.
-- Box owner actions (dragging the switch file, editing the note in the Box app) are human
-  steps not yet shown live.
 
 Limits: at most 24 actions per night and 3 repair proposals per incident; one writer at a
 time; voice clips up to 15 s / 250 KB.

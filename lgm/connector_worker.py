@@ -88,8 +88,14 @@ try:
             response = opener.open(urllib.request.Request(location), timeout=30)
         else:
             status = error.code
+            # The refusal's reason (Fly gateway text or the provider's JSON), capped; it names who refused.
+            detail = error.read(600).decode("utf-8", "replace")
             error.close()
-            print(json.dumps({"status": status, "error": "provider_http_error"}))
+            print(
+                json.dumps(
+                    {"status": status, "error": "provider_http_error", "detail": detail}
+                )
+            )
             raise SystemExit(0)
     with response:
         content = response.read(1048577)

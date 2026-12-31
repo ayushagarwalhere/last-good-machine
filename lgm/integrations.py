@@ -31,7 +31,7 @@ from .sprites import (
 
 class ConnectorError(LGMError):
     def __init__(self, message, status=None):
-        self.status = status
+        self.status, self.detail = status, ""
         super().__init__(message)
 
 
@@ -79,10 +79,12 @@ class Gateway:
             or not isinstance(result.get("status"), int)
             or not 200 <= result["status"] < 300
         ):
-            raise ConnectorError(
+            error = ConnectorError(
                 f"{query} connector call failed (HTTP {result.get('status', 'unknown')}); inspect connection policy",
                 result.get("status"),
             )
+            error.detail = str(result.get("detail") or "")[:600]
+            raise error
         if self.store:
             self.store.event(
                 "integrations",
@@ -1579,7 +1581,18 @@ AUDIT_SCHEMAS = {
     "repair.declined": "run",
     "repair.approval_refused": "repair",
 }
-AUDIT_METADATA = ("run_id", "detail", "status", "count")
+AUDIT_METADATA = (
+    "run_id",
+    "detail",
+    "status",
+    "count",
+    "decided_by",
+    "proposal_sha256",
+    "auth_age_s",
+    "auth_method",
+    "session",
+)
+AUDIT_FORMAT = 2  # bump with AUDIT_METADATA; part of the idempotency key so a new body never reuses an old key
 AGENT = {"id": "lgm-controller", "type": "agent", "name": "Last Good Machine"}
 
 
@@ -1679,11 +1692,31 @@ def audit_events(kind, run_id, body, run=None):
     approver = (run or {}).get(
         "declined_by" if kind == "declined" else "approved_by"
     ) or {}
-    actor = {
-        "id": approver.get("user_id") or "operator-token",
-        "type": "user" if approver.get("user_id") else "operator",
-        "name": approver.get("name") or "Operator",
-    }
+    # No recorded human means the controller decided on its own: credit the agent, not an operator.
+    if approver.get("user_id"):
+        actor, decided_by = (
+            {
+                "id": approver["user_id"],
+                "type": "user",
+                "name": approver.get("name") or "Owner",
+            },
+            "owner",
+        )
+    elif approver:
+        actor, decided_by = (
+            {
+                "id": "operator-token",
+                "type": "operator",
+                "name": approver.get("name") or "Operator",
+            },
+            "operator",
+        )
+    else:
+        actor, decided_by = AGENT, "agent"
+    meta["decided_by"] = decided_by
+    for key in ("proposal_sha256", "auth_age_s", "auth_method", "session"):
+        if approver.get(key) is not None:
+            meta[key] = str(approver[key])
     if kind == "application" and body.get("status") == "applied":
         return [
             (
@@ -1693,7 +1726,7 @@ def audit_events(kind, run_id, body, run=None):
                 dict(
                     meta,
                     detail="applied",
-                    status=(approver.get("via") or "token")
+                    status=(approver.get("via") or decided_by)
                     + (":" + approver["role"] if approver.get("role") else ""),
                 ),
             )
@@ -1740,6 +1773,13 @@ class WorkOS:
         self.count_file = Path(count_file) if count_file else None
         self.lock = threading.Lock()
         self.runner = None  # set to an executor's submit; None runs inline (tests, CLI)
+        self.versions_file = (
+            self.count_file.parent / "workos-schemas.json" if self.count_file else None
+        )
+        try:
+            self.versions = json.loads(self.versions_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError, AttributeError):
+            self.versions = {}
 
     def call(self, method, path, payload=None, headers=None):
         return self.gateway.json(
@@ -1748,7 +1788,7 @@ class WorkOS:
 
     def create_schemas(self):
         meta = {"type": "object", "properties": {k: TEXT for k in AUDIT_METADATA}}
-        return {
+        versions = {
             action: self.call(
                 "POST",
                 f"/audit_logs/actions/{action}/schemas",
@@ -1756,10 +1796,18 @@ class WorkOS:
             ).get("version")
             for action, target in AUDIT_SCHEMAS.items()
         }
+        # WorkOS numbers each new schema; events must name the version that has their metadata keys.
+        self.versions.update({a: v for a, v in versions.items() if v})
+        if self.versions_file:
+            self.versions_file.parent.mkdir(parents=True, exist_ok=True)
+            self.versions_file.write_text(json.dumps(self.versions), encoding="utf-8")
+        return versions
 
     @staticmethod
     def idempotency_key(run_id, action, target_id):
-        return hashlib.sha256(f"{run_id}|{action}|{target_id}".encode()).hexdigest()
+        return hashlib.sha256(
+            f"{run_id}|{action}|{target_id}|f{AUDIT_FORMAT}".encode()
+        ).hexdigest()
 
     def emit(self, action, actor, targets, metadata, occurred_at=None):
         if action not in AUDIT_SCHEMAS:
@@ -1767,7 +1815,9 @@ class WorkOS:
         meta = {
             k: str(v)[:500]
             for k, v in (metadata or {}).items()
-            if k in AUDIT_METADATA and v is not None
+            # Before create_schemas has stored the new versions, WorkOS only knows the first four keys.
+            if k in (AUDIT_METADATA if self.versions else AUDIT_METADATA[:4])
+            and v is not None
         }
         at = occurred_at or time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
         self.call(
@@ -1778,7 +1828,7 @@ class WorkOS:
                 "event": {
                     "action": action,
                     "occurred_at": at,
-                    "version": 1,
+                    "version": int(self.versions.get(action) or 1),
                     "actor": actor,
                     "targets": targets,
                     "context": {

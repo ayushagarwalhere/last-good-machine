@@ -1,0 +1,113 @@
+{
+ "at": "2026-12-31T12:04:31Z",
+ "box": [
+  {
+   "call": "a GET file comments",
+   "status": 403,
+   "s": 0.01,
+   "body": "{\"error\":\"request is not supported by this connector\"}"
+  },
+  {
+   "call": "b GET file fields",
+   "status": 200,
+   "s": 0.16,
+   "body": "{\"type\":\"file\",\"id\":\"<r>\",\"etag\":\"<r>\",\"name\":\"<r>\",\"tags\":[],\"description\":\"\",\"modified_by\":{\"type\":\"user\",\"id\":\"<r>\",\"name\":\"<r>\",\"login\":\"<r>\""
+  },
+  {
+   "call": "c1 GET folder shared_link",
+   "status": 200,
+   "s": 0.17,
+   "body": "{\"type\":\"folder\",\"id\":\"<r>\",\"etag\":\"<r>\",\"shared_link\":null}"
+  },
+  {
+   "call": "c2 GET folder items modified_by",
+   "status": 200,
+   "s": 0.16,
+   "body": "{\"total_count\":28,\"entries\":[{\"type\":\"folder\",\"id\":\"<r>\",\"etag\":\"<r>\",\"name\":\"<r>\",\"modified_by\":{\"type\":\"user\",\"id\":\"<r>\",\"name\":\"<r>\",\"login\":\"<r>\"},\"modifie"
+  },
+  {
+   "call": "d POST comment",
+   "status": 403,
+   "s": 0.01,
+   "body": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+  },
+  {
+   "call": "e POST task",
+   "status": 403,
+   "s": 0.01,
+   "body": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+  },
+  {
+   "call": "f0 GET file tasks",
+   "status": 403,
+   "s": 0.01,
+   "body": "{\"error\":\"request is not supported by this connector\"}"
+  },
+  {
+   "call": "g1 GET events now",
+   "status": 403,
+   "s": 0.01,
+   "body": "{\"error\":\"request is not supported by this connector\"}"
+  },
+  {
+   "call": "h PUT move file into same folder (expect 403)",
+   "status": 403,
+   "s": 0.01,
+   "body": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+  },
+  {
+   "call": "i GET search",
+   "status": 200,
+   "s": 0.82,
+   "body": "{\"total_count\":29,\"entries\":[{\"type\":\"folder\",\"id\":\"<r>\",\"etag\":\"<r>\",\"sequence_id\":\"<r>\",\"name\":\"<r>\",\"description\":\"\",\"size\":1861095,\"path_collection\":{\"total_count\":1,\"entries\":[{\"id"
+  }
+ ],
+ "pinecone": [
+  {
+   "call": "GET /indexes (2026-10)",
+   "status": 200,
+   "s": 0.1,
+   "body": "{\"indexes\":[{\"name\":\"<r>\",\"host\":\"<r>\",\"status\":{\"ready\":true"
+  },
+  {
+   "call": "POST /indexes lgm-hybrid (schema, full_text_search + embed)",
+   "status": 201,
+   "s": 0.2,
+   "body": "{\"name\":\"<r>\",\"host\":\"<r>\",\"status\":{\"ready\":false,\"state\":\"Initializing\"},\"deployment\":{\"deployment_type\":\"managed\",\"region\":\"us-east-1\",\"cloud\":\"aws\",\"environment\":\"<r>\"},\"read_capacity\":{\"mode\":\"OnDemand\",\"status\":{\"state\":\"Ready\",\"current_shards\":null,\"current_replicas\":null}},\"schema\":{\"fields\":{\"chunk_text\":{\"type\":\"string\",\"des"
+  },
+  {
+   "call": "GET /indexes/lgm-hybrid",
+   "status": 200,
+   "s": 0.08,
+   "body": "{\"name\":\"<r>\",\"host\":\"<r>\",\"status\":{\"ready\":true,\"state\":\"Ready\"},\"deployment\":{\"deployment_type\":\"managed\",\"region\":\"us-east-1\",\"cloud\":\"aws\",\"environment\":\"<r>\"},\"read_capacity\":{\"mode\":\"OnDemand\",\"status\":{\"state\":\"Ready\",\"current_s"
+  },
+  {
+   "call": "documents/upsert",
+   "status": 202,
+   "s": 0.68,
+   "body": "{\"upserted_count\":1,\"usage\":{\"embed_total_tokens\":17}}"
+  },
+  {
+   "call": "documents/fetch",
+   "status": 200,
+   "s": 0.09,
+   "body": "{\"documents\":{\"probe-1\":{\"_id\":\"probe-1\",\"resource\":\".local/bin/lgm-report\"}},\"namespace\":\"probe\",\"usage\":{\"read_units\":1,\"egress_bytes\":72}}"
+  },
+  {
+   "call": "documents/search hybrid RRF",
+   "status": 200,
+   "s": 0.35,
+   "body": "{\"matches\":[{\"_id\":\"probe-1\",\"_score\":0.<n>,\"_clauses\":[{\"rank\":1,\"score\":0.47177514},{\"rank\":1,\"score\":2.1216557}],\"chunk_text\":\"find deleted the shared lgm-report binary from the local bin folder\",\"environment\":\"probe\",\"resource\":\".local/bin/lgm-report\",\"status\":\"active\"}],\"namespace\":\"probe\",\"usage\":{\"read_units\":1,\"egress_bytes\":215,\"embed_total_tokens\":11}}"
+  }
+ ],
+ "pinecone_index_count_before": 1,
+ "ran_from": "lgm-controller-main (controller Sprite), through sprite-env connector discovery; probe script not part of the product",
+ "at_ist": "2026-12-31 17:34 IST",
+ "box_access_policy": {
+  "name_prefix": "lgm-controller",
+  "allowed_endpoints": null,
+  "blocked_endpoints": null,
+  "note": "read with GET /v1/oauth/connections at 17:31 IST: no allow-list was set, so no 403 below came from our own policy"
+ },
+ "redaction": "ids, names, logins, hosts and 9+ digit numbers replaced; bodies cut at 200-500 bytes"
+}
