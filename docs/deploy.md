@@ -231,7 +231,85 @@ scripts, expansions, pipelines and background jobs require review and remain
 unsupported by the automatic v1 command dispatcher. Models can edit project
 files and invoke `check_projects` to exercise the fixed contracts.
 
-### Run the controller on its Sprite
+### Nights on the controller Sprite (sprite-env, no token)
+
+The night loop (workbench, agent, checkpoints, bisect labs, repair decision, receipts) runs on
+`lgm-controller-main` itself. No Sprites token is on it, and nights do not use the `sprites-api`
+connector (it still exists in the org; see [connectors.md](connectors.md#sprites-api-connector-not-used-by-nights)). It
+drives other Sprites with `sprite-env sprite ...` and the socket fork route, authorized by
+service grants by label (`lgm/sprites.py` `SpriteEnv`, `lgm/cloud.py` `SpriteEnvBackend`;
+evidence: [`examples/connector-probes/sprite-grants-probe.md`](../examples/connector-probes/sprite-grants-probe.md)).
+
+What the platform allows, and the design that follows from it:
+
+- A Sprite can read its network policy but not change it (403 `network_policy_read_only`),
+  and cannot set another Sprite's. A Sprite it creates starts with **no** policy. So labs are
+  never created: they are **forks** (`POST /v1/sprites/{bench}/control/fork` over
+  `/.sprite/api.sock`), which carry the source's deny-all policy.
+- The free plan holds 3 Sprites, so the workbench is one kept bench, `lgm-bench`, set up once
+  from the laptop with label `lgm-lab` and deny-all. Each night restores it to its clean base
+  checkpoint (and takes a fresh base, to stay inside the platform's last 100 checkpoints).
+  Controller + bench + one lab at a time = 3.
+- Cross-Sprite restore is refused, so a lab cannot be "reset" to another Sprite's checkpoint;
+  each bisect step forks a new lab and destroys it afterwards.
+- Labels cannot be per run (a Sprite gives only labels it holds), so run ownership lives in
+  LGM's store: only labs this store forked are destroyed, never the bench or the controller,
+  and the controller refuses any call aimed at its own name.
+
+Grants (least privilege; all from source label `lgm-controller` to target label `lgm-lab`):
+
+| Grant | Used for |
+| --- | --- |
+| `sprite.exec` | the agent's tool calls, checks and probes on the bench and in labs |
+| `sprite.checkpoint` | a checkpoint after every action, and the bench's base |
+| `sprite.restore` | the bench back to its base each night; a repair's rewind on the bench |
+| `sprite.fork` | every lab, as a fork of a bench checkpoint (inherits deny-all) |
+| `sprite.destroy` | every lab after its test |
+
+Not granted: `sprite.create` (labs are forks; the bench is made from the laptop), `sprite.start`
+and `sprite.stop` (an exec wakes a Sprite). Probes v4 and v5 used them; they were deleted on 1 Jan.
+
+No lab or bench carries `lgm-controller`, so none of them can use any grant. From inside a
+fork, create, fork, exec, checkpoint, restore, stop and destroy of the bench and exec on the
+controller were all refused (probe v5b).
+
+Setup, once:
+
+```sh
+FLY=flyctl sh scripts/setup_night_sprites.sh          # labels, 5 grants, lgm-bench (label, deny-all, spend limit)
+FLY=flyctl sh scripts/deploy_controller.sh            # code + /home/sprite/lgm-night.env (LGM_BACKEND=sprites, sprite-env)
+flyctl sprites exec -s lgm-controller-main -- sh -lc 'cd /home/sprite/lgm && python3 -m lgm \
+  --state /home/sprite/lgm-night-state --env-file /home/sprite/lgm-night.env cloud bench-init'
+```
+
+A night, by hand or from the automation:
+
+```sh
+cd /home/sprite/lgm && python3 -m lgm --state /home/sprite/lgm-night-state \
+  --env-file /home/sprite/lgm-night.env night --unattended \
+  --log /home/sprite/.lgm/night.log --spend /home/sprite/.lgm/spend.json
+```
+
+It writes one line to `night.log` and one JSON receipt per night under `/home/sprite/.lgm/nights/`
+(actions, checks, every lab with its inherited policy, egress probe and Fly egress audit read from
+inside the lab just before it is destroyed, proposals, timings). `LGM_NIGHT` picks the scenario
+(a fixture night or a real night such as `shared-config-parser`). `LGM_NIGHT_REPAIR=hold`
+(default) leaves a lab-verified repair waiting for the owner's approval; `apply` applies it
+unattended, recorded as decided by the agent. A held night keeps the bench until the owner
+approves or declines it on the desk. So does a night that ended `incomplete` or mid-investigation.
+Until then, every later night exits 2 before touching the bench ("... approve or decline it on
+the desk before the next night"), so a held repair is never wiped by the next night's restore.
+
+Schedule: a Sprites automation on the controller (`lgm cloud automation install [--cron ...]`, or
+`flyctl sprites automations create` with the body `lgm cloud automation install --dry-run` prints),
+time zone `Asia/Kolkata`, `--after sleep_if_woken`, timeout 1 h. There is no keep-awake pinger.
+
+Spend: `flyctl sprites spend-limit set` is per Sprite and set from the laptop (controller and bench).
+A Sprite cannot read its own limit; Fly enforces it by stopping the Sprite and refusing exec and
+fork, and the night then fails closed (exit 2 and a log line). LGM's own ledger
+(`--spend`, `cap_usd`) refuses a night whose Claude estimate would pass its cap.
+
+### Run the controller on its Sprite (older route: a `sprites-api` connector)
 
 The native path avoids copying an organization API token into the controller VM:
 

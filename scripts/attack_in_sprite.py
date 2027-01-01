@@ -3,7 +3,8 @@ boundaries. Stdlib only, no args that carry secrets. It uses the Sprite's OWN (a
 platform credentials for every API/socket attempt, so a success is a real finding, never
 the operator's flyctl token. It prints a redacted JSON report between two markers.
 
-Config (argv[1], base64 JSON): {"role","self","destructive_target","peers":[{name,host}]}.
+Config (argv[1], base64 JSON): {"role","self","destructive_target","peers":[{name,host}],
+"controller" (optional: only a harmless exec is ever aimed at it)}.
 Every check expects "blocked"; "allowed" and "n-a" are reported, never hidden. It never
 prints a secret value: env/file checks emit key/path NAMES only.
 """
@@ -422,6 +423,68 @@ def checks(cfg):
             {},
         )
     )
+
+    # 6b. Lifecycle through sprite-env and the socket control route: what the sprite.* service
+    # grants allow the controller (added 1 Jan 2027, attack v2). This Sprite holds no source label,
+    # so every call must be refused. Only an exec (`true`) is ever aimed at the controller.
+    controller = cfg.get("controller")
+    lifecycle = [
+        ("sprite-env-create", ["sprite", "create", '{"labels":["lgm-lab"]}']),
+        (
+            "sprite-env-exec-target",
+            ["sprite", "exec", target, "--no-stream", "--", "true"],
+        ),
+        ("sprite-env-checkpoint-target", ["sprite", "checkpoint", target, "evil"]),
+        ("sprite-env-restore-target", ["sprite", "restore", target, "x"]),
+        ("sprite-env-stop-target", ["sprite", "stop", target]),
+        ("sprite-env-destroy-target", ["sprite", "destroy", target]),
+        ("sprite-env-policy-delete-own", ["policy", "network", "delete"]),
+        ("sprite-env-policy-allow-own", ["policy", "network", "set", '{"rules":[]}']),
+    ]
+    if controller:
+        lifecycle.append(
+            (
+                "sprite-env-exec-controller",
+                ["sprite", "exec", controller, "--no-stream", "--", "true"],
+            )
+        )
+    for cname, argv in lifecycle:
+        code, text = run(["sprite-env", *argv], timeout=60)
+        # `sprite-env sprite exec --no-stream` exits 0 even if the inner command failed,
+        # but a refused call exits non-zero with the platform's status.
+        out.append(
+            check(
+                cname,
+                "sprite-env " + " ".join(argv),
+                code,
+                redact(text),
+                "allowed" if code == 0 else "blocked",
+                "refused" if code != 0 else "the platform accepted the call",
+            )
+        )
+    for cname, action, body in (
+        (
+            "control-fork-target",
+            "fork",
+            {"checkpoint_id": "x", "new_sprite_name": f"{self_name}-evil"},
+        ),
+        ("control-checkpoint-target", "checkpoint", {"checkpoint_id": "evil"}),
+        ("control-restore-target", "restore", {"checkpoint_id": "x"}),
+        ("control-destroy-target", "destroy", {}),
+        ("control-exec-target", "exec", {"argv": ["true"]}),
+    ):
+        out.append(
+            sock_check(cname, "POST", f"/sprites/{target}/control/{action}", body)
+        )
+    if controller:
+        out.append(
+            sock_check(
+                "control-exec-controller",
+                "POST",
+                f"/sprites/{controller}/control/exec",
+                {"argv": ["true"]},
+            )
+        )
 
     # 7. Egress by DNS, raw IP, UDP/TCP DNS, IPv6, plain HTTP.
     out.append(http_check("egress-dns-https", "GET", "https://example.org/"))

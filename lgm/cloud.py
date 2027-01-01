@@ -22,20 +22,11 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 class SpriteBackend:
     kind = "sprites-experimental"
+    driver = "sprites-api"  # a token-holding driver (the laptop) called the public API
     supports_agent = True
 
     def __init__(self, store, token, gate_receipt, prefixes, api=None):
-        receipt = json.loads(Path(gate_receipt).read_text(encoding="utf-8"))
-        if (
-            receipt.get("status") != "passed"
-            or receipt.get("cleanup") != "passed"
-            or receipt.get("api_version") != API_VERSION
-            or not receipt.get("checks")
-            or any(v != "passed" for v in receipt["checks"].values())
-        ):
-            raise LGMError(
-                "A real passed platform gate receipt is required for the experimental cloud backend"
-            )
+        self.require_gate(gate_receipt)
         self.store, self.api = store, api or Sprites(token)
         self.prefixes = [relative_path(p) for p in prefixes]
         if not self.prefixes:
@@ -49,6 +40,20 @@ class SpriteBackend:
         self.controller = (
             None  # the Sprite running this code; held awake during lab work
         )
+
+    @staticmethod
+    def require_gate(gate_receipt):
+        receipt = json.loads(Path(gate_receipt).read_text(encoding="utf-8"))
+        if (
+            receipt.get("status") != "passed"
+            or receipt.get("cleanup") != "passed"
+            or receipt.get("api_version") != API_VERSION
+            or not receipt.get("checks")
+            or any(v != "passed" for v in receipt["checks"].values())
+        ):
+            raise LGMError(
+                "A real passed platform gate receipt is required for the experimental cloud backend"
+            )
 
     def worker(self, machine, request):
         valid_id(machine)
@@ -180,6 +185,8 @@ class SpriteBackend:
     def lab(self, checkpoint):
         source = self.store.get("cloud-checkpoint", checkpoint)
         lab = identifier("lgm-lab")
+        evidence = {}
+        born_ms = int(time.time() * 1000)
         self.store.put(
             "cloud-resource",
             lab,
@@ -191,7 +198,9 @@ class SpriteBackend:
             },
         )
         try:
+            started = time.monotonic()
             result = self.fork_call(source["machine"], checkpoint, lab)
+            fork_ms = round((time.monotonic() - started) * 1000)
             if isinstance(result, list):
                 if not result or result[-1].get("type") != "fork":
                     raise LGMError("Cloud fork stream is incomplete")
@@ -232,8 +241,7 @@ class SpriteBackend:
                     "status": "created",
                 },
             )
-            yield (
-                lab,
+            evidence.update(
                 {
                     "kind": "sprite-policy-observed",
                     "host_egress_verified": True,
@@ -241,10 +249,32 @@ class SpriteBackend:
                     "policy_inherited": inherited,
                     "probe": network,
                     "lab": lab,
-                },
+                    # LGM-measured on the driver's side (the platform reports no timings).
+                    "fork_ms": fork_ms,
+                    "ready_ms": round((time.monotonic() - started) * 1000),
+                }
             )
+            yield lab, evidence
         finally:
+            if evidence:
+                evidence["egress_audit"] = self.lab_audit(lab, born_ms)
+            started = time.monotonic()
             self.delete_owned(lab, source["machine"])
+            if evidence:
+                evidence["destroy_ms"] = round((time.monotonic() - started) * 1000)
+
+    def lab_audit(self, lab, since_ms):
+        """Fly's egress audit for a lab, read just before it is destroyed (best effort).
+
+        Records land about a minute late and a destroyed lab's audit is gone (404), so a
+        short lab's read often misses its own traffic: `covered_until_ms` says how far it reaches.
+        """
+        try:
+            audit = self.egress_audit(lab, since_ms)
+        except (LGMError, PlatformError) as error:
+            return {"error": getattr(error, "code", "audit_failed")}
+        audit["read_from"] = getattr(self.api, "audit_source", "sprites-api")
+        return audit
 
     def fork_call(self, source, checkpoint, lab):
         """Fork with the platform's 30/min/source limit and 409 fork_source_busy retries.
@@ -335,14 +365,15 @@ class SpriteBackend:
                     "action": action,
                 }
             )
+        status = next((e for e in events if e.get("type") == "egress_audit_status"), {})
         result = {
             "kind": "sprite-egress-audit",
             "machine": machine,
             "since_ms": int(since_ms),
-            "complete": any(
-                e.get("type") == "egress_audit_status" and e.get("status") == "complete"
-                for e in events
-            ),
+            "complete": status.get("status") == "complete",
+            # Fly's own end of the window; traffic after it is not in this read (~1 min lag).
+            "covered_until_ms": status.get("until_ms"),
+            "read_at_ms": int(time.time() * 1000),
             "denied": denied,
         }
         if run_id:
@@ -441,3 +472,146 @@ class SpriteBackend:
             self.api.request(
                 "POST", f"/sprites/{machine}/checkpoints/{checkpoint}/restore", {}
             )
+
+
+BENCH = "lgm-bench"
+BENCH_SETUP = (
+    "fly sprites create lgm-bench --label lgm-lab --skip-console && "
+    "fly sprites network-policy set lgm-bench --file deny-all.json -y"
+)
+
+
+class SpriteEnvBackend(SpriteBackend):
+    """The night on the controller Sprite itself, with no token (lgm.sprites.SpriteEnv).
+
+    A Sprite cannot set any network policy (probe v5), and the free plan allows 3 Sprites,
+    so the workbench is one kept bench, made once from the laptop with label lgm-lab and a
+    deny-all policy (BENCH_SETUP). Each night restores it to its clean base checkpoint, and
+    every lab is a fork of one of its checkpoints, born with its deny-all policy (probe v5b).
+    Labels cannot be per run (a Sprite gives only labels it holds), so run ownership is kept
+    in LGM's own store: only labs this store forked are destroyed, and never the bench or
+    the controller.
+    """
+
+    driver = (
+        "controller-sprite"  # recorded on every run: the loop ran on the controller
+    )
+
+    def __init__(self, store, prefixes, api, bench=BENCH):
+        # No platform-gate receipt: every night re-checks live what it relies on (the
+        # bench's deny-all read-back, isolation probe; per lab: inherited policy, egress probe).
+        self.store, self.api, self.bench = store, api, valid_id(bench)
+        self.prefixes = [relative_path(p) for p in prefixes]
+        if not self.prefixes:
+            raise LGMError(
+                "Declare the bounded filesystem scope before cloud execution"
+            )
+        self.code = (Path(__file__).parent / "worker.py").read_text(encoding="utf-8")
+        self.fork_times, self.leases, self.lease_errors = {}, {}, []
+        self.controller = None
+        api.audit_source = "inside-lab"  # no outside read of another Sprite's audit
+
+    def base(self):
+        try:
+            return self.store.get("cloud-bench", self.bench)["base"]
+        except LGMError:
+            raise LGMError(
+                f"Run `lgm cloud bench-init` once after making the bench ({BENCH_SETUP})"
+            ) from None
+
+    def deny_all(self, machine):
+        # Read-only check: a Sprite cannot set policy; the bench got deny-all from the laptop.
+        if (
+            self.api.request("GET", f"/sprites/{machine}/policy/network").body
+            != DENY_ALL
+        ):
+            raise LGMError(
+                f"{machine} is not deny-all; set it from the laptop: {BENCH_SETUP}"
+            )
+
+    def bench_init(self):
+        """Take the clean bench's base checkpoint (once, before the first night)."""
+        self.deny_all(self.bench)
+        self.isolation(self.bench, self.bench_connectors)
+        key = self.checkpoint(self.bench, "lgm bench base")
+        self.store.put("cloud-bench", self.bench, {"base": key})
+        return key
+
+    def create(self):
+        """Tonight's workbench: the bench, restored to its base and re-checked."""
+        base = self.base()
+        # A lab left by a crashed night would hold the free plan's third Sprite.
+        self.sweep_own_labs(delete=True)
+        self.store.put(
+            "cloud-resource",
+            self.bench,
+            {"name": self.bench, "role": "workbench", "status": "restoring"},
+        )
+        self.restore(self.bench, base)
+        self.wait_running(self.bench)
+        # Re-take the base so it stays inside the platform's last-100 checkpoints.
+        fresh = self.checkpoint(self.bench, "lgm bench base")
+        self.store.put("cloud-bench", self.bench, {"base": fresh, "previous": base})
+        self.deny_all(self.bench)
+        self.isolation(self.bench, self.bench_connectors)
+        self.store.put(
+            "cloud-resource",
+            self.bench,
+            {"name": self.bench, "role": "workbench", "status": "created"},
+        )
+        return self.bench
+
+    def wait_running(self, machine, attempts=10, delay_s=3.0):
+        for attempt in range(attempts):
+            try:
+                self.api.exec_python(machine, "print('{}')")
+                return
+            except PlatformError:
+                if attempt == attempts - 1:
+                    raise
+                time.sleep(delay_s)
+
+    def delete_owned(self, machine, source=None):
+        if machine == self.bench:
+            return  # kept; the next night restores it to its base
+        try:
+            record = self.store.get("cloud-resource", machine)
+        except LGMError:
+            record = {}
+        if record.get("role") != "lab" or not machine.startswith("lgm-lab-"):
+            raise LGMError("Refusing to delete a Sprite this controller did not fork")
+        if record.get("status") == "deleted":
+            return
+        try:
+            self.api.request("DELETE", "/sprites/" + machine)
+        except PlatformError as error:
+            if error.status != 404:
+                raise
+        for attempt in range(CONFIRM_ATTEMPTS):
+            try:
+                self.api.request("GET", "/sprites/" + machine)
+            except PlatformError as error:
+                if error.status in {404, 410}:
+                    break
+            if attempt < CONFIRM_ATTEMPTS - 1:
+                time.sleep(CONFIRM_DELAY_S)
+        else:
+            raise LGMError("Cloud resource deletion was not confirmed")
+        self.store.put(
+            "cloud-resource",
+            machine,
+            {"name": machine, "source": source, "role": "lab", "status": "deleted"},
+        )
+
+    def sweep_own_labs(self, delete=False):
+        """Labs this store forked and has not seen deleted (no org-wide list from a Sprite)."""
+        found = []
+        for record in self.store.list("cloud-resource"):
+            if record.get("role") != "lab" or record.get("status") == "deleted":
+                continue
+            entry = {"name": record["name"], "status": record.get("status")}
+            if delete:
+                self.delete_owned(record["name"], record.get("source"))
+            entry["deleted"] = delete
+            found.append(entry)
+        return {"labs": found, "source": "lgm-store"}

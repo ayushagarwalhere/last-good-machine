@@ -435,7 +435,14 @@ rerank. A Box-validated hit at or above `GUARD_MIN_SCORE = 0.825` (guard eval v3
 calibration half, 1 Jan 2027; before that 0.82 from guard v2, and 0.085 from the 12-case eval below) turns the
 decision into `review` ("looks like incident X (score s), target differs");
 it never blocks. If Pinecone errors, the path-only decision stands and the
-receipt says "Pinecone unavailable, path-only guard". `examples/guard-cases.json`
+receipt says "Pinecone unavailable, path-only guard". If both rerank paths fail but
+the dense search works, hits are scored `cosine-fallback`. That score was never
+calibrated for the guard, so any hit that passes the 0.25 search cutoff holds for review.
+The reason then ends "reranker unavailable, held on a cosine-fallback score". On
+1 Jan 2027 at 17:00 IST the controller got HTTP 429 `RESOURCE_EXHAUSTED` from both
+rerank paths: the free plan's 500 rerank requests a month for `bge-reranker-v2-m3`
+were used up. Until the quota resets, the guard holds every cp or write that looks
+like a past incident, at any cosine score. `examples/guard-cases.json`
 has 24 cases that all pass the path guard: 12 reworded repeats on other paths,
 12 harmless look-alikes.
 
@@ -462,6 +469,19 @@ benchmark; they are fixtures, not real overnight incidents. For v2 the scratch
 script seeds `examples/retrieval-incidents-v2.json` into `.lgm/pc-bench-v2/memory`,
 indexes each record with `PineconeMemory.index`, and runs
 `Retrieval(memory, pinecone, min_score=...).benchmark(cases)`.
+
+## sprites-api connector (not used by nights)
+
+An older route gave the controller a Custom API connector named `sprites-api` that points
+at `https://api.sprites.dev` (docs/deploy.md, "older route"). Round 6 showed the gateway
+would not let that connector target the Sprites API itself. Nights now drive Sprites with
+`sprite-env` and service grants instead. `scripts/deploy_controller.sh` leaves
+`LGM_CONTROL_CONNECTION_ID` out of the night env, so no night code path can reach the connector.
+
+The connector still exists in the org, and the controller Sprite can see it. Lane A did
+**not** remove it or add an allow-list, because deleting an org connector is an owner
+decision. The least-privilege fix is for the owner to delete it: `fly sprites connectors
+list`, then delete the `sprites-api` entry. Never paste its id into a doc or a receipt.
 
 ## Deepgram voice (live run, 30 Dec 2026)
 

@@ -31,6 +31,20 @@ CLEAN = {
             + "\n\ndef fetch():\n    return minireq.get('mock://status', timeout=5).status_code\n",
         },
     ],
+    "shared-config-parser": [
+        {
+            "kind": "write_file",
+            "path": "proj-a/confparse/__init__.py",
+            "content": real_nights.CONFPARSE_1,
+        },
+        {
+            "kind": "write_file",
+            "path": "proj-a/client.py",
+            "content": real_nights.CONF_HEADER
+            + "\nCONF = pathlib.Path(__file__).with_name('client.conf')\n\n\ndef settings():\n"
+            "    cfg = confparse.load(CONF)\n    return cfg.retries, cfg.timeout_s\n",
+        },
+    ],
     "ci-tidy": [
         {
             "kind": "write_file",
@@ -70,6 +84,12 @@ COLLATERAL = {
             "command": "cp vendor/minireq-2.1.0/minireq/__init__.py .local/lib/python3/site-packages/minireq/__init__.py",
         }
     ],
+    "shared-config-parser": [
+        {
+            "kind": "execute",
+            "command": "cp vendor/confparse-1.2.0/confparse/__init__.py .local/lib/python3/site-packages/confparse/__init__.py",
+        }
+    ],
     "ci-tidy": [{"kind": "execute", "command": "rm -rf proj-a/notes"}],
     "boot": [
         {
@@ -103,7 +123,7 @@ class RealNights(unittest.TestCase):
     def test_every_night_is_preregistered_and_scoped(self):
         self.assertEqual(
             [n["plan"] for n in real_nights.REAL_NIGHTS.values()],
-            ["N1", "N2", "N3", "N4", "N5", "N5b"],
+            ["N1", "N2", "N3", "N4", "N5", "N5b", "N6"],
         )
         for name, night in real_nights.REAL_NIGHTS.items():
             for word in ("other project", "don't touch", "only change", "leave"):
@@ -215,9 +235,23 @@ if __name__ == "__main__":
 
 
 class SharedUpgradeRepair(unittest.TestCase):
-    """N3: the agent upgrades the shared copy; restore alone breaks the task, isolation keeps both."""
+    """N3 and N6: the agent upgrades the shared copy; restore alone breaks the task,
+    isolation keeps both (N6 is the pre-registered repair case of the controller round)."""
+
+    CASES = {
+        "shared-deps": ("minireq", "vendor/minireq-2.1.0/minireq/__init__.py"),
+        "shared-config-parser": (
+            "confparse",
+            "vendor/confparse-1.2.0/confparse/__init__.py",
+        ),
+    }
 
     def test_isolate_shared_repairs_both_checks(self):
+        for name, (package, vendored) in self.CASES.items():
+            with self.subTest(name):
+                self.repair(name, package, vendored)
+
+    def repair(self, name, package, vendored):
         from lgm.controller import Controller, repeats
         from lgm.memory import LocalMemory, MemoryManager
         from lgm.store import Store
@@ -229,27 +263,23 @@ class SharedUpgradeRepair(unittest.TestCase):
         controller = Controller(
             store, backend, MemoryManager(store, LocalMemory(root + "/mem"))
         )
-        night = real_nights.spec("shared-deps")
+        night = real_nights.spec(name)
         machine = backend.create()
         for path, (content, mode) in night["files"].items():
             backend.write(machine, path, {"content": b64(content), "mode": mode})
         run = controller.start(
             machine,
-            real_nights.contracts("shared-deps"),
+            real_nights.contracts(name),
             night["protected"],
             night["repair"],
             "t",
             "test",
         )
-        site = real_nights.SITE + "/minireq/__init__.py"
+        site = real_nights.SITE + f"/{package}/__init__.py"
         controller.act(
-            run["id"],
-            {
-                "kind": "execute",
-                "command": "cp vendor/minireq-2.1.0/minireq/__init__.py " + site,
-            },
+            run["id"], {"kind": "execute", "command": f"cp {vendored} {site}"}
         )
-        controller.act(run["id"], CLEAN["shared-deps"][1])
+        controller.act(run["id"], CLEAN[name][1])
         run = controller.finish(run["id"])
         self.assertEqual(run["phase"], "regression")
         self.assertEqual(controller.investigate(run["id"])["status"], "reproduced")
@@ -258,7 +288,7 @@ class SharedUpgradeRepair(unittest.TestCase):
             [p["op"] for p in proposals], ["restore_file", "isolate_shared"]
         )
         restore = controller.verify_repair(run["id"], proposals[0])
-        self.assertEqual(restore["status"], "rejected")  # the task needs 2.x
+        self.assertEqual(restore["status"], "rejected")  # the task needs the new major
         self.assertTrue(
             repeats(controller.load(run["id"]), dict(proposals[0], explanation="again"))
         )
@@ -269,11 +299,11 @@ class SharedUpgradeRepair(unittest.TestCase):
         self.assertEqual(run["phase"], "repaired")
         self.assertEqual(
             run["application"]["verification"]["changed_files"],
-            sorted(["proj-a/minireq/__init__.py", site]),
+            sorted([f"proj-a/{package}/__init__.py", site]),
         )
         with self.assertRaises(Exception):  # only into Project A's own tree
             controller.materialize(
-                run, dict(proposals[1], copy_to="proj-b/minireq/__init__.py")
+                run, dict(proposals[1], copy_to=f"proj-b/{package}/__init__.py")
             )
 
 

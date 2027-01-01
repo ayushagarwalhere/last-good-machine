@@ -175,6 +175,27 @@ in each of three runs on 31 Dec 2026 between 15:09 and 18:03 IST
 API checks show network isolation, not Fly's authorization; "controller" attacks hit a decoy)
 are in [`examples/attack-own-sprites/`](examples/attack-own-sprites/README.md).
 
+## Grants: who may do what to whom
+
+Since 1 Jan 2027 the controller Sprite can drive the bench and its labs itself, with no token
+on any Sprite, through Fly service grants by label
+([probes](examples/connector-probes/sprite-grants-probe.md), [setup](docs/deploy.md#nights-on-the-controller-sprite-sprite-env-no-token)).
+
+| Who (labels) | May do | To whom (label `lgm-lab`) | Why |
+| --- | --- | --- | --- |
+| `lgm-controller-main` (`lgm-controller`, `lgm-lab`) | `sprite.exec` | bench, labs | the agent's tool calls, checks, probes |
+| same | `sprite.checkpoint` | bench | a checkpoint after every action |
+| same | `sprite.restore` | bench | back to its clean base each night; a rewind |
+| same | `sprite.fork` | bench | every lab is a fork of a bench checkpoint and inherits its deny-all policy |
+| same | `sprite.destroy` | labs | each lab after its test |
+| `lgm-bench` (`lgm-lab`) | nothing | | holds no source label |
+| every lab (`lgm-lab`, copied from the bench) | nothing | | from inside a fork, 12 of 12 lifecycle calls on the bench and the controller, and both policy changes, were refused (403, probe v5b) |
+
+Not granted: `sprite.create`, `sprite.start`, `sprite.stop`. The controller also carries
+`lgm-lab`, so the grants cover itself; LGM refuses in code any call aimed at its own name.
+A Sprite cannot change any network policy (403 `network_policy_read_only`), so the bench's
+deny-all is set once from the laptop and every lab gets it by being a fork.
+
 ## What's real
 
 | What | Kind | Evidence |

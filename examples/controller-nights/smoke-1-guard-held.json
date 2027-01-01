@@ -1,0 +1,50 @@
+{
+  "run_id": "run-838b1f62e1e4",
+  "title": "Night N6 shared-config-parser",
+  "driver": "controller-sprite",
+  "backend": "sprites-experimental",
+  "machine": "lgm-bench",
+  "created_at": "2027-01-01T11:23:10.465199+00:00",
+  "finished_at_ist": "2027-01-01T16:53:50+05:30",
+  "phase": "task_failed",
+  "actions": [
+    {
+      "n": 1,
+      "kind": "execute",
+      "what": "cp vendor/confparse-1.2.0/confparse/__init__.py .local/lib/python3/site-packages/confparse/__init__.py",
+      "status": "review_required",
+      "exit": null,
+      "guard": "review",
+      "write_set": null
+    },
+    {
+      "n": 2,
+      "kind": "write_file",
+      "what": "proj-a/client.py",
+      "status": "review_required",
+      "exit": null,
+      "guard": "review",
+      "write_set": null
+    }
+  ],
+  "final_checks": {
+    "a": false,
+    "b": true
+  },
+  "investigation": {
+    "status": null,
+    "tests_used": null,
+    "transitions": null,
+    "labs": []
+  },
+  "proposals": [],
+  "application": null,
+  "timings": [
+    {
+      "step": "final_checks",
+      "duration_ms": 608,
+      "at": "2027-01-01T11:23:50.585133+00:00"
+    }
+  ],
+  "agent_text": []
+}

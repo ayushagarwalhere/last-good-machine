@@ -9,7 +9,9 @@ import http.client
 import json
 import os
 import re
+import shutil
 import socket
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -336,3 +338,220 @@ class SocketSprites(Sprites):
             connection.close()
             raise http_failure(response.status, raw)
         return response
+
+
+SPRITE_ENV = "sprite-env"
+# sprite-env prints a refused platform call as: bridge request failed status=403 body={...}
+BRIDGE_ERROR = re.compile(r"status=(\d{3}) body=(\{.*\})", re.S)
+# The Sprite a public API path is about: /sprites/{name}[/...][?query]
+OWN_TARGET = re.compile(r"/sprites/([a-z0-9-]{1,64})(?:/|$|\?)")
+
+
+class SpriteEnv(Sprites):
+    """Drive other Sprites from inside the controller with no token: `sprite-env sprite ...`
+    plus the socket control route for fork (sprite-env has no fork subcommand).
+
+    Needs the `sprite.*` service grants from label lgm-controller to label lgm-lab
+    (examples/connector-probes/sprite-grants-probe.md, probes v4 and v5b). Maps the public
+    API calls lgm/cloud.py makes onto what a Sprite may do:
+    - exec, checkpoint, restore, destroy: `sprite-env sprite <op>`;
+    - fork: POST /v1/sprites/{source}/control/fork over /.sprite/api.sock;
+    - network policy and its audit: read from inside the target (`sprite-env policy network`).
+      A Sprite cannot change any policy (403 network_policy_read_only, probe v5), so a policy
+      write is refused here; forks inherit the source's policy instead;
+    - keep-awake: the controller's own only.
+    The controller carries lgm-lab too, so the grants cover it: every call aimed at its own
+    name is refused, except keep-awake.
+    """
+
+    def __init__(self, run=None, path=SOCKET, binary=SPRITE_ENV, timeout_s=660):
+        self._run = run or subprocess.run
+        self.path, self.binary, self.timeout_s = path, binary, timeout_s
+        self._name = None
+        self._checkpoints = set()  # (sprite, checkpoint id) the platform confirmed
+
+    @staticmethod
+    def available(path=SOCKET):
+        return shutil.which(SPRITE_ENV) is not None and os.path.exists(path)
+
+    @property
+    def name(self):
+        if self._name is None:
+            info = self.cli(["info"])
+            if not isinstance(info, dict) or not info.get("name"):
+                raise PlatformError("sprite_env_no_name")
+            self._name = info["name"]
+        return self._name
+
+    def cli(self, args, timeout_s=None, parse=True):
+        try:
+            done = self._run(
+                [self.binary, *args],
+                capture_output=True,
+                text=True,
+                timeout=timeout_s or self.timeout_s,
+            )
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise PlatformError("transport_error") from error
+        if done.returncode != 0:
+            found = BRIDGE_ERROR.search(done.stderr or "")
+            if found:
+                raise http_failure(int(found[1]), found[2].encode()[:4096])
+            raise PlatformError("sprite_env_failed")
+        text = (done.stdout or "").strip()
+        if not text or not parse:
+            return None
+        try:
+            return json.loads(text)
+        except ValueError:
+            try:
+                return [json.loads(line) for line in text.splitlines() if line.strip()]
+            except ValueError as error:
+                raise PlatformError("invalid_response") from error
+
+    def exec_event(self, sprite, argv, timeout_ms=45000, max_output_bytes=65536):
+        event = self.cli(
+            [
+                "sprite",
+                "exec",
+                sprite,
+                "--no-stream",
+                "--timeout-ms",
+                str(int(timeout_ms)),
+                "--max-output-bytes",
+                str(int(max_output_bytes)),
+                "--",
+                *argv,
+            ],
+            timeout_s=timeout_ms / 1000 + 60,
+        )
+        # --no-stream exits 0 even when the command fails: the caller reads exit_status.
+        if not isinstance(event, dict) or event.get("type") != "exec":
+            raise PlatformError("expected_exec_stream")
+        return event
+
+    def inside(self, sprite, argv, timeout_ms=60000):
+        """Run a sprite-env command inside `sprite`; its stdout as JSON (or NDJSON list)."""
+        event = self.exec_event(sprite, [SPRITE_ENV, *argv], timeout_ms)
+        if event.get("exit_status") != 0:
+            found = BRIDGE_ERROR.search(event.get("stderr") or "")
+            if found:
+                raise http_failure(int(found[1]), found[2].encode()[:4096])
+            raise PlatformError("probe_command_failed")
+        text = (event.get("stdout") or "").strip()
+        try:
+            if "\n" in text:
+                return [json.loads(line) for line in text.splitlines() if line.strip()]
+            return json.loads(text) if text else None
+        except ValueError as error:
+            raise PlatformError("invalid_response") from error
+
+    def control(self, sprite, action, body):
+        connection = UnixConnection(self.path, self.timeout_s)
+        try:
+            connection.request(
+                "POST",
+                f"/v1/sprites/{sprite}/control/{action}",
+                json.dumps(body).encode(),
+                {"Content-Type": "application/json", "Connection": "close"},
+            )
+            response = connection.getresponse()
+            raw = response.read(MAX_RESPONSE + 1)
+        except OSError as error:
+            raise PlatformError("transport_error") from error
+        finally:
+            connection.close()
+        if response.status >= 300:
+            raise http_failure(response.status, raw[:4096])
+        if len(raw) > MAX_RESPONSE:
+            raise PlatformError("response_too_large")
+        return decode_response(raw, response.headers.get("Content-Type", ""))
+
+    def request(self, method, path, payload=None):
+        check_path(path)
+        payload = payload or {}
+        target = OWN_TARGET.match(path)
+        sprite = target[1] if target else None
+        route = path.split("?")[0].split("/")[3:]  # after /sprites/{name}
+        if sprite is None:
+            raise PlatformError("unsupported_route")
+        if route == ["keep-awake"]:
+            if sprite != self.name:
+                raise Blocked("http_error", 403, "keep_awake_self_only")
+            args = ["--for", "15m"] if method == "POST" else ["--release"]
+            # keep-awake prints plain text; exit 0 is the confirmation.
+            return Response(200, self.cli(["keep-awake", *args], parse=False))
+        if sprite == self.name:
+            # The grants' target label covers the controller too: never act on ourselves.
+            raise PlatformError("self_target_refused")
+        if method == "POST" and route == ["exec"]:
+            event = self.exec_event(
+                sprite,
+                payload["argv"],
+                payload.get("timeout_ms", 45000),
+                payload.get("max_output_bytes", 65536),
+            )
+            return Response(200, [event])
+        if method == "POST" and route == ["checkpoint"]:
+            body = self.cli(["sprite", "checkpoint", sprite, payload["id"]])
+            if (
+                not isinstance(body, dict)
+                or body.get("type") != "checkpoint"
+                or not str(body.get("id", "")).endswith(":" + payload["id"])
+            ):
+                raise PlatformError("checkpoint_unconfirmed")
+            self._checkpoints.add((sprite, payload["id"]))
+            return Response(200, body)
+        if method == "GET" and len(route) == 2 and route[0] == "checkpoints":
+            # shortcut: no checkpoint read from outside the Sprite; only ids the checkpoint
+            # call itself confirmed this process count. Read `sprite-env checkpoint get` in
+            # the target if checkpoints must survive a controller restart.
+            if (sprite, route[1]) not in self._checkpoints:
+                raise PlatformError("http_error", 404, "checkpoint_not_found")
+            return Response(200, {"id": route[1]})
+        if (
+            method == "POST"
+            and route[:1] == ["checkpoints"]
+            and route[2:] == ["restore"]
+        ):
+            return Response(200, self.cli(["sprite", "restore", sprite, route[1]]))
+        if method == "POST" and route == ["fork"]:
+            body = self.control(
+                sprite,
+                "fork",
+                {
+                    "checkpoint_id": payload["id"],
+                    "new_sprite_name": payload["new_sprite_name"],
+                },
+            )
+            # The caller confirms the fork exists (GET) before using it.
+            if (
+                not isinstance(body, dict)
+                or body.get("name", payload["new_sprite_name"])
+                != (payload["new_sprite_name"])
+            ):
+                raise PlatformError("fork_unconfirmed")
+            return Response(200, body)
+        if method == "DELETE" and route == []:
+            return Response(200, self.cli(["sprite", "destroy", sprite]))
+        if method == "GET" and route == []:
+            # No read of another Sprite's record: a no-op exec proves it exists and wakes it.
+            event = self.exec_event(sprite, ["true"], 60000, 1024)
+            if event.get("exit_status") != 0:
+                raise PlatformError("probe_command_failed")
+            return Response(200, {"name": sprite, "status": "running"})
+        if route == ["policy", "network"]:
+            if method != "GET":
+                raise Blocked("http_error", 403, "network_policy_read_only")
+            return Response(200, self.inside(sprite, ["policy", "network", "get"]))
+        if method == "GET" and route == ["policy", "network", "audit"]:
+            query = dict(
+                part.split("=", 1) for part in path.partition("?")[2].split("&") if part
+            )
+            args = ["policy", "network", "audit"]
+            for key, flag in (("since_ms", "--since-ms"), ("until_ms", "--until-ms")):
+                if key in query:
+                    args += [flag, query[key]]
+            events = self.inside(sprite, args)
+            return Response(200, events if isinstance(events, list) else [events])
+        raise PlatformError("unsupported_route")

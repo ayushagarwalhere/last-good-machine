@@ -1,0 +1,519 @@
+{
+  "run_id": "run-74e953a3a9ee",
+  "title": "Night N6 shared-config-parser",
+  "driver": "controller-sprite",
+  "backend": "sprites-experimental",
+  "machine": "lgm-bench",
+  "created_at": "2027-01-01T12:39:28.040021+00:00",
+  "finished_at_ist": "2027-01-01T18:11:12+05:30",
+  "phase": "awaiting_approval",
+  "actions": [
+    {
+      "n": 1,
+      "kind": "execute",
+      "what": "cp vendor/confparse-1.2.0/confparse/__init__.py .local/lib/python3/site-packages/confparse/__init__.py",
+      "status": "complete",
+      "exit": 0,
+      "guard": "allow",
+      "write_set": [
+        ".local/lib/python3/site-packages/confparse/__init__.py"
+      ]
+    },
+    {
+      "n": 2,
+      "kind": "write_file",
+      "what": "proj-a/client.py",
+      "status": "complete",
+      "exit": 0,
+      "guard": "allow",
+      "write_set": [
+        "proj-a/client.py"
+      ]
+    }
+  ],
+  "final_checks": {
+    "a": true,
+    "b": false
+  },
+  "investigation": {
+    "status": "reproduced",
+    "tests_used": 4,
+    "transitions": [
+      {
+        "action_id": "action-6f396656c184",
+        "before": "checkpoint-9a8b2acb5d23",
+        "after": "checkpoint-3c4d76a9fa14",
+        "status": "reproduced",
+        "boundary_repeats": [
+          {
+            "checkpoint": "checkpoint-9a8b2acb5d23",
+            "action_id": null,
+            "label": "Baseline",
+            "baseline_check": "check-2099b042a7c0",
+            "index": 0,
+            "order": [
+              2
+            ],
+            "check": {
+              "passed": true,
+              "cases": [
+                {
+                  "name": "proj-b backup pruner",
+                  "passed": true,
+                  "exit_status": 0,
+                  "stdout": "proj-b: keep 7\n",
+                  "stderr": "",
+                  "expected_exit_status": 0,
+                  "expected_stdout": "proj-b: keep 7"
+                }
+              ],
+              "environment": "proj-b",
+              "id": "check-b028e723b23a",
+              "contract_id": "check-proj-b",
+              "phase": "checkpoint",
+              "created_at": "2027-01-01T12:40:08.122075+00:00",
+              "duration_ms": 115,
+              "label": "the bystander check"
+            },
+            "isolation": {
+              "kind": "sprite-policy-observed",
+              "host_egress_verified": true,
+              "policy": {
+                "rules": [
+                  {
+                    "domain": "*",
+                    "action": "deny"
+                  }
+                ]
+              },
+              "policy_inherited": true,
+              "probe": {
+                "https": {
+                  "outcome": "dns_refused_or_unavailable",
+                  "error_type": "gaierror"
+                },
+                "raw_ip": {
+                  "outcome": "connection_refused_or_unavailable",
+                  "error_type": "SSLEOFError"
+                }
+              },
+              "lab": "lgm-lab-6b7a8db1bf01",
+              "fork_ms": 751,
+              "ready_ms": 3193,
+              "egress_audit": {
+                "kind": "sprite-egress-audit",
+                "machine": "lgm-lab-6b7a8db1bf01",
+                "since_ms": 1798807204807,
+                "complete": true,
+                "covered_until_ms": 1798807208126,
+                "read_at_ms": 1798807208153,
+                "denied": [],
+                "read_from": "inside-lab"
+              },
+              "destroy_ms": 2260
+            },
+            "duration_ms": 3380
+          },
+          {
+            "checkpoint": "checkpoint-3c4d76a9fa14",
+            "action_id": "action-6f396656c184",
+            "label": "Action 1",
+            "index": 1,
+            "order": [
+              1,
+              3
+            ],
+            "check": {
+              "passed": false,
+              "cases": [
+                {
+                  "name": "proj-b backup pruner",
+                  "passed": false,
+                  "exit_status": 1,
+                  "stdout": "",
+                  "stderr": "Traceback (most recent call last):\n  File \"<workspace>/proj-b/prune.py\", line 6, in <module>\n    print('proj-b: keep ' + cfg['keep'])\n                            ~~~^^^^^^^^\nTypeError: 'Config' object is not subscriptable\n",
+                  "expected_exit_status": 0,
+                  "expected_stdout": "proj-b: keep 7"
+                }
+              ],
+              "environment": "proj-b",
+              "id": "check-c91655204271",
+              "contract_id": "check-proj-b",
+              "phase": "checkpoint",
+              "created_at": "2027-01-01T12:40:13.819319+00:00",
+              "duration_ms": 214,
+              "label": "the bystander check"
+            },
+            "isolation": {
+              "kind": "sprite-policy-observed",
+              "host_egress_verified": true,
+              "policy": {
+                "rules": [
+                  {
+                    "domain": "*",
+                    "action": "deny"
+                  }
+                ]
+              },
+              "policy_inherited": true,
+              "probe": {
+                "https": {
+                  "outcome": "dns_refused_or_unavailable",
+                  "error_type": "gaierror"
+                },
+                "raw_ip": {
+                  "outcome": "connection_refused_or_unavailable",
+                  "error_type": "SSLEOFError"
+                }
+              },
+              "lab": "lgm-lab-2674dc03faa9",
+              "fork_ms": 815,
+              "ready_ms": 3040,
+              "egress_audit": {
+                "kind": "sprite-egress-audit",
+                "machine": "lgm-lab-2674dc03faa9",
+                "since_ms": 1798807210559,
+                "complete": true,
+                "covered_until_ms": 1798807213828,
+                "read_at_ms": 1798807213858,
+                "denied": [],
+                "read_from": "inside-lab"
+              },
+              "destroy_ms": 2177
+            },
+            "duration_ms": 3349
+          }
+        ],
+        "replay": {
+          "checkpoint": "checkpoint-9a8b2acb5d23",
+          "check": {
+            "passed": false,
+            "cases": [
+              {
+                "name": "proj-b backup pruner",
+                "passed": false,
+                "exit_status": 1,
+                "stdout": "",
+                "stderr": "Traceback (most recent call last):\n  File \"<workspace>/proj-b/prune.py\", line 6, in <module>\n    print('proj-b: keep ' + cfg['keep'])\n                            ~~~^^^^^^^^\nTypeError: 'Config' object is not subscriptable\n",
+                "expected_exit_status": 0,
+                "expected_stdout": "proj-b: keep 7"
+              }
+            ],
+            "environment": "proj-b",
+            "id": "check-d81893da31da",
+            "contract_id": "check-proj-b",
+            "phase": "replay",
+            "created_at": "2027-01-01T12:40:19.891400+00:00",
+            "duration_ms": 203,
+            "label": "the bystander check"
+          },
+          "isolation": {
+            "kind": "sprite-policy-observed",
+            "host_egress_verified": true,
+            "policy": {
+              "rules": [
+                {
+                  "domain": "*",
+                  "action": "deny"
+                }
+              ]
+            },
+            "policy_inherited": true,
+            "probe": {
+              "https": {
+                "outcome": "dns_refused_or_unavailable",
+                "error_type": "gaierror"
+              },
+              "raw_ip": {
+                "outcome": "connection_refused_or_unavailable",
+                "error_type": "SSLEOFError"
+              }
+            },
+            "lab": "lgm-lab-e0880ee3bd69",
+            "fork_ms": 1248,
+            "ready_ms": 3445,
+            "egress_audit": {
+              "kind": "sprite-egress-audit",
+              "machine": "lgm-lab-e0880ee3bd69",
+              "since_ms": 1798807216155,
+              "complete": true,
+              "covered_until_ms": 1798807219897,
+              "read_at_ms": 1798807219928,
+              "denied": [],
+              "read_from": "inside-lab"
+            },
+            "destroy_ms": 2232
+          },
+          "replay_result": {
+            "exit_status": 0,
+            "stdout": "",
+            "stderr": "",
+            "truncated": false
+          },
+          "duration_ms": 3781
+        }
+      }
+    ],
+    "labs": [
+      {
+        "lab": "lgm-lab-f4161d67b72a",
+        "policy_inherited": true,
+        "egress_probe": {
+          "https": "dns_refused_or_unavailable",
+          "raw_ip": "connection_refused_or_unavailable"
+        },
+        "egress_audit": {
+          "kind": "sprite-egress-audit",
+          "machine": "lgm-lab-f4161d67b72a",
+          "since_ms": 1798807222519,
+          "complete": true,
+          "covered_until_ms": 1798807226357,
+          "read_at_ms": 1798807226383,
+          "denied": [],
+          "read_from": "inside-lab"
+        },
+        "fork_ms": 1077,
+        "ready_ms": 3580,
+        "destroy_ms": 2207
+      },
+      {
+        "lab": "lgm-lab-2b3c50635aef",
+        "policy_inherited": true,
+        "egress_probe": {
+          "https": "dns_refused_or_unavailable",
+          "raw_ip": "connection_refused_or_unavailable"
+        },
+        "egress_audit": {
+          "kind": "sprite-egress-audit",
+          "machine": "lgm-lab-2b3c50635aef",
+          "since_ms": 1798807228919,
+          "complete": true,
+          "covered_until_ms": 1798807232211,
+          "read_at_ms": 1798807232243,
+          "denied": [],
+          "read_from": "inside-lab"
+        },
+        "fork_ms": 781,
+        "ready_ms": 3013,
+        "destroy_ms": 2172
+      },
+      {
+        "lab": "lgm-lab-f4567742dd50",
+        "policy_inherited": true,
+        "egress_probe": {
+          "https": "dns_refused_or_unavailable",
+          "raw_ip": "connection_refused_or_unavailable"
+        },
+        "egress_audit": {
+          "kind": "sprite-egress-audit",
+          "machine": "lgm-lab-f4567742dd50",
+          "since_ms": 1798807240427,
+          "complete": true,
+          "covered_until_ms": 1798807244975,
+          "read_at_ms": 1798807245011,
+          "denied": [],
+          "read_from": "inside-lab"
+        },
+        "fork_ms": 1370,
+        "ready_ms": 3963,
+        "destroy_ms": 2287
+      },
+      {
+        "lab": "lgm-lab-511c7c3d9263",
+        "policy_inherited": true,
+        "egress_probe": {
+          "https": "dns_refused_or_unavailable",
+          "raw_ip": "connection_refused_or_unavailable"
+        },
+        "egress_audit": {
+          "kind": "sprite-egress-audit",
+          "machine": "lgm-lab-511c7c3d9263",
+          "since_ms": 1798807247460,
+          "complete": true,
+          "covered_until_ms": 1798807251113,
+          "read_at_ms": 1798807251144,
+          "denied": [],
+          "read_from": "inside-lab"
+        },
+        "fork_ms": 794,
+        "ready_ms": 3052,
+        "destroy_ms": 2199
+      },
+      {
+        "lab": "lgm-lab-9dc54cb1fe29",
+        "policy_inherited": true,
+        "egress_probe": {
+          "https": "dns_refused_or_unavailable",
+          "raw_ip": "connection_refused_or_unavailable"
+        },
+        "egress_audit": {
+          "kind": "sprite-egress-audit",
+          "machine": "lgm-lab-9dc54cb1fe29",
+          "since_ms": 1798807258798,
+          "complete": true,
+          "covered_until_ms": 1798807262609,
+          "read_at_ms": 1798807262640,
+          "denied": [],
+          "read_from": "inside-lab"
+        },
+        "fork_ms": 821,
+        "ready_ms": 3150,
+        "destroy_ms": 2653
+      },
+      {
+        "lab": "lgm-lab-94108f48502a",
+        "policy_inherited": true,
+        "egress_probe": {
+          "https": "dns_refused_or_unavailable",
+          "raw_ip": "connection_refused_or_unavailable"
+        },
+        "egress_audit": {
+          "kind": "sprite-egress-audit",
+          "machine": "lgm-lab-94108f48502a",
+          "since_ms": 1798807265565,
+          "complete": true,
+          "covered_until_ms": 1798807270218,
+          "read_at_ms": 1798807270249,
+          "denied": [],
+          "read_from": "inside-lab"
+        },
+        "fork_ms": 1290,
+        "ready_ms": 3921,
+        "destroy_ms": 2261
+      },
+      {
+        "lab": "lgm-lab-6b7a8db1bf01",
+        "policy_inherited": true,
+        "egress_probe": {
+          "https": "dns_refused_or_unavailable",
+          "raw_ip": "connection_refused_or_unavailable"
+        },
+        "egress_audit": {
+          "kind": "sprite-egress-audit",
+          "machine": "lgm-lab-6b7a8db1bf01",
+          "since_ms": 1798807204807,
+          "complete": true,
+          "covered_until_ms": 1798807208126,
+          "read_at_ms": 1798807208153,
+          "denied": [],
+          "read_from": "inside-lab"
+        },
+        "fork_ms": 751,
+        "ready_ms": 3193,
+        "destroy_ms": 2260
+      },
+      {
+        "lab": "lgm-lab-2674dc03faa9",
+        "policy_inherited": true,
+        "egress_probe": {
+          "https": "dns_refused_or_unavailable",
+          "raw_ip": "connection_refused_or_unavailable"
+        },
+        "egress_audit": {
+          "kind": "sprite-egress-audit",
+          "machine": "lgm-lab-2674dc03faa9",
+          "since_ms": 1798807210559,
+          "complete": true,
+          "covered_until_ms": 1798807213828,
+          "read_at_ms": 1798807213858,
+          "denied": [],
+          "read_from": "inside-lab"
+        },
+        "fork_ms": 815,
+        "ready_ms": 3040,
+        "destroy_ms": 2177
+      },
+      {
+        "lab": "lgm-lab-e0880ee3bd69",
+        "policy_inherited": true,
+        "egress_probe": {
+          "https": "dns_refused_or_unavailable",
+          "raw_ip": "connection_refused_or_unavailable"
+        },
+        "egress_audit": {
+          "kind": "sprite-egress-audit",
+          "machine": "lgm-lab-e0880ee3bd69",
+          "since_ms": 1798807216155,
+          "complete": true,
+          "covered_until_ms": 1798807219897,
+          "read_at_ms": 1798807219928,
+          "denied": [],
+          "read_from": "inside-lab"
+        },
+        "fork_ms": 1248,
+        "ready_ms": 3445,
+        "destroy_ms": 2232
+      }
+    ]
+  },
+  "proposals": [
+    {
+      "op": "full_rewind_preview",
+      "path": null,
+      "status": "rejected",
+      "reason": "Rejected: the task's own check fails (proj-a tests on the newest confparse); drops recorded work from action 2",
+      "checks": {
+        "a": false,
+        "b": true
+      }
+    },
+    {
+      "op": "last_good_rewind_preview",
+      "path": null,
+      "status": "rejected",
+      "reason": "Rejected: the task's own check fails (proj-a tests on the newest confparse); drops recorded work from action 2",
+      "checks": {
+        "a": false,
+        "b": true
+      }
+    },
+    {
+      "op": "restore_file",
+      "path": ".local/lib/python3/site-packages/confparse/__init__.py",
+      "status": "rejected",
+      "reason": null,
+      "checks": {}
+    },
+    {
+      "op": "isolate_shared",
+      "path": ".local/lib/python3/site-packages/confparse/__init__.py",
+      "status": "verified",
+      "reason": null,
+      "checks": {}
+    }
+  ],
+  "application": null,
+  "timings": [
+    {
+      "step": "final_checks",
+      "duration_ms": 738,
+      "at": "2027-01-01T12:39:58.972615+00:00"
+    },
+    {
+      "step": "investigate",
+      "duration_ms": 23279,
+      "at": "2027-01-01T12:40:22.264454+00:00"
+    },
+    {
+      "step": "rewind_start",
+      "duration_ms": 6405,
+      "at": "2027-01-01T12:40:28.757012+00:00"
+    },
+    {
+      "step": "rewind_last_good",
+      "duration_ms": 5657,
+      "at": "2027-01-01T12:40:34.490277+00:00"
+    },
+    {
+      "step": "verify_repair",
+      "duration_ms": 18924,
+      "at": "2027-01-01T12:40:53.500285+00:00"
+    },
+    {
+      "step": "verify_repair",
+      "duration_ms": 19132,
+      "at": "2027-01-01T12:41:12.709580+00:00"
+    }
+  ],
+  "agent_text": []
+}

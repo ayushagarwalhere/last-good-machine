@@ -80,6 +80,20 @@ class BodyTests(unittest.TestCase):
         self.assertIn("python3 -m lgm", action["argv"][2])
         self.assertIn("night --unattended", action["argv"][2])
         self.assertTrue(body["enabled"])
+        # The night never shares the desk's state or env file.
+        self.assertIn("--state /home/sprite/lgm-night-state", action["argv"][2])
+        self.assertIn("--env-file /home/sprite/lgm-night.env", action["argv"][2])
+        self.assertNotIn("lgm-controller-state", action["argv"][2])
+
+    def test_one_shot_cron_and_bad_cron(self):
+        self.assertEqual(
+            automation.plan("install", "lgm-controller-main", "40 18 1 1 *")[2]["when"][
+                "expression"
+            ],
+            "40 18 1 1 *",
+        )
+        with self.assertRaises(LGMError):
+            automation.plan("install", "lgm-controller-main", "* * * *; rm")
 
     def test_requests(self):
         api = FakeSprites({"name": "night"})
@@ -228,12 +242,32 @@ class NightTests(unittest.TestCase):
         }
         app = FakeApp("awaiting_approval", [verified])
         with patch("lgm.agent.Runner", runner_returning(app)):
-            code, summary = automation.run_night(app, "shared-config", self.spend, 0.2)
+            code, summary = automation.run_night(
+                app, "shared-config", self.spend, 0.2, repair="apply"
+            )
         self.assertEqual((code, app.controller.applied), (0, ["proposal-1"]))
         self.assertIn("phase=repaired", summary)
         self.assertEqual(
             [e["usd"] for e in json.loads(self.spend.read_text())["entries"]], [0.2]
         )
+
+    def test_verified_repair_is_held_for_the_owner_by_default(self):
+        verified = {
+            "id": "proposal-1",
+            "status": "verified",
+            "proposal": {"op": "isolate_shared"},
+        }
+        app = FakeApp("awaiting_approval", [verified])
+        with patch("lgm.agent.Runner", runner_returning(app)):
+            code, summary = automation.run_night(app, "shared-config", self.spend, 0.2)
+        self.assertEqual((code, app.controller.applied), (0, []))
+        self.assertIn("phase=awaiting_approval repair=held", summary)
+
+    def test_unknown_repair_policy_is_refused(self):
+        with self.assertRaises(LGMError):
+            automation.run_night(
+                FakeApp("healthy"), "shared-config", self.spend, 0.2, "yolo"
+            )
 
     def test_unrepaired_night_exits_non_zero(self):
         app = FakeApp("investigated")
@@ -270,6 +304,86 @@ class NightTests(unittest.TestCase):
         ):
             with self.assertRaises(SystemExit):
                 main()
+
+
+class RealNightSeedTests(unittest.TestCase):
+    def test_real_night_is_seeded_and_its_receipt_has_no_file_contents(self):
+        from lgm.backends import LocalBackend
+        from lgm.controller import Controller
+        from lgm.memory import LocalMemory, MemoryManager
+        from lgm.real_nights import CONFPARSE_1
+        from lgm.store import Store
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "store")
+            backend = LocalBackend(Path(tmp) / "sim")
+            controller = Controller(
+                store, backend, MemoryManager(store, LocalMemory(Path(tmp) / "mem"))
+            )
+            app = SimpleNamespace(backend=backend, controller=controller, store=store)
+            run, task = automation.seed_night(app, "shared-config-parser")
+            self.assertIn("confparse", task)
+            self.assertEqual(run["phase"], "recording")
+            self.assertIn("vendor", backend.prefixes)
+            receipt = automation.night_receipt(app, run["id"])
+            self.assertEqual(receipt["driver"], "local")
+            self.assertEqual(receipt["investigation"]["labs"], [])
+            self.assertNotIn(CONFPARSE_1[:40], json.dumps(receipt))
+
+    def test_scripted_smoke_catches_and_holds_the_isolation_repair(self):
+        from lgm.backends import LocalBackend
+        from lgm.controller import Controller
+        from lgm.memory import LocalMemory, MemoryManager
+        from lgm.store import Store
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "store")
+            backend = LocalBackend(Path(tmp) / "sim")
+            controller = Controller(
+                store, backend, MemoryManager(store, LocalMemory(Path(tmp) / "mem"))
+            )
+            app = SimpleNamespace(
+                backend=backend, controller=controller, store=store, claude=None
+            )
+            code, summary = automation.run_night(
+                app,
+                "shared-config-parser",
+                Path(tmp) / "spend.json",
+                0.05,
+                receipt_dir=Path(tmp) / "nights",
+                scripted=True,
+            )
+            self.assertEqual(code, 0, summary)
+            self.assertIn("repair=held", summary)
+            receipt = json.loads(
+                next((Path(tmp) / "nights").glob("*.json")).read_text()
+            )
+            self.assertEqual(receipt["investigation"]["status"], "reproduced")
+            self.assertEqual(
+                [
+                    (p["op"], p["status"])
+                    for p in receipt["proposals"]
+                    if p["op"] in {"restore_file", "isolate_shared"}
+                ],
+                [("restore_file", "rejected"), ("isolate_shared", "verified")],
+            )
+            self.assertFalse((Path(tmp) / "spend.json").exists())  # no model, no spend
+            # A kept bench with a held night: the next night refuses before create() restores it.
+            backend.bench = receipt["machine"]
+            with (
+                patch.object(backend, "create") as create,
+                self.assertRaisesRegex(
+                    LGMError, "awaiting_approval: approve or decline"
+                ),
+            ):
+                automation.run_night(
+                    app,
+                    "shared-config-parser",
+                    Path(tmp) / "spend.json",
+                    0.05,
+                    scripted=True,
+                )
+            create.assert_not_called()
 
 
 if __name__ == "__main__":
