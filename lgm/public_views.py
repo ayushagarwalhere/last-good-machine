@@ -356,10 +356,14 @@ def box_card(receipts_folder):
     last = nights[-1] if nights else None
     actions, owner_block, searched = [], None, None
     if last:
+        operator = last.get("task_written_by") == "operator"
         actions.append(
             {
-                "what": "typed the night's task into tonight/task.txt",
+                "what": "the operator wrote the night's task into tonight/task.txt through the Box connector, at the owner's request"
+                if operator
+                else "typed the night's task into tonight/task.txt",
                 "line": last.get("task_source"),
+                "by": "operator" if operator else "owner",
             }
         )
         note = last.get("boundaries_note") or {}

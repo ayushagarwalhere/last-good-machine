@@ -550,6 +550,12 @@ class Application:
             atomic_json(path, seen + [[task["file_id"], task["etag"]]])
         return task
 
+    def write_task(self, text):
+        """Operator route: write tonight/task.txt through the connector (labelled as such)."""
+        if not isinstance(self.authority, BoxMemory):
+            raise LGMError("The Tonight inbox needs Box memory (LGM_BOX_FOLDER_ID)")
+        return self.authority.write_task(text)
+
     def task_from_box(self, run_id):
         """Hook for round scripts: claim tonight's Box task and label the run with its source."""
         task = self.tonight_task(claim=True)

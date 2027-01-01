@@ -536,3 +536,69 @@ class BoxCardRoute(unittest.TestCase):
         card = json.loads(body)
         self.assertEqual((code, card["owner_nights_run"]), (200, 1))
         self.assertEqual(card["last_file_written"]["folder"], f"{CASES}/{CASE}")
+
+
+class OperatorTask(unittest.TestCase):
+    """At the owner's request the operator may write task.txt through the connector; Box then
+    names the owner's account, so only LGM's ledger can say the task was the operator's."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.app, self.gateway = box_app(tmp.name)
+        self.app.authority.writes = Path(tmp.name) / "box-writes.json"
+
+    def stamp(self, who="DAKSH K"):
+        folder = self.gateway.items[self.gateway.tonight()]
+        (entry,) = [e for e in folder if e["name"] == "task.txt"]
+        entry.update(
+            modified_by={"type": "user", "name": who},
+            modified_at="2027-01-01T13:30:00-08:00",
+            etag=str(len(self.gateway.versions[entry["id"]])),
+        )
+
+    def test_an_operator_task_is_labelled_the_operators_not_the_owners(self):
+        self.gateway.write_task("old task", "1")
+        written = self.app.write_task("Make the dev server restart at 03:00.")
+        self.assertEqual(
+            (written["new_version"], written["written_by"]), (True, "operator")
+        )
+        self.stamp()
+        task = self.app.tonight_task()
+        self.assertEqual(task["written_by"], "operator")
+        self.assertEqual(task["task"], "Make the dev server restart at 03:00.")
+        self.assertIn(
+            "task written by the operator through the Box connector at the owner's request",
+            task["task_source"],
+        )
+        self.assertNotIn("DAKSH K", task["task_source"])
+
+    def test_an_owner_edit_after_it_is_the_owners_again(self):
+        self.app.write_task("operator text")
+        folder = self.gateway.items[self.gateway.tonight()]
+        (entry,) = [e for e in folder if e["name"] == "task.txt"]
+        self.gateway.versions[entry["id"]].append(b"owner text\n")
+        self.stamp()
+        task = self.app.tonight_task()
+        self.assertEqual(task["written_by"], "box-user")
+        self.assertIn("written by DAKSH K", task["task_source"])
+
+    def test_no_ledger_no_operator_task_and_empty_text_is_refused(self):
+        self.app.authority.writes = None
+        with self.assertRaises(LGMError):
+            self.app.write_task("a task")
+        self.app.authority.writes = Path(tempfile.gettempdir()) / "unused.json"
+        with self.assertRaises(LGMError):
+            self.app.write_task("   ")
+
+    def test_the_card_says_the_operator_wrote_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "run-0123456789ab.json").write_text(
+                json.dumps(owner_receipt(task_written_by="operator"))
+            )
+            card = box_card(directory)
+        first = card["last_owner_actions"][0]
+        self.assertEqual(first["by"], "operator")
+        self.assertIn(
+            "through the Box connector, at the owner's request", first["what"]
+        )

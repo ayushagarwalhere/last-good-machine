@@ -329,6 +329,7 @@ def night_receipt(app, run_id):
         "evidence_kind": run.get("evidence_kind"),
         "governance": run.get("governance"),
         "task_source": run.get("task_source"),
+        "task_written_by": run.get("task_written_by"),
         "boundaries_note": run.get("boundaries_note"),
         "box_case": run.get("box_case"),
         # The case files' Box sha1 checks, kept on the run so every rewrite of this receipt keeps them.
@@ -667,6 +668,7 @@ def owner_night(
             record.update(
                 title=f"Owner-governed night ({scenario} workbench, task from Box)",
                 task_source=task["task_source"],
+                task_written_by=task.get("written_by"),
                 governance=GOVERNANCE,
                 boundaries_note=note,
             )

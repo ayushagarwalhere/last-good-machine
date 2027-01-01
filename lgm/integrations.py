@@ -1263,20 +1263,57 @@ class BoxMemory:
             key = (str(entry["id"]), str(entry.get("etag")))
             if key in seen:
                 continue
-            text = self.download(entry).decode("utf-8", errors="replace").strip()
+            body = self.download(entry)
+            text = body.decode("utf-8", errors="replace").strip()
             if not text:
                 continue
             who = (entry.get("modified_by") or {}).get("name") or "an unknown Box user"
             at = ist_time(entry.get("modified_at")) or "an unknown time"
+            # A version LGM uploaded (write_task) is the operator's, whatever name Box shows.
+            operator = hashlib.sha1(body).hexdigest() in self.lgm_wrote(TASK_FILE)
             return {
                 "task": text[:4000],
                 "file_id": key[0],
                 "etag": key[1],
                 "modified_by": who,
                 "modified_at": at,
-                "task_source": f"Box file {TASK_FILE}, written by {who} at {at}",
+                "written_by": "operator" if operator else "box-user",
+                "task_source": (
+                    f"Box file {TASK_FILE}, task written by the operator through the Box "
+                    f"connector at the owner's request, at {at}"
+                )
+                if operator
+                else f"Box file {TASK_FILE}, written by {who} at {at}",
             }
         return None
+
+    def write_task(self, text):
+        """The operator writes tonight/task.txt as a new Box version, at the owner's request.
+        Its sha1 goes into LGM's ledger first, so the night labels it the operator's task."""
+        text = str(text or "").strip()
+        if not text or len(text) > 4000:
+            raise LGMError("A task is 1 to 4000 characters")
+        if not self.writes:
+            raise LGMError(
+                "Set LGM_BOX_WRITES: an operator task must be logged as LGM's"
+            )
+        folder = self.folder_named(TONIGHT, create=True)
+        entry = next(
+            (
+                e
+                for e in self.items(folder["id"], TONIGHT_FIELDS)
+                if e.get("type", "file") == "file" and e.get("name") == TASK_FILE
+            ),
+            None,
+        )
+        data = (text + "\n").encode()
+        self.save_file(TASK_FILE, data, "text/plain", folder["id"], entry)
+        return {
+            "written": f"{TONIGHT}/{TASK_FILE}",
+            "new_version": bool(entry),
+            "sha1": hashlib.sha1(data).hexdigest(),
+            "written_by": "operator",
+        }
 
     def tonight_write(self, name, data, content_type):
         """A sibling next to task.txt (the connector can't move or rename, so never in place)."""

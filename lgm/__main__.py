@@ -177,6 +177,11 @@ def build_parser():
     tonight_check.add_argument(
         "--claim", action="store_true", help="mark it seen (a run is starting)"
     )
+    tonight_write = tonight_actions.add_parser(
+        "write-task",
+        help="operator: write tonight/task.txt through the Box connector, at the owner's request",
+    )
+    tonight_write.add_argument("text")
     tonight_answer = tonight_actions.add_parser(
         "answer", help="write tonight/<date> answer.md (+ briefing.mp3)"
     )
@@ -554,6 +559,8 @@ def main():
         elif command == "tonight":
             if args.action == "check":
                 emit(app.tonight_task(claim=args.claim))
+            elif args.action == "write-task":
+                emit(app.write_task(args.text))
             else:
                 emit(app.tonight_answer(args.run_id, args.date))
         elif command == "export":

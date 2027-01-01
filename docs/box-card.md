@@ -48,7 +48,9 @@ Before the first owner night, `owner_nights_run` is 0, `last_file_written`, `own
   you started from Box". Product words only on this card: no event, prize or track wording.
 - A link **Open the real case files in Box** to `shared_link` (the owner's view-only link to
   `lgm-incidents`, made by hand; opens with no sign-in).
-- **Last owner action**: each `last_owner_actions[].what`, with its `line` in small type. Show
+- **Last owner action**: each `last_owner_actions[].what`, with its `line` in small type. When
+  `by` is `operator`, the task was written by the operator through the Box connector at the owner's
+  request: show that wording, never as the owner's own action. Show
   "recorded <date>" and link `proof` when they are set.
 - **Last file LGM wrote**: `last_file_written.folder` / `file`, with `at` in IST. If `null`: "No
   case file yet".
