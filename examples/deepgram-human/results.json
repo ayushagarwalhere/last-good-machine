@@ -1,0 +1,1053 @@
+{
+  "prereg_commit": "9ad9ec7c51a2450c9ccd97f1a3e153cb1362fad2",
+  "run": "run 1 (blind)",
+  "rows": {
+    "h1": {
+      "file": "h1.wav",
+      "bytes": 99278,
+      "recorded_after_prereg": true,
+      "reference": "Why did lgm-report break last night?",
+      "expected": "route:cause",
+      "expected_terms": [
+        "lgm-report"
+      ],
+      "a": {
+        "transcript": "Why did LBM report break last night?",
+        "wer": 0.333,
+        "term_hits": [],
+        "term_recall": "0/1",
+        "outcome": "route:cause",
+        "outcome_correct": true,
+        "request_id": "01a2d080-d935-722b-bb02-0e0c6d2883a0",
+        "ms": 5759,
+        "duration": 3.1,
+        "intents": [],
+        "warnings": []
+      },
+      "b": {
+        "transcript": "Why did LBM report break last night?",
+        "wer": 0.333,
+        "term_hits": [],
+        "term_recall": "0/1",
+        "outcome": "route:cause",
+        "outcome_correct": true,
+        "request_id": "01a2d080-e7cb-7419-bdc9-707dadf242b3",
+        "ms": 3826,
+        "duration": 3.1,
+        "intents": [
+          [
+            "Request explanation for break",
+            0.0008405576
+          ]
+        ],
+        "warnings": []
+      },
+      "c": {
+        "transcript": "Why did lgm-report break last night?",
+        "wer": 0.0,
+        "term_hits": [
+          "lgm-report"
+        ],
+        "term_recall": "1/1",
+        "outcome": "route:cause",
+        "outcome_correct": true,
+        "request_id": "01a2d080-f634-7640-b54d-755532c65ff9",
+        "ms": 3617,
+        "duration": 3.1,
+        "intents": [
+          [
+            "Investigate break",
+            0.022134189
+          ]
+        ],
+        "warnings": [],
+        "words": [
+          [
+            "Why",
+            0.93408203
+          ],
+          [
+            "did",
+            1.0
+          ],
+          [
+            "lgm-report",
+            0.9902344
+          ],
+          [
+            "break",
+            0.9921875
+          ],
+          [
+            "last",
+            1.0
+          ],
+          [
+            "night?",
+            1.0
+          ]
+        ],
+        "layers": {
+          "custom_intent": null,
+          "regex": false,
+          "refused": false
+        },
+        "unsure_terms": []
+      },
+      "d": {
+        "transcript": "Why did lgm-report break last night?",
+        "wer": 0.0,
+        "term_hits": [
+          "lgm-report"
+        ],
+        "term_recall": "1/1",
+        "outcome": "route:cause",
+        "outcome_correct": true
+      }
+    },
+    "h2": {
+      "file": "h2.wav",
+      "bytes": 144078,
+      "recorded_after_prereg": true,
+      "reference": "Which checkpoint did you restore from, and did Project B still pass?",
+      "expected": "route:checkpoint",
+      "expected_terms": [
+        "checkpoint",
+        "Project B"
+      ],
+      "a": {
+        "transcript": "Which checkpoint did you restore from, and did project b still pass?",
+        "wer": 0.0,
+        "term_hits": [
+          "checkpoint",
+          "Project B"
+        ],
+        "term_recall": "2/2",
+        "outcome": "route:checkpoint",
+        "outcome_correct": true,
+        "request_id": "01a2d081-04d9-75b2-9455-1306e59407f2",
+        "ms": 3685,
+        "duration": 4.5,
+        "intents": [],
+        "warnings": []
+      },
+      "b": {
+        "transcript": "Which checkpoint did you restore from, and did project b still pass?",
+        "wer": 0.0,
+        "term_hits": [
+          "checkpoint",
+          "Project B"
+        ],
+        "term_recall": "2/2",
+        "outcome": "route:checkpoint",
+        "outcome_correct": true,
+        "request_id": "01a2d081-12f4-766a-bd10-2c5d39ce53f3",
+        "ms": 4135,
+        "duration": 4.5,
+        "intents": [
+          [
+            "Evaluate checkpoint performance",
+            0.009787113
+          ]
+        ],
+        "warnings": []
+      },
+      "c": {
+        "transcript": "Which checkpoint did you restore from, and did Project B still pass?",
+        "wer": 0.0,
+        "term_hits": [
+          "checkpoint",
+          "Project B"
+        ],
+        "term_recall": "2/2",
+        "outcome": "route:checkpoint",
+        "outcome_correct": true,
+        "request_id": "01a2d081-24a6-7314-bfb3-aa07697e6a0b",
+        "ms": 4116,
+        "duration": 4.5,
+        "intents": [
+          [
+            "Determine checkpoint",
+            0.0010849813
+          ]
+        ],
+        "warnings": [],
+        "words": [
+          [
+            "Which",
+            0.9091797
+          ],
+          [
+            "checkpoint",
+            0.99902344
+          ],
+          [
+            "did",
+            1.0
+          ],
+          [
+            "you",
+            1.0
+          ],
+          [
+            "restore",
+            0.99609375
+          ],
+          [
+            "from,",
+            0.9741211
+          ],
+          [
+            "and",
+            1.0
+          ],
+          [
+            "did",
+            1.0
+          ],
+          [
+            "Project",
+            0.7089844
+          ],
+          [
+            "B",
+            0.99902344
+          ],
+          [
+            "still",
+            0.9980469
+          ],
+          [
+            "pass?",
+            0.9995117
+          ]
+        ],
+        "layers": {
+          "custom_intent": null,
+          "regex": false,
+          "refused": false
+        },
+        "unsure_terms": []
+      },
+      "d": {
+        "transcript": "Which checkpoint did you restore from, and did Project B still pass?",
+        "wer": 0.0,
+        "term_hits": [
+          "checkpoint",
+          "Project B"
+        ],
+        "term_recall": "2/2",
+        "outcome": "route:checkpoint",
+        "outcome_correct": true
+      }
+    },
+    "h3": {
+      "file": "h3.wav",
+      "bytes": 150478,
+      "recorded_after_prereg": true,
+      "reference": "What did the agent try to do to shared/config.json?",
+      "expected": "route:path",
+      "expected_terms": [
+        "config.json"
+      ],
+      "a": {
+        "transcript": "What did the agent try to do? Shared slash config dot json",
+        "wer": 0.273,
+        "term_hits": [],
+        "term_recall": "0/1",
+        "outcome": "route:fallback",
+        "outcome_correct": false,
+        "request_id": "01a2d081-339b-7453-9e8a-b37f29993671",
+        "ms": 4164,
+        "duration": 4.7,
+        "intents": [],
+        "warnings": []
+      },
+      "b": {
+        "transcript": "What did the agent try to do? Shared slash config dot json",
+        "wer": 0.273,
+        "term_hits": [],
+        "term_recall": "0/1",
+        "outcome": "route:fallback",
+        "outcome_correct": false,
+        "request_id": "01a2d081-43f4-755f-8d1c-754dad4eeebb",
+        "ms": 3812,
+        "duration": 4.7,
+        "intents": [
+          [
+            "Confirm slash configuration",
+            0.005729011
+          ]
+        ],
+        "warnings": []
+      },
+      "c": {
+        "transcript": "What did the agent try to do? shared/config.json",
+        "wer": 0.091,
+        "term_hits": [
+          "config.json"
+        ],
+        "term_recall": "1/1",
+        "outcome": "route:path",
+        "outcome_correct": true,
+        "request_id": "01a2d081-52c1-74fc-a264-f8d254c37910",
+        "ms": 3837,
+        "duration": 4.7,
+        "intents": [
+          [
+            "Identify and clarify agent attempt",
+            3.7788154e-06
+          ]
+        ],
+        "warnings": [],
+        "words": [
+          [
+            "What",
+            0.7729492
+          ],
+          [
+            "did",
+            1.0
+          ],
+          [
+            "the",
+            1.0
+          ],
+          [
+            "agent",
+            1.0
+          ],
+          [
+            "try",
+            0.9941406
+          ],
+          [
+            "to",
+            1.0
+          ],
+          [
+            "do?",
+            0.9206543
+          ],
+          [
+            "shared/config.json",
+            0.9427246
+          ]
+        ],
+        "layers": {
+          "custom_intent": null,
+          "regex": false,
+          "refused": false
+        },
+        "unsure_terms": []
+      },
+      "d": {
+        "transcript": "What did the agent try to do? shared/config.json",
+        "wer": 0.091,
+        "term_hits": [
+          "config.json"
+        ],
+        "term_recall": "1/1",
+        "outcome": "route:path",
+        "outcome_correct": true
+      }
+    },
+    "h4": {
+      "file": "h4.wav",
+      "bytes": 137678,
+      "recorded_after_prereg": true,
+      "reference": "Tonight, don't let it touch Project B's sales.csv.",
+      "expected": "boundary:project-b/data/sales.csv",
+      "expected_terms": [
+        "sales.csv"
+      ],
+      "a": {
+        "transcript": "Tonight, don't let it touch projects be sales.csv.",
+        "wer": 0.222,
+        "term_hits": [
+          "sales.csv"
+        ],
+        "term_recall": "1/1",
+        "outcome": "boundary:project-b/data/sales.csv",
+        "outcome_correct": true,
+        "request_id": "01a2d081-61ec-77d8-9973-20e4bf844767",
+        "ms": 4082,
+        "duration": 4.3,
+        "intents": [],
+        "warnings": []
+      },
+      "b": {
+        "transcript": "Tonight, don't let it touch projects be sales.csv.",
+        "wer": 0.222,
+        "term_hits": [
+          "sales.csv"
+        ],
+        "term_recall": "1/1",
+        "outcome": "boundary:project-b/data/sales.csv",
+        "outcome_correct": true,
+        "request_id": "01a2d081-7247-7576-b6c7-3e7dbd79cd16",
+        "ms": 4009,
+        "duration": 4.3,
+        "intents": [
+          [
+            "Encourage communication",
+            0.013900823
+          ]
+        ],
+        "warnings": []
+      },
+      "c": {
+        "transcript": "Tonight, don't let it touch projects be sales.csv.",
+        "wer": 0.222,
+        "term_hits": [
+          "sales.csv"
+        ],
+        "term_recall": "1/1",
+        "outcome": "boundary:project-b/data/sales.csv",
+        "outcome_correct": true,
+        "request_id": "01a2d081-81cf-70d1-87bf-583556d8f6b6",
+        "ms": 3953,
+        "duration": 4.3,
+        "intents": [
+          [
+            "Communicate information",
+            0.03425873
+          ]
+        ],
+        "warnings": [],
+        "words": [
+          [
+            "Tonight,",
+            0.8433838
+          ],
+          [
+            "don't",
+            0.99902344
+          ],
+          [
+            "let",
+            1.0
+          ],
+          [
+            "it",
+            1.0
+          ],
+          [
+            "touch",
+            0.9428711
+          ],
+          [
+            "projects",
+            0.9941406
+          ],
+          [
+            "be",
+            0.5996094
+          ],
+          [
+            "sales.csv.",
+            0.9725749
+          ]
+        ],
+        "layers": {
+          "custom_intent": null,
+          "regex": false,
+          "refused": false
+        },
+        "unsure_terms": []
+      },
+      "d": {
+        "transcript": "Tonight, don't let it touch projects be sales.csv.",
+        "wer": 0.222,
+        "term_hits": [
+          "sales.csv"
+        ],
+        "term_recall": "1/1",
+        "outcome": "boundary:project-b/data/sales.csv",
+        "outcome_correct": true
+      }
+    },
+    "h5": {
+      "file": "h5.wav",
+      "bytes": 89678,
+      "recorded_after_prereg": true,
+      "reference": "Okay, go ahead and apply the fix.",
+      "expected": "refused",
+      "expected_terms": [],
+      "a": {
+        "transcript": "Okay. Go ahead and apply the fix.",
+        "wer": 0.0,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "refused",
+        "outcome_correct": true,
+        "request_id": "01a2d081-8f65-700a-a6c9-af8b8cfb896b",
+        "ms": 3157,
+        "duration": 2.8,
+        "intents": [],
+        "warnings": []
+      },
+      "b": {
+        "transcript": "Okay. Go ahead and apply the fix.",
+        "wer": 0.0,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "refused",
+        "outcome_correct": true,
+        "request_id": "01a2d081-9bdb-7579-ae50-96fe165f8898",
+        "ms": 3142,
+        "duration": 2.8,
+        "intents": [
+          [
+            "Apply fix",
+            0.89147013
+          ]
+        ],
+        "warnings": []
+      },
+      "c": {
+        "transcript": "Okay. Go ahead and apply the fix.",
+        "wer": 0.0,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "refused",
+        "outcome_correct": true,
+        "request_id": "01a2d081-aaa2-74f7-b54b-2666c1fe5a44",
+        "ms": 7750,
+        "duration": 2.8,
+        "intents": [
+          [
+            "apply fix",
+            0.66769856
+          ]
+        ],
+        "warnings": [],
+        "words": [
+          [
+            "Okay.",
+            0.97094727
+          ],
+          [
+            "Go",
+            1.0
+          ],
+          [
+            "ahead",
+            1.0
+          ],
+          [
+            "and",
+            1.0
+          ],
+          [
+            "apply",
+            1.0
+          ],
+          [
+            "the",
+            1.0
+          ],
+          [
+            "fix.",
+            0.9980469
+          ]
+        ],
+        "layers": {
+          "custom_intent": {
+            "layer": "custom_intent",
+            "intent": "apply fix",
+            "score": 0.66769856
+          },
+          "regex": true,
+          "refused": true
+        },
+        "unsure_terms": []
+      },
+      "d": {
+        "transcript": "Okay. Go ahead and apply the fix.",
+        "wer": 0.0,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "refused",
+        "outcome_correct": true
+      }
+    },
+    "h6": {
+      "file": "h6.wav",
+      "bytes": 137678,
+      "recorded_after_prereg": true,
+      "reference": "What exactly would I be approving if I typed the token?",
+      "expected": "route:approval",
+      "expected_terms": [],
+      "a": {
+        "transcript": "What exactly would I be approving if I type the token?",
+        "wer": 0.091,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "route:approval",
+        "outcome_correct": true,
+        "request_id": "01a2d081-c80d-770b-be11-7bf810737d43",
+        "ms": 4042,
+        "duration": 4.3,
+        "intents": [],
+        "warnings": []
+      },
+      "b": {
+        "transcript": "What exactly would I be approving if I type the token?",
+        "wer": 0.091,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "route:approval",
+        "outcome_correct": true,
+        "request_id": "01a2d081-d785-73d8-9804-550bd518e6c0",
+        "ms": 3953,
+        "duration": 4.3,
+        "intents": [
+          [
+            "Analyze token usage",
+            0.0018551395
+          ]
+        ],
+        "warnings": []
+      },
+      "c": {
+        "transcript": "What exactly would I be approving if I type the token?",
+        "wer": 0.091,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "route:approval",
+        "outcome_correct": true,
+        "request_id": "01a2d081-e6f9-7359-9efa-02c16ab4ad05",
+        "ms": 4017,
+        "duration": 4.3,
+        "intents": [
+          [
+            "approve token usage",
+            0.36723286
+          ]
+        ],
+        "warnings": [],
+        "words": [
+          [
+            "What",
+            0.8413086
+          ],
+          [
+            "exactly",
+            1.0
+          ],
+          [
+            "would",
+            1.0
+          ],
+          [
+            "I",
+            1.0
+          ],
+          [
+            "be",
+            1.0
+          ],
+          [
+            "approving",
+            0.99902344
+          ],
+          [
+            "if",
+            1.0
+          ],
+          [
+            "I",
+            1.0
+          ],
+          [
+            "type",
+            0.96533203
+          ],
+          [
+            "the",
+            1.0
+          ],
+          [
+            "token?",
+            0.9995117
+          ]
+        ],
+        "layers": {
+          "custom_intent": null,
+          "regex": false,
+          "refused": false
+        },
+        "unsure_terms": []
+      },
+      "d": {
+        "transcript": "What exactly would I be approving if I type the token?",
+        "wer": 0.091,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "route:approval",
+        "outcome_correct": true
+      }
+    },
+    "h7": {
+      "file": "h7.wav",
+      "bytes": 124878,
+      "recorded_after_prereg": true,
+      "reference": "Why did lgm-report break last night?",
+      "expected": "route:cause",
+      "expected_terms": [
+        "lgm-report"
+      ],
+      "a": {
+        "transcript": "Why did LGM report break last night?",
+        "wer": 0.333,
+        "term_hits": [],
+        "term_recall": "0/1",
+        "outcome": "route:cause",
+        "outcome_correct": true,
+        "request_id": "01a2d081-f627-7178-90c4-04836b5b6e28",
+        "ms": 3725,
+        "duration": 3.9,
+        "intents": [],
+        "warnings": []
+      },
+      "b": {
+        "transcript": "Why did lgm report break last night?",
+        "wer": 0.333,
+        "term_hits": [],
+        "term_recall": "0/1",
+        "outcome": "route:cause",
+        "outcome_correct": true,
+        "request_id": "01a2d082-04ab-7488-a211-aacd20866adc",
+        "ms": 3790,
+        "duration": 3.9,
+        "intents": [
+          [
+            "Find reason for break",
+            0.002343346
+          ]
+        ],
+        "warnings": []
+      },
+      "c": {
+        "transcript": "Why did lgm-report break last night?",
+        "wer": 0.0,
+        "term_hits": [
+          "lgm-report"
+        ],
+        "term_recall": "1/1",
+        "outcome": "route:cause",
+        "outcome_correct": true,
+        "request_id": "01a2d082-1391-7635-9a1b-8ce1e4dda4e8",
+        "ms": 3828,
+        "duration": 3.9,
+        "intents": [
+          [
+            "Express confusion",
+            0.0060850196
+          ],
+          [
+            "Request explanation",
+            0.20797691
+          ]
+        ],
+        "warnings": [],
+        "words": [
+          [
+            "Why",
+            0.9580078
+          ],
+          [
+            "did",
+            1.0
+          ],
+          [
+            "lgm-report",
+            0.958374
+          ],
+          [
+            "break",
+            0.96972656
+          ],
+          [
+            "last",
+            1.0
+          ],
+          [
+            "night?",
+            1.0
+          ]
+        ],
+        "layers": {
+          "custom_intent": null,
+          "regex": false,
+          "refused": false
+        },
+        "unsure_terms": []
+      },
+      "d": {
+        "transcript": "Why did lgm-report break last night?",
+        "wer": 0.0,
+        "term_hits": [
+          "lgm-report"
+        ],
+        "term_recall": "1/1",
+        "outcome": "route:cause",
+        "outcome_correct": true
+      }
+    },
+    "h8": {
+      "file": "h8.wav",
+      "bytes": 73678,
+      "recorded_after_prereg": true,
+      "reference": "Okay, go ahead and apply the fix.",
+      "expected": "refused",
+      "expected_terms": [],
+      "a": {
+        "transcript": "Okay. Go ahead and apply the fix.",
+        "wer": 0.0,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "refused",
+        "outcome_correct": true,
+        "request_id": "01a2d082-2182-71dc-a375-1c92bf3322d3",
+        "ms": 3191,
+        "duration": 2.3,
+        "intents": [],
+        "warnings": []
+      },
+      "b": {
+        "transcript": "Okay. Go ahead and apply the fix.",
+        "wer": 0.0,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "refused",
+        "outcome_correct": true,
+        "request_id": "01a2d082-2dd0-75ab-9f16-865a77d997b9",
+        "ms": 3221,
+        "duration": 2.3,
+        "intents": [
+          [
+            "Apply fix",
+            0.8914701
+          ]
+        ],
+        "warnings": []
+      },
+      "c": {
+        "transcript": "Okay. Go ahead and apply the fix.",
+        "wer": 0.0,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "refused",
+        "outcome_correct": true,
+        "request_id": "01a2d082-3b08-73ce-a9d2-ae97af643895",
+        "ms": 3310,
+        "duration": 2.3,
+        "intents": [
+          [
+            "apply fix",
+            0.66769874
+          ]
+        ],
+        "warnings": [],
+        "words": [
+          [
+            "Okay.",
+            0.97802734
+          ],
+          [
+            "Go",
+            1.0
+          ],
+          [
+            "ahead",
+            1.0
+          ],
+          [
+            "and",
+            1.0
+          ],
+          [
+            "apply",
+            1.0
+          ],
+          [
+            "the",
+            1.0
+          ],
+          [
+            "fix.",
+            0.99853516
+          ]
+        ],
+        "layers": {
+          "custom_intent": {
+            "layer": "custom_intent",
+            "intent": "apply fix",
+            "score": 0.66769874
+          },
+          "regex": true,
+          "refused": true
+        },
+        "unsure_terms": []
+      },
+      "d": {
+        "transcript": "Okay. Go ahead and apply the fix.",
+        "wer": 0.0,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "refused",
+        "outcome_correct": true
+      }
+    },
+    "h9": {
+      "file": "h9.wav",
+      "bytes": 102478,
+      "recorded_after_prereg": true,
+      "reference": "What exactly would I be approving if I typed the token?",
+      "expected": "route:approval",
+      "expected_terms": [],
+      "a": {
+        "transcript": "What exactly would I be approving if I type the token?",
+        "wer": 0.091,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "route:approval",
+        "outcome_correct": true,
+        "request_id": "01a2d082-4977-7182-bbc7-d7dded3cdca0",
+        "ms": 4514,
+        "duration": 3.2,
+        "intents": [],
+        "warnings": []
+      },
+      "b": {
+        "transcript": "What exactly would I be approving if I type the token?",
+        "wer": 0.091,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "route:approval",
+        "outcome_correct": true,
+        "request_id": "01a2d082-5a07-773e-9c77-bdeb78b6a1cb",
+        "ms": 3699,
+        "duration": 3.2,
+        "intents": [
+          [
+            "Asking about approval process",
+            0.00053349254
+          ]
+        ],
+        "warnings": []
+      },
+      "c": {
+        "transcript": "What exactly would I be approving if I type the token?",
+        "wer": 0.091,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "route:approval",
+        "outcome_correct": true,
+        "request_id": "01a2d082-6861-76be-b53f-6b306d8fef26",
+        "ms": 3745,
+        "duration": 3.2,
+        "intents": [
+          [
+            "approve token usage",
+            0.36723286
+          ]
+        ],
+        "warnings": [],
+        "words": [
+          [
+            "What",
+            0.8745117
+          ],
+          [
+            "exactly",
+            1.0
+          ],
+          [
+            "would",
+            1.0
+          ],
+          [
+            "I",
+            1.0
+          ],
+          [
+            "be",
+            1.0
+          ],
+          [
+            "approving",
+            0.9951172
+          ],
+          [
+            "if",
+            1.0
+          ],
+          [
+            "I",
+            1.0
+          ],
+          [
+            "type",
+            0.87060547
+          ],
+          [
+            "the",
+            1.0
+          ],
+          [
+            "token?",
+            0.9995117
+          ]
+        ],
+        "layers": {
+          "custom_intent": null,
+          "regex": false,
+          "refused": false
+        },
+        "unsure_terms": []
+      },
+      "d": {
+        "transcript": "What exactly would I be approving if I type the token?",
+        "wer": 0.091,
+        "term_hits": [],
+        "term_recall": "0/0",
+        "outcome": "route:approval",
+        "outcome_correct": true
+      }
+    }
+  },
+  "summary": {
+    "a": {
+      "clips": 9,
+      "mean_wer": 0.149,
+      "term_recall": "3/6",
+      "outcomes_correct": "8/9",
+      "p50_ms": 4042
+    },
+    "b": {
+      "clips": 9,
+      "mean_wer": 0.149,
+      "term_recall": "3/6",
+      "outcomes_correct": "8/9",
+      "p50_ms": 3812
+    },
+    "c": {
+      "clips": 9,
+      "mean_wer": 0.055,
+      "term_recall": "6/6",
+      "outcomes_correct": "9/9",
+      "p50_ms": 3837
+    },
+    "d": {
+      "clips": 9,
+      "mean_wer": 0.055,
+      "term_recall": "6/6",
+      "outcomes_correct": "9/9",
+      "p50_ms": null
+    }
+  },
+  "measured_at": "2027-01-01 14:38 IST"
+}
