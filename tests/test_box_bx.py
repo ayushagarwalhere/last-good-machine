@@ -456,6 +456,7 @@ class BoxCard(unittest.TestCase):
     def test_no_owner_night_yet_shows_zero_and_a_labelled_recorded_owner_action(self):
         card = box_card(None)
         self.assertEqual(card["owner_nights_run"], 0)
+        self.assertRegex(card["shared_link"], r"^https://app\.box\.com/s/[a-z0-9]+$")
         self.assertIsNone(card["last_file_written"])
         self.assertEqual(card["last_owner_actions"][0]["recorded"], "31 Dec 2026")
         self.assertEqual(card["sha1_checks"]["sources"][0]["passed"], 0)

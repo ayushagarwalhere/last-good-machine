@@ -253,6 +253,9 @@ REFUSAL_FILES = (
     "connector-probes/receipt-box-bx.json",
 )
 OWNER_KIND = "owner-governed-night"
+# The owner's view-only link to LGM's Box folder, made by hand in the Box web app on 2 Jan 2027
+# (the connector cannot share). Public by design: it is in the README too.
+BOX_SHARED_LINK = "https://app.box.com/s/xx1ef8ixcqc99zauqumhlcia3w8w3mpb"
 WRITES = {"PUT", "POST", "DELETE"}
 
 
@@ -384,6 +387,7 @@ def box_card(receipts_folder):
     case = (last or {}).get("box_case_files") or {}
     return {
         "owner_nights_run": len(nights),
+        "shared_link": BOX_SHARED_LINK,
         "label": "Owner-governed nights from Box: not a pre-registered round",
         "last_owner_actions": actions
         or [

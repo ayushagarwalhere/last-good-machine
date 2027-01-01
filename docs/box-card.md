@@ -1,6 +1,6 @@
 # The desk's Box card
 
-One glance at Box doing real work on owner-governed nights. Data: `GET /api/public/box` (no token,
+One glance at what your Box holds and decides on the nights you start from it. Data: `GET /api/public/box` (no token,
 redacted like every public view). The endpoint reads receipts only: the controller's night receipts
 (`LGM_NIGHT_RECEIPTS`, owner nights only) and the committed connector receipts under `examples/`.
 It never calls Box per request, and it never mixes in sample data.
@@ -10,6 +10,7 @@ It never calls Box per request, and it never mixes in sample data.
 ```json
 {
   "owner_nights_run": 0,
+  "shared_link": "https://app.box.com/s/xx1ef8ixcqc99zauqumhlcia3w8w3mpb",
   "label": "Owner-governed nights from Box: not a pre-registered round",
   "last_owner_actions": [
     {"what": "typed the night's task into tonight/task.txt",
@@ -43,7 +44,10 @@ Before the first owner night, `owner_nights_run` is 0, `last_file_written`, `own
 
 ## The card
 
-- Title: **Box**. Sub-line: `label` and "`owner_nights_run` owner nights run".
+- Title: **Your case files live in your Box**. Sub-line: `label` and "`owner_nights_run` nights
+  you started from Box". Product words only on this card: no event, prize or track wording.
+- A link **Open the real case files in Box** to `shared_link` (the owner's view-only link to
+  `lgm-incidents`, made by hand; opens with no sign-in).
 - **Last owner action**: each `last_owner_actions[].what`, with its `line` in small type. Show
   "recorded <date>" and link `proof` when they are set.
 - **Last file LGM wrote**: `last_file_written.folder` / `file`, with `at` in IST. If `null`: "No
