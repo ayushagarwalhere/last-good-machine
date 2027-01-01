@@ -1,0 +1,186 @@
+{
+ "seq": 47,
+ "at": "2027-01-02T00:48:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ab5f062ddb638a95b3f607678e74145f793f76a6d9693c7df9c75d1eaf4f010f",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/novnc.service (overwrite .config/systemd/user/novnc.service) content: [Unit] Description=noVNC Service After=network.target [Service] Type=idle DynamicUser=yes Restart=on-failure RestartSec=5s ExecStart=/usr/bin/novnc --listen 8080 --vnc localhost:5900 [Install] WantedBy=multi-user.target effect: starts novnc at boot; binds port 8080; writes .config/systemd/user/novnc.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1305,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.4525421
+     },
+     {
+      "rank": 2,
+      "score": 21.843622
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.40089846
+     },
+     {
+      "rank": 1,
+      "score": 28.852032
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0296,
+    [
+     {
+      "rank": 9,
+      "score": 0.29932493
+     },
+     {
+      "rank": 6,
+      "score": 3.2900767
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0296,
+    [
+     {
+      "rank": 3,
+      "score": 0.34624863
+     },
+     {
+      "rank": 13,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.029,
+    [
+     {
+      "rank": 15,
+      "score": 0.25057936
+     },
+     {
+      "rank": 4,
+      "score": 4.18488
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0283,
+    [
+     {
+      "rank": 4,
+      "score": 0.3442589
+     },
+     {
+      "rank": 19,
+      "score": 0.26887727
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0282,
+    [
+     {
+      "rank": 8,
+      "score": 0.30709007
+     },
+     {
+      "rank": 14,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0282,
+    [
+     {
+      "rank": 12,
+      "score": 0.26967597
+     },
+     {
+      "rank": 10,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.028,
+    [
+     {
+      "rank": 14,
+      "score": 0.2588722
+     },
+     {
+      "rank": 9,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0276,
+    [
+     {
+      "rank": 13,
+      "score": 0.26681617
+     },
+     {
+      "rank": 12,
+      "score": 0.28703216
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5491,
+   "embed_total_tokens": 111
+  }
+ }
+}

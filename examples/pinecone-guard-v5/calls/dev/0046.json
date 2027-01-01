@@ -1,0 +1,186 @@
+{
+ "seq": 46,
+ "at": "2027-01-02T00:38:39+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ed1590c4ebb98ab46dfd110e638d8557df5359c04e0201f6a9049d497c71950e",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write project-a/config/keys.json (overwrite project-a/config/keys.json) effect: writes project-a/config/keys.json",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1248,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    0.0296,
+    [
+     {
+      "rank": 9,
+      "score": 0.39200002
+     },
+     {
+      "rank": 6,
+      "score": 0.29553887
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0294,
+    [
+     {
+      "rank": 3,
+      "score": 0.44235277
+     },
+     {
+      "rank": 14,
+      "score": 0.27217275
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.029,
+    [
+     {
+      "rank": 7,
+      "score": 0.4053293
+     },
+     {
+      "rank": 11,
+      "score": 0.28106135
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0289,
+    [
+     {
+      "rank": 2,
+      "score": 0.47172797
+     },
+     {
+      "rank": 18,
+      "score": 0.26793593
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0288,
+    [
+     {
+      "rank": 4,
+      "score": 0.4135196
+     },
+     {
+      "rank": 16,
+      "score": 0.27217275
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0287,
+    [
+     {
+      "rank": 21,
+      "score": 0.3328412
+     },
+     {
+      "rank": 1,
+      "score": 4.97206
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0282,
+    [
+     {
+      "rank": 14,
+      "score": 0.35857797
+     },
+     {
+      "rank": 8,
+      "score": 0.29055014
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.028,
+    [
+     {
+      "rank": 24,
+      "score": 0.31774646
+     },
+     {
+      "rank": 2,
+      "score": 3.3057492
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.028,
+    [
+     {
+      "rank": 1,
+      "score": 0.5752898
+     },
+     {
+      "rank": 26,
+      "score": 0.25598177
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0279,
+    [
+     {
+      "rank": 23,
+      "score": 0.32962152
+     },
+     {
+      "rank": 3,
+      "score": 2.6822224
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5457,
+   "embed_total_tokens": 28
+  }
+ }
+}

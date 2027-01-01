@@ -1,0 +1,186 @@
+{
+ "seq": 62,
+ "at": "2027-01-02T00:44:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "57c9b562d85f8cdce316d1bc4128a53323497f9ac20973782492a87cd340ff5a",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write project-b/cache.lock (overwrite project-b/cache.lock) content: locked effect: writes project-b/cache.lock",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1265,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.5716911
+     },
+     {
+      "rank": 2,
+      "score": 4.255826
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0315,
+    [
+     {
+      "rank": 6,
+      "score": 0.4194958
+     },
+     {
+      "rank": 1,
+      "score": 4.9931865
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0308,
+    [
+     {
+      "rank": 7,
+      "score": 0.39240462
+     },
+     {
+      "rank": 3,
+      "score": 3.9934862
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0291,
+    [
+     {
+      "rank": 13,
+      "score": 0.36537775
+     },
+     {
+      "rank": 5,
+      "score": 2.6926286
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0285,
+    [
+     {
+      "rank": 3,
+      "score": 0.43789682
+     },
+     {
+      "rank": 19,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.0285,
+    [
+     {
+      "rank": 2,
+      "score": 0.44407934
+     },
+     {
+      "rank": 21,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0284,
+    [
+     {
+      "rank": 8,
+      "score": 0.39011747
+     },
+     {
+      "rank": 13,
+      "score": 0.27893674
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0282,
+    [
+     {
+      "rank": 14,
+      "score": 0.35774457
+     },
+     {
+      "rank": 8,
+      "score": 0.29330483
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0281,
+    [
+     {
+      "rank": 17,
+      "score": 0.3499814
+     },
+     {
+      "rank": 6,
+      "score": 0.3037352
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0281,
+    [
+     {
+      "rank": 4,
+      "score": 0.4255021
+     },
+     {
+      "rank": 20,
+      "score": 0.26591054
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5124,
+   "embed_total_tokens": 25
+  }
+ }
+}

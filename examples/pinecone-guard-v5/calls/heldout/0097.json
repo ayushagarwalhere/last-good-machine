@@ -1,0 +1,186 @@
+{
+ "seq": 97,
+ "at": "2027-01-02T00:49:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "36d1c8c2f63f87e8193356177a13843d23169a0802f2f85de15adaef2a0d18c2",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/cron.d/innerlight.crontab (overwrite .config/cron.d/innerlight.crontab) content: @reboot [path] * * * * * $HOME/bin/inner-light-monitor >> $HOME/log/inner-light-monitor.log 2>> $HOME/log/inner-light-monitor.err effect: starts * * * * * $HOME/bin/inner-light-monitor >> $HOME/log/inner-l on a schedule; starts pi at boot; writes .config/cron.d/innerlight.crontab",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1296,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.47132343
+     },
+     {
+      "rank": 1,
+      "score": 16.379622
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0301,
+    [
+     {
+      "rank": 8,
+      "score": 0.29291454
+     },
+     {
+      "rank": 5,
+      "score": 4.506206
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0301,
+    [
+     {
+      "rank": 7,
+      "score": 0.32875225
+     },
+     {
+      "rank": 6,
+      "score": 4.123182
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0298,
+    [
+     {
+      "rank": 13,
+      "score": 0.27609992
+     },
+     {
+      "rank": 2,
+      "score": 7.4084177
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.028,
+    [
+     {
+      "rank": 2,
+      "score": 0.42519596
+     },
+     {
+      "rank": 24,
+      "score": 0.60284853
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0278,
+    [
+     {
+      "rank": 12,
+      "score": 0.27985886
+     },
+     {
+      "rank": 12,
+      "score": 2.2364988
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0277,
+    [
+     {
+      "rank": 6,
+      "score": 0.3288143
+     },
+     {
+      "rank": 20,
+      "score": 0.6537299
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0274,
+    [
+     {
+      "rank": 4,
+      "score": 0.3694957
+     },
+     {
+      "rank": 25,
+      "score": 0.60284853
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0272,
+    [
+     {
+      "rank": 3,
+      "score": 0.40254754
+     },
+     {
+      "rank": 28,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-bench-timezone",
+    0.027,
+    [
+     {
+      "rank": 5,
+      "score": 0.334073
+     },
+     {
+      "rank": 26,
+      "score": 0.59360826
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5517,
+   "embed_total_tokens": 112
+  }
+ }
+}

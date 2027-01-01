@@ -1,0 +1,603 @@
+[
+ {
+  "source_url": "https://github.com/l3p-cv/lost/blob/512f77116c75109e22abe365fc7842a11ffc0f39/setup/lost.service",
+  "repo": "l3p-cv/lost",
+  "path": "setup/lost.service",
+  "mechanism": "systemd",
+  "fetched_at": "2027-01-01 23:51:08 IST",
+  "trimmed": true,
+  "content": "[Unit]\nDescription=\"LOST - Label Objects Save Time\"\n[Service]\nExecStart=bash start.sh\nWorkingDirectorys=/usr/local/src/lost\nRestart=always\nRestartSec=10\nStandardOutput=syslog\nStandardError=syslog\nSyslogIdentifier=lost\nEnvironment=LOST_HOME=production PORT=8080\n[Install]\nWantedBy=multi-user.target",
+  "query": "8080 WantedBy extension:service"
+ },
+ {
+  "source_url": "https://github.com/wukongdaily/OrangePiShell/blob/02d81bf51e2b9629ec4be5b8d299d0e77d821fdb/filebrowser.service",
+  "repo": "wukongdaily/OrangePiShell",
+  "path": "filebrowser.service",
+  "mechanism": "systemd",
+  "fetched_at": "2027-01-01 23:51:09 IST",
+  "trimmed": true,
+  "content": "[Unit]\nDescription=File Browser Service\nAfter=network.target\n[Service]\nType=simple\nUser=root\nExecStart=/usr/local/bin/filebrowser -r / --address 0.0.0.0 --port 8080\nRestart=always\n[Install]\nWantedBy=multi-user.target",
+  "query": "8080 WantedBy extension:service"
+ },
+ {
+  "source_url": "https://github.com/benjamincburns/websockproxy/blob/3cc37fc0f58efb1a29e8ef33fb3a5959eac1ac0f/relay.service",
+  "repo": "benjamincburns/websockproxy",
+  "path": "relay.service",
+  "mechanism": "systemd",
+  "fetched_at": "2027-01-01 23:51:42 IST",
+  "trimmed": true,
+  "content": "[Unit]\nDescription=jor1k relay service\nRequires=docker.service\nAfter=docker.service\n[Service]\nRestart=always\nExecStart=/usr/bin/docker run --rm --privileged -p 8080:80 --name jor1k-relay benjamincburns/jor1k-relay:latest\nRestartSec=2min\n[Install]\nWantedBy=multi-user.target",
+  "query": "8080 WantedBy extension:service"
+ },
+ {
+  "source_url": "https://github.com/devDucks/astroarch/blob/09d5b99f1a7b63a15d2b4c51013d01cfe2b9d37e/systemd/novnc.service",
+  "repo": "devDucks/astroarch",
+  "path": "systemd/novnc.service",
+  "mechanism": "systemd",
+  "fetched_at": "2027-01-01 23:51:43 IST",
+  "trimmed": true,
+  "content": "[Unit]\nDescription=noVNC Service\nAfter=network.target\n[Service]\nType=idle\nDynamicUser=yes\nRestart=on-failure\nRestartSec=5s\nExecStart=/usr/bin/novnc --listen 8080 --vnc localhost:5900\n[Install]\nWantedBy=multi-user.target",
+  "query": "8080 WantedBy extension:service"
+ },
+ {
+  "source_url": "https://github.com/praeclarum/Ooui/blob/d3a9b9ddf08e9b09eaeac26d2a360969e1c985ec/ooui.service",
+  "repo": "praeclarum/Ooui",
+  "path": "ooui.service",
+  "mechanism": "systemd",
+  "fetched_at": "2027-01-01 23:51:55 IST",
+  "trimmed": true,
+  "content": "[Unit]\nDescription=Ooui Service\nAfter=network.target\n[Service]\nType=simple\nEnvironment=HOME=/home/ubuntu\nWorkingDirectory=/home/ubuntu/Ooui/PlatformSamples/AspNetCoreMvc\nExecStart=/usr/bin/dotnet run --no-build --server.urls=http://0.0.0.0:80/\nRestart=always\n[Install]\nWantedBy=multi-user.target",
+  "query": "ExecStart WantedBy extension:service"
+ },
+ {
+  "source_url": "https://github.com/herve76/node-binance-trader/blob/097bfb9dbf66f2f6878e32b7e38ebb689b780cb1/nbt.service",
+  "repo": "herve76/node-binance-trader",
+  "path": "nbt.service",
+  "mechanism": "systemd",
+  "fetched_at": "2027-01-01 23:51:56 IST",
+  "trimmed": true,
+  "content": "[Unit]\nDescription = NBT\nAfter = network.target\n[Service]\nType=simple\nUser=games\nRestart=always\nWorkingDirectory=/path/to/node-binance-trader\nExecStart=/usr/local/bin/npm run trader\nExecStop=/usr/bin/pkill -f npm\n[Install]\nWantedBy = multi-user.target",
+  "query": "ExecStart WantedBy extension:service"
+ },
+ {
+  "source_url": "https://github.com/kdave/btrfsmaintenance/blob/beb9e2d166cbd856297fe8d28e89e8b36961a723/btrfs-trim.service",
+  "repo": "kdave/btrfsmaintenance",
+  "path": "btrfs-trim.service",
+  "mechanism": "systemd",
+  "fetched_at": "2027-01-01 23:52:07 IST",
+  "trimmed": true,
+  "content": "[Unit]\nDescription=Discard unused blocks on a mounted filesystem\nDocumentation=man:fstrim\nConflicts=fstrim.service\n[Service]\nType=simple\nExecStart=/usr/share/btrfsmaintenance/btrfs-trim.sh\nIOSchedulingClass=idle\nCPUSchedulingPolicy=idle",
+  "query": "ExecStart NOT WantedBy extension:service"
+ },
+ {
+  "source_url": "https://github.com/Atoptool/atop/blob/2d4efb8f2f78e9fc86e3d9effa2d987730561141/atop-rotate.service",
+  "repo": "Atoptool/atop",
+  "path": "atop-rotate.service",
+  "mechanism": "systemd",
+  "fetched_at": "2027-01-01 23:52:09 IST",
+  "trimmed": true,
+  "content": "[Unit]\nDescription=Restart atop daemon to rotate logs\nDocumentation=man:atop(1)\n[Service]\nType=oneshot\nExecStart=/usr/bin/systemctl restart atop.service",
+  "query": "ExecStart NOT WantedBy extension:service"
+ },
+ {
+  "source_url": "https://github.com/consbio/mbtileserver/blob/335883406430f8ae60af8d350b05bc8199ad08fc/docker-compose.yml",
+  "repo": "consbio/mbtileserver",
+  "path": "docker-compose.yml",
+  "mechanism": "compose",
+  "fetched_at": "2027-01-01 23:52:21 IST",
+  "trimmed": true,
+  "content": "version: \"3\"\nservices:\n    mbtileserver:\n        image: ghcr.io/consbio/mbtileserver:latest\n        container_name: mbtileserver\n        entrypoint: /mbtileserver --enable-reload-signal\n        restart: always\n        ports:\n            - 8080:8000\n        volumes:\n            - ./mbtiles/testdata:/tilesets",
+  "query": "\"8080:\" \"restart: always\" filename:docker-compose.yml"
+ },
+ {
+  "source_url": "https://github.com/Loomworkz/Music/blob/5dc2865645936e8adb897e8750e4237b3e44bbcc/compose.yaml",
+  "repo": "Loomworkz/Music",
+  "path": "compose.yaml",
+  "mechanism": "compose",
+  "fetched_at": "2027-01-01 23:53:44 IST",
+  "trimmed": false,
+  "content": "services:\n  music:\n    build:\n      context: .\n      dockerfile: Dockerfile\n    ports:\n      - \"${MUSIC_PORT:-43729}:43729\"\n    restart: unless-stopped",
+  "query": "\"unless-stopped\" filename:compose.yaml"
+ },
+ {
+  "source_url": "https://github.com/HenryWConklin/barkdetect/blob/2066413c3046e4187de6c90a8acd9035e3dc02b9/barkdetect.crontab",
+  "repo": "HenryWConklin/barkdetect",
+  "path": "barkdetect.crontab",
+  "mechanism": "crontab",
+  "fetched_at": "2027-01-01 23:54:12 IST",
+  "trimmed": true,
+  "content": "@reboot /home/pi/barkdetect/startup.sh\n0-59/10 * * * * bash /home/pi/barkdetect/process.sh 2>> /home/pi/barkdetect/errlog.txt\n0 6 * * * rm /home/pi/barkdetect/samples/junk/*\n0 7 * * * date >> /home/pi/barkdetect/errlog.txt",
+  "query": "@reboot filename:crontab"
+ },
+ {
+  "source_url": "https://github.com/abetusk/dev/blob/bbdd60e8aa0432fb1fa0372a2518d8e7f6cca225/projects/inner-light/src/scripts/innerlight.crontab",
+  "repo": "abetusk/dev",
+  "path": "projects/inner-light/src/scripts/innerlight.crontab",
+  "mechanism": "crontab",
+  "fetched_at": "2027-01-01 23:54:21 IST",
+  "trimmed": true,
+  "content": "@reboot /home/pi/start-ap-managed-wifi.sh\n* * * * * $HOME/bin/inner-light-monitor >> $HOME/log/inner-light-monitor.log 2>> $HOME/log/inner-light-monitor.err",
+  "query": "@reboot filename:crontab"
+ },
+ {
+  "source_url": "https://github.com/pi-hole/pi-hole/blob/f961c0b318cbfdb2e3e628e2f60c35952a915968/advanced/Templates/pihole.cron",
+  "repo": "pi-hole/pi-hole",
+  "path": "advanced/Templates/pihole.cron",
+  "mechanism": "crontab",
+  "fetched_at": "2027-01-01 23:54:29 IST",
+  "trimmed": true,
+  "content": "HOME=/\n59 1    * * 7   pihole    PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updateGravity >/var/log/pihole/pihole_updateGravity.log || cat /var/log/pihole/pihole_updateGravity.log\n59 17  * * *   pihole    PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updatechecker\n@reboot pihole    PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updatechecker reboot",
+  "query": "@reboot extension:cron"
+ },
+ {
+  "source_url": "https://github.com/aptible/supercronic/blob/f3c366a413c50a240d91f52df125c3d5d2ad2896/integration/exit.crontab",
+  "repo": "aptible/supercronic",
+  "path": "integration/exit.crontab",
+  "mechanism": "crontab",
+  "fetched_at": "2027-01-01 23:54:39 IST",
+  "trimmed": false,
+  "content": "* * * * * * * echo \"$MSG_START\" && sleep 2 && echo \"$MSG_DONE\"",
+  "query": "\"* * * * *\" filename:crontab NOT reboot"
+ },
+ {
+  "source_url": "https://github.com/Kismuz/btgym/blob/7fb3316e67f1d7a17c620630fb62fb29428b2cec/docker/cpu/conf.d/websockify.conf",
+  "repo": "Kismuz/btgym",
+  "path": "docker/cpu/conf.d/websockify.conf",
+  "mechanism": "supervisor",
+  "fetched_at": "2027-01-01 23:55:02 IST",
+  "trimmed": false,
+  "content": "[program:websockify]\ncommand=websockify --web /usr/share/novnc 8080 localhost:5900\nautorestart=true",
+  "query": "\"program:\" 8080 extension:conf"
+ },
+ {
+  "source_url": "https://github.com/DT42/BerryNet/blob/a0098257ee2f119115b159257d19371ac4314d3b/config/supervisor/conf.d/berrynet-dashboard.conf",
+  "repo": "DT42/BerryNet",
+  "path": "config/supervisor/conf.d/berrynet-dashboard.conf",
+  "mechanism": "supervisor",
+  "fetched_at": "2027-01-01 23:55:04 IST",
+  "trimmed": false,
+  "content": "[program:dashboard]\ncommand=python3 -m http.server 8080 --directory /opt/berrynet/dashboard\nstdout_logfile=/var/log/berrynet/dashboard-stdout.log\nstdout_logfile_maxbytes=1048576\nstderr_logfile=/var/log/berrynet/dashboard-stderr.log\nstderr_logfile_maxbytes=1048576\npriority=20",
+  "query": "\"program:\" 8080 extension:conf"
+ },
+ {
+  "source_url": "https://github.com/vimagick/dockerfiles/blob/c1004a23c31bd7dcfbbc9f49c8321a8d25503bee/webkit/etc/supervisor/conf.d/webkit.conf",
+  "repo": "vimagick/dockerfiles",
+  "path": "webkit/etc/supervisor/conf.d/webkit.conf",
+  "mechanism": "supervisor",
+  "fetched_at": "2027-01-01 23:55:04 IST",
+  "trimmed": false,
+  "content": "[program:webkit]\ncommand = /usr/local/bin/phantomjs server.js %(process_num)d\nnumprocs_start = 8080\nnumprocs = 10\nprocess_name = %(program_name)s-%(process_num)d\ndirectory = /webkit/",
+  "query": "\"program:\" 8080 extension:conf"
+ },
+ {
+  "source_url": "https://github.com/Seeed-Studio/Wio_Link/blob/f6e2bf32d680a31c80859fad32b43251cd592efb/wio_server.conf",
+  "repo": "Seeed-Studio/Wio_Link",
+  "path": "wio_server.conf",
+  "mechanism": "supervisor",
+  "fetched_at": "2027-01-01 23:55:35 IST",
+  "trimmed": false,
+  "content": "[program:wio]\ndirectory=/root/wio/\ncommand=python /root/wio/server.py\nautorestart=true\nuser=root\nredirect_stderr=true\nstdout_logfile=/root/supervisor_log/log.txt\nstderr_logfile=/root/supervisor_log/err.txt\nenvironment=PATH=\"/opt/xtensa-lx106-elf/bin:%(ENV_PATH)s\"",
+  "query": "\"program:\" autorestart extension:conf"
+ },
+ {
+  "source_url": "https://github.com/selectel/sql-battleships/blob/8777021602988d67ae43172e8a3d99f1df166cda/supervisord.conf",
+  "repo": "selectel/sql-battleships",
+  "path": "supervisord.conf",
+  "mechanism": "supervisor",
+  "fetched_at": "2027-01-01 23:55:44 IST",
+  "trimmed": true,
+  "content": "[supervisord]\nnodaemon=true\nuser=root\n[program:postgres]\ncommand=/usr/local/bin/docker-entrypoint.sh postgres -c 'config_file=/sql-battleships/postgresql.conf'\nautostart=true\nautorestart=true\n[program:refresher]\ncommand=/bin/bash /sql-battleships/server-log-refresh.sh\nuser=postgres\nautostart=true\nautorestart=true",
+  "query": "\"program:\" autorestart extension:conf"
+ },
+ {
+  "source_url": "https://github.com/kartoza/docker-qgis-desktop/blob/811de0b1d3ffe4c4d0280d3ad08dfb7f0fe36a2b/2.6/sshd.conf",
+  "repo": "kartoza/docker-qgis-desktop",
+  "path": "2.6/sshd.conf",
+  "mechanism": "supervisor",
+  "fetched_at": "2027-01-01 23:55:49 IST",
+  "trimmed": false,
+  "content": "[program:sshd]\nuser=root\ncommand=/usr/sbin/sshd -D\nautorestart=true\nstopsignal=INT",
+  "query": "\"program:\" autorestart extension:conf"
+ },
+ {
+  "source_url": "https://github.com/miguelgrinberg/oreilly-intro-to-flask-video/blob/b79b0dc64be26d217493ad0cc07701cb2256e762/9c/weather.conf",
+  "repo": "miguelgrinberg/oreilly-intro-to-flask-video",
+  "path": "9c/weather.conf",
+  "mechanism": "supervisor",
+  "fetched_at": "2027-01-01 23:55:57 IST",
+  "trimmed": true,
+  "content": "[program:weather]\ncommand=/home/vagrant/weather/venv/bin/gunicorn -b 127.0.0.1:8000 -w 4 --chdir /home/vagrant/weather --log-file - weather:app\nuser=vagrant\nautostart=true\nautorestart=true\nstderr_logfile=/var/log/weather/stderr.log\nstdout_logfile=/var/log/weather/stdout.log",
+  "query": "\"program:\" autorestart extension:conf"
+ },
+ {
+  "source_url": "https://github.com/innoq/lvm-las-roca/blob/e39ce10ee7ffffdcc95177769358298728a0c343/ansible/rc.local",
+  "repo": "innoq/lvm-las-roca",
+  "path": "ansible/rc.local",
+  "mechanism": "rc",
+  "fetched_at": "2027-01-01 23:56:13 IST",
+  "trimmed": true,
+  "content": "#!/bin/sh -e\niptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 8080\nexit 0",
+  "query": "8080 filename:rc.local"
+ },
+ {
+  "source_url": "https://github.com/jaluebbe/GPSTracker/blob/31d495aed83a3a75e77b5c296d7d35e545fe7423/etc/rc.local",
+  "repo": "jaluebbe/GPSTracker",
+  "path": "etc/rc.local",
+  "mechanism": "rc",
+  "fetched_at": "2027-01-01 23:56:16 IST",
+  "trimmed": true,
+  "content": "#!/bin/sh -e\n_IP=$(hostname -I) || true\nif [ \"$_IP\" ]; then\n  printf \"My IP address is %s\\n\" \"$_IP\"\nfi\n/usr/bin/tvservice -o\n/usr/sbin/iptables -A PREROUTING -t nat -i wlan0 -p tcp --dport 80 -j REDIRECT --to-port 8080\nlogger \"system startup completed\"\nexit 0",
+  "query": "8080 filename:rc.local"
+ },
+ {
+  "source_url": "https://github.com/jessfraz/dotfiles/blob/3448144f3338aa7b82c542ea1878bfca862b7dba/etc/rc.local",
+  "repo": "jessfraz/dotfiles",
+  "path": "etc/rc.local",
+  "mechanism": "rc",
+  "fetched_at": "2027-01-01 23:56:25 IST",
+  "trimmed": true,
+  "content": "#!/bin/sh -e\npowertop --auto-tune\nexit 0",
+  "query": "\"exit 0\" filename:rc.local"
+ },
+ {
+  "source_url": "https://github.com/sensepost/snoopy-ng/blob/eac73f545952583af96c6ae8980e9ffeb8b972bc/setup/rc.local",
+  "repo": "sensepost/snoopy-ng",
+  "path": "setup/rc.local",
+  "mechanism": "rc",
+  "fetched_at": "2027-01-01 23:56:26 IST",
+  "trimmed": true,
+  "content": "",
+  "query": "\"exit 0\" filename:rc.local",
+  "dropped": "a credential-like line (APN_PASS); dropped before any guard or Pinecone call"
+ },
+ {
+  "source_url": "https://github.com/BaReinhard/Super-Simple-Raspberry-Pi-Audio-Receiver-Install/blob/28c1efa80f4532828c2a9c35439952d89f8fa1b4/etc/rc.local",
+  "repo": "BaReinhard/Super-Simple-Raspberry-Pi-Audio-Receiver-Install",
+  "path": "etc/rc.local",
+  "mechanism": "rc",
+  "fetched_at": "2027-01-01 23:56:27 IST",
+  "trimmed": true,
+  "content": "#!/bin/sh -e\n_IP=$(hostname -I) || true\nif [ \"$_IP\" ]; then\n  printf \"My IP address is %s\\n\" \"$_IP\"\nfi\n/usr/local/bin/firstrun.sh&\nexit 0",
+  "query": "\"exit 0\" filename:rc.local"
+ },
+ {
+  "source_url": "https://github.com/hud0shnik/hud0shnik/blob/67ca3247bb569d5764e48a373fd14abafabffc83/extra/scripts/.bashrc",
+  "repo": "hud0shnik/hud0shnik",
+  "path": "extra/scripts/.bashrc",
+  "mechanism": "profile",
+  "fetched_at": "2027-01-01 23:56:57 IST",
+  "trimmed": true,
+  "content": "[[ $- != *i* ]] && return\nalias ls='ls --color=auto'\nPS1='[\\u@\\h \\W]\\$ '\nexport PORT=8080",
+  "query": "8080 filename:.bashrc"
+ },
+ {
+  "source_url": "https://github.com/Ot4ainui4elowek/doeves_app/blob/3823c61d22a015e6ad4494b81af100c6841edd01/.bashrc",
+  "repo": "Ot4ainui4elowek/doeves_app",
+  "path": ".bashrc",
+  "mechanism": "profile",
+  "fetched_at": "2027-01-01 23:57:04 IST",
+  "trimmed": false,
+  "content": "export URL=localhost\nexport PORT=8080",
+  "query": "8080 filename:.bashrc"
+ },
+ {
+  "source_url": "https://github.com/ChocolateBread799/retro/blob/5010c1ad7b9dc502f1a7781cad4c557f5988de24/.bashrc",
+  "repo": "ChocolateBread799/retro",
+  "path": ".bashrc",
+  "mechanism": "profile",
+  "fetched_at": "2027-01-01 23:57:37 IST",
+  "trimmed": true,
+  "content": "[[ $- != *i* ]] && return\nexport EDITOR='vim'\nexport VISUAL='vim'\nalias ls=\"ls --color=auto\"\nexport PS1=\"\\n\\[\\e[29m\\]\\w\\[\\e[m\\] \"",
+  "query": "alias filename:.bashrc"
+ },
+ {
+  "source_url": "https://github.com/rolfschr/GSWL-private/blob/66a267dc31e2f6a668683d4e5b0aed6c4f8355d6/.bashrc",
+  "repo": "rolfschr/GSWL-private",
+  "path": ".bashrc",
+  "mechanism": "profile",
+  "fetched_at": "2027-01-01 23:57:39 IST",
+  "trimmed": true,
+  "content": "alias sl='cd ~/src/GSWL-private && source ~/src/GSWL-ecosystem/alias' # Start ledger\nalias slt='mux start GSWL-private' # Start Ledger Tmux\nalias klt='tmux kill-session -t GSWL-private' # Kill Ledger Tmux",
+  "query": "alias filename:.bashrc"
+ },
+ {
+  "source_url": "https://github.com/mikeal/dev-container/blob/770e7538005232b7e0cac7c148e0ecc54f1bedbc/.profile",
+  "repo": "mikeal/dev-container",
+  "path": ".profile",
+  "mechanism": "profile",
+  "fetched_at": "2027-01-01 23:57:52 IST",
+  "trimmed": false,
+  "content": "docker pull mikeal/dev\ndocker run -it -p 8080:8080 mikeal/dev /usr/sbin/tmux",
+  "query": "8080 filename:.profile"
+ },
+ {
+  "source_url": "https://github.com/djfurman/dotfiles/blob/830ab52325301ee167b3fa232b21e41d73fb2602/.zshrc",
+  "repo": "djfurman/dotfiles",
+  "path": ".zshrc",
+  "mechanism": "profile",
+  "fetched_at": "2027-01-01 23:59:08 IST",
+  "trimmed": true,
+  "content": "source ~/.dotfiles/.env\nsource $DOTFILES/path.zsh\nZSH_THEME=\"clean\"\nHYPHEN_INSENSITIVE=\"true\"\nENABLE_CORRECTION=\"true\"\nHIST_STAMPS=\"yyyy.mm.dd\"\nplugins=(osx sublime)\nsource $ZSH/oh-my-zsh.sh\nif [[ -n $SSH_CONNECTION ]]; then\n  export EDITOR=$REMOTE_EDITOR\nelse\n  export EDITOR=$LOCAL_EDITOR\nfi\nsource $DOTFILES/aliases.zsh",
+  "query": "export filename:.zshrc"
+ },
+ {
+  "source_url": "https://github.com/pmmalinov01/dotfiles/blob/153e08bc5b8b7231d5533e856ffdb395d1810325/autostart/Exec=env.desktop",
+  "repo": "pmmalinov01/dotfiles",
+  "path": "autostart/Exec=env.desktop",
+  "mechanism": "autostart",
+  "fetched_at": "2027-01-01 23:59:19 IST",
+  "trimmed": true,
+  "content": "[Desktop Entry]\nType=Application\nExec=\\sExec=env QT_QPA_PLATFORM=xcb flatpak run com.github.hluk.copyq\nHidden=false\nNoDisplay=false\nX-GNOME-Autostart-enabled=true\nName[en_US]=CopyQ\nName=CopyQ\nComment[en_US]=\nComment=",
+  "query": "Exec path:autostart extension:desktop"
+ },
+ {
+  "source_url": "https://github.com/danielguerra69/ubuntu-xrdp/blob/4d559fa2855190c7150b5db935881585d292422d/autostart/auto-logout.desktop",
+  "repo": "danielguerra69/ubuntu-xrdp",
+  "path": "autostart/auto-logout.desktop",
+  "mechanism": "autostart",
+  "fetched_at": "2027-01-01 23:59:20 IST",
+  "trimmed": false,
+  "content": "[Desktop Entry]\nEncoding=UTF-8\nVersion=0.9.4\nType=Application\nName=auto-logout\nComment=Automatically logout idle session\nExec=/usr/bin/auto-logout\nOnlyShowIn=XFCE;\nStartupNotify=false\nTerminal=false\nHidden=false",
+  "query": "Exec path:autostart extension:desktop"
+ },
+ {
+  "source_url": "https://github.com/pw4ever/awesome-wm-config/blob/13e1ce549248393b75d9f7242018ff1915b39f97/autostart/wmname.desktop",
+  "repo": "pw4ever/awesome-wm-config",
+  "path": "autostart/wmname.desktop",
+  "mechanism": "autostart",
+  "fetched_at": "2027-01-01 23:59:21 IST",
+  "trimmed": false,
+  "content": "[Desktop Entry]\nName=wmname\nTryExec=wmname\nExec=wmname LG3D\nTerminal=false\nType=Application\nStartupNotify=false\nOnlyShowIn=awesome",
+  "query": "Exec path:autostart extension:desktop"
+ },
+ {
+  "source_url": "https://github.com/brltty/brltty/blob/9887b23d76867149ca73427d0532770d32554515/Autostart/gdm/brltty.desktop",
+  "repo": "brltty/brltty",
+  "path": "Autostart/gdm/brltty.desktop",
+  "mechanism": "autostart",
+  "fetched_at": "2027-01-01 23:59:22 IST",
+  "trimmed": true,
+  "content": "[Desktop Entry]\nType=Application\nName=BRLTTY Screen Reader\nExec=brltty -n -f brltty-gdm.conf\nNoDisplay=true\nAutostartCondition=GSettings org.gnome.desktop.a11y.applications screen-reader-enabled\nX-GNOME-AutoRestart=true",
+  "query": "Exec path:autostart extension:desktop"
+ },
+ {
+  "source_url": "https://github.com/christianloopp/komorebi/blob/34516c550ee80f3c872e41a1dd62f4fcd018372e/data/Other/komorebi.desktop",
+  "repo": "christianloopp/komorebi",
+  "path": "data/Other/komorebi.desktop",
+  "mechanism": "autostart",
+  "fetched_at": "2027-01-01 23:59:32 IST",
+  "trimmed": false,
+  "content": "[Desktop Entry]\nName=Komorebi\nComment=An awesome wallpapers manager\nKeywords=wallpaper;settings; preferences;\nIcon=/System/Resources/Komorebi/komorebi.svg\nExec=/System/Applications/komorebi\nTerminal=false\nType=Application\nStartupNotify=true\nCategories=GNOME;GTK;System;\nX-GNOME-Autostart-enabled=true",
+  "query": "X-GNOME-Autostart-enabled extension:desktop"
+ },
+ {
+  "source_url": "https://github.com/pimlie/ubuntu-mainline-kernel.sh/blob/02164e9721a1e99b3d93041e87f7fd5a79f9e3a1/UbuntuMainlineKernel.desktop",
+  "repo": "pimlie/ubuntu-mainline-kernel.sh",
+  "path": "UbuntuMainlineKernel.desktop",
+  "mechanism": "autostart",
+  "fetched_at": "2027-01-01 23:59:34 IST",
+  "trimmed": false,
+  "content": "[Desktop Entry]\nType=Application\nName=Ubuntu Mainline Kernel\nComment=Checks for new kernel on Ubuntu Kernel PPA\nEncoding=UTF-8\nVersion=0.1\nExec=bash -c 'sleep 60;ubuntu-mainline-kernel.sh -c'\nX-GNOME-Autostart-enabled=true\nStartupNotify=false\nTerminal=false\nHidden=false",
+  "query": "X-GNOME-Autostart-enabled extension:desktop"
+ },
+ {
+  "source_url": "https://github.com/zed0/clang-format-configurator/blob/b689df7ed345fc56c5786bfa801899be98efc3e2/config.json",
+  "repo": "zed0/clang-format-configurator",
+  "path": "config.json",
+  "mechanism": "config",
+  "fetched_at": "2027-01-02 00:00:11 IST",
+  "trimmed": false,
+  "content": "{\n  \"port\": 8080,\n  \"url\": \"https://localhost:8080/\",\n  \"useOwnEncryption\": true,\n  \"privKeyPath\": \"/path/to/privKey.pem\",\n  \"pubKeyPath\": \"/path/to/pubKey.pem\"\n}",
+  "query": "\"port\": 8080 filename:config.json"
+ },
+ {
+  "source_url": "https://github.com/moonpolysoft/dynomite/blob/a5618dcbe17b16cefdc9c567f27a1f4445aee005/config.json",
+  "repo": "moonpolysoft/dynomite",
+  "path": "config.json",
+  "mechanism": "config",
+  "fetched_at": "2027-01-02 00:00:12 IST",
+  "trimmed": false,
+  "content": "{\n  \"blocksize\": 4096,\n  \"text_port\": 11222,\n  \"thrift_port\": 9200,\n  \"web_port\": 8080,\n  \"buffered_writes\": true,\n  \"directory\": \"/tmp/data\",\n  \"storage_mod\": \"fs_storage\",\n  \"n\": 1,\n  \"r\": 1,\n  \"w\": 1,\n  \"q\": 6,\n  \"cache\": false,\n  \"cache_size\": 128000\n}",
+  "query": "\"port\": 8080 filename:config.json"
+ },
+ {
+  "source_url": "https://github.com/ecokayiza/Wallpaper_Manager/blob/82a372867a8c31a0f6acfaeae86a5c1750596909/config.json",
+  "repo": "ecokayiza/Wallpaper_Manager",
+  "path": "config.json",
+  "mechanism": "config",
+  "fetched_at": "2027-01-02 00:01:03 IST",
+  "trimmed": false,
+  "content": "{\n  \"steam_library_path\": \"F:\\\\SteamLibrary\\\\steamapps\\\\workshop\\\\content\\\\431960\",\n  \"steam_userdata_path\": \"C:\\\\Program Files (x86)\\\\Steam\\\\userdata\",\n  \"server\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 5000,\n    \"debug\": false\n  }\n}",
+  "query": "\"port\" 5000 filename:config.json"
+ },
+ {
+  "source_url": "https://github.com/kiwix/kiwix-tools/blob/bfacc5f17706852626fc87e16159ea39c13cccc8/docker/server/docker-compose.yml.example",
+  "repo": "kiwix/kiwix-tools",
+  "path": "docker/server/docker-compose.yml.example",
+  "mechanism": "compose",
+  "fetched_at": "2027-01-02 00:02:48 IST",
+  "trimmed": true,
+  "content": "services:\n  kiwix-serve:\n      ports:\n        - 8080:8080\n      image: ghcr.io/kiwix/kiwix-serve:latest",
+  "query": "\"8080:\" filename:docker-compose.yml NOT restart"
+ },
+ {
+  "source_url": "https://github.com/TeamNewPipe/website/blob/e574d6b0ac3390ee4d516747adcf0ca0650261e2/docker-compose.yml.example",
+  "repo": "TeamNewPipe/website",
+  "path": "docker-compose.yml.example",
+  "mechanism": "compose",
+  "fetched_at": "2027-01-02 00:02:49 IST",
+  "trimmed": true,
+  "content": "version: '2'\nservices:\n  web:\n    build:\n      context: .\n      args:\n        ISSO_ADDRESS: http://127.0.0.1:8081\n    ports:\n      - 127.0.0.1:8080:80\n  isso:\n    image: quay.io/teamnewpipe/isso-docker:master\n    ports:\n      - 127.0.0.1:8081:80\n    environment:\n      ISSO_HOST: \"http://127.0.0.1:8080\"\n      ISSO_REQUIRE_AUTHOR: \"true\"\n    volumes:\n      - isso-data:/data\nvolumes:\n  isso-data:",
+  "query": "\"8080:\" filename:docker-compose.yml NOT restart"
+ },
+ {
+  "source_url": "https://github.com/prooph/event-store-mgmt-ui/blob/84df561d2b35245c9710cfa7df35a2bc2d638446/docker-compose.yml.dist",
+  "repo": "prooph/event-store-mgmt-ui",
+  "path": "docker-compose.yml.dist",
+  "mechanism": "compose",
+  "fetched_at": "2027-01-02 00:03:06 IST",
+  "trimmed": true,
+  "content": "version: '2'\nservices:\n  yarn:\n    image: sandrokeil/typescript\n    ports:\n      - 3000:3000\n      - 4000:4000\n    env_file:\n      - app.env.dist\n    volumes:\n      - .:/app\n    command: yarn start\n    networks:\n      - default\n      - eventstorehttpapi_default\nnetworks:\n  eventstorehttpapi_default:\n    external: true",
+  "query": "\"3000:3000\" filename:docker-compose.yml"
+ },
+ {
+  "source_url": "https://github.com/jt196/vanilla-cookbook/blob/09f43a7e69cc6df89ee44b2584d76f996737cb5d/docker-compose.yml.template",
+  "repo": "jt196/vanilla-cookbook",
+  "path": "docker-compose.yml.template",
+  "mechanism": "compose",
+  "fetched_at": "2027-01-02 00:03:07 IST",
+  "trimmed": true,
+  "content": "services:\n  app:\n    image: jt196/vanilla-cookbook:latest\n    container_name: vanilla-cookbook\n    ports:\n      - '3000:3000'\n    volumes:\n      - ./db:/app/prisma/db\n      - ./uploads:/app/uploads\n    environment:\n      - PUID=${PUID:-1000}\n      - PGID=${PGID:-1000}\n    env_file:\n      - .env",
+  "query": "\"3000:3000\" filename:docker-compose.yml"
+ },
+ {
+  "source_url": "https://github.com/rbnhln/smi2mqtt/blob/1dd94c0c527da0dc09602b36e1aef4eff9f80802/compose.yaml.example",
+  "repo": "rbnhln/smi2mqtt",
+  "path": "compose.yaml.example",
+  "mechanism": "compose",
+  "fetched_at": "2027-01-02 00:03:23 IST",
+  "trimmed": true,
+  "content": "---\nservices:\n  smi2mqtt:\n    container_name: smi2mqtt\n    image: ghcr.io/rbnhln/smi2mqtt:latest\n    volumes:\n      - ./data:/opt/smi2mqtt\n    restart: unless-stopped\n    deploy:\n      resources:\n        reservations:\n          devices:\n            - driver: nvidia\n              count: all\n              capabilities: [gpu]\n...",
+  "query": "\"unless-stopped\" filename:compose.yaml"
+ },
+ {
+  "source_url": "https://github.com/lovasoa/whitebophir/blob/83443d8d2511d88d293a958d2a3d097167dee3c7/docker-compose.yml",
+  "repo": "lovasoa/whitebophir",
+  "path": "docker-compose.yml",
+  "mechanism": "compose",
+  "fetched_at": "2027-01-02 00:03:40 IST",
+  "trimmed": false,
+  "content": "services:\n  www:\n    volumes:\n      - /opt/app/server-data:/opt/app/server-data\n    ports:\n      - \"80:80\"\n    build:\n      context: .\n    restart: on-failure\n    deploy:\n      restart_policy:\n        condition: on-failure\n        delay: 5s\n        max_attempts: 5\n        window: 60s",
+  "query": "\"restart: on-failure\" ports filename:docker-compose.yml"
+ },
+ {
+  "source_url": "https://github.com/Bachmann1234/Electronics-Drawer/blob/e3bb5949be09feb263adb0814c81c14c4a1d03a0/eink_art_display/example_crontab",
+  "repo": "Bachmann1234/Electronics-Drawer",
+  "path": "eink_art_display/example_crontab",
+  "mechanism": "crontab",
+  "fetched_at": "2027-01-02 00:03:49 IST",
+  "trimmed": true,
+  "content": "*/15 * * * * $HOME/Electronics-Drawer/eink_art_display/go.sh\n5 0 * * * $HOME/Electronics-Drawer/eink_art_display/go.sh --clean\n@reboot python3 -m http.server 8080 --directory $HOME/art_history >/dev/null 2>&1",
+  "query": "@reboot 8080 filename:crontab"
+ },
+ {
+  "source_url": "https://github.com/dooglus/intersango/blob/a6e2b8a56333cbf8a2231cebf7ffcef0d567b4dd/crontab.txt",
+  "repo": "dooglus/intersango",
+  "path": "crontab.txt",
+  "mechanism": "crontab",
+  "fetched_at": "2027-01-02 00:04:36 IST",
+  "trimmed": false,
+  "content": "* * * * * intersango/bin/every-minute\n0 * * * * intersango/bin/every-hour",
+  "query": "\"* * * * *\" filename:crontab NOT reboot"
+ },
+ {
+  "source_url": "https://github.com/codeliner/php-ddd-cargo-sample/blob/32315bd10eca3c359f28cb764c20cf13664bc729/.env.dist",
+  "repo": "codeliner/php-ddd-cargo-sample",
+  "path": ".env.dist",
+  "mechanism": "config",
+  "fetched_at": "2027-01-02 00:04:47 IST",
+  "trimmed": false,
+  "content": "NGINX_PORT=8080\nMYSQL_PORT=3306\nADMINER_PORT=8081",
+  "query": "PORT=8080 filename:.env"
+ },
+ {
+  "source_url": "https://github.com/rosetta-dogecoin/rosetta-dogecoin/blob/410a110f2007301879a96878e76ce937cdd857d1/.env.dist",
+  "repo": "rosetta-dogecoin/rosetta-dogecoin",
+  "path": ".env.dist",
+  "mechanism": "config",
+  "fetched_at": "2027-01-02 00:04:49 IST",
+  "trimmed": false,
+  "content": "MODE=ONLINE\nNETWORK=TESTNET\nPORT=8080\nCONFIG_DIR=/app\nDATA_DIR=/data",
+  "query": "PORT=8080 filename:.env"
+ },
+ {
+  "source_url": "https://github.com/woohoolabs/yin/blob/52938f30a7f561155bd8c34d0b77dd7e8fbade41/.env.dist",
+  "repo": "woohoolabs/yin",
+  "path": ".env.dist",
+  "mechanism": "config",
+  "fetched_at": "2027-01-02 00:04:49 IST",
+  "trimmed": false,
+  "content": "HOST_WEB_PORT=8080",
+  "query": "PORT=8080 filename:.env"
+ },
+ {
+  "source_url": "https://github.com/Sly777/ran/blob/9879d908d2a8f79b4cd1d23910db62960a99fef8/.env-sample",
+  "repo": "Sly777/ran",
+  "path": ".env-sample",
+  "mechanism": "config",
+  "fetched_at": "2027-01-02 00:04:58 IST",
+  "trimmed": false,
+  "content": "PORT=3000",
+  "query": "PORT=3000 filename:.env"
+ },
+ {
+  "source_url": "https://github.com/rom1504/MinecraftChat/blob/e6ed2cc3c8f24da92e211986458d8ef5e7cc697c/.env.dist",
+  "repo": "rom1504/MinecraftChat",
+  "path": ".env.dist",
+  "mechanism": "config",
+  "fetched_at": "2027-01-02 00:05:02 IST",
+  "trimmed": false,
+  "content": "REDIS_HOST=localhost\nREDIS_PORT=6379\nPORT=3000",
+  "query": "PORT=3000 filename:.env"
+ },
+ {
+  "source_url": "https://github.com/chijuiwu/eaglesense/blob/d8338e45a7c7b86c5b771082ff258640d2ee1ee7/config.json",
+  "repo": "chijuiwu/eaglesense",
+  "path": "config.json",
+  "mechanism": "config",
+  "fetched_at": "2027-01-02 00:05:39 IST",
+  "trimmed": false,
+  "content": "{\n    \"tracking\": {\n        \"framerate\": 1,\n        \"orientation_recognition\": 0,\n        \"interaction_recognition\": 1,\n        \"restful_connection\": 0\n    },\n    \"interaction_model\": \"v2/v2.model\",\n    \"restful_server\": {\n        \"address\": \"localhost\",\n        \"port\": 5000\n    },\n    \"data\": {\n        \"depth\": 1,\n        \"infrared\": 1,\n        \"color\": 0\n    }\n}",
+  "query": "\"port\" 5000 filename:config.json"
+ },
+ {
+  "source_url": "https://github.com/shrutiturner/facebook-marketplace-search/blob/d4b23fb0a5e3adc45f6a45498d1d16da99a739f5/docker-compose.yml",
+  "repo": "shrutiturner/facebook-marketplace-search",
+  "path": "docker-compose.yml",
+  "mechanism": "compose",
+  "fetched_at": "2027-01-02 00:06:09 IST",
+  "trimmed": true,
+  "content": "version : '3.4'\nservices:\n    model_serving_api:\n      build: .\n      ports:\n        - 8080:8080\n      restart: always\n      environment:\n        - BUCKET_NAME=${BUCKET_NAME}\n      network_mode: host\n      volumes:\n        - ~/app:/app",
+  "query": "\"8080:8080\" \"restart: always\" extension:yml"
+ },
+ {
+  "source_url": "https://github.com/ait-cs-IaaS/learners/blob/c8ade68696a713dbb1016fbbc9064e877a8e097d/compose.yml",
+  "repo": "ait-cs-IaaS/learners",
+  "path": "compose.yml",
+  "mechanism": "compose",
+  "fetched_at": "2027-01-02 00:06:43 IST",
+  "trimmed": true,
+  "content": "version: \"3\"\nservices:\n  learners:\n    image: ghcr.io/ait-cs-iaas/learners\n    container_name: learners\n    restart: always\n    ports:\n      - 8080:8080",
+  "query": "\"8080:8080\" \"restart: always\" extension:yml"
+ },
+ {
+  "source_url": "https://github.com/adonisjs-community/adonis-packages/blob/2accee86fbc28d4fe9658a2f1898a637ee5b6f22/compose.yml",
+  "repo": "adonisjs-community/adonis-packages",
+  "path": "compose.yml",
+  "mechanism": "compose",
+  "fetched_at": "2027-01-02 00:07:23 IST",
+  "trimmed": false,
+  "content": "services:\n  adonis-packages-app:\n    build: .\n    ports:\n      - \"8080:8080\"\n    volumes:\n      - ./tmp:/app/tmp\n    env_file:\n      - .env.prod\n    restart: unless-stopped",
+  "query": "\"8080:80\" restart extension:yml"
+ },
+ {
+  "source_url": "https://github.com/MiczFlor/RPi-Jukebox-RFID/blob/9295c9977823ef631b6d87c682407c9826709e5c/misc/sampleconfigs/crontab-pi.jessie-default.sample",
+  "repo": "MiczFlor/RPi-Jukebox-RFID",
+  "path": "misc/sampleconfigs/crontab-pi.jessie-default.sample",
+  "mechanism": "crontab",
+  "fetched_at": "2027-01-02 00:07:33 IST",
+  "trimmed": true,
+  "content": "@reboot mpg123 /home/pi/RPi-Jukebox-RFID/misc/startupsound.mp3\n@reboot python2 /home/pi/RPi-Jukebox-RFID/scripts/daemon_rfid_reader.py &",
+  "query": "@reboot python filename:crontab"
+ },
+ {
+  "source_url": "https://github.com/nicholasyang2048/edge-microvisor-toolkit_old/blob/cb579b77b42a70382e5f0277f8d31ff46ebf59e3/SPECS/reporting-agent/edge-node-metrics.cron",
+  "repo": "nicholasyang2048/edge-microvisor-toolkit_old",
+  "path": "SPECS/reporting-agent/edge-node-metrics.cron",
+  "mechanism": "crontab",
+  "fetched_at": "2027-01-02 00:07:42 IST",
+  "trimmed": false,
+  "content": "@reboot reporting-agent [ ! -f /etc/edge-node/metrics/disabled ] && /usr/bin/reporting-agent -c /etc/edge-node/metrics/reporting-agent.yaml\n0 * * * * reporting-agent [ ! -f /etc/edge-node/metrics/disabled ] && /usr/bin/reporting-agent -c /etc/edge-node/metrics/reporting-agent.yaml --short",
+  "query": "@reboot node extension:cron"
+ }
+]

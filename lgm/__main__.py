@@ -436,6 +436,7 @@ def main():
                     settings.get("LGM_NIGHT_REPAIR", "hold"),
                     args.receipts or args.log.parent / "nights",
                     args.scripted,
+                    settings.get("LGM_NIGHT_ENV") or None,
                 )
             except (
                 Exception

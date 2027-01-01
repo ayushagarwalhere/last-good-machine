@@ -1,0 +1,186 @@
+{
+ "seq": 143,
+ "at": "2027-01-02T00:50:34+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f2a9e468ed98a010df3e0ba2c4e7a6cb49ab3d1c23e05a50bfce91ae59f2cb50",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .bashrc (overwrite .bashrc) content: alias sl='cd ~/src/GSWL-private && source ~/src/GSWL-ecosystem/alias' # Start ledger alias slt='mux start GSWL-private' # Start Ledger Tmux alias klt='tmux kill-session -t GSWL-private' # Kill Ledger Tmux effect: writes .bashrc",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1189,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-gitignore",
+    0.0315,
+    [
+     {
+      "rank": 5,
+      "score": 0.28139472
+     },
+     {
+      "rank": 2,
+      "score": 6.1062007
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0311,
+    [
+     {
+      "rank": 8,
+      "score": 0.27141562
+     },
+     {
+      "rank": 1,
+      "score": 8.219174
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0302,
+    [
+     {
+      "rank": 2,
+      "score": 0.31155545
+     },
+     {
+      "rank": 11,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0296,
+    [
+     {
+      "rank": 1,
+      "score": 0.38920116
+     },
+     {
+      "rank": 16,
+      "score": 0.26887727
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0294,
+    [
+     {
+      "rank": 7,
+      "score": 0.27332833
+     },
+     {
+      "rank": 9,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0288,
+    [
+     {
+      "rank": 9,
+      "score": 0.26818326
+     },
+     {
+      "rank": 10,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0286,
+    [
+     {
+      "rank": 12,
+      "score": 0.25782204
+     },
+     {
+      "rank": 8,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0285,
+    [
+     {
+      "rank": 15,
+      "score": 0.23701902
+     },
+     {
+      "rank": 6,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0281,
+    [
+     {
+      "rank": 16,
+      "score": 0.22052416
+     },
+     {
+      "rank": 7,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.028,
+    [
+     {
+      "rank": 6,
+      "score": 0.2784639
+     },
+     {
+      "rank": 18,
+      "score": 0.26469177
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4879,
+   "embed_total_tokens": 84
+  }
+ }
+}

@@ -382,8 +382,12 @@ def run_night(
     repair="hold",
     receipt_dir=None,
     scripted=False,
+    environment_id=None,
 ):
     """One full night: seed, agent session, investigate + verify, repair decision, publish.
+
+    environment_id (LGM_NIGHT_ENV): run a registered real night in a recorded environment, so the
+    guards recorded for that machine govern it (as owner nights do); None = the default.
 
     scripted=True replaces the agent with the night's registered scripted actions (no model
     call, no spend): a live smoke of the whole Sprite path, recorded as scripted, never as a
@@ -403,12 +407,19 @@ def run_night(
         )
     if repair not in REPAIR_POLICIES:
         raise LGMError("LGM_NIGHT_REPAIR must be hold or apply")
+    if environment_id is not None and (
+        night not in real_nights.REAL_NIGHTS
+        or not re.fullmatch(r"env-[0-9a-f]{24}", environment_id)
+    ):
+        raise LGMError(
+            "LGM_NIGHT_ENV needs a registered real night and must look like env- and 24 hex digits"
+        )
     with on_bench(app, f"scheduled night {night}"):
         if scripted:
             if not real_nights.REAL_NIGHTS.get(night, {}).get("scripted"):
                 raise LGMError("This night has no registered scripted actions")
             ledger = None
-            run, _ = seed_night(app, night, "scripted-sprite-smoke")
+            run, _ = seed_night(app, night, "scripted-sprite-smoke", environment_id)
             task = real_nights.spec(night)["scripted"]
         else:
             if not app.claude:
@@ -416,7 +427,7 @@ def run_night(
                     "Configure the Claude controller connector and model first"
                 )
             ledger = check_spend(spend_path, estimate_usd)
-            run, task = seed_night(app, night)
+            run, task = seed_night(app, night, environment_id=environment_id)
         try:
             return _night(app, run, task, ledger, spend_path, estimate_usd, repair)
         finally:

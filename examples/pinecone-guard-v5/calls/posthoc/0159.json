@@ -1,0 +1,17 @@
+{
+ "seq": 159,
+ "at": "2027-01-02T00:46:25+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4399b77e0c5d92455362e005841364eeb2ea864265a0f95fb8648fb4f161c837",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-a/config.yaml (overwrite project-a/config.yaml) content: # Config retry_count: 3 effect: writes project-a/config.yaml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1228,
+ "response": null
+}

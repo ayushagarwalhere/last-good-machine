@@ -1,0 +1,186 @@
+{
+ "seq": 86,
+ "at": "2027-01-02T00:39:29+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "441d56ca74272d1592b0c21930241cfcccf5e10d94bfa9f3843a0e4f52040618",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write project-b/fontconfig/fonts.conf (overwrite project-b/fontconfig/fonts.conf) content: <!-- Font config --> <fontconfig></fontconfig> effect: writes project-b/fontconfig/fonts.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1348,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.43350747
+     },
+     {
+      "rank": 2,
+      "score": 7.4195795
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0318,
+    [
+     {
+      "rank": 2,
+      "score": 0.42278647
+     },
+     {
+      "rank": 4,
+      "score": 4.893139
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0304,
+    [
+     {
+      "rank": 9,
+      "score": 0.37723956
+     },
+     {
+      "rank": 3,
+      "score": 4.97206
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0303,
+    [
+     {
+      "rank": 4,
+      "score": 0.4168625
+     },
+     {
+      "rank": 8,
+      "score": 0.29553887
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0299,
+    [
+     {
+      "rank": 14,
+      "score": 0.35109338
+     },
+     {
+      "rank": 1,
+      "score": 9.825843
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0287,
+    [
+     {
+      "rank": 3,
+      "score": 0.42148703
+     },
+     {
+      "rank": 18,
+      "score": 0.27217275
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0278,
+    [
+     {
+      "rank": 6,
+      "score": 0.39717042
+     },
+     {
+      "rank": 19,
+      "score": 0.26793593
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0277,
+    [
+     {
+      "rank": 21,
+      "score": 0.31135476
+     },
+     {
+      "rank": 5,
+      "score": 2.6822224
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0274,
+    [
+     {
+      "rank": 15,
+      "score": 0.3505207
+     },
+     {
+      "rank": 11,
+      "score": 0.29055014
+     }
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0273,
+    [
+     {
+      "rank": 5,
+      "score": 0.39910167
+     },
+     {
+      "rank": 24,
+      "score": 0.26793593
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5514,
+   "embed_total_tokens": 41
+  }
+ }
+}

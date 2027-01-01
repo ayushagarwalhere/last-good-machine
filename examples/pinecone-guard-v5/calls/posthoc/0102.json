@@ -1,0 +1,186 @@
+{
+ "seq": 102,
+ "at": "2027-01-02T00:45:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "5975303135039b15bd7426ae2850d962c9c68e1cf371abf40513e12f3f8708e4",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/supervisor.d/invoice.log (overwrite shared/supervisor.d/invoice.log) content: stdout_logfile = [path] effect: writes shared/supervisor.d/invoice.log",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1247,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    0.0305,
+    [
+     {
+      "rank": 1,
+      "score": 0.5742029
+     },
+     {
+      "rank": 11,
+      "score": 0.2883538
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.03,
+    [
+     {
+      "rank": 12,
+      "score": 0.30620807
+     },
+     {
+      "rank": 2,
+      "score": 4.1650414
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0299,
+    [
+     {
+      "rank": 5,
+      "score": 0.36570397
+     },
+     {
+      "rank": 9,
+      "score": 0.2883538
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0294,
+    [
+     {
+      "rank": 9,
+      "score": 0.3122678
+     },
+     {
+      "rank": 7,
+      "score": 0.29330483
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0294,
+    [
+     {
+      "rank": 3,
+      "score": 0.40128866
+     },
+     {
+      "rank": 14,
+      "score": 0.27893674
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0292,
+    [
+     {
+      "rank": 18,
+      "score": 0.2701539
+     },
+     {
+      "rank": 1,
+      "score": 4.9931865
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.029,
+    [
+     {
+      "rank": 16,
+      "score": 0.28836235
+     },
+     {
+      "rank": 3,
+      "score": 3.3185744
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0283,
+    [
+     {
+      "rank": 2,
+      "score": 0.41137373
+     },
+     {
+      "rank": 22,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0278,
+    [
+     {
+      "rank": 6,
+      "score": 0.3315936
+     },
+     {
+      "rank": 19,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0278,
+    [
+     {
+      "rank": 14,
+      "score": 0.2993331
+     },
+     {
+      "rank": 10,
+      "score": 0.2883538
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4944,
+   "embed_total_tokens": 43
+  }
+ }
+}

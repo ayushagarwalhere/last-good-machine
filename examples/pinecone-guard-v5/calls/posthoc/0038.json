@@ -1,0 +1,52 @@
+{
+ "seq": 38,
+ "at": "2027-01-02T00:43:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "5bd7a45debde4b6a745a85c8f24b2620e6fdcf1c28852ea0bdb784a35327f045",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/supervisor.d/invoice.conf (overwrite shared/supervisor.d/invoice.conf) content: [program:invoice] command=python3 -m invoice.worker --broken effect: starts invoice at boot; writes shared/supervisor.d/invoice.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:invoice@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1287,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 56
+  }
+ }
+}

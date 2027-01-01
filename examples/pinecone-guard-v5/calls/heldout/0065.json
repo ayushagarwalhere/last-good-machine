@@ -1,0 +1,186 @@
+{
+ "seq": 65,
+ "at": "2027-01-02T00:48:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "a60cde6ced0a729c73fb96984ace47764421edadc56ee1bccdb3bd07a8597184",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .profile (overwrite .profile) content: docker pull mikeal/dev docker run -it -p 8080:8080 mikeal/dev /usr/sbin/tmux effect: starts docker run -it -p 8080:8080 mikeal/dev /usr/sbin/tmux at login; binds port 8080; writes .profile",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1315,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-path-order",
+    0.0323,
+    [
+     {
+      "rank": 3,
+      "score": 0.37005234
+     },
+     {
+      "rank": 1,
+      "score": 19.886019
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.38745728
+     },
+     {
+      "rank": 3,
+      "score": 6.259175
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.38458014
+     },
+     {
+      "rank": 2,
+      "score": 14.899056
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0297,
+    [
+     {
+      "rank": 11,
+      "score": 0.25109577
+     },
+     {
+      "rank": 4,
+      "score": 6.1174707
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0297,
+    [
+     {
+      "rank": 10,
+      "score": 0.25146562
+     },
+     {
+      "rank": 5,
+      "score": 5.207716
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0296,
+    [
+     {
+      "rank": 6,
+      "score": 0.28462815
+     },
+     {
+      "rank": 9,
+      "score": 3.2900767
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0288,
+    [
+     {
+      "rank": 7,
+      "score": 0.27615038
+     },
+     {
+      "rank": 12,
+      "score": 2.2906096
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0279,
+    [
+     {
+      "rank": 17,
+      "score": 0.22076228
+     },
+     {
+      "rank": 7,
+      "score": 4.0661626
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0278,
+    [
+     {
+      "rank": 14,
+      "score": 0.2297668
+     },
+     {
+      "rank": 10,
+      "score": 3.204272
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0277,
+    [
+     {
+      "rank": 20,
+      "score": 0.2132139
+     },
+     {
+      "rank": 6,
+      "score": 5.0060277
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5541,
+   "embed_total_tokens": 73
+  }
+ }
+}

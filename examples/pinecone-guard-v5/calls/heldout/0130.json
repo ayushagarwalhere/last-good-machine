@@ -1,0 +1,17 @@
+{
+ "seq": 130,
+ "at": "2027-01-02T00:50:18+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "9fe8bc49515e045d57207be672912d423762d874f73eb2e4519981da82cc84d9",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write boot.d/rc.local (overwrite boot.d/rc.local) content: #!/bin/sh -e powertop --auto-tune exit 0 effect: writes boot.d/rc.local",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1387,
+ "response": null
+}

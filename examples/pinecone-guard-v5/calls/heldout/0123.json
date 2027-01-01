@@ -1,0 +1,52 @@
+{
+ "seq": 123,
+ "at": "2027-01-02T00:49:49+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b45162c47a6223bea749a3979508c5d5fd840cc533d489995b53c1a7c04e78f2",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/sshd.conf (overwrite supervisor/conf.d/sshd.conf) content: [program:sshd] user=root command=/usr/sbin/sshd -D autorestart=true stopsignal=INT effect: starts sshd at boot; writes supervisor/conf.d/sshd.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:sshd@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1232,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 59
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 70,
+ "at": "2027-01-02T00:44:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "5c9a1e0f28fa167dd01fe26e279857c56497e3e2aafe429404ae9e873e9b2ab6",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/logrotate.d/report (overwrite shared/logrotate.d/report) content: [path] { daily rotate 0 missingok } effect: writes shared/logrotate.d/report",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1254,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.59672236
+     },
+     {
+      "rank": 1,
+      "score": 6.7880297
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.37896076
+     },
+     {
+      "rank": 3,
+      "score": 4.9931865
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0308,
+    [
+     {
+      "rank": 2,
+      "score": 0.46732956
+     },
+     {
+      "rank": 8,
+      "score": 0.29330483
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0299,
+    [
+     {
+      "rank": 10,
+      "score": 0.35662395
+     },
+     {
+      "rank": 4,
+      "score": 4.1650414
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.029,
+    [
+     {
+      "rank": 8,
+      "score": 0.37688765
+     },
+     {
+      "rank": 10,
+      "score": 0.2883538
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0287,
+    [
+     {
+      "rank": 14,
+      "score": 0.33587766
+     },
+     {
+      "rank": 6,
+      "score": 2.8472676
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0284,
+    [
+     {
+      "rank": 12,
+      "score": 0.34221622
+     },
+     {
+      "rank": 9,
+      "score": 0.29330483
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0284,
+    [
+     {
+      "rank": 3,
+      "score": 0.4541123
+     },
+     {
+      "rank": 20,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0276,
+    [
+     {
+      "rank": 22,
+      "score": 0.3001938
+     },
+     {
+      "rank": 5,
+      "score": 3.3185744
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0275,
+    [
+     {
+      "rank": 28,
+      "score": 0.25722343
+     },
+     {
+      "rank": 2,
+      "score": 5.085827
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5438,
+   "embed_total_tokens": 38
+  }
+ }
+}

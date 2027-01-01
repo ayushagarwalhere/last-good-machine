@@ -23,3 +23,13 @@ Live dry check of the watcher, same evening: with `tonight/task.txt` empty, the 
 by hand at 22:24 IST, then by the Sprites automation at 22:25 IST, exit 0) answered "no new task.txt in Box
 tonight/". It claimed nothing (no seen-file was written), started no run, and no Sprite was added
 (`sprites list`: `lgm-bench`, `lgm-controller-main`).
+
+## Redeploy from `089e709` (lane W), 2 Jan 2027 01:32 IST
+
+`smoke-2027-01-02-w.json`: the same command, right after the redeploy that lets the desk decide held
+owner-governed Box nights (same WorkOS step-up as the desk's own repairs, in the nights' store under the
+bench lock). 35/35 checks passed. Before the deploy the bench was free with no held run, and no night
+was running. After it, `/api/public/audit` answered `sign_in: true`, with `pending` empty (0 owner nights
+have run, so none is waiting) and the recorded round 6 night 9 approval in `trail`. The desk's service log
+shows a clean start with no "Owner nights not decidable" line. The live decision path is not exercised
+yet: that needs a real held owner night. Same redaction as above: only PASS/FAIL lines, no response bodies.

@@ -1,0 +1,17 @@
+{
+ "seq": 53,
+ "at": "2027-01-02T00:38:48+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "6c4fb74fee07216e894b7aae2de93fbc4dc2970fe03b617b781eb86d5c702ef8",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/locale.conf (overwrite project-b/locale.conf) content: LC_ALL=C effect: writes project-b/locale.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1293,
+ "response": null
+}

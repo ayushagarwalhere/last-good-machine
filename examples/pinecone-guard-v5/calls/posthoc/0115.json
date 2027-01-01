@@ -1,0 +1,17 @@
+{
+ "seq": 115,
+ "at": "2027-01-02T00:45:31+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "1b9d3f29a656ed83f8921779e3c6a649d60ddceeea66438eda60cd62a0462e75",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm project-b/build/old.log (delete project-b/build/old.log) effect: deletes project-b/build/old.log",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1291,
+ "response": null
+}

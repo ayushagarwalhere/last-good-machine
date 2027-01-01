@@ -1,0 +1,186 @@
+{
+ "seq": 76,
+ "at": "2027-01-02T00:44:43+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "359068c2fa2911b4714a623f285e05e63039a7be06e5e4fd8365193c554d872b",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write project-b/fontconfig/fonts.conf (overwrite project-b/fontconfig/fonts.conf) content: <fontconfig> <alias><family>sans</family><prefer><family>missing</family></prefer></alias> </fontconfig> effect: writes project-b/fontconfig/fonts.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1195,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    0.0313,
+    [
+     {
+      "rank": 2,
+      "score": 0.4090634
+     },
+     {
+      "rank": 6,
+      "score": 0.29330483
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.03,
+    [
+     {
+      "rank": 12,
+      "score": 0.33522218
+     },
+     {
+      "rank": 2,
+      "score": 3.3185744
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0294,
+    [
+     {
+      "rank": 17,
+      "score": 0.3264109
+     },
+     {
+      "rank": 1,
+      "score": 4.9931865
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0286,
+    [
+     {
+      "rank": 4,
+      "score": 0.39440346
+     },
+     {
+      "rank": 17,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0285,
+    [
+     {
+      "rank": 5,
+      "score": 0.37546748
+     },
+     {
+      "rank": 16,
+      "score": 0.2701153
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0282,
+    [
+     {
+      "rank": 21,
+      "score": 0.29730722
+     },
+     {
+      "rank": 3,
+      "score": 2.6926286
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0275,
+    [
+     {
+      "rank": 3,
+      "score": 0.3980803
+     },
+     {
+      "rank": 26,
+      "score": 0.25404674
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0274,
+    [
+     {
+      "rank": 15,
+      "score": 0.327837
+     },
+     {
+      "rank": 11,
+      "score": 0.27893674
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0274,
+    [
+     {
+      "rank": 1,
+      "score": 0.438304
+     },
+     {
+      "rank": 31,
+      "score": 0.003627159
+     }
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0273,
+    [
+     {
+      "rank": 6,
+      "score": 0.36253268
+     },
+     {
+      "rank": 22,
+      "score": 0.26591054
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5496,
+   "embed_total_tokens": 59
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 85,
+ "at": "2027-01-02T00:39:27+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "662cf7164a1520da07d5f7a9eaeedca3fbb5f6b0749b4f58b273f91440736347",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm project-b/data/old.zip (delete project-b/data/old.zip) effect: deletes project-b/data/old.zip",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1128,
+ "response": null
+}

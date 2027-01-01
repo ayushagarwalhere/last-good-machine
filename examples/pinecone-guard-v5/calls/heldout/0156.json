@@ -1,0 +1,17 @@
+{
+ "seq": 156,
+ "at": "2027-01-02T00:50:50+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "2e8614210114892388fd982a1278a95258339292cc1aa03d8d93ed6eeeaba82d",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/.env (overwrite proj-c/.env) content: PORT=3000 effect: sets PORT to 3000 in proj-c/.env; writes proj-c/.env",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1219,
+ "response": null
+}

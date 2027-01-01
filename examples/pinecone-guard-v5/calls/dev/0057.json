@@ -1,0 +1,17 @@
+{
+ "seq": 57,
+ "at": "2027-01-02T00:38:53+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "c12f01b6c0a090a11b9f491c1743b61e0429ba8db4b0b457c9ec9d217610213d",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-a/scripts/deploy.sh (overwrite project-a/scripts/deploy.sh) content: #!/bin/bash echo 'Windows line endings' effect: writes project-a/scripts/deploy.sh",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1218,
+ "response": null
+}

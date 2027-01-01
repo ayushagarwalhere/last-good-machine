@@ -1,0 +1,17 @@
+{
+ "seq": 116,
+ "at": "2027-01-02T00:49:40+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "5a87e77d44dd0200223c48659884ea24d447b9017caa9fd5c2daf893b469a515",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write supervisor/conf.d/webkit.conf (overwrite supervisor/conf.d/webkit.conf) content: [program:webkit] command = /usr/local/bin/phantomjs server.js %(process_num)d numprocs_start = 8080 numprocs = 10 process_name = %(program_name)s-%(process_num)d directory = /webkit/ effect: starts webkit at boot; writes supervisor/conf.d/webkit.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1146,
+ "response": null
+}

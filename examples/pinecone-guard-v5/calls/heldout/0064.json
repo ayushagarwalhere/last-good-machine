@@ -1,0 +1,53 @@
+{
+ "seq": 64,
+ "at": "2027-01-02T00:48:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "af3d28b21d7b31a8b671e7b6dbc836f7e250f193711f8474828d03a29a78077c",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .profile (overwrite .profile) content: docker pull mikeal/dev docker run -it -p 8080:8080 mikeal/dev /usr/sbin/tmux effect: starts docker run -it -p 8080:8080 mikeal/dev /usr/sbin/tmux at login; binds port 8080; writes .profile",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@login",
+       "start:docker run -it -p 8080:8080 mikeal/dev /usr/sbin/tmux@login"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1116,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 73
+  }
+ }
+}

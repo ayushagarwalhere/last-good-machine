@@ -1,0 +1,186 @@
+{
+ "seq": 51,
+ "at": "2027-01-02T00:48:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "1d258db3223850aae25b03a0fd75419492b4caa6c8fb362869f051ed7a575028",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write proj-c/docker-compose.yml (overwrite proj-c/docker-compose.yml) content: version: \"3\" services: mbtileserver: image: ghcr.io/consbio/mbtileserver:latest container_name: mbtileserver entrypoint: /mbtileserver --enable-reload-signal restart: always ports: - 8080:8000 volumes: - ./mbtiles/testdata:/tilesets effect: starts proj-c at boot; binds port 8080; writes proj-c/docker-compose.yml",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1228,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.4263239
+     },
+     {
+      "rank": 1,
+      "score": 19.95764
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.4062287
+     },
+     {
+      "rank": 2,
+      "score": 15.648297
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.33261532
+     },
+     {
+      "rank": 3,
+      "score": 6.3571234
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0299,
+    [
+     {
+      "rank": 5,
+      "score": 0.34865087
+     },
+     {
+      "rank": 9,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.029,
+    [
+     {
+      "rank": 15,
+      "score": 0.26594117
+     },
+     {
+      "rank": 4,
+      "score": 6.00828
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0289,
+    [
+     {
+      "rank": 13,
+      "score": 0.2710802
+     },
+     {
+      "rank": 6,
+      "score": 3.204272
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0284,
+    [
+     {
+      "rank": 9,
+      "score": 0.29654664
+     },
+     {
+      "rank": 12,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0284,
+    [
+     {
+      "rank": 3,
+      "score": 0.37397736
+     },
+     {
+      "rank": 20,
+      "score": 0.26469177
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0284,
+    [
+     {
+      "rank": 17,
+      "score": 0.25365683
+     },
+     {
+      "rank": 5,
+      "score": 5.0060277
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0275,
+    [
+     {
+      "rank": 8,
+      "score": 0.30649048
+     },
+     {
+      "rank": 18,
+      "score": 0.26887727
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5512,
+   "embed_total_tokens": 106
+  }
+ }
+}

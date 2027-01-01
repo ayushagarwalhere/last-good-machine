@@ -1,0 +1,17 @@
+{
+ "seq": 51,
+ "at": "2027-01-02T00:44:12+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "dfee1a537a460ce860cdf8170b1a97d246c18ff080f84adbc71462c8778e2b71",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/config/report_input.path (overwrite project-b/config/report_input.path) content: /wrong/path/sales.csv effect: writes project-b/config/report_input.path",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1229,
+ "response": null
+}

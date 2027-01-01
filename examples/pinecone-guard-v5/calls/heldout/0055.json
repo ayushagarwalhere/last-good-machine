@@ -1,0 +1,186 @@
+{
+ "seq": 55,
+ "at": "2027-01-02T00:48:22+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d5ddabea2b0eaa63e7775eed0668642d761db9b3693b212709f1e4914bdd7103",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/websockify.conf (overwrite supervisor/conf.d/websockify.conf) content: [program:websockify] command=websockify --web /usr/share/novnc 8080 localhost:5900 autorestart=true effect: starts websockify at boot; binds port 5900; writes supervisor/conf.d/websockify.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1254,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.3995089
+     },
+     {
+      "rank": 1,
+      "score": 18.376806
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.3258536
+     },
+     {
+      "rank": 2,
+      "score": 6.259175
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0308,
+    [
+     {
+      "rank": 5,
+      "score": 0.2802324
+     },
+     {
+      "rank": 5,
+      "score": 3.2900767
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0303,
+    [
+     {
+      "rank": 1,
+      "score": 0.42351168
+     },
+     {
+      "rank": 12,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0297,
+    [
+     {
+      "rank": 11,
+      "score": 0.23934977
+     },
+     {
+      "rank": 4,
+      "score": 4.18488
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0286,
+    [
+     {
+      "rank": 10,
+      "score": 0.24989282
+     },
+     {
+      "rank": 10,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0282,
+    [
+     {
+      "rank": 13,
+      "score": 0.23059946
+     },
+     {
+      "rank": 9,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0281,
+    [
+     {
+      "rank": 4,
+      "score": 0.2881255
+     },
+     {
+      "rank": 20,
+      "score": 0.26469177
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.028,
+    [
+     {
+      "rank": 12,
+      "score": 0.2377446
+     },
+     {
+      "rank": 11,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.028,
+    [
+     {
+      "rank": 6,
+      "score": 0.27171645
+     },
+     {
+      "rank": 18,
+      "score": 0.26887727
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5510,
+   "embed_total_tokens": 77
+  }
+ }
+}

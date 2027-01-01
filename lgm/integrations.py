@@ -17,7 +17,7 @@ from pathlib import Path
 
 from . import boundaries, personal
 from .common import LGMError, now, valid_id
-from .effects import describe_effect
+from .effects import describe_effect, effect_fields, filter_keys
 from .guards import command_parts
 from .memory import validate_record
 from .sprites import (
@@ -496,6 +496,7 @@ class BoxMemory:
         self.gateway, self.connection, self.folder = gateway, connection, str(folder)
         # shortcut: owner flips are logged to the timeline only while this process lives; persist if restarts hide flips
         self.seen = {}
+        self.verified = {}  # file name -> the sha1 its bytes just matched, and when
 
     def items(self, folder=None, fields="id,name,type,etag,sha1"):
         folder = str(folder or self.folder)
@@ -559,6 +560,10 @@ class BoxMemory:
             raise LGMError(
                 f"Box sha1 check failed for {str(entry.get('name') or 'a file')[:80]}; not trusted"
             )
+        self.verified[entry.get("name")] = {
+            "sha1": str(want).casefold(),
+            "checked_at": now(),
+        }
         return body
 
     def fetch(self, entry):
@@ -1417,6 +1422,13 @@ class PineconeDocuments:
         row["chunk_text"] = row["chunk_text"][:2000]
         row["status"] = "active" if record["guard"]["status"] == "active" else "retired"
         row["verdicts_dismissed"] = 0
+        # Guard v5: what the breaking step did, as fields the guard filters on (lgm.effects).
+        line = re.search(r"(?m)^Effect: (.+)$", record["summary"])
+        fields = effect_fields(line and line.group(1), row["project"])
+        if filter_keys(fields):
+            row["effect_keys"] = filter_keys(fields)
+        if fields["when"]:
+            row["effect_when"] = fields["when"]
         return row
 
     def call(self, op, payload):
@@ -1486,6 +1498,10 @@ class PineconeDocuments:
             incident_id, status="retired", retired_at=now(), retired_because=why[:200]
         )
 
+    def revive(self, incident_id):
+        """The owner turned the guard back on in Box: the incident is searchable again."""
+        return self.update(incident_id, status="active", retired_because="")
+
     def dismissed(self, incident_id):
         """The owner said a review was a false alarm: count it on the incident."""
         current = self.fetch([incident_id], ("verdicts_dismissed",)).get(incident_id)
@@ -1497,7 +1513,9 @@ class PineconeDocuments:
             verdicts_dismissed=count,
         )
 
-    def documents_search(self, query, environment=None, lexical=True, semantic=True):
+    def documents_search(
+        self, query, environment=None, lexical=True, semantic=True, effect_keys=None
+    ):
         clauses = []
         if semantic:
             clauses.append(
@@ -1521,6 +1539,8 @@ class PineconeDocuments:
         wanted = [{"status": {"$eq": "active"}}]
         if environment:
             wanted.append({"environment": {"$eq": environment}})
+        if effect_keys:
+            wanted.append({"effect_keys": {"$in": list(effect_keys)}})
         body = {
             "top_k": 10,
             "score_by": clauses,
@@ -1534,6 +1554,8 @@ class PineconeDocuments:
                 "include_scores": True,
             }
         kind = "rrf" if len(clauses) > 1 else ("bm25" if lexical else "cosine")
+        if effect_keys and kind == "rrf":
+            kind = "effect-rrf"
         hits = []
         for rank, match in enumerate(self.call("search", body).get("matches", []), 1):
             if not isinstance(match.get("_score"), (int, float)):
@@ -1582,9 +1604,14 @@ class PineconeDocuments:
             for item in sorted(result["data"], key=lambda item: -item["score"])
         ]
 
+    def effect_search(self, query, effect_keys, environment=None):
+        """Hybrid search over active incidents whose breaking step took one of `effect_keys`
+        (e.g. port:8080@boot): the same resource at the same time, whatever the mechanism."""
+        return self.documents_search(query, environment, effect_keys=effect_keys)
+
     def search(self, query, environment=None, rerank=True):
-        """Hybrid hits, best first. kind: hybrid-rerank (thresholdable) or rrf
-        (rerank failed: ranks only, never thresholded, never a guard hold)."""
+        """Hybrid hits, best first. kind: hybrid-rerank, or rrf when the reranker fails
+        (HTTP 429 when the monthly quota is used up); both have calibrated guard cutoffs."""
         hits = self.documents_search(query, environment)
         if not rerank or not hits:
             return hits
@@ -1609,6 +1636,28 @@ RERANK_MIN_SCORE = 0.015
 # Guard eval v3 (pre-registered, Pinecone attempt 2): calibration-half cutoff for dense+rerank
 # with effect lines on both sides; see examples/pinecone-guard-v3/.
 GUARD_MIN_SCORE = 0.825
+# Guard v5 (examples/pinecone-guard-v5/). GUARD_RRF_MIN: a cutoff on Pinecone's server-side RRF
+# score (BM25 + dense, rank constant 60) when the reranker is out of quota. The pre-registered
+# dev rule gave 0.031514, and on held-out it made 14/15 false reviews (13/15 on guard v3's cases):
+# a fused rank does not measure similarity. So it is None: rank fusion never holds, and with the
+# reranker down only the effect check can hold (9/11 caught, 0/15 false on the same runs).
+GUARD_RRF_MIN = None
+# The one place that says which score kinds may hold an action, and at what score. A kind that is
+# not here (cosine, cosine-fallback, bm25, keyword) is uncalibrated, and an uncalibrated score
+# never holds. The rerank cutoff carries over to hybrid-rerank because bge-reranker-v2-m3 scores
+# each (query, incident text) pair on its own, whatever search found the candidate.
+# effect-rrf is a structural match, not a similarity: the Pinecone filter only returns active
+# incidents whose breaking step took the same resource at the same time, so any hit that passes
+# the Box recheck holds (pre-registered as a rule, with no cutoff to tune).
+CALIBRATED_GUARD_KINDS = ("integrated-rerank", "standalone-rerank", "hybrid-rerank")
+
+
+def guard_cutoffs(rerank=GUARD_MIN_SCORE, rrf=None):
+    cut = dict.fromkeys(CALIBRATED_GUARD_KINDS, rerank)
+    cut.update({"rrf": rrf, "effect-rrf": 0.0})
+    return {kind: value for kind, value in cut.items() if value is not None}
+
+
 # What the semantic guard queries with: the command plus a plain verb for it.
 GUARD_VERBS = {
     "rm": "delete",
@@ -1639,7 +1688,7 @@ def redacted_snippet(text, limit=300):
     return " ".join(redact(" ".join(lines)).split())[:limit]
 
 
-def guard_query(action, read=None):
+def guard_query(action, read=None, effect=False):
     """The text the semantic guard sends for an action, or None when it is not checked.
     write_file adds redacted content; every query ends with ` effect: ` plus what the action
     starts, binds, persists or deletes (lgm.effects, Pinecone attempt 2; guard v2 and round 7
@@ -1672,7 +1721,10 @@ def guard_query(action, read=None):
         content = redacted_snippet(action.get("content"))
         if content:
             query += " content: " + content
-    effect = describe_effect(action, read)
+    if (
+        effect is False
+    ):  # not given: work it out (False, because None means "no effect")
+        effect = describe_effect(action, read)
     if effect:
         from .server import redact  # lazy: lgm.server imports this module
 
@@ -1688,19 +1740,25 @@ class Retrieval:
         min_score=PINECONE_MIN_SCORE,
         rerank_min_score=RERANK_MIN_SCORE,
         guard_min_score=None,
+        guard_rrf_min=GUARD_RRF_MIN,
     ):
         self.authority, self.semantic = authority, semantic
         self.min_score, self.rerank_min_score = min_score, rerank_min_score
         self.guard_min_score = (
             GUARD_MIN_SCORE if guard_min_score is None else guard_min_score
         )
+        self.guard_rrf_min = guard_rrf_min
+
+    def guard_cutoff(self, kind):
+        """The calibrated cutoff for a score kind, or None: an uncalibrated score never holds."""
+        return guard_cutoffs(self.guard_min_score, self.guard_rrf_min).get(kind)
 
     def cutoff(self, kind):
-        if kind in {"rrf", "bm25"}:
+        if kind in {"rrf", "bm25", "effect-rrf"}:
             return None  # rank fusion and BM25 scores are not similarities: never threshold them
         return self.rerank_min_score if kind.endswith("rerank") else self.min_score
 
-    def search(self, query, environment=None, explain=True):
+    def search(self, query, environment=None, explain=True, effect_keys=None):
         mode, note, kind, raw, cosine = (
             ("pinecone" if self.semantic else "keyword"),
             None,
@@ -1710,7 +1768,11 @@ class Retrieval:
         )
         try:
             if self.semantic:
-                raw = self.semantic.search(query, environment)
+                raw = (
+                    self.semantic.effect_search(query, effect_keys, environment)
+                    if effect_keys
+                    else self.semantic.search(query, environment)
+                )
                 kind = raw[0].get("kind", "cosine") if raw else "none"
                 if explain and kind.endswith("rerank") and not raw[0].get("clauses"):
                     try:  # one cosine call, only to show how rerank moved things
@@ -1798,6 +1860,7 @@ class Retrieval:
                 {
                     "id": record["id"],
                     "summary": record["summary"],
+                    "project": record["guard"].get("project"),
                     "score": hit["score"],
                     "repair": record["repair"],
                     "environment": record["environment"],
@@ -1819,69 +1882,116 @@ class Retrieval:
         }
 
     def review_action(self, decision, action, environment=None, read=None):
-        """Semantic guard: an allowed risky action that reads like a past incident
-        becomes "review" (never "block"). Pinecone errors fail open to the path guard."""
+        """Semantic guard: an allowed risky action that repeats a past incident becomes "review"
+        (never "block"). First the effect check: an active incident whose breaking step took the
+        same resource at the same time (port:8080@boot), found by a Pinecone metadata filter plus
+        hybrid search. Then the text check. Only calibrated scores hold (guard_cutoffs).
+        Pinecone errors fail open to the path guard."""
         if decision.get("decision") != "allow" or not self.semantic:
             return decision
-        query = guard_query(action, read)
+        effect = describe_effect(action, read)
+        query = guard_query(action, read, effect)
         if query is None:
             return decision
-        try:
-            result = self.search(query, environment, explain=False)
-        except Exception:
-            result = {"mode": "error"}
-        if result.get("mode") != "pinecone":
-            return dict(
-                decision,
-                semantic={
-                    "checked": False,
-                    "note": "Pinecone unavailable, path-only guard",
-                },
-            )
+        keys = filter_keys(effect_fields(effect)) if effect else []
+        checks = []
+        if keys and hasattr(self.semantic, "effect_search"):
+            checks.append(keys)
+        checks.append(None)
+        seen = None
+        for effect_keys in checks:
+            try:
+                result = self.search(
+                    query, environment, explain=False, effect_keys=effect_keys
+                )
+            except Exception:
+                result = {"mode": "error"}
+            if result.get("mode") != "pinecone":
+                return dict(
+                    decision,
+                    semantic={
+                        "checked": False,
+                        "note": "Pinecone unavailable, path-only guard",
+                    },
+                )
+            verdict = self.judge(result, query, effect_keys)
+            if verdict.get("hold"):
+                return verdict["hold"]
+            seen = seen or verdict["semantic"]
+            if effect_keys:
+                seen["effect_keys"] = effect_keys
+        return dict(decision, semantic=seen)
+
+    def judge(self, result, query, effect_keys=None):
         top = (result["results"] or [None])[0]
-        score = top["why_it_matched"]["score"] if top else None
-        kind = top["why_it_matched"]["score_kind"] if top else ""
-        strong = top and (
-            score >= self.guard_min_score
-            if kind.endswith("rerank")
-            else kind not in {"rrf", "bm25"}  # unthresholdable scores never hold
-        )
-        dismissed = (top or {}).get("why_it_matched", {}).get("verdicts_dismissed", 0)
-        if strong and dismissed >= DISMISSALS_TO_STOP:
-            return dict(
-                decision,
-                semantic={
+        if not top:
+            return {
+                "semantic": {
                     "checked": True,
                     "query": query,
                     "match": None,
-                    "nearest": {"id": top["id"], "score": score},
+                    "nearest": None,
+                }
+            }
+        why = top["why_it_matched"]
+        score, kind = why["score"], why["score_kind"]
+        cutoff = self.guard_cutoff(kind)
+        nearest = {"id": top["id"], "score": score, "score_kind": kind}
+        if cutoff is None:
+            return {
+                "semantic": {
+                    "checked": True,
+                    "query": query,
+                    "match": None,
+                    "nearest": nearest,
+                    "note": f"uncalibrated {kind} score, so no hold",
+                }
+            }
+        dismissed = why.get("verdicts_dismissed", 0)
+        if score >= cutoff and dismissed >= DISMISSALS_TO_STOP:
+            return {
+                "semantic": {
+                    "checked": True,
+                    "query": query,
+                    "match": None,
+                    "nearest": nearest,
                     "note": f"the owner dismissed {dismissed} reviews like this one, so it no longer holds",
-                },
-            )
-        if not strong:
-            return dict(
-                decision,
-                semantic={
+                }
+            }
+        if score < cutoff:
+            return {
+                "semantic": {
                     "checked": True,
                     "query": query,
                     "match": None,
-                    "nearest": top and {"id": top["id"], "score": score},
-                },
+                    "nearest": nearest,
+                    "cutoff": cutoff,
+                }
+            }
+        if effect_keys:
+            project = (
+                self.authority.get(top["id"])["guard"].get("project")
+            ) or "a project"
+            reason = (
+                f"repeats incident {top['id']}: takes {', '.join(effect_keys)} like its breaking "
+                f"step did, which hurt {project} (score {score:.3f}, {kind})"
             )
-        reason = f"looks like incident {top['id']} (score {score:.2f}), target differs"
-        if not kind.endswith("rerank"):
-            # The 0.825 cutoff is calibrated on rerank scores only; say why a low cosine score holds.
-            reason += f"; reranker unavailable, held on a {kind} score"
+        else:
+            reason = f"looks like incident {top['id']} (score {score:.2f}, {kind}), target differs"
         return {
-            "decision": "review",
-            "reason": reason,
-            "guard_ids": [],
-            "semantic": {
-                "checked": True,
-                "query": query,
-                "match": top["id"],
-                "why_it_matched": top["why_it_matched"],
-            },
+            "hold": {
+                "decision": "review",
+                "reason": reason,
+                "guard_ids": [],
+                "semantic": {
+                    "checked": True,
+                    "query": query,
+                    "match": top["id"],
+                    "effect_keys": effect_keys,
+                    "cutoff": cutoff,
+                    "why_it_matched": why,
+                },
+            }
         }
 
     def benchmark(self, cases):

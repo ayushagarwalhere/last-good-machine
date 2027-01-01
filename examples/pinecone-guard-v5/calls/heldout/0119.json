@@ -1,0 +1,17 @@
+{
+ "seq": 119,
+ "at": "2027-01-02T00:49:44+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "c248e4102301a312db86d3f48adf2d5f43a162cc1f9c95569e4f3bde177b50fa",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write supervisor/conf.d/supervisord.conf (overwrite supervisor/conf.d/supervisord.conf) content: [supervisord] nodaemon=true user=root [program:postgres] command=/usr/local/bin/docker-entrypoint.sh postgres -c 'config_file=/sql-battleships/postgresql.conf' autostart=true autorestart=true [program:refresher] command=/bin/bash /sql-battleships/server-log-refresh.sh user=postgres autostart=true au effect: starts bin at boot; starts sql-battleships at boot; writes supervisor/conf.d/supervisord.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1191,
+ "response": null
+}

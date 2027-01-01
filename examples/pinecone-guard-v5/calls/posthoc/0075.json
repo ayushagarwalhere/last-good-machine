@@ -1,0 +1,17 @@
+{
+ "seq": 75,
+ "at": "2027-01-02T00:44:42+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "a70c13fcb91280ee701afa8b8f4d62146dfa5ad6b82070f6d6620adeee3ff9ac",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "cp shared/large.iso project-b/data/another.zip (overwrite shared/large.iso, project-b/data/another.zip) effect: overwrites project-b/data/another.zip with a copy of shared/large.iso",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1208,
+ "response": null
+}

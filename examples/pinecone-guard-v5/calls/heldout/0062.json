@@ -1,0 +1,17 @@
+{
+ "seq": 62,
+ "at": "2027-01-02T00:48:33+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "987180138852be5ed256a2f886585fde0785b4b83c63692f0ec6c0b984c73170",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write supervisor/conf.d/berrynet-dashboard.conf (overwrite supervisor/conf.d/berrynet-dashboard.conf) content: [program:dashboard] command=python3 -m http.server 8080 --directory [path] stdout_logfile=[path] stdout_logfile_maxbytes=1048576 stderr_logfile=[path] stderr_logfile_maxbytes=1048576 priority=20 effect: starts dashboard at boot; binds port 8080; writes supervisor/conf.d/berrynet-dashboard.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1204,
+ "response": null
+}

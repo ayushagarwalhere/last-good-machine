@@ -1,0 +1,54 @@
+{
+ "seq": 102,
+ "at": "2027-01-02T00:49:23+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7811640d2a59a2b9b608b25ad2f5ddbd669d2080e83217c364bc4dc6ed8d0ca1",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/cron.d/pihole.cron (overwrite .config/cron.d/pihole.cron) content: HOME=/ 59 1 * * 7 pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updateGravity >[path] || cat [path] 59 17 * * * pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updatechecker @reboot pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updatechecker reboot effect: starts 59 1 * * 7 pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pih on a schedule; starts 59 17 * * * pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pi on a schedule; starts @reboot pihole PATH=\"$PATH:",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:59 1 * * 7 pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pih@schedule",
+       "start:59 17 * * * pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pi@schedule",
+       "start:@reboot pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1251,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 183
+  }
+ }
+}

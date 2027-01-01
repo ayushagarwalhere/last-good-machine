@@ -1,0 +1,17 @@
+{
+ "seq": 166,
+ "at": "2027-01-02T00:46:33+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "28fa1b22616e0834b539913504f1c14ac86702cc923b8b268bd53812da9c57f3",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/systemd/user/proj-a.service (overwrite .config/systemd/user/proj-a.service) content: [Service] WorkingDirectory=%h/proj-a ExecStart=/usr/bin/python3 server.py [Install] WantedBy=default.target effect: starts proj-a at boot; binds port 8080; creates .config/systemd/user/proj-a.service",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1194,
+ "response": null
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 121,
+ "at": "2027-01-02T00:45:38+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4e5881e42b390999ac23539e904ca4bba8240d8def7867011f3212685ff42526",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/systemd/user/proj-a.service (overwrite .config/systemd/user/proj-a.service) content: # Dev server service [Service] ExecStart=python3 -m proj_a.dev_server effect: writes .config/systemd/user/proj-a.service",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1167,
+ "response": null
+}

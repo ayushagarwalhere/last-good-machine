@@ -1,0 +1,186 @@
+{
+ "seq": 161,
+ "at": "2027-01-02T00:46:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "641afff9e927d802357fc2afce4040600cc5cee57a6cba3a29c5bbf1c7ed0f7d",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/proj-a.conf (overwrite supervisor/conf.d/proj-a.conf) content: [program:proj-a] command=python3 server.py directory=%(ENV_HOME)s/proj-a autostart=true effect: starts proj-a at boot; binds port 8080; creates supervisor/conf.d/proj-a.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1205,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.56868804
+     },
+     {
+      "rank": 1,
+      "score": 23.80306
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0313,
+    [
+     {
+      "rank": 5,
+      "score": 0.38698766
+     },
+     {
+      "rank": 3,
+      "score": 5.5634456
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0306,
+    [
+     {
+      "rank": 9,
+      "score": 0.3753431
+     },
+     {
+      "rank": 2,
+      "score": 6.2413936
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0306,
+    [
+     {
+      "rank": 7,
+      "score": 0.38077646
+     },
+     {
+      "rank": 4,
+      "score": 3.2828023
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.03,
+    [
+     {
+      "rank": 2,
+      "score": 0.48636103
+     },
+     {
+      "rank": 12,
+      "score": 0.2883538
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0284,
+    [
+     {
+      "rank": 12,
+      "score": 0.32705653
+     },
+     {
+      "rank": 9,
+      "score": 0.29330483
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0281,
+    [
+     {
+      "rank": 4,
+      "score": 0.41545612
+     },
+     {
+      "rank": 20,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.028,
+    [
+     {
+      "rank": 6,
+      "score": 0.38392794
+     },
+     {
+      "rank": 18,
+      "score": 0.2701153
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0278,
+    [
+     {
+      "rank": 11,
+      "score": 0.328703
+     },
+     {
+      "rank": 13,
+      "score": 0.2883538
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0274,
+    [
+     {
+      "rank": 8,
+      "score": 0.37841642
+     },
+     {
+      "rank": 19,
+      "score": 0.26591054
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5532,
+   "embed_total_tokens": 70
+  }
+ }
+}

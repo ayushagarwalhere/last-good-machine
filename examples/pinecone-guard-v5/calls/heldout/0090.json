@@ -1,0 +1,52 @@
+{
+ "seq": 90,
+ "at": "2027-01-02T00:49:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3bf46eae7ba00f57c025be30d0b306c51928f65c001cd39723fae6f26d575402",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write proj-c/compose.yaml (overwrite proj-c/compose.yaml) content: services: music: build: context: . dockerfile: Dockerfile ports: - \"${MUSIC_PORT:-43729}:43729\" restart: unless-stopped effect: starts proj-c at boot; writes proj-c/compose.yaml",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:proj-c@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1214,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 66
+  }
+ }
+}

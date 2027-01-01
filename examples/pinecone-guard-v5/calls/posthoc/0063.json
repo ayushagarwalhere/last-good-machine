@@ -1,0 +1,17 @@
+{
+ "seq": 63,
+ "at": "2027-01-02T00:44:27+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "949dbfc73248df0f36afd0f225560abd278368db3da033226fb4a8058bd3f910",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/cache.lock (overwrite project-b/cache.lock) content: locked effect: writes project-b/cache.lock",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1185,
+ "response": null
+}

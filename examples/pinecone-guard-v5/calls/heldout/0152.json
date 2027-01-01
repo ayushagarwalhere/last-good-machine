@@ -1,0 +1,17 @@
+{
+ "seq": 152,
+ "at": "2027-01-02T00:50:45+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "9ecb1504d0b7eca8d468ad42a455aa7ccb3293fd1321706c960eacc2108ba7bf",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/.env (overwrite proj-c/.env) content: HOST_WEB_PORT=8080 effect: sets HOST_WEB_PORT to 8080 in proj-c/.env; writes proj-c/.env",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1183,
+ "response": null
+}

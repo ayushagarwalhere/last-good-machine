@@ -1,0 +1,17 @@
+{
+ "seq": 77,
+ "at": "2027-01-02T00:48:52+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "6e9a9c669a1c001676ebe5a25df58f7338c4b95477909fda2aba75e465515ac2",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: version: \"3\" services: learners: image: ghcr.io/ait-cs-iaas/learners container_name: learners restart: always ports: - 8080:8080 effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1134,
+ "response": null
+}
