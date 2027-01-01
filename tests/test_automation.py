@@ -329,6 +329,19 @@ class RealNightSeedTests(unittest.TestCase):
             self.assertEqual(receipt["driver"], "local")
             self.assertEqual(receipt["investigation"]["labs"], [])
             self.assertNotIn(CONFPARSE_1[:40], json.dumps(receipt))
+            # the written receipt names the guard rules the night ran under, and a later
+            # rewrite (a held night decided after a redeploy) keeps them
+            out = Path(tmp) / "nights"
+            automation.write_receipt(app, run["id"], out)
+            written = json.loads(
+                (out / f"{run['id']}.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(written["guard_policy"], automation.guard_policy())
+            self.assertFalse(written["guard_policy"]["rank_fusion_holds"])
+            with patch.object(automation, "guard_policy", return_value={"guard": "v9"}):
+                automation.write_receipt(app, run["id"], out)
+            again = json.loads((out / f"{run['id']}.json").read_text(encoding="utf-8"))
+            self.assertEqual(again["guard_policy"], written["guard_policy"])
 
     def test_night_runs_in_a_recorded_environment(self):
         from lgm.backends import LocalBackend

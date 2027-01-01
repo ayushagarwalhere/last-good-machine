@@ -1965,6 +1965,7 @@ GUARD_MIN_SCORE = 0.825
 # a fused rank does not measure similarity. So it is None: rank fusion never holds, and with the
 # reranker down only the effect check can hold (9/11 caught, 0/15 false on the same runs).
 GUARD_RRF_MIN = None
+GUARD_VERSION = "v5"  # guard v5 rules: effect check, calibrated scores only
 # The one place that says which score kinds may hold an action, and at what score. A kind that is
 # not here (cosine, cosine-fallback, bm25, keyword) is uncalibrated, and an uncalibrated score
 # never holds. The rerank cutoff carries over to hybrid-rerank because bge-reranker-v2-m3 scores

@@ -43,6 +43,7 @@ SHARED_PKG = re.compile(r"(?:site-packages|dist-packages|node_modules)/([\w.-]+)
 PATH_LINE = re.compile(r"\bPATH\s*=\s*[\"']?([^\"'\s]*)")
 # Effects v2 (dev-measured, examples/pinecone-effects-v2-dev/): env vars set in a shared file,
 # shared config files, and a listener on a unix socket.
+EFFECTS_VERSION = 2  # 1: port/start/pkg keys (guard v5); 2: + env, shared file, socket
 ENV_ASSIGN = re.compile(
     r"^\s*(?:export\s+|Environment=[\"']?)?([A-Z][A-Z0-9_]*)=", re.M
 )

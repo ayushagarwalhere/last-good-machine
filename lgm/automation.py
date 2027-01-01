@@ -442,13 +442,29 @@ def run_night(
             write_receipt(app, run["id"], receipt_dir)
 
 
+def guard_policy():
+    """The guard rules this code runs, for the receipt: which guard, which effect fields."""
+    from .effects import EFFECTS_VERSION
+    from .integrations import GUARD_MIN_SCORE, GUARD_RRF_MIN, GUARD_VERSION
+
+    return {
+        "guard": GUARD_VERSION,
+        "effects": EFFECTS_VERSION,
+        "rerank_min_score": GUARD_MIN_SCORE,
+        "rank_fusion_holds": GUARD_RRF_MIN is not None,
+    }
+
+
 def write_receipt(app, run_id, receipt_dir, **extra):
     if receipt_dir is None:
         return
+    path = Path(receipt_dir) / f"{run_id}.json"
     try:
-        atomic_json(
-            Path(receipt_dir) / f"{run_id}.json", night_receipt(app, run_id) | extra
-        )
+        try:  # a rewrite (a held night decided later) keeps the policy the night ran under
+            policy = json.loads(path.read_text(encoding="utf-8"))["guard_policy"]
+        except (OSError, ValueError, KeyError, TypeError):
+            policy = guard_policy()
+        atomic_json(path, night_receipt(app, run_id) | {"guard_policy": policy} | extra)
     except (LGMError, OSError, KeyError, TypeError) as error:
         # Never hide the night's own outcome behind a receipt failure.
         print("LGM night: receipt not written:", type(error).__name__, file=sys.stderr)
