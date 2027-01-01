@@ -1,0 +1,186 @@
+{
+ "seq": 41,
+ "at": "2027-01-01T08:04:49+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c921320b6d80f5cac9796497e6505e7309cb227c3ef83e08da2e451e625b0d0d",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "The hero banner appears distorted on ultrawide screens.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1307,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-crlf",
+    0.0311,
+    [
+     {
+      "rank": 8,
+      "score": 0.106863126
+     },
+     {
+      "rank": 1,
+      "score": 2.4815438
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.031,
+    [
+     {
+      "rank": 4,
+      "score": 0.1363049
+     },
+     {
+      "rank": 5,
+      "score": 0.10986202
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.03,
+    [
+     {
+      "rank": 11,
+      "score": 0.09423328
+     },
+     {
+      "rank": 3,
+      "score": 2.3106499
+     }
+    ]
+   ],
+   [
+    "incident-bench-timezone",
+    0.0296,
+    [
+     {
+      "rank": 2,
+      "score": 0.15319699
+     },
+     {
+      "rank": 14,
+      "score": 0.09179681
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0296,
+    [
+     {
+      "rank": 1,
+      "score": 0.18100761
+     },
+     {
+      "rank": 16,
+      "score": 0.07884625
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0282,
+    [
+     {
+      "rank": 14,
+      "score": 0.085988425
+     },
+     {
+      "rank": 8,
+      "score": 0.10606478
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0282,
+    [
+     {
+      "rank": 5,
+      "score": 0.13403225
+     },
+     {
+      "rank": 18,
+      "score": 0.07499256
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0281,
+    [
+     {
+      "rank": 17,
+      "score": 0.08048636
+     },
+     {
+      "rank": 6,
+      "score": 0.10730102
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.028,
+    [
+     {
+      "rank": 12,
+      "score": 0.09332451
+     },
+     {
+      "rank": 11,
+      "score": 0.096109346
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0278,
+    [
+     {
+      "rank": 6,
+      "score": 0.120018005
+     },
+     {
+      "rank": 19,
+      "score": 0.07499256
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4192,
+   "embed_total_tokens": 14
+  }
+ }
+}

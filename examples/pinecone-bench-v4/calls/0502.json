@@ -1,0 +1,174 @@
+{
+ "seq": 502,
+ "at": "2027-01-01T13:22:28+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "1e04ee6ae1f838ecd16bee4a21b387cd2bcf6b8845cba6117b336b623fcd167e",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "remote: error: File plugins/com.sz.pdfkommentar/plugin.jpl is 104.31 MB; this exceeds GitHub's file size limit of 100.00 MB",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1183,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.41522485
+     },
+     {
+      "rank": 1,
+      "score": 9.604194
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0305,
+    [
+     {
+      "rank": 6,
+      "score": 0.22948112
+     },
+     {
+      "rank": 5,
+      "score": 1.9285339
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0279,
+    [
+     {
+      "rank": 23,
+      "score": 0.16123357
+     },
+     {
+      "rank": 3,
+      "score": 3.1301289
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0276,
+    [
+     {
+      "rank": 27,
+      "score": 0.15025695
+     },
+     {
+      "rank": 2,
+      "score": 3.275988
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0275,
+    [
+     {
+      "rank": 21,
+      "score": 0.17114379
+     },
+     {
+      "rank": 6,
+      "score": 1.9285339
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0269,
+    [
+     {
+      "rank": 29,
+      "score": 0.13849343
+     },
+     {
+      "rank": 4,
+      "score": 2.2584417
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.26157415
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.24064311
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.2392897
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.23756275
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4254,
+   "embed_total_tokens": 38
+  }
+ }
+}

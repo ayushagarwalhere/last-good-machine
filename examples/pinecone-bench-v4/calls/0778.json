@@ -1,0 +1,28 @@
+{
+ "seq": 778,
+ "at": "2027-01-01T13:28:13+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "de1b57845b16af15d19a02ea47705e9d6f997bdee7cc6e0a25e0853da3e6e4f7",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "docker container exits immediately with exit code 137 after oomkill",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1364,
+ "response": {
+  "scores": [
+   0.0011,
+   0.0009,
+   0.0006,
+   0.0004,
+   0.0002
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

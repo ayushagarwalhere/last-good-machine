@@ -1,0 +1,90 @@
+{
+ "seq": 113,
+ "at": "2027-01-01T08:06:23+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d3ce5ec79b1e682191d111d2921906bda58cc7b95ea714ab31aed91f6dc0f851",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "The Monday report is being sent several hours ahead of its usual schedule.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1179,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    6.2557,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.8753,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    3.7455,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    3.2975,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8718,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.6535,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.6118,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.4336,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.4336,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    2.3334,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4106
+  }
+ }
+}

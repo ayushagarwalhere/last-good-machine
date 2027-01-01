@@ -1,0 +1,90 @@
+{
+ "seq": 153,
+ "at": "2027-01-01T08:07:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "235a6454b510626274a82ea9f52143500d4c66610809b3ee646c4328419d4544",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "The report aborts with a database locked error.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1092,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    9.1938,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    6.0076,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    4.5784,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    4.381,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.0652,
+    null
+   ],
+   [
+    "incident-bench-template",
+    3.0572,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.8869,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8718,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.6014,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    2.5289,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4172
+  }
+ }
+}

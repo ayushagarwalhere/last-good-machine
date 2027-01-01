@@ -1,0 +1,28 @@
+{
+ "seq": 593,
+ "at": "2027-01-01T13:24:18+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "1b6fab108a1571d421c430b7fcb822f613470a098bc540238278bbb439bcefdc",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "fatal: refusing to merge unrelated histories",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1329,
+ "response": {
+  "scores": [
+   0.0006,
+   0.0002,
+   0.0001,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

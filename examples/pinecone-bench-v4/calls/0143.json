@@ -1,0 +1,90 @@
+{
+ "seq": 143,
+ "at": "2027-01-01T08:07:03+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8c34390ae3451aaf6d35bf5b309638b8b8b1b0be6fd6dfb65b212098a144a642",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "After reorganizing folders, the sales report cannot locate its input file.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1163,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-moved-data",
+    7.6783,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    5.0865,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    3.7455,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.303,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    3.2975,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.9635,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8718,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.6118,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.4336,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.4336,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4151
+  }
+ }
+}

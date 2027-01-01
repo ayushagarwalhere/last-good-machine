@@ -1,0 +1,28 @@
+{
+ "seq": 363,
+ "at": "2027-01-01T13:19:31+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "490c9cfc2ff5aae6fedf83e13c9390e447ffeda7942b6993a97110953be6ebc4",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "slack notifications delayed minutes",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1289,
+ "response": {
+  "scores": [
+   0.0015,
+   0.0007,
+   0.0002,
+   0.0001,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

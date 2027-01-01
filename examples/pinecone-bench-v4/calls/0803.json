@@ -1,0 +1,28 @@
+{
+ "seq": 803,
+ "at": "2027-01-01T13:28:47+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f0dbfcaddeb1b512b35d3bcf3396b15d11374e4c8cd3786b647f0cdd30b49311",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "ssh agent forwarding not working inside devcontainer",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1363,
+ "response": {
+  "scores": [
+   0.0053,
+   0.0025,
+   0.0015,
+   0.0012,
+   0.001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

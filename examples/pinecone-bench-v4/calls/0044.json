@@ -1,0 +1,70 @@
+{
+ "seq": 44,
+ "at": "2027-01-01T08:04:53+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "9cbcf47296157cce9e1252b83e2b2a0d3500827b6374ed61f2e17e96fc3e36a2",
+ "request": {
+  "text": "missing sample invoice data test failure",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1294,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    0.4375
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.4021
+   ],
+   [
+    "incident-bench-moved-data",
+    0.3322
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2763
+   ],
+   [
+    "incident-bench-rounding",
+    0.2761
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.2728
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2469
+   ],
+   [
+    "incident-bench-node-version",
+    0.2329
+   ],
+   [
+    "incident-bench-deps",
+    0.2275
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2275
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 9,
+   "read_units": 1,
+   "egress_bytes": 3548
+  }
+ }
+}

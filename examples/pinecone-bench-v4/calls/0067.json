@@ -1,0 +1,28 @@
+{
+ "seq": 67,
+ "at": "2027-01-01T08:05:23+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "71ed12e1c7ea73ef5fddef10d9e54bc0dd7e81f684684de5071a7a91f66e2925",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "frame rate drop many enemies",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1287,
+ "response": {
+  "scores": [
+   0.0003,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 368,
+ "at": "2027-01-01T13:19:37+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "756239930edd3e0794f6cb48c99bb3b4db106e90a4d509870c223c55b9eb4bc5",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Slack channel alerts arrive several minutes late.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1224,
+ "response": {
+  "scores": [
+   0.0003,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

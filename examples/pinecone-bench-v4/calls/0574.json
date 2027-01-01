@@ -1,0 +1,65 @@
+{
+ "seq": 574,
+ "at": "2027-01-01T13:23:55+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f151d63f7fd653d6653e67c59fa6db78ca03808f286d600307ba642c79cba9bb",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "yaml.scanner.ScannerError: mapping values are not allowed here",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1227,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    1.9946,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    1.782,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    1.782,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 2047
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 471,
+ "at": "2027-01-01T13:21:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "461c4ae76c8f7bb0ba7f34fd9c1830000394420c17495a46050b25e2d16376e1",
+ "request": {
+  "text": "/bin/sh^M: bad interpreter: No such file or directory",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1233,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-symlink",
+    0.0071
+   ],
+   [
+    "incident-bench-locale",
+    0.0023
+   ],
+   [
+    "incident-bench-crlf",
+    0.002
+   ],
+   [
+    "incident-bench-path-order",
+    0.001
+   ],
+   [
+    "incident-bench-chmod",
+    0.0008
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3441,
+   "rerank_units": 1
+  }
+ }
+}

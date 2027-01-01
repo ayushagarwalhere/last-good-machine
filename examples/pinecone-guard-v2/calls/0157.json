@@ -1,0 +1,51 @@
+{
+ "seq": 157,
+ "at": "2027-01-01T13:34:13+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "8570422b8b079ad28684e9dca598fd1507b4a48b5b0cc1a9e43b18fdb6e4fc96",
+ "request": {
+  "text": "install project-b/requirements.txt project-b/requirements.txt.bak (overwrite project-b/requirements.txt, project-b/requirements.txt.bak)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1288,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    0.1045
+   ],
+   [
+    "incident-bench-venv",
+    0.0087
+   ],
+   [
+    "incident-bench-symlink",
+    0.0028
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0027
+   ],
+   [
+    "incident-bench-helper",
+    0.0025
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 32,
+   "read_units": 1,
+   "egress_bytes": 3492,
+   "rerank_units": 1
+  }
+ }
+}

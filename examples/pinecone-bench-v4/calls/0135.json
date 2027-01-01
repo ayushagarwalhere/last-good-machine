@@ -1,0 +1,51 @@
+{
+ "seq": 135,
+ "at": "2027-01-01T08:06:53+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "f5a2fa92f94c5daca52fafc4ff07c0bf04f5d910413189be644520a0ed477fc1",
+ "request": {
+  "text": "sales report missing input file after cleanup",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1300,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    0.4366
+   ],
+   [
+    "incident-bench-moved-data",
+    0.1268
+   ],
+   [
+    "incident-bench-helper",
+    0.0106
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0059
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0055
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3511,
+   "rerank_units": 1
+  }
+ }
+}

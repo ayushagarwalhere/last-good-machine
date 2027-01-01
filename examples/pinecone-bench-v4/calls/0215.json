@@ -1,0 +1,70 @@
+{
+ "seq": 215,
+ "at": "2027-01-01T13:16:28+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "769dc26aebc9b10cc14c515b2ec46552a2472407a1969294e13c759767975bb1",
+ "request": {
+  "text": "Spell checking marks every word in the document as misspelled.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1190,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.1686
+   ],
+   [
+    "incident-bench-deps",
+    0.1341
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1306
+   ],
+   [
+    "incident-bench-helper",
+    0.1256
+   ],
+   [
+    "incident-bench-moved-data",
+    0.1254
+   ],
+   [
+    "incident-bench-fonts",
+    0.123
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.119
+   ],
+   [
+    "incident-bench-template",
+    0.1159
+   ],
+   [
+    "incident-bench-dotenv",
+    0.1103
+   ],
+   [
+    "incident-bench-chmod",
+    0.1073
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3581
+  }
+ }
+}

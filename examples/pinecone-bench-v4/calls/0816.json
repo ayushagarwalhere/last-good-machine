@@ -1,0 +1,51 @@
+{
+ "seq": 816,
+ "at": "2027-01-01T13:29:05+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "c0e34eab64e1bca1f2cd349f177132e941c3974d561cc1dfb91622bb732e230c",
+ "request": {
+  "text": "react setState warning: cannot update unmounted component",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1332,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.0007
+   ],
+   [
+    "incident-bench-large-file",
+    0.0004
+   ],
+   [
+    "incident-bench-node-version",
+    0.0003
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0003
+   ],
+   [
+    "incident-bench-port",
+    0.0003
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 12,
+   "read_units": 1,
+   "egress_bytes": 3499,
+   "rerank_units": 1
+  }
+ }
+}

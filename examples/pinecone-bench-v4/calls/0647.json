@@ -1,0 +1,186 @@
+{
+ "seq": 647,
+ "at": "2027-01-01T13:25:24+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6e9451a6f88ba485f000d3bd5e022f85a524a3eb239b66c7dc9836f3e1f88301",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "invoice worker crashed and never restarted, just stayed down",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1188,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.5380728
+     },
+     {
+      "rank": 1,
+      "score": 8.736469
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.032,
+    [
+     {
+      "rank": 2,
+      "score": 0.37507552
+     },
+     {
+      "rank": 3,
+      "score": 2.6648004
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0308,
+    [
+     {
+      "rank": 3,
+      "score": 0.33040214
+     },
+     {
+      "rank": 7,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0308,
+    [
+     {
+      "rank": 6,
+      "score": 0.2757846
+     },
+     {
+      "rank": 4,
+      "score": 2.4326737
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0308,
+    [
+     {
+      "rank": 4,
+      "score": 0.3031781
+     },
+     {
+      "rank": 6,
+      "score": 1.7773846
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0308,
+    [
+     {
+      "rank": 5,
+      "score": 0.29046258
+     },
+     {
+      "rank": 5,
+      "score": 1.8642566
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0291,
+    [
+     {
+      "rank": 17,
+      "score": 0.2029889
+     },
+     {
+      "rank": 2,
+      "score": 3.5221815
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0276,
+    [
+     {
+      "rank": 15,
+      "score": 0.21205564
+     },
+     {
+      "rank": 10,
+      "score": 0.8253277
+     }
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0274,
+    [
+     {
+      "rank": 12,
+      "score": 0.22261766
+     },
+     {
+      "rank": 14,
+      "score": 0.806536
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0273,
+    [
+     {
+      "rank": 18,
+      "score": 0.20166264
+     },
+     {
+      "rank": 9,
+      "score": 0.845016
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4228,
+   "embed_total_tokens": 13
+  }
+ }
+}

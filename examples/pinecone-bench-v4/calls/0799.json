@@ -1,0 +1,90 @@
+{
+ "seq": 799,
+ "at": "2027-01-01T13:28:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "16384eb10d7f0aa06159c3ec1d1bd0635f47429f3a08efdb5f8d6524431a40a6",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "flaky selenium test times out waiting for element to be clickable",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1189,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    7.6187,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    4.4737,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    2.6912,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.9806,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    0.9327,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    0.8892,
+    null
+   ],
+   [
+    "incident-bench-fonts",
+    0.869,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.869,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.869,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4034
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 388,
+ "at": "2027-01-01T13:20:01+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "bfe66d0bdb58dac2661cc1e71a975fa76a093f175a04b42d5f26cbc3c4470f95",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The office printer consistently jams on alternate pages.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1196,
+ "response": {
+  "scores": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

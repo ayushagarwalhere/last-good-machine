@@ -1,0 +1,28 @@
+{
+ "seq": 678,
+ "at": "2027-01-01T13:26:03+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "b9d1241fd8dde80ea6df271973c13092d4280b8ea42797c00b15836c7f3b099b",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "monday report arrived hours earlier than normal, schedule shifted",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1161,
+ "response": {
+  "scores": [
+   0.9564,
+   0.2215,
+   0.0035,
+   0.0002,
+   0.0002
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

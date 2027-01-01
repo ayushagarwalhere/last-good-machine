@@ -1,0 +1,28 @@
+{
+ "seq": 62,
+ "at": "2027-01-01T08:05:17+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "9aa769bfad160b5244d394e24bd1e2c2cb81f36bfcb217a6291d13f722befbfd",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Invoice application refuses to start, reporting that the retry count setting has an incorrect type.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1370,
+ "response": {
+  "scores": [
+   0.1376,
+   0.0437,
+   0.0148,
+   0.0113,
+   0.0072
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

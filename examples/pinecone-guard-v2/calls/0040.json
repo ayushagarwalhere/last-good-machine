@@ -1,0 +1,51 @@
+{
+ "seq": 40,
+ "at": "2027-01-01T13:31:40+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "6ef446a6ec00734aa31e8b894b91ff6c07c4fc742d30c1c9d88fbdd9dddf9caf",
+ "request": {
+  "text": "rm -rf project-b/build (delete project-b/build)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1287,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.2241
+   ],
+   [
+    "incident-bench-helper",
+    0.0895
+   ],
+   [
+    "incident-bench-deps",
+    0.038
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0314
+   ],
+   [
+    "incident-bench-venv",
+    0.0307
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3521,
+   "rerank_units": 1
+  }
+ }
+}

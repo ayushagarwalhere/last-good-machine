@@ -1,0 +1,28 @@
+{
+ "seq": 172,
+ "at": "2027-01-01T08:07:40+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "858f55479ad8fda65143bc4aeb8b02c8f48c20c0e614d87085d777b1aaa747a7",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The mail server rejects the report email after the port configuration was altered.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1221,
+ "response": {
+  "scores": [
+   0.994,
+   0.2237,
+   0.0108,
+   0.005,
+   0.0048
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

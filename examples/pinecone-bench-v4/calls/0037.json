@@ -1,0 +1,28 @@
+{
+ "seq": 37,
+ "at": "2027-01-01T08:04:44+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "ee25ff77a10356114c30be3407b181fa99279e179874f88be8085ca37f63598f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "hero image stretched wide monitor",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1361,
+ "response": {
+  "scores": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

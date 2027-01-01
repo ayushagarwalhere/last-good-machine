@@ -1,0 +1,90 @@
+{
+ "seq": 289,
+ "at": "2027-01-01T13:18:02+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "be1152dad95cd911b02fea58a581683cde694c09e1ef8299aa589625e6a76e01",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "My entry is absent from the lunch order spreadsheet.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1098,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    4.2563,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.1984,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    3.0025,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    1.6517,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.6517,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    1.6123,
+    null
+   ],
+   [
+    "incident-bench-port",
+    1.6123,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    1.5389,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    1.4811,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    1.4669,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4009
+  }
+ }
+}

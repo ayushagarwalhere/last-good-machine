@@ -1,0 +1,186 @@
+{
+ "seq": 227,
+ "at": "2027-01-01T13:16:43+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8bb75f7cd90a1dbfc38daf99d852659a104b65b63a81310e814d4eaee1a97348",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "The invoice background worker crashes and does not automatically restart.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1233,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.45006824
+     },
+     {
+      "rank": 1,
+      "score": 8.811462
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.3141583
+     },
+     {
+      "rank": 2,
+      "score": 4.7325916
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.26311293
+     },
+     {
+      "rank": 3,
+      "score": 3.9870245
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.031,
+    [
+     {
+      "rank": 5,
+      "score": 0.26415056
+     },
+     {
+      "rank": 4,
+      "score": 3.7367835
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0303,
+    [
+     {
+      "rank": 4,
+      "score": 0.26488188
+     },
+     {
+      "rank": 8,
+      "score": 1.9392492
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0302,
+    [
+     {
+      "rank": 3,
+      "score": 0.26653716
+     },
+     {
+      "rank": 10,
+      "score": 1.875023
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0301,
+    [
+     {
+      "rank": 7,
+      "score": 0.2585559
+     },
+     {
+      "rank": 6,
+      "score": 2.4326737
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0285,
+    [
+     {
+      "rank": 16,
+      "score": 0.17992607
+     },
+     {
+      "rank": 5,
+      "score": 2.643066
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0276,
+    [
+     {
+      "rank": 13,
+      "score": 0.18439662
+     },
+     {
+      "rank": 12,
+      "score": 0.91821957
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.027,
+    [
+     {
+      "rank": 14,
+      "score": 0.18385737
+     },
+     {
+      "rank": 14,
+      "score": 0.8968257
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4205,
+   "embed_total_tokens": 14
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 11,
+ "at": "2027-01-01T08:04:10+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8d3ff63c4adf8ee625695fd214cab0b7c6840686bf4d3d05357d403377f130aa",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "The report crashes when it encounters a currency sign because of an encoding problem.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1251,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    0.0306,
+    [
+     {
+      "rank": 3,
+      "score": 0.2861816
+     },
+     {
+      "rank": 8,
+      "score": 3.057176
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0305,
+    [
+     {
+      "rank": 5,
+      "score": 0.28041732
+     },
+     {
+      "rank": 6,
+      "score": 3.2885695
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.029,
+    [
+     {
+      "rank": 8,
+      "score": 0.24964592
+     },
+     {
+      "rank": 10,
+      "score": 2.871818
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.029,
+    [
+     {
+      "rank": 9,
+      "score": 0.2313234
+     },
+     {
+      "rank": 9,
+      "score": 2.886926
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0289,
+    [
+     {
+      "rank": 20,
+      "score": 0.17180806
+     },
+     {
+      "rank": 1,
+      "score": 5.7085376
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0281,
+    [
+     {
+      "rank": 4,
+      "score": 0.28078428
+     },
+     {
+      "rank": 20,
+      "score": 1.1784291
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.028,
+    [
+     {
+      "rank": 1,
+      "score": 0.4534159
+     },
+     {
+      "rank": 26,
+      "score": 0.81801623
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.028,
+    [
+     {
+      "rank": 6,
+      "score": 0.27761573
+     },
+     {
+      "rank": 18,
+      "score": 1.3591528
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.028,
+    [
+     {
+      "rank": 21,
+      "score": 0.1711411
+     },
+     {
+      "rank": 4,
+      "score": 4.5299044
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0277,
+    [
+     {
+      "rank": 18,
+      "score": 0.19082703
+     },
+     {
+      "rank": 7,
+      "score": 3.0651836
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4348,
+   "embed_total_tokens": 18
+  }
+ }
+}

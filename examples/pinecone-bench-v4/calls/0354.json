@@ -1,0 +1,45 @@
+{
+ "seq": 354,
+ "at": "2027-01-01T13:19:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f4d5dba72150d93d29ba5886a11e9683d8f07560bcda5045c9724c869fe2f929",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "duplicate subscription charge refund request",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1134,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    3.3541,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 409
+  }
+ }
+}

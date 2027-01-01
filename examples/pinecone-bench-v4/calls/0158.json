@@ -1,0 +1,70 @@
+{
+ "seq": 158,
+ "at": "2027-01-01T08:07:23+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "78ba7f9ddc808008025e8e2dc29a7a135cec656a7c3beccf4b2d196f98fef2dc",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "invoice total off by one paisa lint",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1189,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-rounding",
+    16.9711,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.8643,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    1.8643,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.8198,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    1.7774,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.7369,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 2450
+  }
+ }
+}

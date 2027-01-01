@@ -1,0 +1,28 @@
+{
+ "seq": 683,
+ "at": "2027-01-01T13:26:09+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "3be0a3a298bac95ed23aaff4720f166a1616f187e612a1822fd4e13d3a268f35",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "SSL certificate verify failed on all outbound HTTPS requests after cleanup",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1273,
+ "response": {
+  "scores": [
+   0.9936,
+   0.0109,
+   0.0055,
+   0.0053,
+   0.0049
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

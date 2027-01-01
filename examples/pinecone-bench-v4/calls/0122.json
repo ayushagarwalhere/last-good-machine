@@ -1,0 +1,28 @@
+{
+ "seq": 122,
+ "at": "2027-01-01T08:06:36+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "07851a21b592ddfc3143ae89f550e2334d53281efae548465a1cfb23f0633c8c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Production payments fail because the application requests a key that the server does not recognize.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1355,
+ "response": {
+  "scores": [
+   0.0037,
+   0.0023,
+   0.0006,
+   0.0005,
+   0.0005
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

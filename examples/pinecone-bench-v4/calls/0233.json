@@ -1,0 +1,28 @@
+{
+ "seq": 233,
+ "at": "2027-01-01T13:16:51+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "80be0bed119fc2c197525d7b1e5c46498bb059f446eb263cae7714d018ef9852",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "pdf charts blurry unreadable",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1214,
+ "response": {
+  "scores": [
+   0.8984,
+   0.0015,
+   0.0005,
+   0.0004,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

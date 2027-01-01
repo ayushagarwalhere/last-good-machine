@@ -1,0 +1,28 @@
+{
+ "seq": 132,
+ "at": "2027-01-01T08:06:49+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "44706e1928da223449127cd21bb99619635af084e81508d889e33d7ea46c1bc1",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The laptop's fan runs loudly whenever a video conference is active.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1237,
+ "response": {
+  "scores": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

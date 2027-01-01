@@ -1,0 +1,90 @@
+{
+ "seq": 729,
+ "at": "2027-01-01T13:27:10+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "789594d21c34635c391593e971feb6db1fb72d9f5347b80d7859d679990ed1a6",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "disk full: report cannot write output due to build leftovers",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1654,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    15.154,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    3.8212,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.4109,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    1.7618,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    1.4614,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    1.4614,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    1.4614,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4113
+  }
+ }
+}

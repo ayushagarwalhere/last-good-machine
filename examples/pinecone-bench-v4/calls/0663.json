@@ -1,0 +1,28 @@
+{
+ "seq": 663,
+ "at": "2027-01-01T13:25:43+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "6327a6df02df8d1c6429b491077f53b1a9848603b94d4d951eda133aeeca802f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "pdf export shows empty boxes instead of characters, missing font glyphs",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1210,
+ "response": {
+  "scores": [
+   0.9236,
+   0.0045,
+   0.0037,
+   0.0016,
+   0.0008
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

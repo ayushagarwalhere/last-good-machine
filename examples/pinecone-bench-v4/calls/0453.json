@@ -1,0 +1,28 @@
+{
+ "seq": 453,
+ "at": "2027-01-01T13:21:20+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "55a0561db19d610b54015b30e1385ebf0ef6b3294ab4bda9643f34a2aa059827",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "git push rejected large archive commit",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1237,
+ "response": {
+  "scores": [
+   0.9815,
+   0.0022,
+   0.0011,
+   0.0003,
+   0.0002
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

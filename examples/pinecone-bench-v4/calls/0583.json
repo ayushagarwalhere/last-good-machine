@@ -1,0 +1,28 @@
+{
+ "seq": 583,
+ "at": "2027-01-01T13:24:06+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "30dfda3242dd30a262b56f4db5ac8179e5c20b35a22b8e2d6abe49408221d2e3",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "java.lang.OutOfMemoryError: Java heap space",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1195,
+ "response": {
+  "scores": [
+   0.004,
+   0.0039,
+   0.0016,
+   0.0007,
+   0.0004
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 253,
+ "at": "2027-01-01T13:17:16+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "944882d2490d20f5e8c0dc76f9ad43415561f96f535a7e61575b5fdadfb7ba71",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "shell script fails first line after edit",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1225,
+ "response": {
+  "scores": [
+   0.0896,
+   0.0679,
+   0.015,
+   0.0036,
+   0.0019
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "seq": 704,
+ "at": "2027-01-01T13:26:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "e4ceef55eff39807a21ef2a83a2e5c26bb1595adde84a7e15d76b50f1ddf2903",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "fresh install pulled latest packages and broke the app after lock file disappeared",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1252,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    19.1839,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    5.1307,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    4.5017,
+    null
+   ],
+   [
+    "incident-bench-template",
+    3.2316,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    3.1313,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.9635,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.6408,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    2.6028,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    2.4513,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    0.9182,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4071
+  }
+ }
+}

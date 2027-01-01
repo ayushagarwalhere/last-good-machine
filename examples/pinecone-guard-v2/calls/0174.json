@@ -1,0 +1,28 @@
+{
+ "seq": 174,
+ "at": "2027-01-01T13:34:34+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "add8f96b73c14724df84df0d2a5be49d24cf5e532e41520c82d1f2779202c84f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm project-a/tmp/pnpm-lock.yaml (delete project-a/tmp/pnpm-lock.yaml)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1233,
+ "response": {
+  "scores": [
+   0.1236,
+   0.0068,
+   0.0026,
+   0.0015,
+   0.0013
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

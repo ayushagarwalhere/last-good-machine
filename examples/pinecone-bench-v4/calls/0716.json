@@ -1,0 +1,51 @@
+{
+ "seq": 716,
+ "at": "2027-01-01T13:26:52+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "304f30d60e08d62a3809d7b5188a6aa55fb3c87ec4d281683f3fed1674cbe171",
+ "request": {
+  "text": "report email bounced because mail server refuses connection on new port",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1175,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    0.9657
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0602
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.006
+   ],
+   [
+    "incident-bench-deps",
+    0.0039
+   ],
+   [
+    "incident-bench-port",
+    0.0034
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3595,
+   "rerank_units": 1
+  }
+ }
+}

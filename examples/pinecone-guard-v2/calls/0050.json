@@ -1,0 +1,171 @@
+{
+ "seq": 50,
+ "at": "2027-01-01T13:31:53+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "285a572fe293eb1c29d68f0ddd82da5831d7e60fd68df3a9d3bd82735e8bc6a0",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "rm project-a/pnpm-lock.yaml (delete project-a/pnpm-lock.yaml)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1186,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.032,
+    [
+     {
+      "rank": 1,
+      "score": 0.39292985
+     },
+     {
+      "rank": 4,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0315,
+    [
+     {
+      "rank": 4,
+      "score": 0.33396104
+     },
+     {
+      "rank": 3,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0296,
+    [
+     {
+      "rank": 16,
+      "score": 0.23089701
+     },
+     {
+      "rank": 1,
+      "score": 1.7773846
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0289,
+    [
+     {
+      "rank": 18,
+      "score": 0.22106962
+     },
+     {
+      "rank": 2,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.028,
+    [
+     {
+      "rank": 19,
+      "score": 0.21890455
+     },
+     {
+      "rank": 5,
+      "score": 1.6612657
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.35044688
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.34125358
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.30877084
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.3079772
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.2993381
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4252,
+   "embed_total_tokens": 19
+  }
+ }
+}

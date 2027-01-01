@@ -1,0 +1,90 @@
+{
+ "seq": 239,
+ "at": "2027-01-01T13:16:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9c47e6996ffa7d65d957cf66371d2ae53242a649c5baf0a0427edcac1305f5bc",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Charts embedded in the report PDF appear blurry and illegible.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1285,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    9.6178,
+    null
+   ],
+   [
+    "incident-bench-fonts",
+    4.5135,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.4184,
+    null
+   ],
+   [
+    "incident-bench-template",
+    3.2401,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8718,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    2.7801,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    2.778,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.4336,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    2.3409,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    2.0702,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4064
+  }
+ }
+}

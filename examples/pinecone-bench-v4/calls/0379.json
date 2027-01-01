@@ -1,0 +1,90 @@
+{
+ "seq": 379,
+ "at": "2027-01-01T13:19:50+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "cb7ea71b24d1eccfa79745cb1fc6166e91abb484f7cdb108f97db4796824f799",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Invoice creation aborts with a not\u2011null constraint violation on a required column.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1150,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    12.1021,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    4.4752,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    3.8291,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    3.719,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    3.5145,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    3.4882,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    3.3263,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    2.7847,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    2.6289,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.3508,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4092
+  }
+ }
+}

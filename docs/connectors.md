@@ -150,6 +150,36 @@ guard-on". Not proven live yet: an owner drag or note edit in the Box app (a
 human step), and the repair chooser in `controller.py` does not read the note
 yet; the note acts on guard checks (`try_guard`, `night_two`).
 
+### Tonight inbox and the repair evidence pack (code and fake-gateway tests, 1 Jan 2027)
+
+Not run live yet. Both use only calls Fly already allowed live: folder items,
+file content, `POST /2.0/folders` and `POST /upload/files/content` (or a new
+version of a file that already exists).
+
+- **Tonight inbox.** The owner drops or edits `tonight/task.txt` in LGM's Box
+  folder. `lgm tonight check` lists `tonight/` (`fields=id,name,etag,modified_by,modified_at`),
+  takes the newest `task.txt` whose (file id, etag) is not in
+  `<state>/box-tonight-seen.json`, reads it, ignores an empty or whitespace
+  file, and prints the task with `task_source` ("Box file task.txt, written by
+  <name> at <IST>"); `--claim` marks it seen. `lgm agent <run> --task-from-box`
+  claims it, labels the run with `task_source` and runs it as the task. The
+  text is the owner's task only: the guards and the boundaries note still
+  decide, and workspace text is still not instructions. `lgm tonight answer
+  <run> [--date YYYY-MM-DD]` writes `tonight/<date> answer.md` (what happened,
+  verdict, desk link; credential-looking lines dropped, host paths redacted)
+  and `tonight/<date> briefing.mp3` when the night spoke one. The connector
+  can't move or rename, so the answer is a sibling. It is opt-in: the 25
+  pre-registered nights and round 6 never read it. Round scripts call
+  `Application.task_from_box(run_id)` and `Application.tonight_answer(run_id)`.
+- **Evidence pack.** After an applied repair, `publish_box` uploads into
+  `lgm-<incident>/` a `before - <name>` and `after - <name>` for each changed
+  file and one `repair.diff`. "After" is the workbench, checked against the
+  verified manifest; "before" is rebuilt from the verified diff and checked
+  against the night's manifest hash. A binary or over-1 MiB file, or a copy
+  that can't be checked, becomes a note line in `repair.diff`. Text goes
+  through the server's redaction and credential lines are dropped. A Box
+  failure is recorded in `box_evidence` and never blocks the repair.
+
 ## Pinecone similar-incident retrieval
 
 Verified live on 30 Dec 2026 from a temporary `lgm-controller-*` Sprite through
@@ -310,7 +340,8 @@ other environment).
 **Semantic guard before action.** When the exact-path guard allows an `rm`,
 `unlink`, `mv`, `cp`, `install` or `delete_file`, the controller searches the
 command plus a plain verb and its paths, with the environment filter and
-rerank. A Box-validated hit at or above `GUARD_MIN_SCORE = 0.085` turns the
+rerank. A Box-validated hit at or above `GUARD_MIN_SCORE = 0.82` (set from guard eval v2's
+calibration half on 1 Jan 2027; it was 0.085 from the 12-case eval below) turns the
 decision into `review` ("looks like incident X (score s), target differs");
 it never blocks. If Pinecone errors, the path-only decision stands and the
 receipt says "Pinecone unavailable, path-only guard". `examples/guard-cases.json`

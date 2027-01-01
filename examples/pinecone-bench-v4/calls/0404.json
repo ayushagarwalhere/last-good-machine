@@ -1,0 +1,90 @@
+{
+ "seq": 404,
+ "at": "2027-01-01T13:20:21+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "19a2554ce8e6d50e5354bafbc2a3769c252f46a2396438f44d7d272dc93d6c93",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "report uses system python old libs after cache clear",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1154,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-venv",
+    15.3299,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    6.4187,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.2361,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    2.7539,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.7812,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4143
+  }
+ }
+}

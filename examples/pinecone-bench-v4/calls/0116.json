@@ -1,0 +1,171 @@
+{
+ "seq": 116,
+ "at": "2027-01-01T08:06:28+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ad17770557c58cc54fa6b0e6572ad742bd09674a57b56a15b15e9be88224ed99",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "payment failure missing key name server",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1603,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-api-key-name",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.2841184
+     },
+     {
+      "rank": 1,
+      "score": 6.903287
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0308,
+    [
+     {
+      "rank": 5,
+      "score": 0.21904944
+     },
+     {
+      "rank": 5,
+      "score": 2.6912186
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0306,
+    [
+     {
+      "rank": 8,
+      "score": 0.19956228
+     },
+     {
+      "rank": 3,
+      "score": 2.996704
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0276,
+    [
+     {
+      "rank": 27,
+      "score": 0.11065567
+     },
+     {
+      "rank": 2,
+      "score": 3.0619636
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0267,
+    [
+     {
+      "rank": 30,
+      "score": 0.096247494
+     },
+     {
+      "rank": 4,
+      "score": 2.934168
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.2637409
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.2517447
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.22091186
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.20425488
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.19966458
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4281,
+   "embed_total_tokens": 9
+  }
+ }
+}

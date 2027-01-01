@@ -1,0 +1,28 @@
+{
+ "seq": 783,
+ "at": "2027-01-01T13:28:19+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "7763fb034b4961ba56d20ce09b12af28c42c09f093bcec163ffd12d8838b0db3",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "kubernetes pod crashloopbackoff after configmap update",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1344,
+ "response": {
+  "scores": [
+   0.0029,
+   0.0023,
+   0.0008,
+   0.0003,
+   0.0003
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

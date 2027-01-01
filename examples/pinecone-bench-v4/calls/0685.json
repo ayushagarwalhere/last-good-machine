@@ -1,0 +1,70 @@
+{
+ "seq": 685,
+ "at": "2027-01-01T13:26:12+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "496aa9b16aa67f722aae121b5784dc0295fd07a7e73ee987bc08052562ae2d90",
+ "request": {
+  "text": "scheduled report script won't start, scheduler says permission denied",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1198,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.512
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3679
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.3582
+   ],
+   [
+    "incident-bench-helper",
+    0.356
+   ],
+   [
+    "incident-bench-timezone",
+    0.3467
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.3353
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.3291
+   ],
+   [
+    "incident-bench-moved-data",
+    0.3082
+   ],
+   [
+    "incident-bench-disk",
+    0.2997
+   ],
+   [
+    "incident-bench-schema",
+    0.289
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3546
+  }
+ }
+}

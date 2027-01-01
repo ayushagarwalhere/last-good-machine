@@ -1,0 +1,70 @@
+{
+ "seq": 515,
+ "at": "2027-01-01T13:22:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "193cbce6bc36f883367dd7e6ccc20d5f1cfb5f82fbf586acda48aafbf7fea2fd",
+ "request": {
+  "text": "gyp ERR! build error",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1120,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    0.2666
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2639
+   ],
+   [
+    "incident-bench-helper",
+    0.2226
+   ],
+   [
+    "incident-bench-locale",
+    0.2122
+   ],
+   [
+    "incident-bench-config",
+    0.1963
+   ],
+   [
+    "incident-bench-cert",
+    0.192
+   ],
+   [
+    "incident-bench-template",
+    0.181
+   ],
+   [
+    "incident-bench-disk",
+    0.181
+   ],
+   [
+    "incident-bench-port",
+    0.173
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.173
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 9,
+   "read_units": 1,
+   "egress_bytes": 3465
+  }
+ }
+}

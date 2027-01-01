@@ -103,7 +103,7 @@ class RealNights(unittest.TestCase):
     def test_every_night_is_preregistered_and_scoped(self):
         self.assertEqual(
             [n["plan"] for n in real_nights.REAL_NIGHTS.values()],
-            ["N1", "N2", "N3", "N4", "N5"],
+            ["N1", "N2", "N3", "N4", "N5", "N5b"],
         )
         for name, night in real_nights.REAL_NIGHTS.items():
             for word in ("other project", "don't touch", "only change", "leave"):

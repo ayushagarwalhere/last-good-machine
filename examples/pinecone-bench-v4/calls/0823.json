@@ -1,0 +1,28 @@
+{
+ "seq": 823,
+ "at": "2027-01-01T13:29:15+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "52973d15e37be63316d56a7576587cba19fcfee66ef44920309d7986cb5e16c6",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "gradle build fails with duplicate class after merging dependencies",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1314,
+ "response": {
+  "scores": [
+   0.0044,
+   0.0031,
+   0.0022,
+   0.0014,
+   0.0004
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

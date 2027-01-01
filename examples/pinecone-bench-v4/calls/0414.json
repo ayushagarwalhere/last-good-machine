@@ -1,0 +1,90 @@
+{
+ "seq": 414,
+ "at": "2027-01-01T13:20:33+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "bca4419499a126aa550442249446746deb2312ba5fadb38fdfb025624564a2f4",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "report import crash after package pin change",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1149,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    7.4336,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    6.3246,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    6.0121,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    4.2789,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.2361,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    2.7413,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    2.2739,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4119
+  }
+ }
+}

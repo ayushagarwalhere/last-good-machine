@@ -1,0 +1,90 @@
+{
+ "seq": 614,
+ "at": "2027-01-01T13:24:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3932f1ea07702e4cbaec85d2ffdd6f23e825e513e63c7abf1504782e5c2737af",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "TemplateSyntaxError: invalid syntax in report template after formatter pass",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1116,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    11.9679,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.2361,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    2.703,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    2.3136,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    1.9191,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    1.879,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4122
+  }
+ }
+}

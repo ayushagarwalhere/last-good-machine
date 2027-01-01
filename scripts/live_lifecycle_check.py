@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import pinecone_bench_v3 as v3  # noqa: E402
+import pinecone_bench_v4  # noqa: E402,F401  (documents-API digest summaries)
 
 from lgm.integrations import BoxMemory, Gateway, PineconeDocuments  # noqa: E402
 from lgm.platform_gate import load_settings  # noqa: E402

@@ -1,0 +1,186 @@
+{
+ "seq": 267,
+ "at": "2027-01-01T13:17:34+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8308a78193d2219266ba408a61ee69f337dd09160b00a5fb5d43b53fbc9f5ef4",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "After a formatting pass, report rendering fails with a template syntax error.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1325,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.52147067
+     },
+     {
+      "rank": 1,
+      "score": 15.792897
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0318,
+    [
+     {
+      "rank": 4,
+      "score": 0.30008984
+     },
+     {
+      "rank": 2,
+      "score": 4.4078593
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0304,
+    [
+     {
+      "rank": 3,
+      "score": 0.3263649
+     },
+     {
+      "rank": 9,
+      "score": 2.9953136
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0304,
+    [
+     {
+      "rank": 9,
+      "score": 0.2665339
+     },
+     {
+      "rank": 3,
+      "score": 4.395944
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0296,
+    [
+     {
+      "rank": 2,
+      "score": 0.34524322
+     },
+     {
+      "rank": 14,
+      "score": 2.4538825
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0293,
+    [
+     {
+      "rank": 12,
+      "score": 0.2512597
+     },
+     {
+      "rank": 5,
+      "score": 3.6697223
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0281,
+    [
+     {
+      "rank": 20,
+      "score": 0.21091017
+     },
+     {
+      "rank": 4,
+      "score": 4.283349
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0278,
+    [
+     {
+      "rank": 13,
+      "score": 0.2475791
+     },
+     {
+      "rank": 11,
+      "score": 2.8170557
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0277,
+    [
+     {
+      "rank": 7,
+      "score": 0.27238053
+     },
+     {
+      "rank": 18,
+      "score": 2.1400852
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0274,
+    [
+     {
+      "rank": 16,
+      "score": 0.22467497
+     },
+     {
+      "rank": 10,
+      "score": 2.8703172
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4315,
+   "embed_total_tokens": 17
+  }
+ }
+}

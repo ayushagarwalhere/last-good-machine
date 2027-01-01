@@ -1,0 +1,70 @@
+{
+ "seq": 345,
+ "at": "2027-01-01T13:19:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "d9cc7b0d2ed59d102c85d41a4a289d0f364974e8cabbc390a7cf29df51173d75",
+ "request": {
+  "text": "In dark mode, button text in the mobile app is difficult to read.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1142,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    0.2414
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.2067
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.1994
+   ],
+   [
+    "incident-bench-fonts",
+    0.1589
+   ],
+   [
+    "incident-bench-hostfile",
+    0.1485
+   ],
+   [
+    "incident-bench-locale",
+    0.1378
+   ],
+   [
+    "incident-bench-template",
+    0.1308
+   ],
+   [
+    "incident-bench-rounding",
+    0.1284
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1272
+   ],
+   [
+    "incident-bench-port",
+    0.1235
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 18,
+   "read_units": 1,
+   "egress_bytes": 3473
+  }
+ }
+}

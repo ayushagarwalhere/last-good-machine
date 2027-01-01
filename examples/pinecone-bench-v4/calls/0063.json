@@ -1,0 +1,90 @@
+{
+ "seq": 63,
+ "at": "2027-01-01T08:05:18+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "98a67e42ae6a58d11cf379d68441051b6707a3c0be0d187d483b38efb19cb9a4",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Invoice application refuses to start, reporting that the retry count setting has an incorrect type.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1135,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    6.5737,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    4.7126,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    4.5642,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    3.6501,
+    null
+   ],
+   [
+    "incident-bench-gitignore",
+    3.0378,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.9823,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    2.8719,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    2.8613,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    2.855,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    2.8426,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4077
+  }
+ }
+}

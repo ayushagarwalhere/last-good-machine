@@ -1,0 +1,80 @@
+{
+ "seq": 274,
+ "at": "2027-01-01T13:17:43+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "14db2bd51b4264af2c2c64b0dcc560e310ee26ee47ef682a98ee031b5166e68b",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "https certificate verification failure after cleanup",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1172,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    12.3203,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    5.636,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    1.7109,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    1.7109,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    1.594,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.594,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    1.594,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 3214
+  }
+ }
+}

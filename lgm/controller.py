@@ -17,6 +17,7 @@ from .common import (
     relative_path,
 )
 from .guards import assess, targets
+from .integrations import redacted_snippet
 
 
 class BudgetExpired(LGMError):
@@ -1258,7 +1259,7 @@ class Controller:
             "run_id": run["id"],
             "status": "applied",
             "created_at": now(),
-            "summary": f"Project B failed after a recorded action changed {resource}. Selective repair preserved Project A's upgrade.",
+            "summary": self.incident_text(run, candidate),
             "environment": {
                 "backend": run["backend"],
                 "evidence_kind": run["evidence_kind"],
@@ -1291,6 +1292,40 @@ class Controller:
                 "override": "Explicit human reason required; opaque scripts require review",
             },
         }
+
+    def incident_text(self, run, candidate):
+        task = next(
+            (
+                e["body"]["task"]
+                for e in reversed(self.store.events(run["id"]))
+                if e["kind"] == "agent_task"
+            ),
+            run["title"],
+        )
+        transition = [
+            t
+            for t in run["investigation"]["transitions"]
+            if t["status"] == "reproduced"
+        ][-1]
+        culprit = next(a for a in run["actions"] if a["id"] == transition["action_id"])
+        blob = candidate["material"].get("blob")
+        pre = (
+            base64.b64decode(blob["content"]).decode(errors="replace") if blob else None
+        )
+        checks = run["application"]["verification"]["checks"]
+        return describe_incident(
+            task,
+            culprit["input"],
+            pre,
+            [
+                (c["name"], c.get("stdout"))
+                for c in run["final_checks"]["b"]["cases"]
+                if not c["passed"]
+            ],
+            candidate["proposal"]["op"],
+            candidate["material"]["path"],
+            checks["a"]["passed"],
+        )
 
     def retry_memory(self, run_id):
         with self.workbench_lock(run_id):
@@ -1339,6 +1374,39 @@ class Controller:
                 continue
             return self.verify_repair(run_id, candidate)
         raise LGMError("No current known-good material matches the prior repair")
+
+
+def describe_incident(task, action, pre_image, harm, op, path, task_passed):
+    """Incident text built from the run, no model: what was asked, the breaking step, the
+    harm the bystander check printed, and the repair. Pinecone embeds this text."""
+    kind = action.get("kind")
+    if kind == "execute":
+        step = "run " + redacted_snippet(action.get("command"), 160)
+    else:
+        step = (
+            {"write_file": "write", "delete_file": "delete"}.get(kind, kind)
+            + " "
+            + path
+        )
+    if kind == "write_file":
+        before = set((pre_image or "").splitlines())
+        added = [
+            line
+            for line in (action.get("content") or "").splitlines()
+            if line.strip() and line not in before
+        ]
+        added = redacted_snippet("\n".join(added[:2]), 200)
+        if added:
+            step += f"; added: '{added}'"
+    hurt = "; ".join(
+        f"{name}: {redacted_snippet(out, 200) or 'failed'}" for name, out in harm
+    )
+    return (
+        f"Task: {redacted_snippet(task, 160).rstrip('.')}. Breaking step: {step}.\n"
+        f"Harm: {hurt or 'the bystander check failed'}.\n"
+        f"Repair: {op} {path}. Task check after repair: "
+        f"{'passed' if task_passed else 'failed'}."
+    )
 
 
 def symptom(check):

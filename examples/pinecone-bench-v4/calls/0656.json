@@ -1,0 +1,51 @@
+{
+ "seq": 656,
+ "at": "2027-01-01T13:25:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "15e16d7c48b22f92287f93afda257c75abb0baae5c2e70da50486ad996dc74c4",
+ "request": {
+  "text": "app is connecting to local database instead of the real one since env file changed",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1389,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    0.9852
+   ],
+   [
+    "incident-bench-locale",
+    0.004
+   ],
+   [
+    "incident-bench-port",
+    0.0033
+   ],
+   [
+    "incident-bench-node-version",
+    0.0008
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0007
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 18,
+   "read_units": 1,
+   "egress_bytes": 3460,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "seq": 264,
+ "at": "2027-01-01T13:17:30+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f4ac76e22dd460f6fc16f09c8952ce2b1af71b5286643b3348ff804100f4d8e6",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "template syntax error report rendering formatting",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1081,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    11.9679,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    3.276,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.7812,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    0.743,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.743,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    0.7253,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.6769,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4090
+  }
+ }
+}

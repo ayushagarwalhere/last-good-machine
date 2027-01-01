@@ -1,0 +1,70 @@
+{
+ "seq": 34,
+ "at": "2027-01-01T08:04:40+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "6f1e661f4d28aae716ef6f2bbd71ae4b20642055b9871c3cf3ba5505e5cbd5be",
+ "request": {
+  "text": "hero image stretched wide monitor",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1270,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.154
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.1116
+   ],
+   [
+    "incident-bench-port",
+    0.0987
+   ],
+   [
+    "incident-bench-large-file",
+    0.0983
+   ],
+   [
+    "incident-bench-locale",
+    0.0974
+   ],
+   [
+    "incident-bench-crlf",
+    0.0911
+   ],
+   [
+    "incident-bench-chmod",
+    0.0828
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0754
+   ],
+   [
+    "incident-bench-fonts",
+    0.0754
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0737
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3488
+  }
+ }
+}

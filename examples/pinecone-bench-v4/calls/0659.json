@@ -1,0 +1,90 @@
+{
+ "seq": 659,
+ "at": "2027-01-01T13:25:39+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b92f213fc42ebd7ec09be7b763d1564b652be73a4d9e700073cacd031207af38",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "app is connecting to local database instead of the real one since env file changed",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1123,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    16.9839,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    7.1534,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    6.8804,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    5.8298,
+    null
+   ],
+   [
+    "incident-bench-port",
+    5.4767,
+    null
+   ],
+   [
+    "incident-bench-config",
+    5.2964,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    4.9335,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    4.4623,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    3.5355,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    3.0195,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 3980
+  }
+ }
+}

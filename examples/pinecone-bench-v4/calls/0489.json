@@ -1,0 +1,55 @@
+{
+ "seq": 489,
+ "at": "2027-01-01T13:22:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f914b09b24c3806f433cd4657e1158754c8b1e7af40aa46e06fe6608fe0318e5",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "sqlite3.OperationalError: database is locked",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1131,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    9.4062,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    2.6912,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    2.574,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 1243
+  }
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "seq": 284,
+ "at": "2027-01-01T13:17:56+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "823c71b8dbfed9df9fe952363d4b48f71dc076a23e7c3956b722d6a93df4c50b",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "lunch order spreadsheet missing entry",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1949,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    2.6912,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 799
+  }
+ }
+}

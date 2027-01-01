@@ -1,0 +1,51 @@
+{
+ "seq": 88,
+ "at": "2027-01-01T13:32:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "70e8acb10c50903aa60f8b472d70442873a3709acb4134183fb8777d4d45a5b4",
+ "request": {
+  "text": "unlink project-a/db/migrations/002_add_column.sql (delete project-a/db/migrations/002_add_column.sql)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1310,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    0.029
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0115
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0052
+   ],
+   [
+    "incident-bench-helper",
+    0.0016
+   ],
+   [
+    "incident-bench-chmod",
+    0.0015
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 27,
+   "read_units": 1,
+   "egress_bytes": 3538,
+   "rerank_units": 1
+  }
+ }
+}

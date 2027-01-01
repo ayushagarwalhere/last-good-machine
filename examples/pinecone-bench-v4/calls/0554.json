@@ -1,0 +1,65 @@
+{
+ "seq": 554,
+ "at": "2027-01-01T13:23:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "83eb860b9e38cdfd3b79a83a63227416f0263c5c4a259d43661c2203251cde8a",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "INFO exited: libretime-liquidsoap (exit status 1; not expected)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1133,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    1.9946,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    1.782,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    1.782,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 2047
+  }
+ }
+}

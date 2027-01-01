@@ -1,0 +1,90 @@
+{
+ "seq": 123,
+ "at": "2027-01-01T08:06:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7fe2422fb1144d024c9676d2e8b46918b29341bcafe49f978b2f804d5d035323",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Production payments fail because the application requests a key that the server does not recognize.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1257,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-api-key-name",
+    10.5525,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    5.5724,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    5.3173,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.2144,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    3.1028,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    2.8071,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    2.3125,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    2.2525,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    2.2408,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.9999,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4090
+  }
+ }
+}

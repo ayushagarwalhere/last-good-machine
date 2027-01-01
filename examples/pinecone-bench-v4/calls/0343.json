@@ -1,0 +1,28 @@
+{
+ "seq": 343,
+ "at": "2027-01-01T13:19:07+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "dd56a86a9909e9c2b57681f3db98e8c25bec46956aad13bbada248c5677327f4",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "dark mode button labels unreadable mobile app",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1165,
+ "response": {
+  "scores": [
+   0.0006,
+   0.0002,
+   0.0001,
+   0.0001,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

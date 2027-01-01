@@ -1,0 +1,156 @@
+{
+ "seq": 367,
+ "at": "2027-01-01T13:19:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "1ad23b46060954bd54960591e561abdb9b85f38b17d4f2c65b1576f3d0b82ce2",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Slack channel alerts arrive several minutes late.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1186,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.27798688
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.21843977
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.21681064
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.2030285
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.18680772
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.18640962
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.17147644
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.1605832
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.15835637
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0143,
+    [
+     {
+      "rank": 10,
+      "score": 0.15318134
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4193,
+   "embed_total_tokens": 11
+  }
+ }
+}

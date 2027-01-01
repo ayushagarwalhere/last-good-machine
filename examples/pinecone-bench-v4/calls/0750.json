@@ -1,0 +1,70 @@
+{
+ "seq": 750,
+ "at": "2027-01-01T13:27:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "76071c02b27a40adaf97bbeb1c20be2be454c1db51e6acacfe2b354ec3efaab2",
+ "request": {
+  "text": "invoice totals off by one paisa after lint fix changed rounding",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1399,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-rounding",
+    0.6299
+   ],
+   [
+    "incident-bench-schema",
+    0.2914
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2849
+   ],
+   [
+    "incident-bench-locale",
+    0.2746
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.2667
+   ],
+   [
+    "incident-bench-node-version",
+    0.2664
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2509
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.244
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2425
+   ],
+   [
+    "incident-bench-timezone",
+    0.2311
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3568
+  }
+ }
+}

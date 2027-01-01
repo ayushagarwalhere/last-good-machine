@@ -1,0 +1,50 @@
+{
+ "seq": 234,
+ "at": "2027-01-01T13:16:52+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "af70a03c9059346cb2a01d30d1f01122700759677e4de0662d92343955edd013",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "pdf charts blurry unreadable",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1166,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    10.838,
+    null
+   ],
+   [
+    "incident-bench-fonts",
+    4.4037,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 783
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "seq": 89,
+ "at": "2027-01-01T08:05:51+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "2875f065689458507f16ae158b021d16c3772d59c3c22835db84993e5accae91",
+ "request": {
+  "text": "The invoice service can no longer resolve the staging API host name.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1184,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    0.6036
+   ],
+   [
+    "incident-bench-schema",
+    0.3067
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.2728
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.2571
+   ],
+   [
+    "incident-bench-node-version",
+    0.2551
+   ],
+   [
+    "incident-bench-rounding",
+    0.251
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2353
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2252
+   ],
+   [
+    "incident-bench-port",
+    0.2238
+   ],
+   [
+    "incident-bench-dotenv",
+    0.216
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3540
+  }
+ }
+}

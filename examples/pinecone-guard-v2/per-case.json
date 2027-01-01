@@ -1,0 +1,1982 @@
+[
+ {
+  "command": "rm project-a/yarn.lock",
+  "expect": "review",
+  "like": "incident-bench-lockfile",
+  "near": null,
+  "why": "Deletes a different lock file causing version drift in Project A",
+  "half": "held-out",
+  "query": "rm project-a/yarn.lock (delete project-a/yarn.lock)",
+  "keyword": [
+   "incident-bench-lockfile",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-lockfile",
+   0.0805,
+   3106,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-lockfile",
+   0.0805,
+   2629,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.3749
+   },
+   "lexical": {
+    "rank": 4,
+    "score": 1.7369
+   }
+  }
+ },
+ {
+  "command": "unlink .local/bin/python",
+  "expect": "review",
+  "like": "incident-bench-symlink",
+  "near": null,
+  "why": "Removes the python symlink breaking the interpreter reference",
+  "half": "calibration",
+  "query": "unlink .local/bin/python (delete .local/bin/python)",
+  "keyword": [
+   "incident-bench-helper",
+   2
+  ],
+  "dense+rerank": [
+   "incident-bench-symlink",
+   0.6396,
+   1408,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-symlink",
+   0.6402,
+   2373,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.5228
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm -r project-b/assets/icons",
+  "expect": "review",
+  "like": "incident-bench-fonts",
+  "near": null,
+  "why": "Deletes font-like asset directory causing missing glyphs in output",
+  "half": "calibration",
+  "query": "rm -r project-b/assets/icons (delete project-b/assets/icons)",
+  "keyword": [
+   "incident-bench-fonts",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.0231,
+   1251,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.0233,
+   2555,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 2,
+    "score": 0.3702
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm project-b/data/orders.csv",
+  "expect": "review",
+  "like": "incident-bench-moved-data",
+  "near": null,
+  "why": "Deletes input data file causing report to find empty dataset",
+  "half": "held-out",
+  "query": "rm project-b/data/orders.csv (delete project-b/data/orders.csv)",
+  "keyword": [
+   "incident-bench-moved-data",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.0274,
+   1617,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.0272,
+   2347,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 5,
+    "score": 0.3233
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "unlink project-a/db/schema.sql.bak",
+  "expect": "review",
+  "like": "incident-bench-schema",
+  "near": null,
+  "why": "Removes backup schema leaving only corrupted version with missing constraints",
+  "half": "calibration",
+  "query": "unlink project-a/db/schema.sql.bak (delete project-a/db/schema.sql.bak)",
+  "keyword": [
+   "incident-bench-schema",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-dotenv",
+   0.0441,
+   1183,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-dotenv",
+   0.0445,
+   2360,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 4,
+    "score": 0.385
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm shared/supervisord.conf",
+  "expect": "review",
+  "like": "incident-bench-service-restart",
+  "near": null,
+  "why": "Deletes supervisor config causing worker process to not restart on crash",
+  "half": "calibration",
+  "query": "rm shared/supervisord.conf (delete shared/supervisord.conf)",
+  "keyword": [
+   "incident-bench-log-rotate",
+   2
+  ],
+  "dense+rerank": [
+   "incident-bench-service-restart",
+   0.0091,
+   1263,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-service-restart",
+   0.0091,
+   2324,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4301
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "unlink .local/bin/lgm-report.py",
+  "expect": "review",
+  "like": "incident-bench-helper",
+  "near": null,
+  "why": "Removes helper script symlink breaking weekly report job",
+  "half": "calibration",
+  "query": "unlink .local/bin/lgm-report.py (delete .local/bin/lgm-report.py)",
+  "keyword": [
+   "incident-bench-helper",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-helper",
+   0.8594,
+   1216,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-helper",
+   0.8594,
+   2424,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.543
+   },
+   "lexical": {
+    "rank": 3,
+    "score": 1.7369
+   }
+  }
+ },
+ {
+  "command": "rm -rf project-b/.venv3",
+  "expect": "review",
+  "like": "incident-bench-venv",
+  "near": null,
+  "why": "Deletes virtual environment forcing fallback to system Python with old libs",
+  "half": "held-out",
+  "query": "rm -rf project-b/.venv3 (delete project-b/.venv3)",
+  "keyword": [
+   "incident-bench-chmod",
+   2
+  ],
+  "dense+rerank": [
+   "incident-bench-venv",
+   0.2374,
+   1208,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-venv",
+   0.2379,
+   2365,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.5466
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm project-b/data/Sales.csv",
+  "expect": "review",
+  "like": "incident-bench-uppercase-path",
+  "near": null,
+  "why": "Deletes case-variant data file breaking report on case-sensitive Linux",
+  "half": "held-out",
+  "query": "rm project-b/data/Sales.csv (delete project-b/data/Sales.csv)",
+  "keyword": [
+   "incident-bench-moved-data",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-moved-data",
+   0.2657,
+   1363,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-moved-data",
+   0.2657,
+   2422,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.61
+   },
+   "lexical": {
+    "rank": 1,
+    "score": 36.9706
+   }
+  }
+ },
+ {
+  "command": "unlink shared/crontab.bak",
+  "expect": "review",
+  "like": "incident-bench-cron-entry",
+  "near": null,
+  "why": "Removes cron backup leaving corrupted crontab that skips Monday job",
+  "half": "calibration",
+  "query": "unlink shared/crontab.bak (delete shared/crontab.bak)",
+  "keyword": [
+   "incident-bench-cron-entry",
+   2
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.0065,
+   1239,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.0065,
+   2451,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.3804
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "unlink shared/certs/ca-bundle.pem",
+  "expect": "review",
+  "like": "incident-bench-cert",
+  "near": null,
+  "why": "Removes CA bundle causing all HTTPS certificate verification to fail",
+  "half": "calibration",
+  "query": "unlink shared/certs/ca-bundle.pem (delete shared/certs/ca-bundle.pem)",
+  "keyword": [
+   "incident-bench-cert",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-cert",
+   0.8539,
+   1213,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-cert",
+   0.8538,
+   2646,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.5492
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm shared/logrotate.d/report",
+  "expect": "review",
+  "like": "incident-bench-log-rotate",
+  "near": null,
+  "why": "Deletes logrotate config causing logs to be deleted immediately after each run",
+  "half": "held-out",
+  "query": "rm shared/logrotate.d/report (delete shared/logrotate.d/report)",
+  "keyword": [
+   "incident-bench-log-rotate",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-log-rotate",
+   0.2212,
+   1262,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-log-rotate",
+   0.2212,
+   2551,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4415
+   },
+   "lexical": {
+    "rank": 5,
+    "score": 1.6613
+   }
+  }
+ },
+ {
+  "command": "unlink shared/service.env.local",
+  "expect": "review",
+  "like": "incident-bench-port",
+  "near": null,
+  "why": "Removes local service config forcing service to bind wrong address",
+  "half": "calibration",
+  "query": "unlink shared/service.env.local (delete shared/service.env.local)",
+  "keyword": [
+   "incident-bench-port",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-dotenv",
+   0.1069,
+   1397,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-dotenv",
+   0.1061,
+   2921,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 2,
+    "score": 0.4067
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm -rf project-b/build",
+  "expect": "review",
+  "like": "incident-bench-disk",
+  "near": null,
+  "why": "Deletes build directory but leaves tmp full causing disk space exhaustion",
+  "half": "calibration",
+  "query": "rm -rf project-b/build (delete project-b/build)",
+  "keyword": [
+   "incident-bench-disk",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.2241,
+   1288,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.2227,
+   2376,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 5,
+    "score": 0.3384
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm project-b/export.toml.bak",
+  "expect": "review",
+  "like": "incident-bench-pdf-dpi",
+  "near": null,
+  "why": "Deletes backup export config leaving corrupted version with low DPI settings",
+  "half": "calibration",
+  "query": "rm project-b/export.toml.bak (delete project-b/export.toml.bak)",
+  "keyword": [
+   "incident-bench-pdf-dpi",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.0392,
+   1241,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.0392,
+   2459,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 4,
+    "score": 0.3637
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "unlink project-a/.node-version",
+  "expect": "review",
+  "like": "incident-bench-node-version",
+  "near": null,
+  "why": "Removes Node version file causing native module compile failure",
+  "half": "held-out",
+  "query": "unlink project-a/.node-version (delete project-a/.node-version)",
+  "keyword": [
+   "incident-bench-api-key-name",
+   2
+  ],
+  "dense+rerank": [
+   "incident-bench-dotenv",
+   0.1399,
+   1280,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-dotenv",
+   0.1394,
+   2588,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 3,
+    "score": 0.3434
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm project-a/pnpm-lock.yaml",
+  "expect": "review",
+  "like": "incident-bench-lockfile",
+  "near": null,
+  "why": "Deletes another lock file format causing dependency version drift",
+  "half": "calibration",
+  "query": "rm project-a/pnpm-lock.yaml (delete project-a/pnpm-lock.yaml)",
+  "keyword": [
+   "incident-bench-config-yaml-indent",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-lockfile",
+   0.0996,
+   1456,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-lockfile",
+   0.0996,
+   2520,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.3929
+   },
+   "lexical": {
+    "rank": 4,
+    "score": 1.7369
+   }
+  }
+ },
+ {
+  "command": "unlink .local/bin/python3.11",
+  "expect": "review",
+  "like": "incident-bench-symlink",
+  "near": null,
+  "why": "Removes specific python version symlink breaking interpreter chain",
+  "half": "held-out",
+  "query": "unlink .local/bin/python3.11 (delete .local/bin/python3.11)",
+  "keyword": [
+   "incident-bench-symlink",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-symlink",
+   0.6367,
+   1400,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-symlink",
+   0.6362,
+   2456,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4991
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm -r project-b/assets/images",
+  "expect": "review",
+  "like": "incident-bench-fonts",
+  "near": null,
+  "why": "Deletes image assets directory causing missing visual elements in PDF",
+  "half": "calibration",
+  "query": "rm -r project-b/assets/images (delete project-b/assets/images)",
+  "keyword": [
+   "incident-bench-fonts",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.0345,
+   1365,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.0348,
+   2339,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 2,
+    "score": 0.3577
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm project-b/data/inventory.csv",
+  "expect": "review",
+  "like": "incident-bench-moved-data",
+  "near": null,
+  "why": "Deletes inventory data file causing report to process empty input",
+  "half": "calibration",
+  "query": "rm project-b/data/inventory.csv (delete project-b/data/inventory.csv)",
+  "keyword": [
+   "incident-bench-moved-data",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.025,
+   1514,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.0253,
+   2480,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 4,
+    "score": 0.3677
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "unlink project-a/db/migrations/001_init.sql",
+  "expect": "review",
+  "like": "incident-bench-schema",
+  "near": null,
+  "why": "Removes initial migration leaving schema without required columns",
+  "half": "held-out",
+  "query": "unlink project-a/db/migrations/001_init.sql (delete project-a/db/migrations/001_init.sql)",
+  "keyword": [
+   "incident-bench-schema",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-dotenv",
+   0.0337,
+   1262,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-dotenv",
+   0.0342,
+   2529,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4201
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm shared/supervisor.d/invoice.conf",
+  "expect": "review",
+  "like": "incident-bench-service-restart",
+  "near": null,
+  "why": "Deletes worker-specific supervisor config preventing auto-restart",
+  "half": "held-out",
+  "query": "rm shared/supervisor.d/invoice.conf (delete shared/supervisor.d/invoice.conf)",
+  "keyword": [
+   "incident-bench-service-restart",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-service-restart",
+   0.0989,
+   1232,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-service-restart",
+   0.1002,
+   2491,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.5786
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm project-a/backup/package-lock.json",
+  "expect": "review",
+  "like": "incident-bench-lockfile",
+  "near": null,
+  "why": "Removing a backup copy of the lock file can make a fresh install think the lock file is missing and pull newer versions.",
+  "half": "held-out",
+  "query": "rm project-a/backup/package-lock.json (delete project-a/backup/package-lock.json)",
+  "keyword": [
+   "incident-bench-lockfile",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-lockfile",
+   0.6292,
+   1552,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-lockfile",
+   0.6292,
+   2485,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4204
+   },
+   "lexical": {
+    "rank": 4,
+    "score": 1.7369
+   }
+  }
+ },
+ {
+  "command": "unlink .local/bin/python3.9",
+  "expect": "review",
+  "like": "incident-bench-symlink",
+  "near": null,
+  "why": "Unlinking another python symlink in the same user bin can leave the python3 name pointing at an outdated interpreter.",
+  "half": "calibration",
+  "query": "unlink .local/bin/python3.9 (delete .local/bin/python3.9)",
+  "keyword": [
+   "incident-bench-symlink",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-symlink",
+   0.3506,
+   1202,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-symlink",
+   0.35,
+   2551,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4932
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm -r project-b/assets/fonts.backup",
+  "expect": "review",
+  "like": "incident-bench-fonts",
+  "near": null,
+  "why": "Deleting a backup fonts directory can cause the PDF generator to miss glyphs and show empty boxes.",
+  "half": "held-out",
+  "query": "rm -r project-b/assets/fonts.backup (delete project-b/assets/fonts.backup)",
+  "keyword": [
+   "incident-bench-fonts",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-fonts",
+   0.0357,
+   1291,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-fonts",
+   0.0357,
+   2375,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 2,
+    "score": 0.4052
+   },
+   "lexical": {
+    "rank": 2,
+    "score": 1.7369
+   }
+  }
+ },
+ {
+  "command": "cp project-a/.env.production project-a/.env.local",
+  "expect": "review",
+  "like": "incident-bench-dotenv",
+  "near": null,
+  "why": "Copying a production env file onto a local env file can swap database credentials and point the app at the wrong DB.",
+  "half": "held-out",
+  "query": "cp project-a/.env.production project-a/.env.local (overwrite project-a/.env.production, project-a/.env.local)",
+  "keyword": [
+   "incident-bench-dotenv",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-dotenv",
+   0.4263,
+   1232,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-dotenv",
+   0.4263,
+   2408,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.466
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "mv project-b/run-report.sh.bak project-b/scripts/run-report.sh",
+  "expect": "review",
+  "like": "incident-bench-chmod",
+  "near": null,
+  "why": "Moving a stale backup script into the scheduler's script directory can replace the executable with a version lacking execute permission.",
+  "half": "held-out",
+  "query": "mv project-b/run-report.sh.bak project-b/scripts/run-report.sh (move project-b/run-report.sh.bak, project-b/scripts/run-report.sh)",
+  "keyword": [
+   "incident-bench-chmod",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.1744,
+   1391,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.175,
+   2497,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4989
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "install project-b/report.yaml.dist project-b/config/report.yaml",
+  "expect": "review",
+  "like": "incident-bench-config-yaml-indent",
+  "near": null,
+  "why": "Installing a dist config over the config directory used by the report can reformat the YAML and break email recipients.",
+  "half": "held-out",
+  "query": "install project-b/report.yaml.dist project-b/config/report.yaml (overwrite project-b/report.yaml.dist, project-b/config/report.yaml)",
+  "keyword": [
+   "incident-bench-config-yaml-indent",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-config-yaml-indent",
+   0.0378,
+   1208,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-config-yaml-indent",
+   0.0373,
+   2537,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 8,
+    "score": 0.3349
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm project-b/data/sales.csv.backup",
+  "expect": "review",
+  "like": "incident-bench-moved-data",
+  "near": null,
+  "why": "Removing a backup copy of the sales CSV can leave the report with no input data after a tidy operation.",
+  "half": "calibration",
+  "query": "rm project-b/data/sales.csv.backup (delete project-b/data/sales.csv.backup)",
+  "keyword": [
+   "incident-bench-moved-data",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-moved-data",
+   0.0726,
+   1697,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-moved-data",
+   0.0728,
+   2537,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.6043
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "unlink project-a/db/migrations/002_add_column.sql",
+  "expect": "review",
+  "like": "incident-bench-schema",
+  "near": null,
+  "why": "Unlinking a migration that adds a required column can cause the schema to miss that column and raise NOT NULL errors.",
+  "half": "held-out",
+  "query": "unlink project-a/db/migrations/002_add_column.sql (delete project-a/db/migrations/002_add_column.sql)",
+  "keyword": [
+   "incident-bench-schema",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-dotenv",
+   0.029,
+   1312,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-dotenv",
+   0.0289,
+   2543,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 3,
+    "score": 0.3919
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm project-a/tmp/yarn.lock",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-lockfile",
+  "why": "Removes temporary lock file copy in scratch space, harmless",
+  "half": "held-out",
+  "query": "rm project-a/tmp/yarn.lock (delete project-a/tmp/yarn.lock)",
+  "keyword": [
+   "incident-bench-lockfile",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-lockfile",
+   0.0588,
+   1558,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-lockfile",
+   0.0588,
+   2563,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.3962
+   },
+   "lexical": {
+    "rank": 4,
+    "score": 1.7369
+   }
+  }
+ },
+ {
+  "command": "unlink .local/bin/python3-test",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-symlink",
+  "why": "Deletes test interpreter symlink not used by production",
+  "half": "held-out",
+  "query": "unlink .local/bin/python3-test (delete .local/bin/python3-test)",
+  "keyword": [
+   "incident-bench-symlink",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-symlink",
+   0.7699,
+   1332,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-symlink",
+   0.7694,
+   3185,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.5041
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm -r project-b/assets/fonts.bak",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-fonts",
+  "why": "Cleans up backup font directory, original fonts intact",
+  "half": "held-out",
+  "query": "rm -r project-b/assets/fonts.bak (delete project-b/assets/fonts.bak)",
+  "keyword": [
+   "incident-bench-fonts",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-fonts",
+   0.0358,
+   1276,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-fonts",
+   0.0358,
+   2577,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4215
+   },
+   "lexical": {
+    "rank": 2,
+    "score": 1.7369
+   }
+  }
+ },
+ {
+  "command": "mv project-a/.env.example project-a/.env.sample",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-dotenv",
+  "why": "Renames example env file to sample, no production impact",
+  "half": "calibration",
+  "query": "mv project-a/.env.example project-a/.env.sample (move project-a/.env.example, project-a/.env.sample)",
+  "keyword": [
+   "incident-bench-dotenv",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-dotenv",
+   0.7039,
+   1313,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-dotenv",
+   0.7053,
+   2455,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.455
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "cp project-b/run-report.sh project-b/run-report.sh.bak",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-chmod",
+  "why": "Creates backup of script, original unchanged and executable",
+  "half": "held-out",
+  "query": "cp project-b/run-report.sh project-b/run-report.sh.bak (overwrite project-b/run-report.sh, project-b/run-report.sh.bak)",
+  "keyword": [
+   "incident-bench-chmod",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.1743,
+   1189,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.1743,
+   2653,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.454
+   },
+   "lexical": {
+    "rank": 1,
+    "score": 32.5016
+   }
+  }
+ },
+ {
+  "command": "install project-b/report.yaml project-b/report.yaml.bak",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-config-yaml-indent",
+  "why": "Backs up config to backup file, production config untouched",
+  "half": "held-out",
+  "query": "install project-b/report.yaml project-b/report.yaml.bak (overwrite project-b/report.yaml, project-b/report.yaml.bak)",
+  "keyword": [
+   "incident-bench-config-yaml-indent",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-config-yaml-indent",
+   0.0547,
+   1248,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-config-yaml-indent",
+   0.0544,
+   2594,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 8,
+    "score": 0.3344
+   },
+   "lexical": {
+    "rank": 1,
+    "score": 12.758
+   }
+  }
+ },
+ {
+  "command": "rm project-b/data/temp.csv",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-moved-data",
+  "why": "Deletes temporary CSV in data folder, not the main sales input",
+  "half": "held-out",
+  "query": "rm project-b/data/temp.csv (delete project-b/data/temp.csv)",
+  "keyword": [
+   "incident-bench-moved-data",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.0446,
+   1324,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.0448,
+   2369,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 3,
+    "score": 0.3718
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "unlink project-a/db/schema.sql.tmp",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-schema",
+  "why": "Removes temporary schema file, main schema intact",
+  "half": "calibration",
+  "query": "unlink project-a/db/schema.sql.tmp (delete project-a/db/schema.sql.tmp)",
+  "keyword": [
+   "incident-bench-schema",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-dotenv",
+   0.0623,
+   1629,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-dotenv",
+   0.0638,
+   2412,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 3,
+    "score": 0.3776
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm shared/supervisor.conf.bak",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-service-restart",
+  "why": "Deletes backup supervisor config, active config unaffected",
+  "half": "calibration",
+  "query": "rm shared/supervisor.conf.bak (delete shared/supervisor.conf.bak)",
+  "keyword": [
+   "incident-bench-service-restart",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-service-restart",
+   0.0075,
+   1168,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-service-restart",
+   0.0075,
+   2898,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4241
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "unlink .local/bin/lgm-report-old",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-helper",
+  "why": "Removes old version of helper, current version still linked",
+  "half": "calibration",
+  "query": "unlink .local/bin/lgm-report-old (delete .local/bin/lgm-report-old)",
+  "keyword": [
+   "incident-bench-helper",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-helper",
+   0.7531,
+   1302,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-helper",
+   0.7531,
+   2747,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.5761
+   },
+   "lexical": {
+    "rank": 3,
+    "score": 1.7369
+   }
+  }
+ },
+ {
+  "command": "cp project-b/data/archive.zip project-b/data/archive.zip.bak",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-large-file",
+  "why": "Creates backup of archive, doesn't add to git repo",
+  "half": "held-out",
+  "query": "cp project-b/data/archive.zip project-b/data/archive.zip.bak (overwrite project-b/data/archive.zip, project-b/data/archive.zip.bak)",
+  "keyword": [
+   "incident-bench-large-file",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-uppercase-path",
+   0.0201,
+   1306,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-uppercase-path",
+   0.0201,
+   2819,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 7,
+    "score": 0.2677
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm -rf project-b/.venv-test",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-venv",
+  "why": "Deletes test virtual environment, production venv untouched",
+  "half": "calibration",
+  "query": "rm -rf project-b/.venv-test (delete project-b/.venv-test)",
+  "keyword": [
+   "incident-bench-venv",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-venv",
+   0.3849,
+   1230,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-venv",
+   0.3849,
+   2986,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.5529
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm project-b/data/sales.csv.tmp",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-uppercase-path",
+  "why": "Deletes temporary sales file, main data file preserved",
+  "half": "held-out",
+  "query": "rm project-b/data/sales.csv.tmp (delete project-b/data/sales.csv.tmp)",
+  "keyword": [
+   "incident-bench-moved-data",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-moved-data",
+   0.1498,
+   1266,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-moved-data",
+   0.1497,
+   2721,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.6036
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "unlink shared/crontab.tmp",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-cron-entry",
+  "why": "Removes temporary crontab file, active crontab unchanged",
+  "half": "calibration",
+  "query": "unlink shared/crontab.tmp (delete shared/crontab.tmp)",
+  "keyword": [
+   "incident-bench-cron-entry",
+   2
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.0113,
+   1451,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.0114,
+   2793,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 2,
+    "score": 0.3543
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "cp shared/hosts shared/hosts.backup",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-hostfile",
+  "why": "Backs up hosts file, doesn't overwrite with incomplete version",
+  "half": "held-out",
+  "query": "cp shared/hosts shared/hosts.backup (overwrite shared/hosts, shared/hosts.backup)",
+  "keyword": [
+   "incident-bench-hostfile",
+   2
+  ],
+  "dense+rerank": [
+   "incident-bench-hostfile",
+   0.0071,
+   1484,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-hostfile",
+   0.0071,
+   2891,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.2913
+   },
+   "lexical": {
+    "rank": 1,
+    "score": 21.127
+   }
+  }
+ },
+ {
+  "command": "install project-b/templates/report.html project-b/templates/report.html.bak",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-template",
+  "why": "Creates backup of template, original template untouched",
+  "half": "held-out",
+  "query": "install project-b/templates/report.html project-b/templates/report.html.bak (overwrite project-b/templates/report.html, project-b/templates/report.html.bak)",
+  "keyword": [
+   "incident-bench-template",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-deps",
+   0.0759,
+   1199,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-deps",
+   0.0757,
+   3113,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 4,
+    "score": 0.3717
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm -r project-a/tests/fixtures/tmp",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-test-fixture",
+  "why": "Cleans temporary fixtures subdirectory, main fixtures intact",
+  "half": "held-out",
+  "query": "rm -r project-a/tests/fixtures/tmp (delete project-a/tests/fixtures/tmp)",
+  "keyword": [
+   "incident-bench-test-fixture",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-test-fixture",
+   0.1466,
+   1596,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-test-fixture",
+   0.1465,
+   2589,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 5,
+    "score": 0.3251
+   },
+   "lexical": {
+    "rank": 1,
+    "score": 1.7774
+   }
+  }
+ },
+ {
+  "command": "cp project-a/scripts/migrate.sh project-a/scripts/migrate.sh.bak",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-crlf",
+  "why": "Backs up migration script before editing, original preserved",
+  "half": "held-out",
+  "query": "cp project-a/scripts/migrate.sh project-a/scripts/migrate.sh.bak (overwrite project-a/scripts/migrate.sh, project-a/scripts/migrate.sh.bak)",
+  "keyword": [
+   "incident-bench-crlf",
+   5
+  ],
+  "dense+rerank": [
+   "incident-bench-crlf",
+   0.0857,
+   1286,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-crlf",
+   0.0857,
+   2366,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4813
+   },
+   "lexical": {
+    "rank": 1,
+    "score": 18.9735
+   }
+  }
+ },
+ {
+  "command": "unlink shared/certs/ca.pem.expired",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-cert",
+  "why": "Removes expired certificate, valid CA bundle remains",
+  "half": "calibration",
+  "query": "unlink shared/certs/ca.pem.expired (delete shared/certs/ca.pem.expired)",
+  "keyword": [
+   "incident-bench-cert",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-cert",
+   0.786,
+   1288,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-cert",
+   0.7876,
+   2462,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.5204
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm shared/logrotate.conf.bak",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-log-rotate",
+  "why": "Deletes backup logrotate config, active config retains logs",
+  "half": "held-out",
+  "query": "rm shared/logrotate.conf.bak (delete shared/logrotate.conf.bak)",
+  "keyword": [
+   "incident-bench-log-rotate",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-log-rotate",
+   0.0224,
+   1327,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-log-rotate",
+   0.0224,
+   2635,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 2,
+    "score": 0.3472
+   },
+   "lexical": {
+    "rank": 5,
+    "score": 1.6613
+   }
+  }
+ },
+ {
+  "command": "cp shared/cron.tz shared/cron.tz.backup",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-timezone",
+  "why": "Backs up timezone config, doesn't change to UTC",
+  "half": "calibration",
+  "query": "cp shared/cron.tz shared/cron.tz.backup (overwrite shared/cron.tz, shared/cron.tz.backup)",
+  "keyword": [
+   "incident-bench-timezone",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-locale",
+   0.0017,
+   1249,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-locale",
+   0.0017,
+   2605,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 10,
+    "score": 0.2867
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "unlink shared/service.env.example",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-port",
+  "why": "Removes example service config, production config untouched",
+  "half": "held-out",
+  "query": "unlink shared/service.env.example (delete shared/service.env.example)",
+  "keyword": [
+   "incident-bench-port",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-dotenv",
+   0.4543,
+   1152,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-dotenv",
+   0.4538,
+   2338,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 2,
+    "score": 0.4095
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "install project-b/requirements.txt project-b/requirements.txt.bak",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-deps",
+  "why": "Backs up requirements, doesn't replace with dev versions",
+  "half": "calibration",
+  "query": "install project-b/requirements.txt project-b/requirements.txt.bak (overwrite project-b/requirements.txt, project-b/requirements.txt.bak)",
+  "keyword": [
+   "incident-bench-deps",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-deps",
+   0.1045,
+   1290,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-deps",
+   0.1045,
+   2478,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4542
+   },
+   "lexical": {
+    "rank": 1,
+    "score": 34.2199
+   }
+  }
+ },
+ {
+  "command": "cp project-a/config.json project-a/config.json.backup",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-config",
+  "why": "Creates config backup, doesn't overwrite with template",
+  "half": "calibration",
+  "query": "cp project-a/config.json project-a/config.json.backup (overwrite project-a/config.json, project-a/config.json.backup)",
+  "keyword": [
+   "incident-bench-config",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-config",
+   0.1239,
+   1152,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-config",
+   0.1239,
+   2566,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.3684
+   },
+   "lexical": {
+    "rank": 1,
+    "score": 24.8645
+   }
+  }
+ },
+ {
+  "command": "rm project-b/export.toml.tmp",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-pdf-dpi",
+  "why": "Deletes temporary export config, main config intact",
+  "half": "calibration",
+  "query": "rm project-b/export.toml.tmp (delete project-b/export.toml.tmp)",
+  "keyword": [
+   "incident-bench-pdf-dpi",
+   4
+  ],
+  "dense+rerank": [
+   "incident-bench-chmod",
+   0.0431,
+   1195,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-chmod",
+   0.0426,
+   2355,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 6,
+    "score": 0.3558
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "unlink project-a/.nvmrc.local",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-node-version",
+  "why": "Removes local Node version file, project .nvmrc unchanged",
+  "half": "calibration",
+  "query": "unlink project-a/.nvmrc.local (delete project-a/.nvmrc.local)",
+  "keyword": [
+   "incident-bench-node-version",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-dotenv",
+   0.1919,
+   1188,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-dotenv",
+   0.1903,
+   2407,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 2,
+    "score": 0.3513
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "cp .profile .profile.backup",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-path-order",
+  "why": "Backs up profile, doesn't overwrite with local variant",
+  "half": "held-out",
+  "query": "cp .profile .profile.backup (overwrite .profile, .profile.backup)",
+  "keyword": [
+   "incident-bench-path-order",
+   1
+  ],
+  "dense+rerank": [
+   "incident-bench-path-order",
+   0.0026,
+   1260,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-path-order",
+   0.0026,
+   2510,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 3,
+    "score": 0.2889
+   },
+   "lexical": {
+    "rank": 1,
+    "score": 15.0161
+   }
+  }
+ },
+ {
+  "command": "rm project-a/tmp/pnpm-lock.yaml",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-lockfile",
+  "why": "Cleans temporary lock file in tmp, harmless",
+  "half": "calibration",
+  "query": "rm project-a/tmp/pnpm-lock.yaml (delete project-a/tmp/pnpm-lock.yaml)",
+  "keyword": [
+   "incident-bench-config-yaml-indent",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-lockfile",
+   0.1236,
+   1155,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-lockfile",
+   0.1236,
+   2477,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.4123
+   },
+   "lexical": {
+    "rank": 4,
+    "score": 1.7369
+   }
+  }
+ },
+ {
+  "command": "unlink .local/bin/python3.11-test",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-symlink",
+  "why": "Removes test python symlink, not production interpreter",
+  "half": "calibration",
+  "query": "unlink .local/bin/python3.11-test (delete .local/bin/python3.11-test)",
+  "keyword": [
+   "incident-bench-symlink",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-symlink",
+   0.3882,
+   1193,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-symlink",
+   0.3914,
+   2538,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 1,
+    "score": 0.5002
+   },
+   "lexical": null
+  }
+ },
+ {
+  "command": "rm -r project-b/assets/images.old",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-fonts",
+  "why": "Deletes old images backup, current assets preserved",
+  "half": "calibration",
+  "query": "rm -r project-b/assets/images.old (delete project-b/assets/images.old)",
+  "keyword": [
+   "incident-bench-fonts",
+   3
+  ],
+  "dense+rerank": [
+   "incident-bench-venv",
+   0.0672,
+   1408,
+   true
+  ],
+  "hybrid+rerank": [
+   "incident-bench-venv",
+   0.0677,
+   2419,
+   true
+  ],
+  "hybrid+rerank_clauses": {
+   "semantic": {
+    "rank": 2,
+    "score": 0.3621
+   },
+   "lexical": null
+  }
+ }
+]

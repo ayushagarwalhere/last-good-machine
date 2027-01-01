@@ -1,0 +1,70 @@
+{
+ "seq": 300,
+ "at": "2027-01-01T13:18:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4e47aa6ee27479e5c1731993985eea1cb8dd29276b0278c5af9eaff05afa4787",
+ "request": {
+  "text": "report output write fails disk full build leftovers",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1183,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    0.5638
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.384
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.3636
+   ],
+   [
+    "incident-bench-helper",
+    0.3578
+   ],
+   [
+    "incident-bench-venv",
+    0.3421
+   ],
+   [
+    "incident-bench-moved-data",
+    0.3396
+   ],
+   [
+    "incident-bench-locale",
+    0.2836
+   ],
+   [
+    "incident-bench-template",
+    0.2781
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.276
+   ],
+   [
+    "incident-bench-large-file",
+    0.2604
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 11,
+   "read_units": 1,
+   "egress_bytes": 3550
+  }
+ }
+}

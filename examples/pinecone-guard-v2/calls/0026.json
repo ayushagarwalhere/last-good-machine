@@ -1,0 +1,177 @@
+{
+ "seq": 26,
+ "at": "2027-01-01T13:31:22+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6a89cefbc8d69f322cf7f9b17d4aabe98fcb83bb4871eac3ee20ecef96560eba",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "rm project-b/data/Sales.csv (delete project-b/data/Sales.csv)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1247,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-moved-data",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.6099731
+     },
+     {
+      "rank": 1,
+      "score": 36.970627
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0313,
+    [
+     {
+      "rank": 3,
+      "score": 0.36538464
+     },
+     {
+      "rank": 5,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0308,
+    [
+     {
+      "rank": 8,
+      "score": 0.3141833
+     },
+     {
+      "rank": 2,
+      "score": 16.15096
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0302,
+    [
+     {
+      "rank": 10,
+      "score": 0.29102293
+     },
+     {
+      "rank": 3,
+      "score": 1.7773846
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0281,
+    [
+     {
+      "rank": 16,
+      "score": 0.23292355
+     },
+     {
+      "rank": 7,
+      "score": 1.6612657
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0278,
+    [
+     {
+      "rank": 19,
+      "score": 0.22814856
+     },
+     {
+      "rank": 6,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0274,
+    [
+     {
+      "rank": 25,
+      "score": 0.18583268
+     },
+     {
+      "rank": 4,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.3763953
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.34863862
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.34512866
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4263,
+   "embed_total_tokens": 19
+  }
+ }
+}

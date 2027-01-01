@@ -1,0 +1,28 @@
+{
+ "seq": 448,
+ "at": "2027-01-01T13:21:14+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "8b6eaa5ae8b9665109f624543d95d9fed2cc3aa697492d5dc8315af5f0f3f42c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "A fresh install pulls newer dependencies and the application fails because the lock file disappeared.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1193,
+ "response": {
+  "scores": [
+   0.729,
+   0.0137,
+   0.0059,
+   0.0016,
+   0.0011
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

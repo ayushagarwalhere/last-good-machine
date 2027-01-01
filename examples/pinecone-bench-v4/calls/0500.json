@@ -1,0 +1,70 @@
+{
+ "seq": 500,
+ "at": "2027-01-01T13:22:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "27eb0181fcae1bc950661abed30e827a15b2942a5ba70bf96a92b4933da1be87",
+ "request": {
+  "text": "remote: error: File plugins/com.sz.pdfkommentar/plugin.jpl is 104.31 MB; this exceeds GitHub's file size limit of 100.00 MB",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1147,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    0.4152
+   ],
+   [
+    "incident-bench-crlf",
+    0.2616
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2406
+   ],
+   [
+    "incident-bench-disk",
+    0.2393
+   ],
+   [
+    "incident-bench-helper",
+    0.2376
+   ],
+   [
+    "incident-bench-config",
+    0.2295
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.2182
+   ],
+   [
+    "incident-bench-lockfile",
+    0.216
+   ],
+   [
+    "incident-bench-template",
+    0.2111
+   ],
+   [
+    "incident-bench-cert",
+    0.2054
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 38,
+   "read_units": 1,
+   "egress_bytes": 3528
+  }
+ }
+}

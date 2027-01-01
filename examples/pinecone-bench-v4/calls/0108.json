@@ -1,0 +1,90 @@
+{
+ "seq": 108,
+ "at": "2027-01-01T08:06:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "676320a2683f2a776e6126556d7e50ef982d1d1e1c17f11f558bf05d71a1fda5",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "monday report early delivery",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1184,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    6.1639,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    3.6315,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.7812,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    0.743,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    0.7253,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.6769,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4061
+  }
+ }
+}

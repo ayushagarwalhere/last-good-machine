@@ -1,0 +1,28 @@
+{
+ "seq": 703,
+ "at": "2027-01-01T13:26:34+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "32b89d01de4842767cac0f26e14fba54ad8b8d9969050018aa1f58726893755a",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "fresh install pulled latest packages and broke the app after lock file disappeared",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1239,
+ "response": {
+  "scores": [
+   0.9724,
+   0.009,
+   0.002,
+   0.0008,
+   0.0006
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

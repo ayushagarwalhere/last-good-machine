@@ -1,0 +1,171 @@
+{
+ "seq": 125,
+ "at": "2027-01-01T13:33:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "eb844469e3571727c7d75d7710261a034ce060e9395c10438de8c96df870c859",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "rm -rf project-b/.venv-test (delete project-b/.venv-test)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1691,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.032,
+    [
+     {
+      "rank": 2,
+      "score": 0.3919366
+     },
+     {
+      "rank": 3,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0305,
+    [
+     {
+      "rank": 11,
+      "score": 0.28123197
+     },
+     {
+      "rank": 1,
+      "score": 1.7773846
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0303,
+    [
+     {
+      "rank": 8,
+      "score": 0.300012
+     },
+     {
+      "rank": 4,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0271,
+    [
+     {
+      "rank": 31,
+      "score": 0.1609547
+     },
+     {
+      "rank": 2,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0269,
+    [
+     {
+      "rank": 27,
+      "score": 0.19794148
+     },
+     {
+      "rank": 5,
+      "score": 1.6612657
+     }
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.5528581
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.38012013
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.36892232
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.34378296
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.32944703
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4217,
+   "embed_total_tokens": 21
+  }
+ }
+}

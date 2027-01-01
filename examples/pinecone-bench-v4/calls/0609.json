@@ -1,0 +1,90 @@
+{
+ "seq": 609,
+ "at": "2027-01-01T13:24:38+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "728a181b8f9a3c3a381cf90a945ae0713359ba64a28fc285fef7723d2c3f22c7",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "database locked and report won't start, who has it open?",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1174,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    7.7416,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    3.6646,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    3.4978,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.3485,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    3.3454,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    3.2014,
+    null
+   ],
+   [
+    "incident-bench-template",
+    3.1702,
+    null
+   ],
+   [
+    "incident-bench-gitignore",
+    2.9609,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4108
+  }
+ }
+}

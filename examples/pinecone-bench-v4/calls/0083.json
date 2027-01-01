@@ -1,0 +1,90 @@
+{
+ "seq": 83,
+ "at": "2027-01-01T08:05:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "025e1e3bb22d1df5e38a82184e7bff790d2225bbdd705155873d111ba613fdae",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Invoking the report command launches a different script that shares its name.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1107,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-path-order",
+    7.0088,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    4.8915,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    4.4658,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.0652,
+    null
+   ],
+   [
+    "incident-bench-template",
+    3.0572,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.8869,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    2.6562,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    2.5289,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    2.2525,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.9297,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4081
+  }
+ }
+}

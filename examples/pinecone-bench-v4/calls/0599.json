@@ -1,0 +1,65 @@
+{
+ "seq": 599,
+ "at": "2027-01-01T13:24:25+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ee1783a15f1e7d60dc31c81399bc158a5d124ab864630b44e40dbde0bd9cbde1",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "error[E0382]: borrow of moved value",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1307,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    2.8196,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    2.2584,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    1.9285,
+    null
+   ],
+   [
+    "incident-bench-config",
+    1.9285,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 2024
+  }
+ }
+}

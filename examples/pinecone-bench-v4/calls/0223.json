@@ -1,0 +1,28 @@
+{
+ "seq": 223,
+ "at": "2027-01-01T13:16:38+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "9214eb9ad70a150028995380ab27f96260d3f32be9fa4f2789b9ed1b9c59a585",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "invoice worker crash no restart",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1154,
+ "response": {
+  "scores": [
+   0.8548,
+   0.0248,
+   0.0233,
+   0.0193,
+   0.0037
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "seq": 103,
+ "at": "2027-01-01T08:06:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8b3668596f633baea7d087fb5ee90f264fc9a3569a871917a0266e510c3e63fa",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Exported PDF displays blank boxes where characters should appear.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1233,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-fonts",
+    10.2963,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    3.037,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 783
+  }
+ }
+}

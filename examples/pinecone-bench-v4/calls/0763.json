@@ -1,0 +1,28 @@
+{
+ "seq": 763,
+ "at": "2027-01-01T13:27:53+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4ce1f884748533cd24ca9aa5fc33afb3546837a8d2a5a1371eb237bcb3008ad3",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "database error: NOT NULL constraint failed on invoice column, cannot be empty",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1370,
+ "response": {
+  "scores": [
+   0.9315,
+   0.1036,
+   0.0271,
+   0.0185,
+   0.0147
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 621,
+ "at": "2027-01-01T13:24:53+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "05074c17b485e4e36c53444d327a5d3d4a7fe661aa45db1fb7756a64163efdf9",
+ "request": {
+  "text": "health check timeout: service moved to a different port, old endpoint unreachable",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1173,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    0.9808
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.005
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0001
+   ],
+   [
+    "incident-bench-cert",
+    0.0001
+   ],
+   [
+    "incident-bench-crlf",
+    0.0001
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3552,
+   "rerank_units": 1
+  }
+ }
+}

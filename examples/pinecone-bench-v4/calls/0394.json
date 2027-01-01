@@ -1,0 +1,39 @@
+{
+ "seq": 394,
+ "at": "2027-01-01T13:20:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "e97f8cea9f735d136117672918ab068eaec139108394db8b4669865b9c12ab44",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "calendar invite wrong meeting room",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1088,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14
+  }
+ }
+}

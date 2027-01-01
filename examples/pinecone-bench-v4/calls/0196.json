@@ -1,0 +1,165 @@
+{
+ "seq": 196,
+ "at": "2027-01-01T08:08:13+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "10c41cd0af8a45dba47b06ea79cd9d2fc4a556187128be2190dd1c2043627411",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "python3 user bin outdated interpreter",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1416,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-symlink",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.48345143
+     },
+     {
+      "rank": 1,
+      "score": 15.173954
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.30348065
+     },
+     {
+      "rank": 2,
+      "score": 4.392471
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0315,
+    [
+     {
+      "rank": 4,
+      "score": 0.30087864
+     },
+     {
+      "rank": 3,
+      "score": 1.9285339
+     }
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.3893804
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.28365505
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.2511369
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.23444262
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.22851026
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.22837384
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0143,
+    [
+     {
+      "rank": 10,
+      "score": 0.22367091
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4119,
+   "embed_total_tokens": 9
+  }
+ }
+}

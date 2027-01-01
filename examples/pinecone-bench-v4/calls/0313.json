@@ -1,0 +1,28 @@
+{
+ "seq": 313,
+ "at": "2027-01-01T13:18:31+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "be4f890bfa1d4b5e764de76dbf5ea4f11e37fa9e916feba99c6a1c2f92388a65",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "projector no signal hdmi",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1178,
+ "response": {
+  "scores": [
+   0.0002,
+   0.0001,
+   0.0001,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

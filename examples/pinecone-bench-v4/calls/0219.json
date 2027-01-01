@@ -1,0 +1,90 @@
+{
+ "seq": 219,
+ "at": "2027-01-01T13:16:34+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d87169ca7253be6b30d97202101b0d56e49be61425d1aafcc1bc9ed8d2abedc6",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Spell checking marks every word in the document as misspelled.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1201,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    2.5407,
+    null
+   ],
+   [
+    "incident-bench-config",
+    2.2634,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    2.0349,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    1.9377,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    1.6112,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.5325,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    1.5325,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.4959,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    1.3771,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    1.335,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 3990
+  }
+ }
+}

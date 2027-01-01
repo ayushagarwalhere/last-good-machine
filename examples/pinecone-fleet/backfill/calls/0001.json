@@ -1,0 +1,11 @@
+{
+ "seq": 1,
+ "at": "2027-01-01T13:53:55+05:30",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm/search",
+ "api_version": "2025-10",
+ "request_sha256": "3a7d58ae48983100956519523a656c73bfdb3d7440ded2040f2babb6ce8c5253",
+ "status": 200,
+ "response_sha256": "34449590633cad3c392f00d87a6d8df9bc079de1ab6bb626cfab1c15d9dc592f",
+ "ms": 3388
+}

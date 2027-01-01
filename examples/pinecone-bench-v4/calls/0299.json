@@ -1,0 +1,90 @@
+{
+ "seq": 299,
+ "at": "2027-01-01T13:18:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "16f703e8eaad21f643d6330980fe43c7174d179677ba3c1db93e6f7e1768a61b",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "The Monday morning sales report failed to execute this week.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1148,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    7.157,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    6.634,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    5.6658,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    5.635,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    4.0724,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    3.9303,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.4808,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    2.5919,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    2.4685,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.4336,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4128
+  }
+ }
+}

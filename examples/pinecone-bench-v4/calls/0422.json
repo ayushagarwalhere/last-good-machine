@@ -1,0 +1,186 @@
+{
+ "seq": 422,
+ "at": "2027-01-01T13:20:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8835d82dc62ecc97f8dbd2f4ad704f1bbf0210b8bc04ac391f37bb7490674dfc",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "database migrations missing from commits",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1234,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-gitignore",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.46819896
+     },
+     {
+      "rank": 1,
+      "score": 6.9101486
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.26743132
+     },
+     {
+      "rank": 2,
+      "score": 2.753922
+     }
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.032,
+    [
+     {
+      "rank": 2,
+      "score": 0.26991925
+     },
+     {
+      "rank": 3,
+      "score": 2.6912186
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0312,
+    [
+     {
+      "rank": 4,
+      "score": 0.2668518
+     },
+     {
+      "rank": 4,
+      "score": 2.6313071
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0301,
+    [
+     {
+      "rank": 8,
+      "score": 0.22059783
+     },
+     {
+      "rank": 5,
+      "score": 2.574005
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0294,
+    [
+     {
+      "rank": 10,
+      "score": 0.21723746
+     },
+     {
+      "rank": 6,
+      "score": 1.5766894
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0282,
+    [
+     {
+      "rank": 14,
+      "score": 0.20186341
+     },
+     {
+      "rank": 8,
+      "score": 1.5390772
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0269,
+    [
+     {
+      "rank": 18,
+      "score": 0.18518934
+     },
+     {
+      "rank": 11,
+      "score": 1.4689912
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0265,
+    [
+     {
+      "rank": 22,
+      "score": 0.15201898
+     },
+     {
+      "rank": 10,
+      "score": 1.4689912
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0261,
+    [
+     {
+      "rank": 26,
+      "score": 0.13859944
+     },
+     {
+      "rank": 9,
+      "score": 1.5390772
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4156,
+   "embed_total_tokens": 8
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "seq": 675,
+ "at": "2027-01-01T13:25:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "6615807ec7a40e12e6c55ae13dd29353065fcfb39fd274190d3db413ba6cedaf",
+ "request": {
+  "text": "monday report arrived hours earlier than normal, schedule shifted",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1287,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.3714
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2143
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1855
+   ],
+   [
+    "incident-bench-path-order",
+    0.1835
+   ],
+   [
+    "incident-bench-helper",
+    0.1802
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1795
+   ],
+   [
+    "incident-bench-chmod",
+    0.1616
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.1518
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.108
+   ],
+   [
+    "incident-bench-moved-data",
+    0.105
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 13,
+   "read_units": 1,
+   "egress_bytes": 3620
+  }
+ }
+}

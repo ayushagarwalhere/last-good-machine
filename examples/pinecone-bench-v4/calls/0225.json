@@ -1,0 +1,70 @@
+{
+ "seq": 225,
+ "at": "2027-01-01T13:16:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b3788d234ddff3ae28ad3ca03d9635eb5bca0771ec8ef8af77d25d5695bf4531",
+ "request": {
+  "text": "The invoice background worker crashes and does not automatically restart.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1208,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    0.4501
+   ],
+   [
+    "incident-bench-schema",
+    0.3142
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.2665
+   ],
+   [
+    "incident-bench-node-version",
+    0.2649
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2642
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2631
+   ],
+   [
+    "incident-bench-rounding",
+    0.2586
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.222
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1979
+   ],
+   [
+    "incident-bench-locale",
+    0.1957
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3523
+  }
+ }
+}

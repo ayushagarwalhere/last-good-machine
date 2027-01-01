@@ -1,0 +1,51 @@
+{
+ "seq": 115,
+ "at": "2027-01-01T08:06:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "9da897c851f7e3b5bcfdc357d12add1cc6e3373570c8c22a2b4d63c6b8edbcb8",
+ "request": {
+  "text": "payment failure missing key name server",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1776,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-api-key-name",
+    0.0561
+   ],
+   [
+    "incident-bench-schema",
+    0.0009
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0009
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0004
+   ],
+   [
+    "incident-bench-cert",
+    0.0003
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 9,
+   "read_units": 1,
+   "egress_bytes": 3617,
+   "rerank_units": 1
+  }
+ }
+}

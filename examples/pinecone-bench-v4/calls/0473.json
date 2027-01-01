@@ -1,0 +1,28 @@
+{
+ "seq": 473,
+ "at": "2027-01-01T13:21:45+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "5be99a828745fb1b3a8ea281082ae12a71871b1081e14fb39014789a8a123833",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "/bin/sh^M: bad interpreter: No such file or directory",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1222,
+ "response": {
+  "scores": [
+   0.0071,
+   0.0023,
+   0.002,
+   0.001,
+   0.0008
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

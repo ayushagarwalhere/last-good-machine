@@ -1,0 +1,28 @@
+{
+ "seq": 167,
+ "at": "2027-01-01T08:07:34+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4d385489e42f3fc2787563ef619ba8f552a8bf6fb733915a827f5c9b7116b5f4",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "mail server reject report email port change",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1314,
+ "response": {
+  "scores": [
+   0.9928,
+   0.1019,
+   0.0046,
+   0.0019,
+   0.0009
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

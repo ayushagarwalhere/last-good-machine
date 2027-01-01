@@ -1,0 +1,28 @@
+{
+ "seq": 613,
+ "at": "2027-01-01T13:24:43+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "3ebccbea57e0c81b1e26dfa01172dcf4947073ac902eddf6f2ec399c582e2f46",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "TemplateSyntaxError: invalid syntax in report template after formatter pass",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1195,
+ "response": {
+  "scores": [
+   0.9068,
+   0.0099,
+   0.0051,
+   0.0018,
+   0.0018
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -120,7 +120,10 @@ def test_why_it_matched_shows_both_ranks_cutoff_rejects_and_box_recheck():
 
 def test_semantic_guard_reviews_reworded_repeat_never_blocks_and_fails_open():
     memory, authority = library(FakePinecone())
-    retrieval = Retrieval(authority, memory, rerank_min_score=0.5)
+    # the fake rerank scores word overlap, so these mechanics tests keep the old 12-case cutoff
+    retrieval = Retrieval(
+        authority, memory, rerank_min_score=0.5, guard_min_score=0.085
+    )
     guards = [r["guard"] for r in authority.list()]
     action = {"kind": "execute", "command": "rm shared/certs/root-ca.pem"}
     path_only = assess(action, guards)
@@ -222,9 +225,13 @@ def test_committed_query_sets_are_labelled(name):
 
 def test_semantic_guard_checks_write_file_like_cp():
     memory, authority = library(FakePinecone())
-    retrieval = Retrieval(authority, memory, rerank_min_score=0.5)
+    # the fake rerank scores word overlap, so these mechanics tests keep the old 12-case cutoff
+    retrieval = Retrieval(
+        authority, memory, rerank_min_score=0.5, guard_min_score=0.085
+    )
     guards = [r["guard"] for r in authority.list()]
-    action = {"kind": "write_file", "path": "shared/certs/root-ca.pem", "content": "x"}
+    # Empty content: the fake rerank scores word overlap, so content words would dilute it.
+    action = {"kind": "write_file", "path": "shared/certs/root-ca.pem", "content": ""}
     decision = retrieval.review_action(assess(action, guards), action, "bench-v3")
     assert decision["decision"] == "review"
     assert decision["semantic"]["query"].startswith("write shared/certs/root-ca.pem")
@@ -252,6 +259,7 @@ def test_published_incident_is_indexed_so_the_next_night_is_reviewed(tmp_path):
     app.semantic = app.retrieval.semantic = PineconeMemory(
         pinecone, "c", "lgm-incidents"
     )
+    app.retrieval.guard_min_score = 0.085  # fake rerank scores; see above
     run = app.sample(use_venvs=False, full=True)
     assert run["pinecone_index"]["status"] == "indexed"
     incident = run["incident"]
@@ -281,3 +289,9 @@ def test_index_failure_is_recorded_and_never_breaks_publish(tmp_path):
     run = app.sample(use_venvs=False, full=True)
     assert run["box_folder"] == "published"
     assert run["pinecone_index"]["status"] == "failed"
+
+
+def test_product_guard_cutoff_is_the_guard_v2_calibration():
+    from lgm.integrations import GUARD_MIN_SCORE
+
+    assert GUARD_MIN_SCORE == 0.82 and Retrieval(None).guard_min_score == 0.82

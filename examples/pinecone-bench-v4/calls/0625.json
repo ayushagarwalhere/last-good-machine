@@ -1,0 +1,70 @@
+{
+ "seq": 625,
+ "at": "2027-01-01T13:24:57+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "21d259b0ca358bf1391f7638da06bcfb2a71800b9dfb445748229d6f53e25fb0",
+ "request": {
+  "text": "did the sales report run this morning? looks like it never fired on Monday",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1227,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    0.3588
+   ],
+   [
+    "incident-bench-timezone",
+    0.2625
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2321
+   ],
+   [
+    "incident-bench-chmod",
+    0.2174
+   ],
+   [
+    "incident-bench-schema",
+    0.2136
+   ],
+   [
+    "incident-bench-helper",
+    0.1986
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.1978
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.185
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.1738
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1721
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 18,
+   "read_units": 1,
+   "egress_bytes": 3589
+  }
+ }
+}

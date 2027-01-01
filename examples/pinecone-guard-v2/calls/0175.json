@@ -1,0 +1,51 @@
+{
+ "seq": 175,
+ "at": "2027-01-01T13:34:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "827428da9bd1f22666be48cbc7f5845167b2578d5095d5fdf194b38827409116",
+ "request": {
+  "text": "unlink .local/bin/python3.11-test (delete .local/bin/python3.11-test)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1191,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-symlink",
+    0.3882
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0301
+   ],
+   [
+    "incident-bench-venv",
+    0.0073
+   ],
+   [
+    "incident-bench-helper",
+    0.0051
+   ],
+   [
+    "incident-bench-dotenv",
+    0.004
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 23,
+   "read_units": 1,
+   "egress_bytes": 3531,
+   "rerank_units": 1
+  }
+ }
+}

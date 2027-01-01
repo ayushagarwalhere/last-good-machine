@@ -1,0 +1,51 @@
+{
+ "seq": 641,
+ "at": "2027-01-01T13:25:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "54e43450fd19d600dadf5a0fa0a6c07ab110b43c497a161ee0f86f96cb0abb8f",
+ "request": {
+  "text": "startup settings rejected: retry count field is not an integer",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1288,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.8545
+   ],
+   [
+    "incident-bench-schema",
+    0.0013
+   ],
+   [
+    "incident-bench-large-file",
+    0.0007
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0006
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0003
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3499,
+   "rerank_units": 1
+  }
+ }
+}

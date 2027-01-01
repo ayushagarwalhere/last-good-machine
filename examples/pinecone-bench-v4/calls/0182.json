@@ -1,0 +1,28 @@
+{
+ "seq": 182,
+ "at": "2027-01-01T08:07:53+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "273b24068696e2365f96b45bae1a5216db284e56a78ae8f42fc570b6517fe99a",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "After reformatting the config file, the report email is delivered to zero recipients.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1302,
+ "response": {
+  "scores": [
+   0.9209,
+   0.0109,
+   0.0009,
+   0.0009,
+   0.0008
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

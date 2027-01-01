@@ -1,0 +1,90 @@
+{
+ "seq": 188,
+ "at": "2027-01-01T08:08:01+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "536a8c7f90535924440cb9c62f33592f1294411ad6732a2e701733f64d79d827",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "app uses local db after env file swap",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1307,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    7.3476,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    6.8054,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    5.7449,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    4.8199,
+    null
+   ],
+   [
+    "incident-bench-port",
+    4.4931,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    4.3925,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    4.0141,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    2.5278,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4013
+  }
+ }
+}

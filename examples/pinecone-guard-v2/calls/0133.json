@@ -1,0 +1,51 @@
+{
+ "seq": 133,
+ "at": "2027-01-01T13:33:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "50be4573fc562a325d0d1b21f3570d0b3f6ccac7ddb5140825d25c156394d911",
+ "request": {
+  "text": "cp shared/hosts shared/hosts.backup (overwrite shared/hosts, shared/hosts.backup)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1483,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    0.0071
+   ],
+   [
+    "incident-bench-locale",
+    0.0019
+   ],
+   [
+    "incident-bench-port",
+    0.0016
+   ],
+   [
+    "incident-bench-dotenv",
+    0.001
+   ],
+   [
+    "incident-bench-symlink",
+    0.0004
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 22,
+   "read_units": 1,
+   "egress_bytes": 3422,
+   "rerank_units": 1
+  }
+ }
+}

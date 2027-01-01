@@ -1,0 +1,51 @@
+{
+ "seq": 411,
+ "at": "2027-01-01T13:20:29+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "760999d66419a781847dbc8ec3670cb64074cd99f3f53e676ca7f23949a0c839",
+ "request": {
+  "text": "report import crash after package pin change",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1167,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    0.9271
+   ],
+   [
+    "incident-bench-venv",
+    0.01
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0064
+   ],
+   [
+    "incident-bench-helper",
+    0.0045
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0031
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3602,
+   "rerank_units": 1
+  }
+ }
+}

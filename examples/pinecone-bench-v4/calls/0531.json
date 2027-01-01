@@ -1,0 +1,51 @@
+{
+ "seq": 531,
+ "at": "2027-01-01T13:23:03+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "7ef533da2a03fa61b969649a772d8ab4b00818897fb9acf8b1e97550e4145036",
+ "request": {
+  "text": "bash: sudo: command not found",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1183,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-crlf",
+    0.006
+   ],
+   [
+    "incident-bench-locale",
+    0.0037
+   ],
+   [
+    "incident-bench-chmod",
+    0.0036
+   ],
+   [
+    "incident-bench-symlink",
+    0.001
+   ],
+   [
+    "incident-bench-disk",
+    0.0006
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3457,
+   "rerank_units": 1
+  }
+ }
+}

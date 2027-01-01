@@ -1,0 +1,162 @@
+{
+ "seq": 212,
+ "at": "2027-01-01T13:16:25+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "02f6bbb03806e12a9ce00a15c416fec2974c95eef1ccc36d263deceec52cfb74",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "spell check underlines all words red",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1411,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    0.0303,
+    [
+     {
+      "rank": 12,
+      "score": 0.110749245
+     },
+     {
+      "rank": 1,
+      "score": 2.4675379
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0289,
+    [
+     {
+      "rank": 18,
+      "score": 0.10090481
+     },
+     {
+      "rank": 2,
+      "score": 2.158579
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.17721495
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.1663841
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.13496587
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.13495287
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.13098869
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.12985852
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.1275661
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.12667015
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4179,
+   "embed_total_tokens": 10
+  }
+ }
+}

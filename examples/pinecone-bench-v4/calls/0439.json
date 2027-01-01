@@ -1,0 +1,90 @@
+{
+ "seq": 439,
+ "at": "2027-01-01T13:21:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "822974c6f93dcfff0ed49d03d5ab213746569aaa8260bf5f392fd7bbb09687a1",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Upgrading Node causes a native module to fail during compilation.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1078,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    6.2235,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    4.5085,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    4.2833,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    3.6248,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    3.2495,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    2.658,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    2.6329,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    2.5445,
+    null
+   ],
+   [
+    "incident-bench-config",
+    2.4342,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4086
+  }
+ }
+}

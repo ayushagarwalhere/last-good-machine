@@ -1,0 +1,28 @@
+{
+ "seq": 328,
+ "at": "2027-01-01T13:18:49+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "97842e0b48786468498902f205f912de23dc9d8c16919c9e0b94ea9247ca97ec",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The password reset email for the HR portal never arrives.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1198,
+ "response": {
+  "scores": [
+   0.0032,
+   0.0006,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

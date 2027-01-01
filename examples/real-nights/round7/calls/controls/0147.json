@@ -1,0 +1,11 @@
+{
+ "seq": 147,
+ "at": "2027-01-01T14:02:02+05:30",
+ "provider": "box",
+ "method": "GET",
+ "path": "/2.0/folders/<lgm_box_folder_id>/items?usemarker=true&limit=100&fields=id%2Cname%2Ctype%2Cetag",
+ "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "status": 200,
+ "response_sha256": "6a51c8415d25e80c54452d2e2ac46b0656c8b1a674389b2e7925b88eb6997661",
+ "ms": 1274
+}

@@ -1,0 +1,55 @@
+{
+ "seq": 559,
+ "at": "2027-01-01T13:23:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "57a6a736a9fdcc4c0c4b06d2ea85fb7e40089bb17bb32ea2d2d88c0d347ab8a4",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "FileNotFoundError: [Errno 2] No such file or directory: 'data/data.csv'",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1119,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    3.062,
+    null
+   ],
+   [
+    "incident-bench-venv",
+    2.6313,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.4666,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 1241
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 87,
+ "at": "2027-01-01T08:05:49+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "858db5b9680b8aa6d483cb939da283bb9e707cbdaf23cbc10fa6155b4bf21b1f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "staging api hostname resolution failure",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1278,
+ "response": {
+  "scores": [
+   0.823,
+   0.0004,
+   0.0002,
+   0.0001,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

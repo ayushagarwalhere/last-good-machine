@@ -1,0 +1,28 @@
+{
+ "seq": 308,
+ "at": "2027-01-01T13:18:25+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "2aeeea72c4e81bd99e1c9fbd449793a513f0a2ddcdd027efdefe278a7c9eae89",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The report cannot write its output because the disk is filled with leftover build artifacts.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1333,
+ "response": {
+  "scores": [
+   0.9984,
+   0.0405,
+   0.0036,
+   0.0032,
+   0.0021
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

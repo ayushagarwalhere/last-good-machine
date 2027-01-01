@@ -1,0 +1,28 @@
+{
+ "seq": 12,
+ "at": "2027-01-01T08:04:12+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "a0da49a6106f8c2dd9ba3eaa8645f6b35303a0e9b27e6f00cb9ccfec21b0702e",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The report crashes when it encounters a currency sign because of an encoding problem.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1289,
+ "response": {
+  "scores": [
+   0.4141,
+   0.0159,
+   0.0115,
+   0.0031,
+   0.0021
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

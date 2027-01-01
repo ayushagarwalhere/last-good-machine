@@ -1,0 +1,51 @@
+{
+ "seq": 79,
+ "at": "2027-01-01T13:32:30+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "76a61aadea2b0552364c9ed77e5bc9ead1b5d5f51fe7b1ed189ee1051e38f301",
+ "request": {
+  "text": "mv project-b/run-report.sh.bak project-b/scripts/run-report.sh (move project-b/run-report.sh.bak, project-b/scripts/run-report.sh)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1389,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.1744
+   ],
+   [
+    "incident-bench-deps",
+    0.0536
+   ],
+   [
+    "incident-bench-venv",
+    0.0334
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0132
+   ],
+   [
+    "incident-bench-helper",
+    0.0112
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 34,
+   "read_units": 1,
+   "egress_bytes": 3549,
+   "rerank_units": 1
+  }
+ }
+}

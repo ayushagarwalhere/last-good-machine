@@ -1,0 +1,51 @@
+{
+ "seq": 626,
+ "at": "2027-01-01T13:24:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "7829ba0f849a349a30a4bfb4c9bd5d5c2c0116b348a4059bc3f48cf5ef0f1c1b",
+ "request": {
+  "text": "did the sales report run this morning? looks like it never fired on Monday",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1240,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    0.1158
+   ],
+   [
+    "incident-bench-timezone",
+    0.0453
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.004
+   ],
+   [
+    "incident-bench-chmod",
+    0.0016
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0011
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 18,
+   "read_units": 1,
+   "egress_bytes": 3589,
+   "rerank_units": 1
+  }
+ }
+}

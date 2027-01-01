@@ -1,0 +1,28 @@
+{
+ "seq": 773,
+ "at": "2027-01-01T13:28:06+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e03d4d10b0b55a08217eb5b734567b5e1f08b31165bd3d9b615b050bc4fedb21",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "report email sent to empty recipient list after config file was reformatted",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1270,
+ "response": {
+  "scores": [
+   0.8033,
+   0.016,
+   0.0111,
+   0.0029,
+   0.0005
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 166,
+ "at": "2027-01-01T08:07:33+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "849e61216de8b7173028af295823301931a0be33bdbdcede7428dd5f99118d67",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "mail server reject report email port change",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1240,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.5303111
+     },
+     {
+      "rank": 1,
+      "score": 11.679706
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.3019496
+     },
+     {
+      "rank": 2,
+      "score": 6.9701047
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.032,
+    [
+     {
+      "rank": 2,
+      "score": 0.32422417
+     },
+     {
+      "rank": 3,
+      "score": 2.8196175
+     }
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.0299,
+    [
+     {
+      "rank": 6,
+      "score": 0.23521039
+     },
+     {
+      "rank": 8,
+      "score": 2.355172
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0297,
+    [
+     {
+      "rank": 4,
+      "score": 0.2561234
+     },
+     {
+      "rank": 11,
+      "score": 2.158579
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0297,
+    [
+     {
+      "rank": 5,
+      "score": 0.23956259
+     },
+     {
+      "rank": 10,
+      "score": 2.2738667
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0292,
+    [
+     {
+      "rank": 11,
+      "score": 0.21432719
+     },
+     {
+      "rank": 6,
+      "score": 2.3637123
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0291,
+    [
+     {
+      "rank": 13,
+      "score": 0.20735776
+     },
+     {
+      "rank": 5,
+      "score": 2.7412624
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0281,
+    [
+     {
+      "rank": 7,
+      "score": 0.23281306
+     },
+     {
+      "rank": 16,
+      "score": 0.72529876
+     }
+    ]
+   ],
+   [
+    "incident-bench-timezone",
+    0.0278,
+    [
+     {
+      "rank": 15,
+      "score": 0.19528787
+     },
+     {
+      "rank": 9,
+      "score": 2.2738667
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4260,
+   "embed_total_tokens": 10
+  }
+ }
+}

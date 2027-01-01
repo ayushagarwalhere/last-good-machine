@@ -1,0 +1,28 @@
+{
+ "seq": 202,
+ "at": "2027-01-01T08:08:21+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "ade0166917569f53b17fdceec002c63b77431e9f87779170cb6f9f43dbac4831",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The python3 symlink in my user bin now points to an older interpreter version.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1337,
+ "response": {
+  "scores": [
+   0.9402,
+   0.0002,
+   0.0001,
+   0.0001,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

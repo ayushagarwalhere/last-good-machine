@@ -1,0 +1,70 @@
+{
+ "seq": 485,
+ "at": "2027-01-01T13:22:00+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "c4bd0cd3b9fe9297d3c22e97ba123c98d032f5c0f1f56ae60202154edb504b86",
+ "request": {
+  "text": "sqlite3.OperationalError: database is locked",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1591,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    0.4024
+   ],
+   [
+    "incident-bench-locale",
+    0.2509
+   ],
+   [
+    "incident-bench-gitignore",
+    0.1905
+   ],
+   [
+    "incident-bench-disk",
+    0.1882
+   ],
+   [
+    "incident-bench-dotenv",
+    0.1857
+   ],
+   [
+    "incident-bench-template",
+    0.1847
+   ],
+   [
+    "incident-bench-moved-data",
+    0.181
+   ],
+   [
+    "incident-bench-port",
+    0.1774
+   ],
+   [
+    "incident-bench-venv",
+    0.1773
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.1751
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 13,
+   "read_units": 1,
+   "egress_bytes": 3532
+  }
+ }
+}

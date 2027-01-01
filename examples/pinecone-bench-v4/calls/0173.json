@@ -1,0 +1,90 @@
+{
+ "seq": 173,
+ "at": "2027-01-01T08:07:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ac0d286beec3dd151769a9c6a1f7fa915cb926966867ebdd99ad995e22f77b2f",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "The mail server rejects the report email after the port configuration was altered.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1220,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    11.8918,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    5.3729,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    5.2386,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    3.3793,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.3698,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    3.0385,
+    null
+   ],
+   [
+    "incident-bench-port",
+    2.966,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.9417,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.5035,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.5035,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4114
+  }
+ }
+}

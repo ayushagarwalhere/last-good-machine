@@ -1,0 +1,186 @@
+{
+ "seq": 612,
+ "at": "2027-01-01T13:24:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c1a652b06d32583246667f2a9b2102ce1359bb920c7742b06918ac8734ff1d24",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "TemplateSyntaxError: invalid syntax in report template after formatter pass",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1192,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.46075797
+     },
+     {
+      "rank": 1,
+      "score": 11.967906
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0315,
+    [
+     {
+      "rank": 2,
+      "score": 0.33204666
+     },
+     {
+      "rank": 5,
+      "score": 2.7029593
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.031,
+    [
+     {
+      "rank": 3,
+      "score": 0.27936578
+     },
+     {
+      "rank": 6,
+      "score": 2.5419703
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0306,
+    [
+     {
+      "rank": 9,
+      "score": 0.22406662
+     },
+     {
+      "rank": 2,
+      "score": 3.236124
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0303,
+    [
+     {
+      "rank": 8,
+      "score": 0.22882545
+     },
+     {
+      "rank": 4,
+      "score": 2.801948
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0303,
+    [
+     {
+      "rank": 4,
+      "score": 0.2585502
+     },
+     {
+      "rank": 8,
+      "score": 2.313562
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0284,
+    [
+     {
+      "rank": 12,
+      "score": 0.21845841
+     },
+     {
+      "rank": 9,
+      "score": 1.9190905
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0283,
+    [
+     {
+      "rank": 15,
+      "score": 0.1994374
+     },
+     {
+      "rank": 7,
+      "score": 2.3637123
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0281,
+    [
+     {
+      "rank": 22,
+      "score": 0.14890668
+     },
+     {
+      "rank": 3,
+      "score": 2.8885236
+     }
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.028,
+    [
+     {
+      "rank": 5,
+      "score": 0.24776393
+     },
+     {
+      "rank": 19,
+      "score": 0.67685914
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4277,
+   "embed_total_tokens": 15
+  }
+ }
+}

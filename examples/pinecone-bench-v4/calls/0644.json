@@ -1,0 +1,90 @@
+{
+ "seq": 644,
+ "at": "2027-01-01T13:25:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "4dcde322313862613519609fe8817ff3035b3ac543801bf25d0b1f1a31273d2b",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "startup settings rejected: retry count field is not an integer",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1175,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    10.2975,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    6.918,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.1301,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    2.3552,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    2.126,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    2.0433,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.9946,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    1.8208,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    1.782,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4055
+  }
+ }
+}

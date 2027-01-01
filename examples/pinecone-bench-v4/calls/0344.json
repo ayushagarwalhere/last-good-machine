@@ -1,0 +1,60 @@
+{
+ "seq": 344,
+ "at": "2027-01-01T13:19:08+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "2c787ff74e56f6e3876ed0cde5d9d02f9e2d261173ad43989e702308adf84bca",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "dark mode button labels unreadable mobile app",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1110,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    3.6127,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    2.5278,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    2.3552,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    2.2526,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 1580
+  }
+ }
+}

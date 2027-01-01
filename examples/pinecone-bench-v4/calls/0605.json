@@ -1,0 +1,70 @@
+{
+ "seq": 605,
+ "at": "2027-01-01T13:24:33+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "afe705797f701811409dbe292b64507dcc9bbc202fde11c9a85165fb44f4400f",
+ "request": {
+  "text": "database locked and report won't start, who has it open?",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1291,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    0.4895
+   ],
+   [
+    "incident-bench-helper",
+    0.2509
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.2482
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2446
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2319
+   ],
+   [
+    "incident-bench-chmod",
+    0.2263
+   ],
+   [
+    "incident-bench-locale",
+    0.2081
+   ],
+   [
+    "incident-bench-disk",
+    0.2074
+   ],
+   [
+    "incident-bench-venv",
+    0.2006
+   ],
+   [
+    "incident-bench-timezone",
+    0.1888
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3520
+  }
+ }
+}

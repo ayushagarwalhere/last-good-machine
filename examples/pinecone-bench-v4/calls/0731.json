@@ -1,0 +1,51 @@
+{
+ "seq": 731,
+ "at": "2027-01-01T13:27:12+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "1a1f9d6c4572139ed33d294c0d77b6680d3f85b8f732dd287dbca2d30f65b372",
+ "request": {
+  "text": "database migrations aren't appearing in git commits anymore",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1374,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-gitignore",
+    0.2205
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0005
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0001
+   ],
+   [
+    "incident-bench-large-file",
+    0.0
+   ],
+   [
+    "incident-bench-crlf",
+    0.0
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 12,
+   "read_units": 1,
+   "egress_bytes": 3547,
+   "rerank_units": 1
+  }
+ }
+}

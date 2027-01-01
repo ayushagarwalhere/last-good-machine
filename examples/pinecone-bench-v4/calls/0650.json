@@ -1,0 +1,70 @@
+{
+ "seq": 650,
+ "at": "2027-01-01T13:25:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "40c7b44136b08c8b48e8eb3ebcdc476eddc8cded8b044bbff349a26bdef8ed43",
+ "request": {
+  "text": "node-gyp rebuild failed for native module after node version bump",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1195,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    0.4698
+   ],
+   [
+    "incident-bench-lockfile",
+    0.3852
+   ],
+   [
+    "incident-bench-venv",
+    0.2655
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.2599
+   ],
+   [
+    "incident-bench-cert",
+    0.2565
+   ],
+   [
+    "incident-bench-gitignore",
+    0.2534
+   ],
+   [
+    "incident-bench-locale",
+    0.2526
+   ],
+   [
+    "incident-bench-symlink",
+    0.2483
+   ],
+   [
+    "incident-bench-template",
+    0.2371
+   ],
+   [
+    "incident-bench-port",
+    0.234
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3415
+  }
+ }
+}

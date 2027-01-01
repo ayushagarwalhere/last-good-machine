@@ -1,0 +1,39 @@
+{
+ "seq": 584,
+ "at": "2027-01-01T13:24:07+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "e321ac11d1799549d7b96b88f864c9181a51036e2e7b40e32fa5d60bb2addb10",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "java.lang.OutOfMemoryError: Java heap space",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1158,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14
+  }
+ }
+}

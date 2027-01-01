@@ -1,0 +1,28 @@
+{
+ "seq": 393,
+ "at": "2027-01-01T13:20:07+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "8110f64213b4452a227b578648060299e8ac104599007da799d58c7d8c2c3e79",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "calendar invite wrong meeting room",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1179,
+ "response": {
+  "scores": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

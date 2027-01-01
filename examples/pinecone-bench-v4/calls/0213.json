@@ -1,0 +1,28 @@
+{
+ "seq": 213,
+ "at": "2027-01-01T13:16:26+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e4aabd666e474a18d2bd48dd7fdd8af683e317f76fb72b9ac936d209b830a426",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "spell check underlines all words red",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1206,
+ "response": {
+  "scores": [
+   0.0003,
+   0.0003,
+   0.0002,
+   0.0001,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

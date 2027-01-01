@@ -1,0 +1,51 @@
+{
+ "seq": 601,
+ "at": "2027-01-01T13:24:28+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "abb89ccaab8b0af10067babdc5f6f4d4a8d75e3f5da3f83b19b16b960b19a98d",
+ "request": {
+  "text": "TypeError: Cannot read properties of undefined (reading 'map')",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1395,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    0.0025
+   ],
+   [
+    "incident-bench-template",
+    0.0009
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0009
+   ],
+   [
+    "incident-bench-port",
+    0.0006
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0005
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3534,
+   "rerank_units": 1
+  }
+ }
+}

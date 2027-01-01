@@ -1,0 +1,186 @@
+{
+ "seq": 201,
+ "at": "2027-01-01T08:08:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "649e54abd0a1895029acbf36c3c055d17f603e0a80c0ab291ad826b34ba637e8",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "The python3 symlink in my user bin now points to an older interpreter version.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1619,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-symlink",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.59078294
+     },
+     {
+      "rank": 1,
+      "score": 25.28948
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0318,
+    [
+     {
+      "rank": 4,
+      "score": 0.28356478
+     },
+     {
+      "rank": 2,
+      "score": 5.520918
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.26853514
+     },
+     {
+      "rank": 3,
+      "score": 4.462341
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0308,
+    [
+     {
+      "rank": 5,
+      "score": 0.27242798
+     },
+     {
+      "rank": 5,
+      "score": 2.5918567
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0296,
+    [
+     {
+      "rank": 8,
+      "score": 0.2615702
+     },
+     {
+      "rank": 7,
+      "score": 2.4651384
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0288,
+    [
+     {
+      "rank": 7,
+      "score": 0.2619883
+     },
+     {
+      "rank": 12,
+      "score": 2.0349283
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0288,
+    [
+     {
+      "rank": 16,
+      "score": 0.20921813
+     },
+     {
+      "rank": 4,
+      "score": 2.8067067
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0282,
+    [
+     {
+      "rank": 13,
+      "score": 0.22383483
+     },
+     {
+      "rank": 9,
+      "score": 2.192852
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.028,
+    [
+     {
+      "rank": 12,
+      "score": 0.22680922
+     },
+     {
+      "rank": 11,
+      "score": 2.1298933
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0278,
+    [
+     {
+      "rank": 9,
+      "score": 0.25072446
+     },
+     {
+      "rank": 15,
+      "score": 0.9836401
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4181,
+   "embed_total_tokens": 19
+  }
+ }
+}

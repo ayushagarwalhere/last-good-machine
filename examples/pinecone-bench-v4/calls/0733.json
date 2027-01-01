@@ -1,0 +1,28 @@
+{
+ "seq": 733,
+ "at": "2027-01-01T13:27:15+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "909c20ebe8f7c7aa8bda52e39ce7954601fa8fd911aa4f43445031b222d1392c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "database migrations aren't appearing in git commits anymore",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1286,
+ "response": {
+  "scores": [
+   0.2205,
+   0.0005,
+   0.0001,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

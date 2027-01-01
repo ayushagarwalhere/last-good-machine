@@ -1,0 +1,28 @@
+{
+ "seq": 238,
+ "at": "2027-01-01T13:16:57+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e3b1aa2b76775c1b17908b33fb2c8311158ca6f3d599ada3b254a5ad2a7eaa52",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Charts embedded in the report PDF appear blurry and illegible.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1285,
+ "response": {
+  "scores": [
+   0.9123,
+   0.0025,
+   0.0025,
+   0.0012,
+   0.0007
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

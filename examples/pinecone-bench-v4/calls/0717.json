@@ -1,0 +1,186 @@
+{
+ "seq": 717,
+ "at": "2027-01-01T13:26:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "33f4fca647021cfec0a6980acf622d4594dd115ced25d21999d6eb3edcef0bf7",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "report email bounced because mail server refuses connection on new port",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1324,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.5274728
+     },
+     {
+      "rank": 1,
+      "score": 14.67641
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.30663848
+     },
+     {
+      "rank": 2,
+      "score": 5.2331886
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0313,
+    [
+     {
+      "rank": 5,
+      "score": 0.2566802
+     },
+     {
+      "rank": 3,
+      "score": 3.1010594
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.031,
+    [
+     {
+      "rank": 4,
+      "score": 0.26186445
+     },
+     {
+      "rank": 5,
+      "score": 2.9796007
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0308,
+    [
+     {
+      "rank": 2,
+      "score": 0.3140695
+     },
+     {
+      "rank": 8,
+      "score": 2.8196175
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0294,
+    [
+     {
+      "rank": 7,
+      "score": 0.23756677
+     },
+     {
+      "rank": 9,
+      "score": 2.801948
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0292,
+    [
+     {
+      "rank": 10,
+      "score": 0.23298529
+     },
+     {
+      "rank": 7,
+      "score": 2.8525925
+     }
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0284,
+    [
+     {
+      "rank": 9,
+      "score": 0.23344775
+     },
+     {
+      "rank": 12,
+      "score": 2.3637123
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0283,
+    [
+     {
+      "rank": 6,
+      "score": 0.24758127
+     },
+     {
+      "rank": 16,
+      "score": 0.72529876
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0282,
+    [
+     {
+      "rank": 11,
+      "score": 0.22509933
+     },
+     {
+      "rank": 11,
+      "score": 2.3637123
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4320,
+   "embed_total_tokens": 14
+  }
+ }
+}

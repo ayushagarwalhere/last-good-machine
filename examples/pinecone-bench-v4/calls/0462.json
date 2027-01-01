@@ -1,0 +1,186 @@
+{
+ "seq": 462,
+ "at": "2027-01-01T13:21:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "e0571bd3a3585943d89fdcc58b7dfdf133c1c2a554790a445784a4bc2c6fc5ed",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "weekly report helper command missing after cleanup",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1211,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.5159246
+     },
+     {
+      "rank": 1,
+      "score": 9.77838
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0313,
+    [
+     {
+      "rank": 3,
+      "score": 0.28083473
+     },
+     {
+      "rank": 5,
+      "score": 2.4538825
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0308,
+    [
+     {
+      "rank": 4,
+      "score": 0.2740722
+     },
+     {
+      "rank": 6,
+      "score": 2.3637123
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0308,
+    [
+     {
+      "rank": 6,
+      "score": 0.26022577
+     },
+     {
+      "rank": 4,
+      "score": 2.5419703
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0292,
+    [
+     {
+      "rank": 8,
+      "score": 0.25030172
+     },
+     {
+      "rank": 9,
+      "score": 1.7108588
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0291,
+    [
+     {
+      "rank": 2,
+      "score": 0.31104985
+     },
+     {
+      "rank": 17,
+      "score": 0.6621191
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0288,
+    [
+     {
+      "rank": 19,
+      "score": 0.2004537
+     },
+     {
+      "rank": 2,
+      "score": 3.236124
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0287,
+    [
+     {
+      "rank": 5,
+      "score": 0.26699537
+     },
+     {
+      "rank": 15,
+      "score": 0.67685914
+     }
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0286,
+    [
+     {
+      "rank": 13,
+      "score": 0.22446296
+     },
+     {
+      "rank": 7,
+      "score": 2.3637123
+     }
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0286,
+    [
+     {
+      "rank": 12,
+      "score": 0.23527202
+     },
+     {
+      "rank": 8,
+      "score": 1.7537161
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4265,
+   "embed_total_tokens": 10
+  }
+ }
+}

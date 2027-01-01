@@ -1,0 +1,90 @@
+{
+ "seq": 514,
+ "at": "2027-01-01T13:22:43+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "5b29615e99c2eb004b34cfda2512813dfd1ae5884317c1369a8e8f90659f3210",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "the connection fails with a getaddrinfo ENOTFOUND error",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1100,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    6.4956,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    4.381,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.7993,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    3.3227,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    2.8071,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    2.2724,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    2.2525,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    2.2182,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    1.9669,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.9297,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4029
+  }
+ }
+}

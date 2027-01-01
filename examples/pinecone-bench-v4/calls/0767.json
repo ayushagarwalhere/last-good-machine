@@ -1,0 +1,186 @@
+{
+ "seq": 767,
+ "at": "2027-01-01T13:27:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d73d30658535be3cbf2f1ebb208ad9e7d5118cc72e25d975a5b15015b1c42fe3",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "production payments failing because app looks up missing key name on server",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1195,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-api-key-name",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.3694166
+     },
+     {
+      "rank": 1,
+      "score": 6.903287
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0308,
+    [
+     {
+      "rank": 6,
+      "score": 0.2335821
+     },
+     {
+      "rank": 4,
+      "score": 3.0619636
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0304,
+    [
+     {
+      "rank": 3,
+      "score": 0.28335384
+     },
+     {
+      "rank": 9,
+      "score": 2.355172
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0301,
+    [
+     {
+      "rank": 5,
+      "score": 0.2402717
+     },
+     {
+      "rank": 8,
+      "score": 2.52784
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0296,
+    [
+     {
+      "rank": 2,
+      "score": 0.28719267
+     },
+     {
+      "rank": 14,
+      "score": 1.670046
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0296,
+    [
+     {
+      "rank": 8,
+      "score": 0.23099484
+     },
+     {
+      "rank": 7,
+      "score": 2.6912186
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0294,
+    [
+     {
+      "rank": 14,
+      "score": 0.20127738
+     },
+     {
+      "rank": 3,
+      "score": 3.8612523
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0286,
+    [
+     {
+      "rank": 10,
+      "score": 0.2198846
+     },
+     {
+      "rank": 10,
+      "score": 2.2525945
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.028,
+    [
+     {
+      "rank": 12,
+      "score": 0.2050546
+     },
+     {
+      "rank": 11,
+      "score": 2.204585
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0278,
+    [
+     {
+      "rank": 9,
+      "score": 0.22291407
+     },
+     {
+      "rank": 15,
+      "score": 1.593996
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4292,
+   "embed_total_tokens": 15
+  }
+ }
+}

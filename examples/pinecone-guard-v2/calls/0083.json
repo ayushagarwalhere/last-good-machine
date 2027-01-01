@@ -1,0 +1,159 @@
+{
+ "seq": 83,
+ "at": "2027-01-01T13:32:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b0d290719541cd4e08d7c805e5a05a18c8880f2a92bc8162a3347387912b70c5",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "install project-b/report.yaml.dist project-b/config/report.yaml (overwrite project-b/report.yaml.dist, project-b/config/report.yaml)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1303,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.0292,
+    [
+     {
+      "rank": 18,
+      "score": 0.26954505
+     },
+     {
+      "rank": 1,
+      "score": 3.201398
+     }
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.4302243
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.424904
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.40493265
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.40180048
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.36736444
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.3461266
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.33501193
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.33492893
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.3190638
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4202,
+   "embed_total_tokens": 28
+  }
+ }
+}

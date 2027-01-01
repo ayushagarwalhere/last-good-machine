@@ -1,0 +1,55 @@
+{
+ "seq": 198,
+ "at": "2027-01-01T08:08:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "fc12e7c529ddaf5b803174c91b5bc3ae978e8bebde1ca31b2ab6980c5a3438f9",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "python3 user bin outdated interpreter",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1196,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-symlink",
+    15.174,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    4.3925,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    1.9285,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 1224
+  }
+ }
+}

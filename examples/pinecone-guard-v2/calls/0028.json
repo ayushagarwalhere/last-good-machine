@@ -1,0 +1,51 @@
+{
+ "seq": 28,
+ "at": "2027-01-01T13:31:24+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "996203e038de444d51a9313a696f7c2bb7336c9978231858c7be5892f58f5df2",
+ "request": {
+  "text": "unlink shared/crontab.bak (delete shared/crontab.bak)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1236,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.0065
+   ],
+   [
+    "incident-bench-cert",
+    0.0048
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0033
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0026
+   ],
+   [
+    "incident-bench-helper",
+    0.0025
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 3438,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 162,
+ "at": "2027-01-01T08:07:28+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "8362f2e9fde6607e0076aaa2106af0ccf009ce814a0422521524ac9f14a7c30c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "After an automated linting change, invoice totals are off by a single paisa.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1213,
+ "response": {
+  "scores": [
+   0.9575,
+   0.0039,
+   0.0005,
+   0.0005,
+   0.0002
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

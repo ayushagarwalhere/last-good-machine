@@ -1,0 +1,75 @@
+{
+ "seq": 324,
+ "at": "2027-01-01T13:18:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "5b97267c659e9df9c3df60e4b5dfd8566ff6d76c20c5cd2805181c860ca89673",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "hr portal password reset email not received",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1204,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config-yaml-indent",
+    2.6912,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    2.5191,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.9946,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    1.782,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    1.782,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 2905
+  }
+ }
+}

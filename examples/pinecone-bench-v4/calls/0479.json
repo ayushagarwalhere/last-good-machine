@@ -1,0 +1,55 @@
+{
+ "seq": 479,
+ "at": "2027-01-01T13:21:52+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b9b94d77591aa83635c0532dce254b159c51f5afe2a293bd669278979e916326",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "ModuleNotFoundError: No module named 'requests'",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1154,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    3.3541,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.062,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.9342,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 1241
+  }
+ }
+}

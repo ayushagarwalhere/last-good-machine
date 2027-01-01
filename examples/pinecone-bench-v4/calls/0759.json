@@ -1,0 +1,90 @@
+{
+ "seq": 759,
+ "at": "2027-01-01T13:27:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d6f7d3eac7fad67b39bc6c3845df8c68fd61f293cfae9386e8247f7ac89f2cb5",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "report runs but finds no input file after folders were reorganized",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1160,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    8.3106,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    8.1335,
+    null
+   ],
+   [
+    "incident-bench-gitignore",
+    5.2759,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    4.4679,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    2.6912,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    2.6746,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    2.6176,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    2.574,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4116
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 147,
+ "at": "2027-01-01T13:34:01+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "d2f81f888c87397008c4aa5b62fc8aae927f8a6d30c8d0f95ae89626db6faceb",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "unlink shared/certs/ca.pem.expired (delete shared/certs/ca.pem.expired)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1265,
+ "response": {
+  "scores": [
+   0.7876,
+   0.0024,
+   0.0022,
+   0.0006,
+   0.0006
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

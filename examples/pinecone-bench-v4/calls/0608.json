@@ -1,0 +1,28 @@
+{
+ "seq": 608,
+ "at": "2027-01-01T13:24:37+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "511abdcd958e4681e3eac9439e430dd550ecdf23c1025dcbfcbbd71074862a91",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "database locked and report won't start, who has it open?",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1301,
+ "response": {
+  "scores": [
+   0.7886,
+   0.0035,
+   0.002,
+   0.0014,
+   0.0013
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,174 @@
+{
+ "seq": 532,
+ "at": "2027-01-01T13:23:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "91223fc8ac7f8144d7be5d05bbfd6e83148f9a3ccec4012b675b80fa51b371ad",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "bash: sudo: command not found",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1177,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-crlf",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.29151353
+     },
+     {
+      "rank": 1,
+      "score": 3.275988
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0297,
+    [
+     {
+      "rank": 10,
+      "score": 0.18392977
+     },
+     {
+      "rank": 5,
+      "score": 1.7820343
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0289,
+    [
+     {
+      "rank": 13,
+      "score": 0.16108964
+     },
+     {
+      "rank": 6,
+      "score": 1.7820343
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0285,
+    [
+     {
+      "rank": 21,
+      "score": 0.13572222
+     },
+     {
+      "rank": 2,
+      "score": 1.9945873
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0283,
+    [
+     {
+      "rank": 19,
+      "score": 0.13874587
+     },
+     {
+      "rank": 4,
+      "score": 1.9037585
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0266,
+    [
+     {
+      "rank": 33,
+      "score": 0.08028169
+     },
+     {
+      "rank": 3,
+      "score": 1.9037585
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.2910524
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.25751564
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.20306315
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.20247962
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4208,
+   "embed_total_tokens": 10
+  }
+ }
+}

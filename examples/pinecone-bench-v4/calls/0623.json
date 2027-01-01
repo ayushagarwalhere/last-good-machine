@@ -1,0 +1,28 @@
+{
+ "seq": 623,
+ "at": "2027-01-01T13:24:55+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "6137a3fa4ef638172da6dd387e20e3b34897ea8126b661ab5ce2605acdca7313",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "health check timeout: service moved to a different port, old endpoint unreachable",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1125,
+ "response": {
+  "scores": [
+   0.9808,
+   0.005,
+   0.0001,
+   0.0001,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

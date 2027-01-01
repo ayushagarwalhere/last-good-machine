@@ -1,0 +1,65 @@
+{
+ "seq": 118,
+ "at": "2027-01-01T08:06:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f713839775e621c06b32b71000ad58a1f497641ca3c95b88e91f0b8ea797cd26",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "payment failure missing key name server",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1304,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-api-key-name",
+    6.9033,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.062,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    2.9967,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.9342,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.6912,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 2123
+  }
+ }
+}

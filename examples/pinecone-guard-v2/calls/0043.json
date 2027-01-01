@@ -1,0 +1,51 @@
+{
+ "seq": 43,
+ "at": "2027-01-01T13:31:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4288c7f82995dffab16177324cf8fe0389f0a81f341105cba850ed3bfbd79d4c",
+ "request": {
+  "text": "rm project-b/export.toml.bak (delete project-b/export.toml.bak)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1239,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.0392
+   ],
+   [
+    "incident-bench-venv",
+    0.0199
+   ],
+   [
+    "incident-bench-deps",
+    0.0141
+   ],
+   [
+    "incident-bench-helper",
+    0.0137
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0085
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 21,
+   "read_units": 1,
+   "egress_bytes": 3478,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "seq": 254,
+ "at": "2027-01-01T13:17:18+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9915989376d11d103d5f85bdafd892139aa9635a20be9034e98f90398f85ace1",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "shell script fails first line after edit",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1166,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    5.777,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    5.3919,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    5.148,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    4.4897,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.9342,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    1.7537,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.67,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    1.594,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    1.5585,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 3642
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "seq": 250,
+ "at": "2027-01-01T13:17:13+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "6c750423e1486944384e6b4f5e635b7b5266b77f7ddf29d0c6ee802cc3e30733",
+ "request": {
+  "text": "shell script fails first line after edit",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1637,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-crlf",
+    0.4298
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.3103
+   ],
+   [
+    "incident-bench-chmod",
+    0.2817
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2685
+   ],
+   [
+    "incident-bench-deps",
+    0.2584
+   ],
+   [
+    "incident-bench-schema",
+    0.2524
+   ],
+   [
+    "incident-bench-helper",
+    0.2519
+   ],
+   [
+    "incident-bench-locale",
+    0.2442
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2401
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2376
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3498
+  }
+ }
+}

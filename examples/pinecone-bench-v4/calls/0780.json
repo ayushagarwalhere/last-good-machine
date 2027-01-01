@@ -1,0 +1,70 @@
+{
+ "seq": 780,
+ "at": "2027-01-01T13:28:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "9e148fb0209921a697b67ad5c72e9b8c3857786c5592103dcce1f14a28355595",
+ "request": {
+  "text": "kubernetes pod crashloopbackoff after configmap update",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1285,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    0.3082
+   ],
+   [
+    "incident-bench-config",
+    0.2973
+   ],
+   [
+    "incident-bench-large-file",
+    0.2631
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2478
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2474
+   ],
+   [
+    "incident-bench-cert",
+    0.2474
+   ],
+   [
+    "incident-bench-disk",
+    0.2354
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2339
+   ],
+   [
+    "incident-bench-deps",
+    0.2255
+   ],
+   [
+    "incident-bench-dotenv",
+    0.2247
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3513
+  }
+ }
+}

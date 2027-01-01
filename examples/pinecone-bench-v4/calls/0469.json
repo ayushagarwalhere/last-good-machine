@@ -1,0 +1,90 @@
+{
+ "seq": 469,
+ "at": "2027-01-01T13:21:40+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f58fca06929a90591a10049d5435231cd7b63ca4166fb7f0c724f2f24c67e4a2",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "After last night's cleanup, the weekly report job cannot find its helper command.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1222,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    12.2034,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    5.9554,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    4.8915,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.303,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.9635,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.6118,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    2.5678,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.4336,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.4336,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    1.7859,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4127
+  }
+ }
+}

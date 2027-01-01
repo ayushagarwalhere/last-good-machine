@@ -1,0 +1,70 @@
+{
+ "seq": 820,
+ "at": "2027-01-01T13:29:11+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "f3b9c0f720f496d540678cfd27f73692ee33408f289ac0fd975ba73a87975b2c",
+ "request": {
+  "text": "gradle build fails with duplicate class after merging dependencies",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1209,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    0.2531
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2444
+   ],
+   [
+    "incident-bench-disk",
+    0.2412
+   ],
+   [
+    "incident-bench-cert",
+    0.2411
+   ],
+   [
+    "incident-bench-venv",
+    0.2263
+   ],
+   [
+    "incident-bench-large-file",
+    0.2239
+   ],
+   [
+    "incident-bench-deps",
+    0.2185
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2154
+   ],
+   [
+    "incident-bench-helper",
+    0.2108
+   ],
+   [
+    "incident-bench-template",
+    0.2087
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 13,
+   "read_units": 1,
+   "egress_bytes": 3543
+  }
+ }
+}

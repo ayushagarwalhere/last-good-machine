@@ -1,0 +1,51 @@
+{
+ "seq": 456,
+ "at": "2027-01-01T13:21:24+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "e1e21b0ef1a1ed445a646d409c0d94dee1f315f8373d6531d683a2d00d4baae8",
+ "request": {
+  "text": "The push is rejected because a massive archive file was committed.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1400,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    0.9807
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0014
+   ],
+   [
+    "incident-bench-config",
+    0.0009
+   ],
+   [
+    "incident-bench-disk",
+    0.0008
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0006
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3538,
+   "rerank_units": 1
+  }
+ }
+}

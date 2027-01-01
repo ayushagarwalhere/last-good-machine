@@ -1,0 +1,186 @@
+{
+ "seq": 787,
+ "at": "2027-01-01T13:28:25+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7e7dcc6fd24db4e04d6f2c21c41a279941af2ade8ce33c808507d6f2e922b6b1",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "webpack dev server hangs on hot module replacement after dependency update",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1831,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.35024732
+     },
+     {
+      "rank": 2,
+      "score": 2.8885236
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0311,
+    [
+     {
+      "rank": 8,
+      "score": 0.21515971
+     },
+     {
+      "rank": 1,
+      "score": 2.996704
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0305,
+    [
+     {
+      "rank": 5,
+      "score": 0.24818301
+     },
+     {
+      "rank": 6,
+      "score": 2.574005
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0294,
+    [
+     {
+      "rank": 7,
+      "score": 0.2183215
+     },
+     {
+      "rank": 9,
+      "score": 2.3027415
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0293,
+    [
+     {
+      "rank": 12,
+      "score": 0.19907077
+     },
+     {
+      "rank": 5,
+      "score": 2.8196175
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0274,
+    [
+     {
+      "rank": 27,
+      "score": 0.135788
+     },
+     {
+      "rank": 3,
+      "score": 2.8885236
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0266,
+    [
+     {
+      "rank": 31,
+      "score": 0.1220038
+     },
+     {
+      "rank": 4,
+      "score": 2.8885236
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0265,
+    [
+     {
+      "rank": 25,
+      "score": 0.1367237
+     },
+     {
+      "rank": 8,
+      "score": 2.4100459
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0258,
+    [
+     {
+      "rank": 32,
+      "score": 0.11536457
+     },
+     {
+      "rank": 7,
+      "score": 2.574005
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0249,
+    [
+     {
+      "rank": 34,
+      "score": 0.070123136
+     },
+     {
+      "rank": 10,
+      "score": 2.204585
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4249,
+   "embed_total_tokens": 14
+  }
+ }
+}

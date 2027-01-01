@@ -1,0 +1,28 @@
+{
+ "seq": 758,
+ "at": "2027-01-01T13:27:46+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "39f0346232a5bdd8fa36d6f7e34be883e700b07686ef62553c9864a73b0c1555",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "report runs but finds no input file after folders were reorganized",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1266,
+ "response": {
+  "scores": [
+   0.364,
+   0.0779,
+   0.0555,
+   0.0169,
+   0.0155
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

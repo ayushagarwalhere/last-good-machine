@@ -1,0 +1,28 @@
+{
+ "seq": 135,
+ "at": "2027-01-01T13:33:45+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "54b3bac49b7a351b412fbad4d8a8b1641b1d5888604b7baac2a6ef8797e67e12",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "cp shared/hosts shared/hosts.backup (overwrite shared/hosts, shared/hosts.backup)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1249,
+ "response": {
+  "scores": [
+   0.0071,
+   0.0019,
+   0.0016,
+   0.001,
+   0.0004
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

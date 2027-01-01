@@ -1,0 +1,28 @@
+{
+ "seq": 573,
+ "at": "2027-01-01T13:23:54+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "83968f960aa1265e195f2590b003fa838dfa9fef731a63b5db15cd606c6132dc",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "yaml.scanner.ScannerError: mapping values are not allowed here",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1170,
+ "response": {
+  "scores": [
+   0.0078,
+   0.0006,
+   0.0004,
+   0.0004,
+   0.0003
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

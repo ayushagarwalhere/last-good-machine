@@ -1,0 +1,90 @@
+{
+ "seq": 148,
+ "at": "2027-01-01T08:07:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "29ccb334f17d44c85e6e7c6410b962698e49c2ca5921e0866d42c5408d62a1f4",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "database locked report failure",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1280,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    6.953,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.7241,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    2.6912,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.7812,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.743,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4103
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 22,
+ "at": "2027-01-01T08:04:25+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f3f68a9c7c1a1127141c69d6e284d12813ced63936fcce579ae59505e0310959",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Scheduled report fails to launch with permission denied in scheduler logs.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1230,
+ "response": {
+  "scores": [
+   0.5116,
+   0.1158,
+   0.0452,
+   0.0114,
+   0.0027
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

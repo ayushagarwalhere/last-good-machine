@@ -1,0 +1,186 @@
+{
+ "seq": 297,
+ "at": "2027-01-01T13:18:11+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c8b61a1ef35215f7b9de0951637659787ed262d088b88c80df2f36dfe2d52558",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "The Monday morning sales report failed to execute this week.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1143,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.3479905
+     },
+     {
+      "rank": 2,
+      "score": 6.634012
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.032,
+    [
+     {
+      "rank": 4,
+      "score": 0.232169
+     },
+     {
+      "rank": 1,
+      "score": 7.1570325
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.032,
+    [
+     {
+      "rank": 2,
+      "score": 0.25974655
+     },
+     {
+      "rank": 3,
+      "score": 5.665759
+     }
+    ]
+   ],
+   [
+    "incident-bench-timezone",
+    0.0313,
+    [
+     {
+      "rank": 3,
+      "score": 0.25345737
+     },
+     {
+      "rank": 5,
+      "score": 4.0723653
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0308,
+    [
+     {
+      "rank": 6,
+      "score": 0.22251691
+     },
+     {
+      "rank": 4,
+      "score": 5.63498
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0295,
+    [
+     {
+      "rank": 5,
+      "score": 0.22677341
+     },
+     {
+      "rank": 11,
+      "score": 2.3036845
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0294,
+    [
+     {
+      "rank": 10,
+      "score": 0.18903929
+     },
+     {
+      "rank": 6,
+      "score": 3.9302964
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.029,
+    [
+     {
+      "rank": 11,
+      "score": 0.17919193
+     },
+     {
+      "rank": 7,
+      "score": 3.4808176
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0284,
+    [
+     {
+      "rank": 12,
+      "score": 0.17077918
+     },
+     {
+      "rank": 9,
+      "score": 2.4685483
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0282,
+    [
+     {
+      "rank": 8,
+      "score": 0.2032651
+     },
+     {
+      "rank": 14,
+      "score": 1.7432495
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4278,
+   "embed_total_tokens": 14
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "seq": 544,
+ "at": "2027-01-01T13:23:19+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7218835fe9e8d2c1c1ab776909527a36d2445969fe4c4db9e3cc13698e5efa8b",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "npm ERR! code ERESOLVE",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1130,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14
+  }
+ }
+}

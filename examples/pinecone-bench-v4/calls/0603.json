@@ -1,0 +1,28 @@
+{
+ "seq": 603,
+ "at": "2027-01-01T13:24:30+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "6656351bbcb5b4ebdc22f93dfc4ed8da7209a665e6efa492734bd4704d694cf1",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "TypeError: Cannot read properties of undefined (reading 'map')",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1227,
+ "response": {
+  "scores": [
+   0.0025,
+   0.0013,
+   0.0011,
+   0.0009,
+   0.0006
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

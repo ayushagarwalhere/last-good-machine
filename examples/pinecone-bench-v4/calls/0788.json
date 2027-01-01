@@ -1,0 +1,28 @@
+{
+ "seq": 788,
+ "at": "2027-01-01T13:28:26+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "2fe09c7f74249ff3a6c0cdf8a7682b54f65780d42aa4b29b48654e5be07c5b87",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "webpack dev server hangs on hot module replacement after dependency update",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1279,
+ "response": {
+  "scores": [
+   0.0013,
+   0.0005,
+   0.0001,
+   0.0001,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

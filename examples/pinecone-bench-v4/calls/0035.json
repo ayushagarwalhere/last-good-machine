@@ -1,0 +1,51 @@
+{
+ "seq": 35,
+ "at": "2027-01-01T08:04:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "646ac6660b1c1e8358e9b8819beaccd2b9b0c3fac66ba3ffeaf2691cd24f3659",
+ "request": {
+  "text": "hero image stretched wide monitor",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1367,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    0.0
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0
+   ],
+   [
+    "incident-bench-timezone",
+    0.0
+   ],
+   [
+    "incident-bench-port",
+    0.0
+   ],
+   [
+    "incident-bench-fonts",
+    0.0
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3488,
+   "rerank_units": 1
+  }
+ }
+}

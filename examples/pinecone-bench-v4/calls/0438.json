@@ -1,0 +1,28 @@
+{
+ "seq": 438,
+ "at": "2027-01-01T13:21:02+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "dbd0b67fce851935b0d4e3dc2437feeaf1e5d872f5c9a6d9b5fe36bccb1294b8",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Upgrading Node causes a native module to fail during compilation.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1233,
+ "response": {
+  "scores": [
+   0.0048,
+   0.0038,
+   0.0034,
+   0.0005,
+   0.0003
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

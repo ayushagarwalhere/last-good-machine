@@ -1,0 +1,11 @@
+{
+ "seq": 141,
+ "at": "2027-01-01T14:01:51+05:30",
+ "provider": "box",
+ "method": "GET",
+ "path": "/2.0/files/2687920926232/content",
+ "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "status": 200,
+ "response_sha256": "4df4c538babc54a9d6e9c00f211b30a55834a3b485f27120db8eeddef0e1afa7",
+ "ms": 1832
+}

@@ -1,0 +1,104 @@
+{
+ "what": "Box T0 probe: 7 calls through the Fly Box connector from lgm-controller-main, no retries. 2xx = usable, 403 = dead.",
+ "run_date": "2027-01-01",
+ "run_ist": "05:41:12",
+ "calls": [
+  {
+   "call": "search_comments",
+   "method": "GET",
+   "path": "/2.0/search?query=%22release+guard%22&content_types=comments&ancestor_folder_ids=<root>&type=file&fields=id%2Cname%2Cmodified_at",
+   "at_ist": "05:41:12",
+   "status": 200,
+   "content_type": "application/json",
+   "bytes": 82,
+   "body_600": "{\"total_count\":0,\"entries\":[],\"type\":\"search_results_items\",\"limit\":30,\"offset\":0}",
+   "verdict": "usable"
+  },
+  {
+   "call": "search_trash",
+   "method": "GET",
+   "path": "/2.0/search?query=guard&trash_content=trashed_only&ancestor_folder_ids=<root>&fields=id%2Cname%2Ctrashed_at%2Cmodified_by",
+   "at_ist": "05:41:13",
+   "status": 403,
+   "error": "box connector call failed (HTTP 403); inspect connection policy",
+   "detail_600": "{\"error\":\"request is not supported by this connector\"}",
+   "verdict": "dead"
+  },
+  {
+   "call": "file_trash",
+   "method": "GET",
+   "path": "/2.0/files/<scratch>/trash?fields=trashed_at,modified_by",
+   "at_ist": "05:41:13",
+   "status": 403,
+   "error": "box connector call failed (HTTP 403); inspect connection policy",
+   "detail_600": "{\"error\":\"request is not supported by this connector\"}",
+   "note": "no trashed hit; asked for the live scratch file (expect 404)",
+   "verdict": "dead"
+  },
+  {
+   "call": "thumbnail",
+   "method": "GET",
+   "path": "/2.0/files/<scratch>/thumbnail.png?min_height=160",
+   "at_ist": "05:41:13",
+   "status": 403,
+   "error": "box connector call failed (HTTP 403); inspect connection policy",
+   "detail_600": "{\"error\":\"request is not supported by this connector\"}",
+   "verdict": "dead"
+  },
+  {
+   "call": "representations",
+   "method": "GET",
+   "path": "/2.0/files/<scratch>?fields=representations",
+   "at_ist": "05:41:13",
+   "status": 200,
+   "content_type": "application/json",
+   "bytes": 1251,
+   "body_600": "{\"type\":\"file\",\"id\":\"<id>\",\"etag\":\"0\",\"representations\":{\"entries\":[{\"representation\":\"png\",\"properties\":{\"dimensions\":\"1024x1024\",\"paged\":\"true\",\"thumb\":\"false\"},\"info\":{\"url\":\"https:\\/\\/api.box.com\\/2.0\\/internal_files\\/<id>\\/versions\\/<id>\\/representations\\/png_paged_1024x1024\"}},{\"representation\":\"png\",\"properties\":{\"dimensions\":\"2048x2048\",\"paged\":\"true\",\"thumb\":\"false\"},\"info\":{\"url\":\"https:\\/\\/api.box.com\\/2.0\\/internal_files\\/<id>\\/versions\\/<id>\\/representations\\/png_paged_2048x2048\"}},{\"representation\":\"pdf\",\"properties\":{},\"info\":{\"url\":\"",
+   "verdict": "usable"
+  },
+  {
+   "call": "users_me",
+   "method": "GET",
+   "path": "/2.0/users/me?fields=id,type",
+   "at_ist": "05:41:13",
+   "status": 200,
+   "content_type": "application/json",
+   "bytes": 34,
+   "body_600": "{\"type\":\"user\",\"id\":\"<id>\"}",
+   "verdict": "usable"
+  },
+  {
+   "call": "copy",
+   "method": "POST",
+   "path": "/2.0/files/<scratch>/copy",
+   "at_ist": "05:41:14",
+   "status": 403,
+   "error": "box connector call failed (HTTP 403); inspect connection policy",
+   "detail_600": "{\"error\":\"endpoint is not supported by the Box connector\"}",
+   "verdict": "dead"
+  }
+ ],
+ "comment_watch": {
+  "what": "Every 60 s from 02:44 to 05:44 IST: comment search for \"release guard\" under the LGM root, plus the night-9 guard file owner signals. A row is written only when something changes.",
+  "rows": [
+   {
+    "at_ist": "02:44:13",
+    "comment_search": {
+     "status": 200,
+     "hits": []
+    },
+    "guard_file": {
+     "folder": "guard-on",
+     "tags": [],
+     "description": "",
+     "modified_by": "<owner>",
+     "modified_at": "2026-12-31T12:03:55-08:00"
+    },
+    "lgm_refresh": null,
+    "comment_first_seen_ist": null
+   }
+  ],
+  "result": "Comment search answered 200 every minute with no hits. The owner had not yet commented on the scratch file, so the index delay is not measured yet."
+ },
+ "redaction": "Box ids over 5 digits replaced with <id>; owner name replaced; no tokens or connection ids are in these bodies."
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 82,
+ "at": "2027-01-01T08:05:43+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f8fcce4f76d0c5de06857deef36ef85c0c7523c8205f5e49f2d86a9566bebe15",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Invoking the report command launches a different script that shares its name.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1220,
+ "response": {
+  "scores": [
+   0.0724,
+   0.0019,
+   0.0009,
+   0.0006,
+   0.0006
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

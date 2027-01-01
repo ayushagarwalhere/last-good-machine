@@ -1,0 +1,70 @@
+{
+ "seq": 660,
+ "at": "2027-01-01T13:25:40+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "7310f4ae004fed88b58f93d550bec868694f3a8a17f62de11b29c0a6f716f2c3",
+ "request": {
+  "text": "pdf export shows empty boxes instead of characters, missing font glyphs",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1180,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-fonts",
+    0.4804
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.2836
+   ],
+   [
+    "incident-bench-moved-data",
+    0.196
+   ],
+   [
+    "incident-bench-locale",
+    0.1931
+   ],
+   [
+    "incident-bench-rounding",
+    0.1828
+   ],
+   [
+    "incident-bench-cert",
+    0.1828
+   ],
+   [
+    "incident-bench-template",
+    0.1798
+   ],
+   [
+    "incident-bench-schema",
+    0.1728
+   ],
+   [
+    "incident-bench-helper",
+    0.1646
+   ],
+   [
+    "incident-bench-venv",
+    0.1613
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3465
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "seq": 349,
+ "at": "2027-01-01T13:19:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "771258236bbd358e063b82260cfcc49b1d2f8159bc51e8713e84507dfc0d9150",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "In dark mode, button text in the mobile app is difficult to read.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1154,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    6.4504,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    4.6746,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    4.1242,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    3.9949,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    3.4616,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    3.4287,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    3.376,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.1984,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    3.191,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    3.1288,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4046
+  }
+ }
+}

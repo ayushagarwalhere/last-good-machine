@@ -1,0 +1,70 @@
+{
+ "seq": 640,
+ "at": "2027-01-01T13:25:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "5ad4e8d471da192a09663e4e9f56fdabf80076370c989e1e461977ec3f660469",
+ "request": {
+  "text": "startup settings rejected: retry count field is not an integer",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1184,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.4034
+   ],
+   [
+    "incident-bench-schema",
+    0.2519
+   ],
+   [
+    "incident-bench-large-file",
+    0.2509
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2191
+   ],
+   [
+    "incident-bench-node-version",
+    0.2187
+   ],
+   [
+    "incident-bench-crlf",
+    0.2129
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2096
+   ],
+   [
+    "incident-bench-port",
+    0.2056
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1991
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.1963
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3499
+  }
+ }
+}

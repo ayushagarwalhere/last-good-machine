@@ -1,0 +1,51 @@
+{
+ "seq": 591,
+ "at": "2027-01-01T13:24:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "e8d65a82a21032c86981b85817ad5df6ea401f1d8097b2f1c83793854b021623",
+ "request": {
+  "text": "fatal: refusing to merge unrelated histories",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1284,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-path-order",
+    0.0006
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0001
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0001
+   ],
+   [
+    "incident-bench-large-file",
+    0.0
+   ],
+   [
+    "incident-bench-crlf",
+    0.0
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3552,
+   "rerank_units": 1
+  }
+ }
+}

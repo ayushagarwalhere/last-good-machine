@@ -1,0 +1,51 @@
+{
+ "seq": 661,
+ "at": "2027-01-01T13:25:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "31770f018787c450d25e7b9841c3d4920f941a26cdf7056b05ce188cf1b277b2",
+ "request": {
+  "text": "pdf export shows empty boxes instead of characters, missing font glyphs",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1297,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-fonts",
+    0.9236
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0045
+   ],
+   [
+    "incident-bench-locale",
+    0.0037
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0016
+   ],
+   [
+    "incident-bench-template",
+    0.0005
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3465,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "seq": 203,
+ "at": "2027-01-01T08:08:22+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "52f02c69bfbccd00868b74b44a2d3f6fba20e066ad9e83aeff63b6d1c4344d5d",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "The python3 symlink in my user bin now points to an older interpreter version.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1193,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-symlink",
+    25.2895,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    5.5209,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    4.4623,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    2.8067,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    2.5919,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    2.5918,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    2.4651,
+    null
+   ],
+   [
+    "incident-bench-config",
+    2.3622,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    2.1929,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    2.1906,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4048
+  }
+ }
+}

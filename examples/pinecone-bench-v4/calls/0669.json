@@ -1,0 +1,90 @@
+{
+ "seq": 669,
+ "at": "2027-01-01T13:25:51+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "953606e0aa094b3f69d38d8058dc432efb8a6383d2c0d29000f3d91cd684372c",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "report crashes on import line one after package pins were edited",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1266,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    10.2532,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    9.2132,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    6.1708,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    6.0121,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    5.8101,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    2.9796,
+    null
+   ],
+   [
+    "incident-bench-gitignore",
+    2.9609,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    2.8526,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    2.574,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4088
+  }
+ }
+}

@@ -2,16 +2,20 @@
 
 import base64
 import hashlib
+import json
+from datetime import datetime
 from pathlib import Path
 
 from . import boundaries, fixture, personal
 from .agent import Claude
 from .backends import LocalBackend
-from .common import LGMError, now, valid_id
+from .common import LGMError, atomic_json, now, valid_id
 from .controller import Controller
 from .guards import assess, targets
 from .integrations import (
     BOUNDARIES_NOTE,
+    DESK_URL,
+    IST,
     BoxMemory,
     Deepgram,
     Gateway,
@@ -22,6 +26,8 @@ from .integrations import (
     Retrieval,
     WorkOS,
     morning_briefing,
+    tonight_answer_text,
+    unpatch,
 )
 from .memory import LocalMemory, MemoryManager
 from .sprites import Sprites
@@ -269,6 +275,7 @@ class Application:
             return None
         view = self.authority.publish_incident(record, run)
         run["box_folder"] = "published"
+        run["box_evidence"] = self.evidence_pack(run, record)
         if self.semantic:
             # Without this a later night's semantic guard searches an empty namespace.
             try:
@@ -439,6 +446,91 @@ class Application:
 
     def briefing_path(self, incident_id):
         return self.root / "briefings" / (incident_id + ".mp3")
+
+    def evidence_files(self, run):
+        """Pre/post images of each file the applied repair changed, from the run's own material:
+        after = the workbench now (checked against the verified manifest), before = after with the
+        verified diff taken back out (checked against the night's final manifest)."""
+        verification = (run.get("application") or {}).get("verification") or {}
+        diff = verification.get("diff") or {}
+        files = []
+        for path in verification.get("changed_files") or []:
+            item = {"path": path, "before": None, "after": None}
+            blob = self.backend.read(run["machine"], path)
+            if blob:
+                item["after"] = base64.b64decode(blob["content"])
+            expected = (verification.get("manifest") or {}).get(path)
+            if (hashlib.sha256(item["after"]).hexdigest() if blob else None) != (
+                expected or {}
+            ).get("sha256"):
+                item["note"] = "the workbench no longer matches the verified repair"
+            night = (run.get("final_manifest") or {}).get(path)
+            if night and not item.get("note"):
+                try:
+                    if diff.get("path") != path or diff.get("preview_truncated"):
+                        raise ValueError("no full diff kept")
+                    before = unpatch(
+                        (item["after"] or b"").decode("utf-8"), diff["preview"]
+                    ).encode()
+                    if hashlib.sha256(before).hexdigest() != night["sha256"]:
+                        raise ValueError("rebuilt file does not match")
+                    item["before"] = before
+                except (KeyError, UnicodeDecodeError, ValueError):
+                    item["note"] = "the pre-repair copy could not be rebuilt"
+            files.append(item)
+        return files
+
+    def evidence_pack(self, run, record):
+        """before/after/repair.diff into the Box case folder. Best effort: never blocks the repair."""
+        try:
+            return self.authority.evidence_pack(record["id"], self.evidence_files(run))
+        except Exception as error:
+            return {"status": "failed", "error": type(error).__name__}
+
+    def tonight_task(self, claim=False):
+        """The owner's task from Box tonight/task.txt, or None. claim=True marks this
+        (file id, etag) as run, so the same edit never starts a second night."""
+        if not isinstance(self.authority, BoxMemory):
+            raise LGMError("The Tonight inbox needs Box memory (LGM_BOX_FOLDER_ID)")
+        path = self.root / "box-tonight-seen.json"
+        seen = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+        task = self.authority.tonight_task({tuple(pair) for pair in seen})
+        if task and claim:
+            atomic_json(path, seen + [[task["file_id"], task["etag"]]])
+        return task
+
+    def task_from_box(self, run_id):
+        """Hook for round scripts: claim tonight's Box task and label the run with its source."""
+        task = self.tonight_task(claim=True)
+        if task:
+            run = self.store.get("run", run_id)
+            run["task_source"] = task["task_source"]
+            self.controller.save(run)
+        return task
+
+    def tonight_answer(self, run_id, date=None):
+        """After the night: tonight/<date> answer.md (+ <date> briefing.mp3 if one was spoken)."""
+        if not isinstance(self.authority, BoxMemory):
+            raise LGMError("The Tonight inbox needs Box memory (LGM_BOX_FOLDER_ID)")
+        run = self.store.get("run", run_id)
+        date = date or datetime.now(IST).strftime("%Y-%m-%d")
+        # A date and nothing else goes into the Box file name (ValueError otherwise).
+        datetime.strptime(date, "%Y-%m-%d")
+        text = tonight_answer_text(
+            run, self.brief(run)["text"], self.settings.get("LGM_DESK_URL", DESK_URL)
+        )
+        self.authority.tonight_write(
+            f"{date} answer.md", text.encode(), "text/markdown"
+        )
+        written = [f"{date} answer.md"]
+        incident = (run.get("incident") or {}).get("id")
+        mp3 = incident and self.briefing_path(incident)
+        if mp3 and mp3.is_file():
+            self.authority.tonight_write(
+                f"{date} briefing.mp3", mp3.read_bytes(), "audio/mpeg"
+            )
+            written.append(f"{date} briefing.mp3")
+        return {"written": written}
 
     def night_alert(self, incident_id, sentence):
         """One-sentence mp3 in the night-alarm voice, saved with the incident once (and in Box)."""

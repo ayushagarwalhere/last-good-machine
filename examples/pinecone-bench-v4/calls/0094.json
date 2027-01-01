@@ -1,0 +1,70 @@
+{
+ "seq": 94,
+ "at": "2027-01-01T08:05:57+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4ac83ead7b4d8ed63d5ef289ba8c4a6cf4120500a933549d372ea147ef0220c1",
+ "request": {
+  "text": "pdf empty boxes missing glyphs",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1140,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-fonts",
+    0.4107
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2331
+   ],
+   [
+    "incident-bench-schema",
+    0.2139
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.1893
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1829
+   ],
+   [
+    "incident-bench-helper",
+    0.1811
+   ],
+   [
+    "incident-bench-template",
+    0.179
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.1683
+   ],
+   [
+    "incident-bench-cert",
+    0.1645
+   ],
+   [
+    "incident-bench-locale",
+    0.1614
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3521
+  }
+ }
+}

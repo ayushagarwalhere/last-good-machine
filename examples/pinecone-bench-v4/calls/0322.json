@@ -1,0 +1,177 @@
+{
+ "seq": 322,
+ "at": "2027-01-01T13:18:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "a91a098c4f9f16655a2fdceb709dcd156cc9fb343dbd36396884e5d974c9894d",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "hr portal password reset email not received",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1153,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config-yaml-indent",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.24892393
+     },
+     {
+      "rank": 1,
+      "score": 2.6912186
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.26151842
+     },
+     {
+      "rank": 2,
+      "score": 2.5191453
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0315,
+    [
+     {
+      "rank": 4,
+      "score": 0.1720581
+     },
+     {
+      "rank": 3,
+      "score": 1.9945873
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0301,
+    [
+     {
+      "rank": 9,
+      "score": 0.15052536
+     },
+     {
+      "rank": 4,
+      "score": 1.9037585
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0301,
+    [
+     {
+      "rank": 8,
+      "score": 0.16051406
+     },
+     {
+      "rank": 5,
+      "score": 1.9037585
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0292,
+    [
+     {
+      "rank": 10,
+      "score": 0.14876504
+     },
+     {
+      "rank": 7,
+      "score": 1.7820343
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.026,
+    [
+     {
+      "rank": 32,
+      "score": 0.06693865
+     },
+     {
+      "rank": 6,
+      "score": 1.7820343
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.20349005
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.17195484
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.1682306
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4222,
+   "embed_total_tokens": 10
+  }
+ }
+}

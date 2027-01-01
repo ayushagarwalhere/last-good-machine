@@ -1,0 +1,171 @@
+{
+ "seq": 20,
+ "at": "2027-01-01T13:31:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "4c84017096e5acafe169554edb26d8783112d84dd8cbb7f8447ab947f795652f",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "unlink .local/bin/lgm-report.py (delete .local/bin/lgm-report.py)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1208,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.5429852
+     },
+     {
+      "rank": 3,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0303,
+    [
+     {
+      "rank": 7,
+      "score": 0.29422748
+     },
+     {
+      "rank": 5,
+      "score": 1.6612657
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0282,
+    [
+     {
+      "rank": 25,
+      "score": 0.1878399
+     },
+     {
+      "rank": 1,
+      "score": 1.7773846
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.028,
+    [
+     {
+      "rank": 21,
+      "score": 0.20823044
+     },
+     {
+      "rank": 4,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0271,
+    [
+     {
+      "rank": 31,
+      "score": 0.16068856
+     },
+     {
+      "rank": 2,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.42867595
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.37970677
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.3748167
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.35062993
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.3078221
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4234,
+   "embed_total_tokens": 21
+  }
+ }
+}

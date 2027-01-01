@@ -1,0 +1,186 @@
+{
+ "seq": 702,
+ "at": "2027-01-01T13:26:33+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "de41a3bf48c9a5fd2e5df6fa65c20c1f32e6b831f18049d1c95e6132a15fd0fb",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "fresh install pulled latest packages and broke the app after lock file disappeared",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1383,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.4381271
+     },
+     {
+      "rank": 1,
+      "score": 19.183947
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.3732775
+     },
+     {
+      "rank": 2,
+      "score": 5.1306725
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.031,
+    [
+     {
+      "rank": 4,
+      "score": 0.3118984
+     },
+     {
+      "rank": 5,
+      "score": 3.1313033
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0299,
+    [
+     {
+      "rank": 5,
+      "score": 0.30597118
+     },
+     {
+      "rank": 9,
+      "score": 2.4512813
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0288,
+    [
+     {
+      "rank": 11,
+      "score": 0.22352546
+     },
+     {
+      "rank": 8,
+      "score": 2.6028326
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0284,
+    [
+     {
+      "rank": 10,
+      "score": 0.24703583
+     },
+     {
+      "rank": 11,
+      "score": 0.91821957
+     }
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0283,
+    [
+     {
+      "rank": 7,
+      "score": 0.2861072
+     },
+     {
+      "rank": 15,
+      "score": 0.8832085
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0281,
+    [
+     {
+      "rank": 22,
+      "score": 0.19838287
+     },
+     {
+      "rank": 3,
+      "score": 4.501708
+     }
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0275,
+    [
+     {
+      "rank": 24,
+      "score": 0.19085284
+     },
+     {
+      "rank": 4,
+      "score": 3.2315779
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0273,
+    [
+     {
+      "rank": 17,
+      "score": 0.2133602
+     },
+     {
+      "rank": 10,
+      "score": 0.91821957
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4191,
+   "embed_total_tokens": 16
+  }
+ }
+}

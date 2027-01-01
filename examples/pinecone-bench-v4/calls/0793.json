@@ -1,0 +1,28 @@
+{
+ "seq": 793,
+ "at": "2027-01-01T13:28:34+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4ef5f951f05cc0d044a6a59f57949979102f9c982fa18962d77e9e6f258cb4e3",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "redis maxmemory reached causing eviction errors under load",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1947,
+ "response": {
+  "scores": [
+   0.0003,
+   0.0003,
+   0.0001,
+   0.0001,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

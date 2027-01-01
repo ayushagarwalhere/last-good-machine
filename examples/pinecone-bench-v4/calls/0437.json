@@ -1,0 +1,186 @@
+{
+ "seq": 437,
+ "at": "2027-01-01T13:21:01+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "83de368fec32e6aa2a6e9f3f4f5da936b537bfba3563e40f7bd0c21f6d220445",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Upgrading Node causes a native module to fail during compilation.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1124,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.4398551
+     },
+     {
+      "rank": 1,
+      "score": 6.2235117
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.35494807
+     },
+     {
+      "rank": 2,
+      "score": 4.508486
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.031,
+    [
+     {
+      "rank": 5,
+      "score": 0.26937935
+     },
+     {
+      "rank": 4,
+      "score": 3.6247997
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0298,
+    [
+     {
+      "rank": 12,
+      "score": 0.22660944
+     },
+     {
+      "rank": 3,
+      "score": 4.283349
+     }
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0292,
+    [
+     {
+      "rank": 6,
+      "score": 0.26259816
+     },
+     {
+      "rank": 11,
+      "score": 2.252485
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0292,
+    [
+     {
+      "rank": 7,
+      "score": 0.24375893
+     },
+     {
+      "rank": 10,
+      "score": 2.4341717
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0278,
+    [
+     {
+      "rank": 4,
+      "score": 0.27825648
+     },
+     {
+      "rank": 22,
+      "score": 0.8134159
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0273,
+    [
+     {
+      "rank": 22,
+      "score": 0.17581493
+     },
+     {
+      "rank": 6,
+      "score": 2.8885236
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0271,
+    [
+     {
+      "rank": 25,
+      "score": 0.16767786
+     },
+     {
+      "rank": 5,
+      "score": 3.2494597
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0268,
+    [
+     {
+      "rank": 24,
+      "score": 0.16901143
+     },
+     {
+      "rank": 7,
+      "score": 2.6580148
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4237,
+   "embed_total_tokens": 15
+  }
+ }
+}

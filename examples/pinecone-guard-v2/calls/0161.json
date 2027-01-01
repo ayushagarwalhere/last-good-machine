@@ -1,0 +1,159 @@
+{
+ "seq": 161,
+ "at": "2027-01-01T13:34:18+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c52bddf4e9f3d2f6ef70ad85a5a4b0a7b7c342f850ecc779d1db6572ebbf2631",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "cp project-a/config.json project-a/config.json.backup (overwrite project-a/config.json, project-a/config.json.backup)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1301,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.36839736
+     },
+     {
+      "rank": 1,
+      "score": 24.864506
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.36268705
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.33774203
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.2806965
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.28027326
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.26907718
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.26888356
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.2517849
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.24655199
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0143,
+    [
+     {
+      "rank": 10,
+      "score": 0.23610985
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4161,
+   "embed_total_tokens": 26
+  }
+ }
+}

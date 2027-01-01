@@ -1,0 +1,51 @@
+{
+ "seq": 611,
+ "at": "2027-01-01T13:24:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "9ec22c16736c54d35a555886734e6cf4a1a568ee62b8bc2fe75a82dabf263830",
+ "request": {
+  "text": "TemplateSyntaxError: invalid syntax in report template after formatter pass",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1288,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    0.9068
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0099
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0077
+   ],
+   [
+    "incident-bench-locale",
+    0.0051
+   ],
+   [
+    "incident-bench-disk",
+    0.0036
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3551,
+   "rerank_units": 1
+  }
+ }
+}

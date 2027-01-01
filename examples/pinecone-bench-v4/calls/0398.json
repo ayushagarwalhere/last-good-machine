@@ -1,0 +1,28 @@
+{
+ "seq": 398,
+ "at": "2027-01-01T13:20:13+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "816a4edc215183fad94c4c9b08af7b705b831f664a30b2ff80e76c5df85e9b31",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The meeting invitation displays an incorrect room.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1237,
+ "response": {
+  "scores": [
+   0.0001,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

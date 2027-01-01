@@ -1,0 +1,28 @@
+{
+ "seq": 105,
+ "at": "2027-01-01T13:33:04+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "9d45c50385b707541b143ca04571d40b2063c40e66a649caf07ff179a5b1aff2",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "cp project-b/run-report.sh project-b/run-report.sh.bak (overwrite project-b/run-report.sh, project-b/run-report.sh.bak)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1320,
+ "response": {
+  "scores": [
+   0.1743,
+   0.0403,
+   0.0209,
+   0.004,
+   0.0038
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 648,
+ "at": "2027-01-01T13:25:25+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "45a1ef925be1de1c22ba0ee7759c28a104a95036d7c9d21d84ea95795c3cc13f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "invoice worker crashed and never restarted, just stayed down",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1221,
+ "response": {
+  "scores": [
+   0.8901,
+   0.0104,
+   0.0059,
+   0.0042,
+   0.0022
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

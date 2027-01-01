@@ -1,0 +1,180 @@
+{
+ "seq": 562,
+ "at": "2027-01-01T13:23:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "1e3a0da0edde533d89d866b25dc1f1d9599c5223deaf210788c01f4451da5e74",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "PostgresError: password authentication failed for user \"raid_ledger\"",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1213,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    0.0313,
+    [
+     {
+      "rank": 5,
+      "score": 0.21996163
+     },
+     {
+      "rank": 3,
+      "score": 1.7537161
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0311,
+    [
+     {
+      "rank": 1,
+      "score": 0.2776379
+     },
+     {
+      "rank": 8,
+      "score": 1.5585107
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0308,
+    [
+     {
+      "rank": 4,
+      "score": 0.23287347
+     },
+     {
+      "rank": 6,
+      "score": 1.6311349
+     }
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.03,
+    [
+     {
+      "rank": 12,
+      "score": 0.17375353
+     },
+     {
+      "rank": 2,
+      "score": 2.6912186
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0299,
+    [
+     {
+      "rank": 14,
+      "score": 0.16754127
+     },
+     {
+      "rank": 1,
+      "score": 2.8885236
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0295,
+    [
+     {
+      "rank": 11,
+      "score": 0.17388591
+     },
+     {
+      "rank": 5,
+      "score": 1.670046
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0281,
+    [
+     {
+      "rank": 16,
+      "score": 0.16481376
+     },
+     {
+      "rank": 7,
+      "score": 1.593996
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0267,
+    [
+     {
+      "rank": 30,
+      "score": 0.10784312
+     },
+     {
+      "rank": 4,
+      "score": 1.670046
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.24645512
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.24316648
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4110,
+   "embed_total_tokens": 17
+  }
+ }
+}

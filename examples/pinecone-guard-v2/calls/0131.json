@@ -1,0 +1,171 @@
+{
+ "seq": 131,
+ "at": "2027-01-01T13:33:39+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "a1681bdefec47a45385fabc4691511e7074421314bcc8754428b177c7907aea1",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "unlink shared/crontab.tmp (delete shared/crontab.tmp)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1596,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.3632393
+     },
+     {
+      "rank": 3,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0291,
+    [
+     {
+      "rank": 14,
+      "score": 0.24679492
+     },
+     {
+      "rank": 4,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0291,
+    [
+     {
+      "rank": 13,
+      "score": 0.25340647
+     },
+     {
+      "rank": 5,
+      "score": 1.6612657
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0291,
+    [
+     {
+      "rank": 19,
+      "score": 0.21883106
+     },
+     {
+      "rank": 1,
+      "score": 1.7773846
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0268,
+    [
+     {
+      "rank": 34,
+      "score": 0.12860642
+     },
+     {
+      "rank": 2,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.35425547
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.33080953
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.32020497
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.29803804
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-timezone",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.2978018
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4182,
+   "embed_total_tokens": 17
+  }
+ }
+}

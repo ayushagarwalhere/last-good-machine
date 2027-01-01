@@ -1,0 +1,90 @@
+{
+ "seq": 53,
+ "at": "2027-01-01T08:05:05+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "23bb2ba8ada95c8c5ece6f8c4d3601f9cdb9ddf9948566d654a4d52ce058768b",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Tests abort before execution because the sample invoice dataset is absent.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1294,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-test-fixture",
+    12.1884,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    3.2713,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.1984,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    1.9392,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.9392,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.893,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.833,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    1.6613,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.1139,
+    null
+   ],
+   [
+    "incident-bench-fonts",
+    0.1099,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4045
+  }
+ }
+}

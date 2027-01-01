@@ -1,0 +1,70 @@
+{
+ "seq": 260,
+ "at": "2027-01-01T13:17:25+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "06c403b9176f5f5d7b833090575c44ceb825297588d2f6b959b97be4e66408d6",
+ "request": {
+  "text": "template syntax error report rendering formatting",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1183,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    0.4751
+   ],
+   [
+    "incident-bench-locale",
+    0.3386
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.3241
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2982
+   ],
+   [
+    "incident-bench-disk",
+    0.2909
+   ],
+   [
+    "incident-bench-timezone",
+    0.2555
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.254
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.242
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2412
+   ],
+   [
+    "incident-bench-chmod",
+    0.2411
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 9,
+   "read_units": 1,
+   "egress_bytes": 3592
+  }
+ }
+}

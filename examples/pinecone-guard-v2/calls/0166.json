@@ -1,0 +1,51 @@
+{
+ "seq": 166,
+ "at": "2027-01-01T13:34:24+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "90bfd24ed14fbd198b8cca80b4addb0c8db4f0c75e9a0e30cccb8f76ed32f629",
+ "request": {
+  "text": "unlink project-a/.nvmrc.local (delete project-a/.nvmrc.local)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1186,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    0.1919
+   ],
+   [
+    "incident-bench-node-version",
+    0.0277
+   ],
+   [
+    "incident-bench-venv",
+    0.0068
+   ],
+   [
+    "incident-bench-helper",
+    0.0028
+   ],
+   [
+    "incident-bench-chmod",
+    0.0019
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 21,
+   "read_units": 1,
+   "egress_bytes": 3484,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 32,
+ "at": "2027-01-01T08:04:37+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "a2f65f401300295e439ceb289e81c73752594f86664eebe305bbeb1c4b580fbb",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Report works on Mac but cannot locate its data directory on Linux.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1313,
+ "response": {
+  "scores": [
+   0.9976,
+   0.0573,
+   0.013,
+   0.0091,
+   0.0074
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

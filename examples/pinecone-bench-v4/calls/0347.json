@@ -1,0 +1,186 @@
+{
+ "seq": 347,
+ "at": "2027-01-01T13:19:12+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "73d7c198c3ad77e892c5fd396ec7ee5dcb67cebdf5d7f25e29acda5be9cde431",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "In dark mode, button text in the mobile app is difficult to read.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1243,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.24139619
+     },
+     {
+      "rank": 1,
+      "score": 6.4504385
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.19944745
+     },
+     {
+      "rank": 2,
+      "score": 4.674566
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.032,
+    [
+     {
+      "rank": 2,
+      "score": 0.20671377
+     },
+     {
+      "rank": 3,
+      "score": 4.124172
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0308,
+    [
+     {
+      "rank": 6,
+      "score": 0.13776007
+     },
+     {
+      "rank": 4,
+      "score": 3.994864
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0299,
+    [
+     {
+      "rank": 9,
+      "score": 0.12718156
+     },
+     {
+      "rank": 5,
+      "score": 3.4616468
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0299,
+    [
+     {
+      "rank": 8,
+      "score": 0.12835419
+     },
+     {
+      "rank": 6,
+      "score": 3.428657
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0291,
+    [
+     {
+      "rank": 5,
+      "score": 0.14849687
+     },
+     {
+      "rank": 13,
+      "score": 2.4512813
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.029,
+    [
+     {
+      "rank": 4,
+      "score": 0.15887491
+     },
+     {
+      "rank": 15,
+      "score": 0.97883934
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0286,
+    [
+     {
+      "rank": 11,
+      "score": 0.12268537
+     },
+     {
+      "rank": 9,
+      "score": 3.191025
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0278,
+    [
+     {
+      "rank": 10,
+      "score": 0.12345952
+     },
+     {
+      "rank": 14,
+      "score": 0.9836401
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4153,
+   "embed_total_tokens": 18
+  }
+ }
+}

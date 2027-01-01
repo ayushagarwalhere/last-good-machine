@@ -1,0 +1,28 @@
+{
+ "seq": 142,
+ "at": "2027-01-01T08:07:02+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "2e8aa956594b7bd0b4550ed8a18f4e11fa530ae418e23f5a51a39d8bf4f5cfc3",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "After reorganizing folders, the sales report cannot locate its input file.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1152,
+ "response": {
+  "scores": [
+   0.1947,
+   0.0977,
+   0.0405,
+   0.0362,
+   0.0025
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

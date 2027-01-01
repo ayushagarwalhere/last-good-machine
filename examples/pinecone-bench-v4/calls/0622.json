@@ -1,0 +1,186 @@
+{
+ "seq": 622,
+ "at": "2027-01-01T13:24:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "55efcaa80871c80be5f6fd6385e6a99bf2f3906ed8ad6b59e3de5a04c7827333",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "health check timeout: service moved to a different port, old endpoint unreachable",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1192,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.57623065
+     },
+     {
+      "rank": 1,
+      "score": 20.399216
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0318,
+    [
+     {
+      "rank": 2,
+      "score": 0.30241507
+     },
+     {
+      "rank": 4,
+      "score": 3.332561
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0313,
+    [
+     {
+      "rank": 6,
+      "score": 0.2335981
+     },
+     {
+      "rank": 2,
+      "score": 4.5927505
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0301,
+    [
+     {
+      "rank": 5,
+      "score": 0.23393449
+     },
+     {
+      "rank": 8,
+      "score": 2.632868
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0301,
+    [
+     {
+      "rank": 8,
+      "score": 0.21902232
+     },
+     {
+      "rank": 5,
+      "score": 3.0076032
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0292,
+    [
+     {
+      "rank": 11,
+      "score": 0.20343491
+     },
+     {
+      "rank": 6,
+      "score": 2.7874057
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0292,
+    [
+     {
+      "rank": 7,
+      "score": 0.22093117
+     },
+     {
+      "rank": 10,
+      "score": 2.5445495
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0292,
+    [
+     {
+      "rank": 15,
+      "score": 0.17544553
+     },
+     {
+      "rank": 3,
+      "score": 3.7612827
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0284,
+    [
+     {
+      "rank": 10,
+      "score": 0.2093611
+     },
+     {
+      "rank": 11,
+      "score": 1.9936651
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.028,
+    [
+     {
+      "rank": 9,
+      "score": 0.21820071
+     },
+     {
+      "rank": 14,
+      "score": 1.3223207
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4308,
+   "embed_total_tokens": 17
+  }
+ }
+}

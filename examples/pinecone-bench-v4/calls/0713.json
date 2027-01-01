@@ -1,0 +1,28 @@
+{
+ "seq": 713,
+ "at": "2027-01-01T13:26:49+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "c9a2ec9cdd0c4b39121bfbe0ea4889111503852ca7cfd393928b2c514355d878",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "getaddrinfo ENOTFOUND staging api host, dns resolution failing",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1869,
+ "response": {
+  "scores": [
+   0.2678,
+   0.0012,
+   0.0004,
+   0.0003,
+   0.0003
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 170,
+ "at": "2027-01-01T08:07:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "37d2316ffe1de3ac57efc2bfe90d35836108e91b97fd0b0b65221f41413ffc41",
+ "request": {
+  "text": "The mail server rejects the report email after the port configuration was altered.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1156,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    0.994
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2237
+   ],
+   [
+    "incident-bench-deps",
+    0.0108
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0073
+   ],
+   [
+    "incident-bench-port",
+    0.005
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3601,
+   "rerank_units": 1
+  }
+ }
+}

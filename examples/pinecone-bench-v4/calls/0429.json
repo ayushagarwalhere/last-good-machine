@@ -1,0 +1,90 @@
+{
+ "seq": 429,
+ "at": "2027-01-01T13:20:51+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "0997039de82c2dafc988fb375ad5c496cc4796e471df02c319bdf65a4aa22a0b",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Recent database migrations are not appearing in the commit history.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1325,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-gitignore",
+    6.987,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    3.8415,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    3.4905,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    2.8254,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    2.7873,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    2.6996,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    2.6813,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    2.0349,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.9999,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    1.8881,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4010
+  }
+ }
+}

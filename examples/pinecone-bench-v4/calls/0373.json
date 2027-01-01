@@ -1,0 +1,28 @@
+{
+ "seq": 373,
+ "at": "2027-01-01T13:19:43+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "455aa64f274cbbc697add42f90d7a40dab73165a9cb79741b37f2bca1a309d21",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "invoice creation fails column not null violation",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1258,
+ "response": {
+  "scores": [
+   0.8901,
+   0.0089,
+   0.005,
+   0.0021,
+   0.0016
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

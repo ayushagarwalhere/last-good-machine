@@ -1,0 +1,156 @@
+{
+ "seq": 362,
+ "at": "2027-01-01T13:19:30+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "5c033606b53a639a1887e8475df6f9969d0fdbbdb37843eba9197dc9556c52a4",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "slack notifications delayed minutes",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1163,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.25991318
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.2048721
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.19761525
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.1786761
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.16576912
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.15601069
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.15404849
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.14349686
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.14033301
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0143,
+    [
+     {
+      "rank": 10,
+      "score": 0.13277565
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4187,
+   "embed_total_tokens": 7
+  }
+ }
+}

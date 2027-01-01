@@ -1,0 +1,28 @@
+{
+ "seq": 643,
+ "at": "2027-01-01T13:25:19+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "dab2ca8059ae73747fbfd17b4c96177e1d4345791fa2d29f05e6e87e768a3667",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "startup settings rejected: retry count field is not an integer",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1195,
+ "response": {
+  "scores": [
+   0.8545,
+   0.0013,
+   0.0009,
+   0.0007,
+   0.0006
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

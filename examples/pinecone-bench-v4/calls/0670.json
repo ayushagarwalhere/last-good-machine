@@ -1,0 +1,70 @@
+{
+ "seq": 670,
+ "at": "2027-01-01T13:25:52+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "0cd5cb57e644da85d528d504ae1bbd42983f4de3bc4bee44f85af264e78f4a9c",
+ "request": {
+  "text": "git push rejected: large binary archive exceeds repository size limit",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1280,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    0.5869
+   ],
+   [
+    "incident-bench-config",
+    0.3328
+   ],
+   [
+    "incident-bench-crlf",
+    0.287
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2759
+   ],
+   [
+    "incident-bench-disk",
+    0.2737
+   ],
+   [
+    "incident-bench-node-version",
+    0.2542
+   ],
+   [
+    "incident-bench-gitignore",
+    0.249
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2446
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2423
+   ],
+   [
+    "incident-bench-helper",
+    0.2343
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3529
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "seq": 163,
+ "at": "2027-01-01T08:07:29+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "cade741579da3c37919de40fe3ea3fae84be9bfc6748010d2d895fb44fc55c9f",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "After an automated linting change, invoice totals are off by a single paisa.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1181,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-rounding",
+    20.4592,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    6.9502,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    3.719,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    3.4125,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    3.3992,
+    null
+   ],
+   [
+    "incident-bench-config",
+    3.0987,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.0076,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    2.7847,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    2.7356,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    2.5596,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4113
+  }
+ }
+}

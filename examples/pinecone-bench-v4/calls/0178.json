@@ -1,0 +1,90 @@
+{
+ "seq": 178,
+ "at": "2027-01-01T08:07:48+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "68a5f1e6cd6cc7eb66e7d84ddd1c9761e1d8166bac6beb35cf7382e6c5021ddd",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "report email sent to no recipients config reformat",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1545,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config-yaml-indent",
+    12.505,
+    null
+   ],
+   [
+    "incident-bench-config",
+    6.8949,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    3.9806,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.7241,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    1.7618,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    1.4614,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    1.4614,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4161
+  }
+ }
+}

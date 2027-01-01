@@ -1,0 +1,28 @@
+{
+ "seq": 152,
+ "at": "2027-01-01T08:07:15+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "b782f91b2f799dfb1ea78a520aa00f8cf001854dd23a0c659bd22a215c1a9f54",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The report aborts with a database locked error.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1372,
+ "response": {
+  "scores": [
+   0.9617,
+   0.0124,
+   0.0048,
+   0.0014,
+   0.0014
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 598,
+ "at": "2027-01-01T13:24:24+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4521bfe67e9fe416fd84bf38b2b82e7b8240b17a6a89f2a34555782053367b1c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "error[E0382]: borrow of moved value",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1466,
+ "response": {
+  "scores": [
+   0.0012,
+   0.001,
+   0.0009,
+   0.0008,
+   0.0003
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

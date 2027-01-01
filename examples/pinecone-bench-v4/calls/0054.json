@@ -1,0 +1,70 @@
+{
+ "seq": 54,
+ "at": "2027-01-01T08:05:06+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "7387a17f1896ac6cb3cb0a0a65eecdf5587ebc1f1e6f861fafdf4a28b5e4553b",
+ "request": {
+  "text": "retry count type mismatch startup check",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1619,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.3762
+   ],
+   [
+    "incident-bench-port",
+    0.224
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.1901
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1876
+   ],
+   [
+    "incident-bench-node-version",
+    0.1822
+   ],
+   [
+    "incident-bench-schema",
+    0.1818
+   ],
+   [
+    "incident-bench-service-restart",
+    0.1724
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.1715
+   ],
+   [
+    "incident-bench-crlf",
+    0.1701
+   ],
+   [
+    "incident-bench-locale",
+    0.1685
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 9,
+   "read_units": 1,
+   "egress_bytes": 3477
+  }
+ }
+}

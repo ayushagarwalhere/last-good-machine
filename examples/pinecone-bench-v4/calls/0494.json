@@ -1,0 +1,45 @@
+{
+ "seq": 494,
+ "at": "2027-01-01T13:22:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "0d28851f9a032ca99d32c10462755ae26038243d05be46661eee02cdb5583060",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "UnicodeEncodeError: 'ascii' codec can't encode character",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1137,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-locale",
+    3.4361,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 400
+  }
+ }
+}

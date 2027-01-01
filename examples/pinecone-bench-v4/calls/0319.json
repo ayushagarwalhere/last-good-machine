@@ -1,0 +1,90 @@
+{
+ "seq": 319,
+ "at": "2027-01-01T13:18:38+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "4402ffb1122588371e538ee1515009d4ae6eaf72cc3c86fb869273d5dc346247",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "The conference room projector receives no signal from the connected HDMI cable.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1110,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    3.2766,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.1956,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.7267,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    1.7267,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    1.6855,
+    null
+   ],
+   [
+    "incident-bench-port",
+    1.6855,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.6612,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    1.6087,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    1.5872,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    1.5587,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4031
+  }
+ }
+}

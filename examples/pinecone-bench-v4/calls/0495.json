@@ -1,0 +1,70 @@
+{
+ "seq": 495,
+ "at": "2027-01-01T13:22:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "333c8dfef740c45422e20c3bc3bdb7e4821b28d5f8e0a8de6a52186f0428e94b",
+ "request": {
+  "text": "TemplateSyntaxError: Encountered unknown tag",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1125,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    0.3388
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2322
+   ],
+   [
+    "incident-bench-locale",
+    0.2103
+   ],
+   [
+    "incident-bench-lockfile",
+    0.1816
+   ],
+   [
+    "incident-bench-rounding",
+    0.1792
+   ],
+   [
+    "incident-bench-node-version",
+    0.1698
+   ],
+   [
+    "incident-bench-disk",
+    0.1681
+   ],
+   [
+    "incident-bench-schema",
+    0.1589
+   ],
+   [
+    "incident-bench-hostfile",
+    0.1557
+   ],
+   [
+    "incident-bench-deps",
+    0.1555
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 12,
+   "read_units": 1,
+   "egress_bytes": 3536
+  }
+ }
+}

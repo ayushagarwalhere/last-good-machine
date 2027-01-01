@@ -1,0 +1,70 @@
+{
+ "seq": 484,
+ "at": "2027-01-01T13:21:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "0a95f64510bdacb150a13148aa2a5a22988aebbaf4f6c7d679b50fb23283e1bb",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1169,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    5.2759,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    1.67,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.67,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    1.6311,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    1.594,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    1.5585,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 2393
+  }
+ }
+}

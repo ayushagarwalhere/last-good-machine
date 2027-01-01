@@ -1,0 +1,70 @@
+{
+ "seq": 330,
+ "at": "2027-01-01T13:18:52+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b3d369872a52b1e845f4c5a87ffed756d86f99dd787c73d2276c6c6cecb82c93",
+ "request": {
+  "text": "health check timeout service listening address changed",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1153,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    0.4791
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2428
+   ],
+   [
+    "incident-bench-cert",
+    0.2292
+   ],
+   [
+    "incident-bench-config",
+    0.204
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1881
+   ],
+   [
+    "incident-bench-dotenv",
+    0.1763
+   ],
+   [
+    "incident-bench-hostfile",
+    0.1695
+   ],
+   [
+    "incident-bench-timezone",
+    0.1668
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.1574
+   ],
+   [
+    "incident-bench-lockfile",
+    0.1551
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3570
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 186,
+ "at": "2027-01-01T08:07:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "10dbc510fd5676b388e43d7005de3a9875f954be73dad98dc8e4464a82ce5796",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "app uses local db after env file swap",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1146,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.50102955
+     },
+     {
+      "rank": 1,
+      "score": 7.3475738
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0315,
+    [
+     {
+      "rank": 5,
+      "score": 0.28940696
+     },
+     {
+      "rank": 2,
+      "score": 6.805375
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.031,
+    [
+     {
+      "rank": 4,
+      "score": 0.29433095
+     },
+     {
+      "rank": 5,
+      "score": 4.493058
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0301,
+    [
+     {
+      "rank": 6,
+      "score": 0.27490184
+     },
+     {
+      "rank": 7,
+      "score": 4.014063
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0299,
+    [
+     {
+      "rank": 10,
+      "score": 0.24283178
+     },
+     {
+      "rank": 4,
+      "score": 4.819916
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0298,
+    [
+     {
+      "rank": 3,
+      "score": 0.32786056
+     },
+     {
+      "rank": 12,
+      "score": 2.355172
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0298,
+    [
+     {
+      "rank": 12,
+      "score": 0.2234531
+     },
+     {
+      "rank": 3,
+      "score": 5.7449284
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.029,
+    [
+     {
+      "rank": 8,
+      "score": 0.25953388
+     },
+     {
+      "rank": 10,
+      "score": 2.52784
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0289,
+    [
+     {
+      "rank": 13,
+      "score": 0.20870152
+     },
+     {
+      "rank": 6,
+      "score": 4.392471
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0268,
+    [
+     {
+      "rank": 23,
+      "score": 0.1628491
+     },
+     {
+      "rank": 8,
+      "score": 2.8885236
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4176,
+   "embed_total_tokens": 11
+  }
+ }
+}

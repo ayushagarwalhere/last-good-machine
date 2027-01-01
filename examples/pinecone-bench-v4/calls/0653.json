@@ -1,0 +1,28 @@
+{
+ "seq": 653,
+ "at": "2027-01-01T13:25:31+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "0f7e9f9592beb9cbaa2e34c1cb4103bf98717999ab500c97d4382f33e803575b",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "node-gyp rebuild failed for native module after node version bump",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1191,
+ "response": {
+  "scores": [
+   0.1056,
+   0.0044,
+   0.0022,
+   0.0011,
+   0.001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

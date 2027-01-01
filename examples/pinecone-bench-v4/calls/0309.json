@@ -1,0 +1,90 @@
+{
+ "seq": 309,
+ "at": "2027-01-01T13:18:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7517671caf670c1a11cb32d527a015c70646d71fb9af1355e62223e69820cbea",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "The report cannot write its output because the disk is filled with leftover build artifacts.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1226,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    19.8549,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    5.5021,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    3.3936,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    3.0385,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.9417,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.6817,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    2.6039,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.5035,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.5035,
+    null
+   ],
+   [
+    "incident-bench-venv",
+    2.4246,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4068
+  }
+ }
+}
