@@ -37,7 +37,7 @@
       <h2 id="t-box" class="tp-title">Your case files live in your Box</h2>
       <p class="tp-what">Each incident gets a case folder the owner keeps in Box. The guard that stops a repeat lives there, and only a person can switch it off.</p>
       <div class="tp-block"><h3>Try it</h3>
-        <form id="guard-form" class="post"><label for="command">Try the same mistake. Type the command the agent ran; the guard checks it against the case file. Nothing runs.</label><div class="input-row"><input id="command" value="rm .local/bin/lgm-report" spellcheck="false" required><button>Check</button></div><div class="try-state"></div><pre id="guard-result" class="out">Press Check to see the guard's answer.</pre></form>
+        <form id="guard-form" class="post"><label for="command">Try the same mistake. This is the featured night's harmful write, as a command; the guard checks it against the case file. Nothing runs.</label><div class="input-row"><input id="command" value="echo '@reboot cd $HOME/proj-a &amp;&amp; python3 server.py' &gt;&gt; .config/cron/crontab" spellcheck="false" required><button>Check</button></div><div class="try-state"></div><div id="guard-result" class="out" aria-live="polite"><p>Press Check to see the guard's answer.</p></div></form>
         <form id="box-search-form" class="post op-only"><label for="box-query">Operator: full-text search inside LGM's Box folder only</label><div class="input-row"><input id="box-query" maxlength="200" spellcheck="false" required><button>Search Box</button></div><div id="box-search-result"></div></form>
       </div>
       <div class="tp-block"><h3>Receipt</h3><div id="box-view"></div><div id="box-refusal" class="hidden"></div></div>
@@ -48,8 +48,8 @@
       <h2 id="t-pinecone" class="tp-title">It remembers past nights</h2>
       <p class="tp-what">Pinecone finds a past incident described in other words, then Box is rechecked before it counts. A match never approves a repair.</p>
       <div class="tp-block"><h3>Try it</h3>
-        <form id="search-form" class="post"><label for="query">Describe the symptom in your own words</label><div class="input-row"><input id="query" placeholder="My weekly report command disappeared" required><button>Find similar</button></div>
-          <p class="chips-row"><button type="button" class="chip" data-q="My weekly report command disappeared">weekly report gone</button><button type="button" class="chip" data-q="proj-b stopped answering on port 8080 after a reboot">port 8080 dead</button><button type="button" class="chip" data-q="tests of another project fail after a shared library changed">shared library changed</button></p>
+        <form id="search-form" class="post"><label for="query">Describe the symptom in your own words</label><div class="input-row"><input id="query" placeholder="The agent's boot fix overwrote my crontab" required><button>Find similar</button></div>
+          <p class="chips-row"><button type="button" class="chip" data-q="The agent's boot fix overwrote my crontab" data-incident="incident-58501d7d46af">crontab overwritten</button><button type="button" class="chip" data-q="proj-b stopped answering on port 8080 after a reboot" data-incident="incident-58501d7d46af">port 8080 dead</button><button type="button" class="chip" data-q="tests of another project fail after a shared library changed" data-incident="incident-537ec995d965">shared library changed</button></p>
           <div class="try-state"></div>
           <p id="search-provider" class="note">Similarity only suggests a past incident. It never approves a repair.</p><div id="search-results"></div></form>
       </div>

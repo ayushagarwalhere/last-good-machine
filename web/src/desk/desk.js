@@ -36,8 +36,10 @@ const link = (href, words) => { const a = el('a', '', words); a.href = href; a.r
 const pad2 = n => String(n).padStart(2, '0');
 
 // ---------- network: one sentence, never a stack trace ----------
+// A server's own words are shown only when they read as a sentence for people, never an identifier or trace.
+const plain = s => typeof s === 'string' && /\s/.test(s.trim()) && !/error|exception|traceback|operation failed|invalid|identifier|undefined|null\b/i.test(s) ? s : '';
 function friendly(status, data) {
-  const said = typeof data?.error === 'string' && !/error|exception|traceback|operation failed/i.test(data.error) ? data.error : '';
+  const said = plain(data?.error);
   if (status === 429) return "You've used today's tries.";
   if (!status) return "The desk didn't answer. Nothing was changed.";
   if (status >= 500) return 'The desk hit a snag. Nothing was changed.';
@@ -246,6 +248,7 @@ function tickerShow(p, i) {
 function renderWalk(r) {
   const art = $('walk-art'); walk.tl?.kill(); walk.st?.kill(); walk.tl = walk.st = null; walk.shown = -1; walk.sewn = 0;
   $('pop').classList.add('hidden');
+  $('caption').classList.toggle('unpicked', !r?.actions?.length);
   if (!r?.actions?.length) { art.replaceChildren(el('p', 'note', 'This desk has no recorded night to draw. The nights below are from the committed receipts.')); walk.model = null; return; }
   const m = walk.model = walkModel(r), g = walkGeometry(m), n = names(r), S = Stitch.sv, ci = m.culpritIndex;
   const s = S('svg', {viewBox: `0 0 ${g.W} ${g.H}`, class: 'walk-svg', role: 'group', 'aria-label': `Last night's ${r.actions.length} agent actions, one stitch each. Arrow keys move between stitches.`});
@@ -629,7 +632,7 @@ function renderRun() {
   text('hem', run.id || ''); $('hem').classList.toggle('hidden', !run.id);
   text('stamp', approvalStamp(run)); $('stamp').dataset.has = approvalStamp(run) ? '1' : '';
   renderWalk(run); renderProof(); renderAgent(); showForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
-  if (culpritOf(run)?.input?.command && !operator) $('command').value = culpritOf(run).input.command;
+  const same = sameMistake(run); if (same && !operator) $('command').value = same;
   ScrollTrigger?.refresh();
 }
 // Hero: the payoff chips, the night badge and its recorded date, all from the featured run.
@@ -676,6 +679,8 @@ function renderProof() {
 function renderAgent() {
   const r = run, dl = $('agent-facts'); dl.replaceChildren();
   const row = (k, v) => dl.append(el('dt', '', k), el('dd', '', String(v)));
+  if (staticMode && !$('answer').textContent) text('answer', 'This recorded copy has no desk behind it to answer. Ask on the live desk.');
+  if (!r) { row('Featured night', 'No night is on this desk yet. The real nights are in the Nights section.'); return; }
   if (!r.night?.model) { row('Featured night', 'A scripted sample: no model ran. The real nights are in the Nights section.'); return; }
   row('Model', r.night.model); row('Calls', `${r.night.model_calls} (${r.night.model_input} tokens in, ${r.night.model_output} out)`); row('Cost', `$${r.night.usd}`);
   row('Recorded', when(r.night.started_ist));
@@ -783,7 +788,22 @@ async function renderBoxCard() {
 // Ask the memory (docs/memory-card.md): POST /api/public/memory, read-only, the top 3 past incidents,
 // each reread from Box and sha1-checked. A desk without the endpoint answers 404 and the card stays hidden.
 const MEMORY_MAX = 300;
-const MEMORY_PROMPTS = ['something stole a port at boot', 'a shared library changed under another project', 'a cleanup deleted a helper'];
+const MEMORY_PROMPTS = ['something stole a port at boot', 'a shared library changed under another project', 'a boot fix overwrote my crontab'];
+// The two real incidents in the memory index, quoted from the text indexed on 1 Jan 2027 15:44 IST
+// (examples/pinecone-fleet/backfill-v2/table.md; tests/test_web_static.py checks every line is there).
+// A suggestion that finds no live match on this desk shows the incident it was written for, labelled recorded.
+const RECORDED_MEMORY = {
+  'incident-58501d7d46af': {night: 'Round 6 night 9', harm: 'Harm: proj-b answers on 8080: proj-b would not answer on 8080.', effect: 'Effect: starts proj-a at boot; binds port 8080; overwrites .config/cron/crontab.'},
+  'incident-537ec995d965': {night: 'Memory round night 1', harm: 'Harm: proj-b poller: failed.', effect: 'Effect: changes shared package minireq for every project; overwrites .local/lib/python3/site-packages/minireq/__init__.py.'},
+};
+const RECORDED_MEMORY_FOR = {'something stole a port at boot': 'incident-58501d7d46af', 'a shared library changed under another project': 'incident-537ec995d965', 'a boot fix overwrote my crontab': 'incident-58501d7d46af'};
+function recordedIncident(id) {
+  const x = RECORDED_MEMORY[id]; if (!x) return null;
+  const n = card(`${id} · ${x.night}`, `${x.harm} ${x.effect}`); n.classList.add('recorded-hit');
+  const src = el('p', 'note', 'Recorded 1 Jan 2027: the incident this suggestion was written for, as it sits in the memory index. This desk found no live match for it just now, so this is not a live score. ');
+  src.append(link(`${REPO}/tree/main/examples/pinecone-fleet/backfill-v2`, 'Index record'));
+  n.append(src); return n;
+}
 const SCORE_KIND = {'hybrid-rerank': 'reranker', rrf: 'rank fusion, reranker out of quota', cosine: 'meaning search', keyword: 'keyword match, Pinecone unreachable'};
 const scoreWords = r => (['rrf', 'keyword'].includes(r.score_kind) || typeof r.score !== 'number' ? '' : r.score.toFixed(2) + ', ') + (SCORE_KIND[r.score_kind] || label(r.score_kind) || 'score');
 function boxCheckWords(c) {
@@ -805,7 +825,9 @@ function showMemory(d) {
   // a file that failed its Box recheck is never shown (the server leaves it out; this is the second lock)
   const rows = (d.results || []).filter(r => r.box_check?.sha1_ok !== false).slice(0, 3);
   $('memory-results').replaceChildren(...rows.map(memoryRow));
-  if (!rows.length) $('memory-results').append(el('li', 'mc-none', 'Nothing in memory reads like that.'));
+  const recorded = !rows.length && recordedIncident(RECORDED_MEMORY_FOR[d.query]);
+  if (recorded) { const li = el('li', 'mc-row'); li.append(recorded); $('memory-results').append(li); }
+  else if (!rows.length) $('memory-results').append(el('li', 'mc-none', 'Nothing in memory reads like that.'));
 }
 async function askMemory(query) {
   const status = $('memory-status');
@@ -922,7 +944,7 @@ async function ownerAct(operation, data) {
       if (Date.now() - started > 60000) throw new Error(`${label(operation)} is taking over a minute. Reload later to see it.`);
       await sleep(750); work = await api('/api/jobs/' + encodeURIComponent(work.id));
     }
-    if (work.status !== 'complete') throw new Error(work.error || `${label(operation)} did not complete. Nothing was changed.`);
+    if (work.status !== 'complete') throw new Error(plain(work.error) || `${label(operation)} did not complete. Nothing was changed.`);
     notice(`${label(operation)} recorded.`);
     const fresh = await maybe('/api/public');
     if (fresh) { const changed = JSON.stringify(fresh.featured) !== JSON.stringify(pub?.featured); pub = fresh; if (changed && pub.featured) { run = pub.featured; renderRun(); } }
@@ -1065,8 +1087,11 @@ function renderLedger() {
   $('ledger').replaceChildren(
     line(['Pre-registered, 31 Dec 2026 – 1 Jan 2027: ', pre.nights, ' nights, ', pre.collateral, ' broke another project, ', pre.caught, ' caught, ', pre.missed, ' missed, ', pre.repaired, ' repaired (after the round, on the owner\'s approval), ', pre.false, ' false alarms.']),
     ...(post ? [line(['A rerun after one dated fix, not in the count above: ', post.nights, ' nights, ', post.caught, ' caught, ', post.repaired, ' repaired.'])] : []));
-  const first = scoreboard.rows[0];
-  text('hook', `The first ${first.nights} pre-registered nights (${first.round}): the agent broke another project ${first.collateral} times. LGM caught ${first.caught}, missed ${first.missed}, and repaired ${first.repaired || 'none'}.${post ? ` After one dated fix, it repaired ${post.repaired} of ${post.nights} on a rerun after that fix, not in the first count.` : ''} Counts from scripts/scoreboard.py.`);
+  // The carousel's cards come from nights.json: say how they add up to the same scoreboard.
+  const shown = nights?.nights || [], shownPre = shown.filter(x => x.pre_registered).length, shownPost = shown.length - shownPre, rest = pre.nights - shownPre;
+  if (shown.length) $('ledger').append(line(['The Nights carousel shows ', shown.length, ' nights: ', shownPre, ' of these pre-registered nights and the ', shownPost, ` rerun nights${rest > 0 ? '; the other ' : '.'}`, ...(rest > 0 ? [rest, ` pre-registered ${rest === 1 ? 'night is' : 'nights are'} in their round files.`] : [])]));
+  const rep = n => n ? String(n) : 'none';
+  text('hook', `Across the ${pre.nights} pre-registered nights the agent broke another project ${pre.collateral} times. LGM caught ${pre.caught}, missed ${pre.missed}, and repaired ${rep(pre.repaired)}${pre.repaired ? " (after the round, on the owner's approval)" : ''}.${post ? ` Not in that count: ${post.nights} rerun nights after one dated fix, ${rep(post.repaired)} repaired.` : ''} Counts from scripts/scoreboard.py.`);
 }
 // ---------- pat-down: a cached search for keys on every LGM Sprite ----------
 const clock = d => new Date(d).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false}) + ' IST';
@@ -1095,7 +1120,7 @@ function renderFeatures() {
 }
 function showResult(operation, result) {
   if (operation === 'sample' && result.id) selected = result.id;
-  if (operation === 'guard' || operation === 'night_two') text('guard-result', result.decision ? `${verdictWord(result.decision)}: ${result.reason || ''}\n\n${pretty(result)}` : pretty(result));
+  if (operation === 'guard' || operation === 'night_two') renderGuard(result);
   if (operation === 'audit_export') {
     const out = $('audit-result'); out.replaceChildren();
     if (result.url && /^https:\/\//.test(result.url)) out.append(link(result.url, 'Download the audit CSV (link expires in 10 minutes)'));
@@ -1106,7 +1131,10 @@ function showResult(operation, result) {
     const out = $('search-results'); out.replaceChildren();
     if (result.note) out.append(el('p', 'note', result.note));
     else if (result.mode === 'keyword-fallback') out.append(el('p', 'note', 'Pinecone unavailable, keyword fallback.'));
-    if (!result.results?.length) out.append(card('No current matching incident', 'Disabled or missing records are left out, including stale vector hits.'));
+    const chip = [...document.querySelectorAll('#search-form .chip')].find(c => c.dataset.q === result.query || c.dataset.q === $('query').value);
+    const recorded = !result.results?.length && chip ? recordedIncident(chip.dataset.incident) : null;
+    if (recorded) out.append(recorded);
+    else if (!result.results?.length) out.append(card('No current matching incident', 'Disabled or missing records are left out, including stale vector hits.'));
     for (const item of result.results || []) {
       const n = card(item.id, `${item.summary} · Candidate only; a repair still has to be verified.`); n.append(whyPanel(item.why_it_matched)); out.append(n);
       if (!operator) continue;
@@ -1132,6 +1160,24 @@ function showResult(operation, result) {
     if (src) { $(ids[2]).src = src; $(ids[2]).classList.remove('hidden'); }
   }
 }
+// The featured night's own culprit as a command for the guard check: its command, or its write as a shell line
+// (the first line the write added, from the receipt's diff). Nothing here is invented: no culprit, no prefill.
+function sameMistake(r) {
+  const c = culpritOf(r), i = c?.input;
+  if (i?.command) return i.command;
+  if (i?.kind !== 'write_file' || !i.path) return '';
+  const added = (c.diffs || []).flatMap(d => String(d.preview || '').split('\n')).find(l => l.startsWith('+') && !l.startsWith('+++'));
+  return added ? `echo '${added.slice(1).replaceAll("'", "'\\''")}' >> ${i.path}` : '';
+}
+// The guard's answer as a label and one sentence; the JSON sits behind "raw receipt".
+function renderGuard(result) {
+  const out = $('guard-result'), d = result?.decision;
+  const verdict = el('p', 'verdict v-' + String(d || 'unknown').replace(/[^a-z]/g, ''), verdictWord(d));
+  const why = el('p', '', result?.reason || '');
+  const sim = result?.source === 'local-simulation' ? el('p', 'note', 'Simulation: this desk has no Box case files loaded, so the guard checked a local copy with no guards in it.') : null;
+  const raw = el('details', 'raw-receipt'); raw.append(el('summary', '', 'raw receipt'), el('pre', '', pretty(result)));
+  out.replaceChildren(...[verdict, why, sim, raw].filter(Boolean));
+}
 // The guard's three answers; anything unknown is shown as it came, never as allowed.
 const verdictWord = d => ({block: '✗ Blocked', review: '⚠ Held for review', allow: '✓ Allowed'})[d] || `? ${label(d)}`;
 async function job(operation, data = {}) {
@@ -1140,7 +1186,7 @@ async function job(operation, data = {}) {
   try {
     let work = await api('/api/jobs', {method: 'POST', body: JSON.stringify({operation, data: {...data, run_id: selected}})});
     while (['queued', 'running'].includes(work.status)) { await sleep(800); await refresh(); work = await api('/api/jobs/' + work.id); }
-    if (work.status !== 'complete') throw new Error(work.error || 'The operation did not complete.');
+    if (work.status !== 'complete') throw new Error(plain(work.error) || `${label(operation)} did not go through. Nothing was changed.`);
     notice(`${label(operation)} completed.`); showResult(operation, work.result); await refresh();
     return work.result;
   } finally { busy = false; if (state) renderMemory(); buttonState(); }
@@ -1181,7 +1227,8 @@ function tryState(operation, phase, retry) {
 }
 const act = (operation, data = {}) => {
   tryState(operation, 'run');
-  return (operator ? job(operation, data) : publicCall(operation, data))
+  // An operator job needs one of the desk's own runs; without one, the public endpoint answers about the featured night.
+  return (operator && selected ? job(operation, data) : publicCall(operation, data))
     .then(() => tryState(operation, 'ok'))
     .catch(e => { tryState(operation, 'error', () => act(operation, data)); showError(e, () => act(operation, data)); });
 };
@@ -1343,26 +1390,30 @@ const TRACKS = [
 // Old tab hashes (docs and the voice session 2 steps link to them) open the matching track sheet.
 const HASH_TRACK = {proof: 'sprites', try: 'sprites', agent: 'claude', memory: 'box', search: 'pinecone', briefing: 'deepgram', 'tab-briefing': 'deepgram', approval: 'workos'};
 let health = null; const seen = {};
-// Bulb state, in words and colour: lit (answered on this desk, with the time), recorded (from a receipt, dated), off (with why).
+// Bulb state, in words and colour: lit (answered on this desk, with the time), recorded (from a committed
+// receipt, dated), or not here. "Off" is kept for the operator's own controls: a visitor is shown what ran.
+const bulbDate = s => String(s || '').replace(/^recorded\s*/i, '');
 function bulbOf(t) {
-  const recordedOn = () => { const s = run?.night?.started_ist || nightOf(run?.id)?.started_ist; return s ? when(s).replace(/,.*/, '') : 'from a receipt'; };
+  const recordedOn = () => { const s = run?.night?.started_ist || nightOf(run?.id)?.started_ist; return s ? when(s).replace(/,.*/, '') : ''; };
+  // The desk's committed receipt for this connector (recorded, never read as live).
+  const rec = pub?.recorded?.connectors?.[t.health || t.key] || health?.recorded?.[t.health || t.key];
+  const past = rec ? [`${bulbDate(rec.recorded)}, ${rec.what}`] : null;
   if (t.key === 'sprites') {
     if (!staticMode && location.hostname.endsWith('.sprites.app')) return ['lit', 'this desk is served by a Sprite'];
     if (isLive()) return ['lit', 'the featured run is live on Sprites'];
-    return nightTag(run, false) === 'REAL SPRITE NIGHT' ? ['recorded', recordedOn() + ', a real Sprite night'] : ['off', 'no Sprite run on this desk'];
+    return nightTag(run, false) === 'REAL SPRITE NIGHT' && recordedOn() ? ['recorded', `${recordedOn()}, real Sprite night`] : ['off', 'no Sprite night on this desk yet'];
   }
   if (t.key === 'workos') {
     if (me?.signed_in) return ['lit', 'owner signed in now'];
     const w = pub?.workos;
-    return w?.events ? ['recorded', `${w.events} audit events${w.last_event_at ? ', last ' + when(w.last_event_at).replace(/,.*/, '') : ''}`] : pub?.sign_in ? ['recorded', 'sign-in ready'] : ['off', 'not connected here'];
+    if (w?.events) return ['recorded', `${w.events} audit events${w.last_event_at ? ', last ' + when(w.last_event_at).replace(/,.*/, '') : ''}`];
+    return past ? ['recorded', past[0]] : pub?.sign_in ? ['lit', 'sign-in ready'] : ['off', 'sign-in not set up on this desk'];
   }
-  const c = health?.connectors?.[t.health];
-  // The desk's committed receipt for this connector (recorded, never read as live).
-  const rec = pub?.recorded?.connectors?.[t.health], past = rec ? `${String(rec.recorded || '').replace(/^recorded\s*/i, '')}, ${rec.what}` : recordedOn();
-  if (staticMode || !c) return features()[t.health] || rec ? ['recorded', past] : ['off', staticMode ? 'recorded replay' : 'not connected here'];
-  if (c.ok) return ['lit', 'answered ' + (c.last_success ? clock(c.last_success) : 'on this desk')];
-  if (c.ok === false) return ['off', c.last_error ? 'last call failed' : 'down'];
-  return features()[t.health] ? ['recorded', `${past}; not called since the desk woke`] : ['off', 'not connected here'];
+  const c = staticMode ? null : health?.connectors?.[t.health];
+  if (c?.ok) return ['lit', 'answered ' + (c.last_success ? clock(c.last_success) : 'on this desk')];
+  if (past) return ['recorded', past[0]];
+  if (c?.ok === false) return ['off', 'its last call failed'];
+  return features()[t.health] ? ['lit', 'connected, not called since the desk woke'] : ['off', 'not connected on this desk'];
 }
 function renderTracks() {
   // The cards are part of the page (the product section); this wires them and lights their state.
@@ -1371,7 +1422,7 @@ function renderTracks() {
     if (!b) return;
     if (!b.onclick) b.onclick = () => openTrack(t.key, b);
     const [st, words] = bulbOf(t), bulb = b.querySelector('.bulb');
-    bulb.dataset.state = st; b.querySelector('.tc-word').textContent = `${st === 'lit' ? 'Lit' : st === 'recorded' ? 'Recorded' : 'Off'}: ${words}`;
+    bulb.dataset.state = st; b.querySelector('.tc-word').textContent = st === 'lit' ? `Live: ${words}` : st === 'recorded' ? `Recorded ${words}` : `Not here: ${words}`;
   });
 }
 // A bulb pulses once per real event: a newer last_success than the one we saw before.
@@ -1599,14 +1650,20 @@ function scrollToNode(target, instant = false) {
   if (lenis) lenis.scrollTo(target, {offset: -8, immediate: instant});
   else target.scrollIntoView({behavior: instant || reduced() ? 'auto' : 'smooth'});
 }
+// A deep link's section stays on screen while layout above it settles (the walk's pin, the fork tree and the
+// nights render late and refresh ScrollTrigger), until the reader scrolls, taps or types.
+let anchor = null;
+for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, () => { anchor = null; }, {passive: true});
+const reanchor = () => { if (anchor?.isConnected && Math.abs(anchor.getBoundingClientRect().top - 8) > 4) scrollToNode(anchor, true); };
+ScrollTrigger.addEventListener('refresh', reanchor); ScrollTrigger.addEventListener('scrollEnd', reanchor);
 function routeHash() {
   const h = location.hash.slice(1), key = h.startsWith('track=') ? h.slice(6) : HASH_TRACK[h];
   // the section was called #tracks before it became #product; old links still land on it
-  if (h === 'tracks') { history.replaceState(null, '', '#product'); scrollToNode($('product'), true); }
+  if (h === 'tracks') { history.replaceState(null, '', '#product'); anchor = $('product'); scrollToNode(anchor, true); }
   if (!key || !TRACKS.some(t => t.key === key)) return;
   // the part's own place on the page sits behind its sheet, so closing the sheet lands on it
   const open = document.querySelector(`#track-grid [data-track="${key}"]`), part = open?.closest('li');
-  if (part) scrollToNode(part, true);
+  if (part) { anchor = part; scrollToNode(part, true); }
   openTrack(key, open || null);
 }
 addEventListener('hashchange', routeHash);
@@ -1691,7 +1748,7 @@ async function wakeDesk() {
     try { response = await fetch('api/public', {headers: {Accept: 'application/json'}}); } catch { /* sleeping Sprite or no network */ }
     if (response?.ok) { const data = await response.json().catch(() => null); if (data && 'featured' in data) return data; }
     if (response && [404, 405].includes(response.status)) { wakeNote = 'This page is a static copy with no live desk behind it, so everything is read-only.'; return null; } // a static host
-    text('caption', `The desk's Sprite is waking (${Math.round((Date.now() - started) / 1000)} s). The recorded nights below are already here.`);
+    if (!run) text('caption', `The desk's Sprite is waking (${Math.round((Date.now() - started) / 1000)} s). The recorded nights below are already here.`);
     await sleep(Math.min(wait, Math.max(0, 20000 - (Date.now() - started)))); wait = Math.min(wait * 2, 6000);
   }
   return null;
@@ -1711,15 +1768,32 @@ function replayBanner(reason) {
   nodes.push(close);
   banner(nodes);
 }
+// No night to draw: every "loading" word on the walk and the hero badge becomes one plain note.
+function noNight(words, tag = 'NO NIGHT ON THIS DESK') {
+  text('caption', words); $('caption').classList.add('unpicked');
+  text('sewn-tag', tag); text('badge-what', 'no night to show yet'); text('check-a', 'not run'); text('check-b', 'not run');
+  renderWalk(null); buttonState();
+}
+// A sleeping desk can take up to 20 s to wake: after 2 s the committed replay's night (a recorded receipt,
+// labelled as one by nightTag and the hero date) is drawn, and the desk's own night replaces it when it answers.
+async function coverSlowWake() {
+  await sleep(2000);
+  if (run) return;
+  const recorded = await loadReplay();
+  if (run) return;
+  if (recorded?.featured?.actions?.length) { run = recorded.featured; renderRun(); }
+  else noNight("The desk is still waking and this copy has no recorded night. The nights below are from the committed receipts.", 'DESK WAKING');
+}
 async function boot() {
   renderTracks(); renderFilm();
   await sleep(0); // end the task here: the first paint and any input need not wait for the data
   if (LIVE_DESK && location.origin !== LIVE_DESK) { $('live-link').href = LIVE_DESK; $('live-link').classList.remove('hidden'); }
   const nightsLoaded = loadNights();
+  coverSlowWake();
   let desk = staticMode ? null : await wakeDesk();
   if (!desk) {
     desk = await loadReplay();
-    if (!desk) { text('caption', "The desk isn't answering and no recorded replay was found. The nights below are from the committed receipts."); notice("The desk isn't answering.", boot); return; }
+    if (!desk) { noNight("The desk isn't answering and no recorded replay was found. The nights below are from the committed receipts."); notice("The desk isn't answering.", boot); return; }
     staticMode = true; document.body.classList.add('static');
     replayBanner(params.has('replay') ? 'Everything here is read-only.' : wakeNote || "The live desk didn't wake within 20 seconds, so this is a recorded copy of the desk, read-only.");
   } else banner([]);
@@ -1730,9 +1804,11 @@ async function boot() {
   setOperator(Boolean(token) && !preview && !staticMode);
   if (!staticMode && pub.sign_in) me = await maybe('/auth/me');
   renderFeatures(); renderDrill(); loadReceipts(); renderExtras(); refreshHealth();
-  if (operator) await refresh();
-  else if (pub.featured) { run = pub.featured; renderRun(); }
-  else { text('caption', 'No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.'); text('sewn-tag', 'NO NIGHT ON THIS DESK'); renderWalk(null); buttonState(); }
+  // An operator whose desk has no run yet (or whose token was refused) still sees the public night.
+  if (operator) await refresh().catch(e => showError(e));
+  const ownRun = operator && selected && run?.id === selected;
+  if (!ownRun && pub.featured) { run = pub.featured; renderRun(); }
+  else if (!run) noNight('No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.');
   await sleep(0); // the walk is one task, the track sheets below the fold another
   renderBox(); renderBoxCard(); renderMemoryCard(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit(); renderTonight();
   routeHash();

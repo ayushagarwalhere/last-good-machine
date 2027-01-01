@@ -46,8 +46,10 @@ export function startScroll(reduced: boolean): Scroller {
   const top = (t: Target, offset = 0) => (typeof t === 'number' ? t : t.getBoundingClientRect().top + scrollY) + offset;
   return {
     scrollTo: (t, o = {}) => {
-      if (lenis) lenis.scrollTo(t, o);
-      else scrollTo({ top: top(t, o.offset), behavior: o.immediate || reduced ? 'auto' : 'smooth' });
+      if (lenis) {
+        lenis.resize(); // its page height is cached: a section that just grew would clamp the target short
+        lenis.scrollTo(t, o);
+      } else scrollTo({ top: top(t, o.offset), behavior: o.immediate || reduced ? 'auto' : 'smooth' });
     },
     stop: () => lenis?.stop(),
     start: () => lenis?.start(),

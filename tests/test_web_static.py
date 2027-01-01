@@ -586,3 +586,28 @@ def test_walk_fork_threads_never_cross():
                         if _cross(a, b, c, d)
                     ]
                     assert not hits, (str(receipt), phone, i, j)
+
+
+def test_recorded_memory_quotes_the_indexed_text():
+    """The Pinecone suggestions' recorded fallback quotes the committed index text word for word."""
+    app = read("app.js")
+    block = re.search(r"^const RECORDED_MEMORY = \{\n([\s\S]*?)\n\};", app, re.M).group(
+        1
+    )
+    table = (ROOT / "examples/pinecone-fleet/backfill-v2/table.md").read_text(
+        encoding="utf-8"
+    )
+    quotes = re.findall(r"(?:harm|effect): '([^']*)'", block)
+    ids = re.findall(r"'(incident-[0-9a-f]{12})'", block)
+    assert len(quotes) == 4 and len(ids) == 2
+    rows = {i: next(r for r in table.splitlines() if f"`{i}`" in r) for i in ids}
+    for i, row in rows.items():
+        line = next(x for x in block.splitlines() if i in x)
+        for q in re.findall(r"(?:harm|effect): '([^']*)'", line):
+            assert q in row, (i, q)
+    # every suggestion chip names one of those incidents
+    html = read("index.html")
+    chips = re.findall(r'class="chip" data-q="[^"]+" data-incident="([^"]+)"', html)
+    assert len(chips) == 3 and set(chips) <= set(ids), chips
+    prompts = re.search(r"^const RECORDED_MEMORY_FOR = (\{.*\});$", app, re.M).group(1)
+    assert set(re.findall(r"'(incident-[0-9a-f]{12})'", prompts)) <= set(ids)

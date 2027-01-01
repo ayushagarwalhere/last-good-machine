@@ -285,7 +285,7 @@ test('Ask the memory: the card appears when the desk has it, and stays hidden wh
   }
   expect(probe.status()).toBe(400);
   await expect(card).toBeVisible({ timeout: 20_000 });
-  await card.getByRole('button', { name: 'a cleanup deleted a helper' }).click();
+  await card.getByRole('button', { name: 'a boot fix overwrote my crontab' }).click();
   await expect(card.locator('.mc-row, .mc-none').first()).toBeVisible({ timeout: 60_000 });
 });
 
@@ -321,8 +321,9 @@ test('Ask the memory: no match, the keyword note, and a rate limit that keeps th
   let turn = 0;
   await memoryRoute(page, () => {
     turn += 1;
-    if (turn === 1) return { json: { ...MEMORY_HIT, results: [], no_match: true } };
-    if (turn === 2)
+    if (turn <= 2)
+      return { json: { ...MEMORY_HIT, query: turn === 1 ? MEMORY_HIT.query : 'my cat sat on the keyboard', results: [], no_match: true } };
+    if (turn === 3)
       return {
         json: {
           ...MEMORY_HIT,
@@ -338,9 +339,14 @@ test('Ask the memory: no match, the keyword note, and a rate limit that keeps th
   const card = page.locator('#memory-card');
   await expect(card).toBeVisible({ timeout: 20_000 });
   await card.scrollIntoViewIfNeeded();
+  // a suggestion with no live match shows the real incident it was written for, labelled recorded
   await card.getByRole('button', { name: 'something stole a port at boot' }).click();
+  await expect(card.locator('.recorded-hit')).toContainText('incident-58501d7d46af');
+  await expect(card.locator('.recorded-hit')).toContainText('Recorded 1 Jan 2027');
+  await card.locator('#memory-query').fill('my cat sat on the keyboard');
+  await card.getByRole('button', { name: 'Ask', exact: true }).click();
   await expect(card.locator('.mc-none')).toHaveText('Nothing in memory reads like that.');
-  await card.getByRole('button', { name: 'a cleanup deleted a helper' }).click();
+  await card.getByRole('button', { name: 'a boot fix overwrote my crontab' }).click();
   await expect(card.locator('#memory-note')).toHaveText('Pinecone is unreachable: keyword match only.');
   await expect(card.locator('.mc-row .mc-score')).toHaveText('keyword match, Pinecone unreachable');
   await card.getByRole('button', { name: 'a shared library changed under another project' }).click();
@@ -365,4 +371,139 @@ test('the static replay is read-only and says so', async ({ page }) => {
   await page.goto('/?replay#try');
   await expect(page.locator('#drill-start')).toBeDisabled();
   await expect(page.locator('#drill-left')).toHaveText('This is a recorded replay; the drill runs on the live desk.');
+});
+
+// ---------- the public desk (P0s): what a visitor without a token sees on / ----------
+const SCORE = JSON.parse(readFileSync(new URL('../../lgm/web/scoreboard.json', import.meta.url), 'utf-8'));
+
+/** A visitor: the desk hands out no operator token. */
+async function asVisitor(page: Page) {
+  await page.route('**/api/session', route => route.fulfill({ json: { token_required: true } }));
+}
+
+function pageErrors(page: Page) {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  return errors;
+}
+
+test('visitor: / draws the recorded night within 2 s, and every count comes from the scoreboard', async ({ page }) => {
+  await skipLoader(page);
+  await asVisitor(page);
+  const errors = pageErrors(page);
+  await page.goto('/');
+  await expect(page.locator('#caption')).not.toContainText('Loading', { timeout: 20_000 });
+  await expect(page.locator('#badge-num')).toHaveText(/^#\d\d$/);
+  await expect(page.locator('#badge-what')).not.toContainText('loading');
+  await expect(page.locator('#hero-when')).toContainText('recorded ');
+  const pre = SCORE.pre_registered;
+  await expect(page.locator('#ledger')).toContainText(`${pre.nights} nights`);
+  await expect(page.locator('#ledger')).toContainText('The Nights carousel shows');
+  await expect(page.locator('#hook')).toContainText(`Across the ${pre.nights} pre-registered nights`);
+  await expect(page.locator('#hook')).toContainText(`repaired ${pre.repaired || 'none'}`);
+  expect(errors).toEqual([]);
+});
+
+test('slow wake: after 2 s the committed recorded night replaces the loading words', async ({ page }) => {
+  await skipLoader(page);
+  await asVisitor(page);
+  await page.route('**/api/public', route => route.fulfill({ status: 503, json: { error: 'waking' } }));
+  await page.goto('/');
+  await expect(page.locator('#sewn-tag')).toHaveText('REAL SPRITE NIGHT', { timeout: 6_000 });
+  await expect(page.locator('#caption')).toContainText('Cast on');
+  await expect(page.locator('#hero-when')).toContainText('recorded ');
+});
+
+test('slow wake with no recorded copy: a plain note, not a loading word', async ({ page }) => {
+  await skipLoader(page);
+  await asVisitor(page);
+  await page.route('**/api/public', route => route.fulfill({ status: 503, json: { error: 'waking' } }));
+  await page.route('**/replay.json', route => route.fulfill({ status: 404, json: {} }));
+  await page.goto('/');
+  await expect(page.locator('#caption')).toHaveClass(/unpicked/, { timeout: 6_000 });
+  await expect(page.locator('#caption')).toContainText('still waking');
+  await expect(page.locator('#badge-what')).toHaveText('no night to show yet');
+  await expect(page.locator('#check-a')).toHaveText('not run');
+});
+
+test('a desk with no run of its own: every feature card opens without a page error', async ({ page }) => {
+  await skipLoader(page);
+  const errors = pageErrors(page);
+  await page.goto('/'); // local: the operator's desk, with no runs yet
+  await expect(page.locator('#sewn-tag')).toHaveText('REAL SPRITE NIGHT', { timeout: 20_000 });
+  for (const key of ['sprites', 'pinecone', 'box', 'workos', 'deepgram', 'claude']) {
+    await page.locator(`#track-grid [data-track="${key}"]`).evaluate((b: HTMLElement) => b.click());
+    await expect(page.locator('#track-dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('no featured night at all: the Claude sheet still says something, and nothing throws', async ({ page }) => {
+  await skipLoader(page);
+  await asVisitor(page);
+  const errors = pageErrors(page);
+  await patchPublic(page, pub => {
+    pub.featured = null;
+  });
+  await page.route('**/replay.json', route => route.fulfill({ status: 404, json: {} }));
+  await page.goto('/#track=claude');
+  await expect(page.locator('#agent')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('#agent-facts')).toContainText('No night is on this desk yet');
+  expect(errors).toEqual([]);
+});
+
+test('Ask: an answer with its cited ids, and a refused ask is one plain sentence', async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/#track=claude');
+  await expect(page.locator('#agent')).toBeVisible({ timeout: 20_000 });
+  await page.locator('#ask-form button').click();
+  await expect(page.locator('#answer')).toContainText('Replaying action');
+  await expect(page.locator('#citations')).toContainText('action-');
+  await expect(page.locator('#agent-facts')).toContainText('claude-haiku');
+  await page.route('**/api/public/ask', route => route.fulfill({ status: 400, json: { error: 'Invalid object identifier' } }));
+  await page.locator('#ask-form button').click();
+  await expect(page.locator('#notice-text')).toHaveText('The desk refused that request.');
+  await expect(page.locator('#agent-facts')).not.toBeEmpty();
+});
+
+test("Box check: prefilled with the featured night's own write, the decision as a label, the JSON folded", async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/#track=box');
+  await expect(page.locator('#memory')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('#command')).toHaveValue("echo '@reboot cd $HOME/proj-a && python3 server.py' >> .config/cron/crontab");
+  await page.locator('#guard-form button').click();
+  const out = page.locator('#guard-result');
+  await expect(out.locator('.verdict')).toBeVisible();
+  await expect(out.locator('.verdict')).not.toHaveText(/^✓/); // the night's harmful write is never waved through
+  await expect(out).toContainText('Simulation:'); // this local desk has no Box case files
+  await expect(out.locator('details.raw-receipt pre')).toBeHidden();
+  await out.locator('details.raw-receipt summary').click();
+  await expect(out.locator('details.raw-receipt pre')).toContainText('"decision"');
+});
+
+test('Pinecone: every suggestion lands on a real recorded incident', async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/#track=pinecone');
+  await expect(page.locator('#search')).toBeVisible({ timeout: 20_000 });
+  const chips = page.locator('#search-form .chip');
+  await expect(chips).toHaveCount(3);
+  for (let i = 0; i < 3; i++) {
+    const chip = chips.nth(i),
+      incident = await chip.getAttribute('data-incident');
+    expect(incident).toMatch(/^incident-[0-9a-f]{12}$/);
+    await chip.click();
+    await expect(page.locator('#search-results')).toContainText(incident!);
+    await expect(page.locator('#search-results')).not.toContainText('No current matching incident');
+  }
+});
+
+test('feature cards show what really ran, never "Off" for a visitor', async ({ page }) => {
+  await skipLoader(page);
+  await asVisitor(page);
+  await page.goto('/');
+  const words = page.locator('#track-grid .tc-word');
+  await expect(words).toHaveCount(6, { timeout: 20_000 });
+  await expect(page.locator('#track-grid [data-track="sprites"] .tc-word')).toHaveText(/^Recorded \d+ \w+ \d{4}, real Sprite night$/);
+  for (const w of await words.allTextContents()) expect(w).toMatch(/^(Recorded|Live)\b/);
 });
