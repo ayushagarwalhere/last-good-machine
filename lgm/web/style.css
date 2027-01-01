@@ -39,7 +39,8 @@ h3 { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: v
 .embroidered { display: block; }
 .emb { display: block; height: 100%; width: auto; max-width: 100%; overflow: visible; }
 .emb-text { font: 700 100px/1 var(--font); letter-spacing: -1px; }
-.emb-edge text { fill: none; stroke: #1F3148; stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 420; stroke-dashoffset: 0; }
+.emb-edge tspan { fill: none; }
+.emb-edge text { fill: none; stroke: #1F3148; stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 1200; stroke-dashoffset: 0; }
 .jump { fill: none; stroke: var(--indigo); stroke-width: 1.1; opacity: .6; stroke-linecap: round; }
 .emb-m { display: none; }
 .wordmark { height: 118px; margin: 0 0 var(--s3); }

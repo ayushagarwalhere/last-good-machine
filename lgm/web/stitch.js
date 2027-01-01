@@ -148,7 +148,7 @@ const Stitch = (() => {
       // a needle runs along the baseline while the outline is sewn
       const needle = sv('path', {d: 'M0 -3 L34 0 L0 3 Z M3 0 h-7', class: 'emb-needle'}); L.svg.append(needle);
       tl.fromTo(needle, {x: -10, y: L.size * 0.86, opacity: 1}, {x: L.W, duration: 0.7 * scale, ease: 'power1.inOut'}, at).to(needle, {opacity: 0, duration: 0.2}, at + 0.7 * scale);
-      tl.fromTo(edges, {strokeDashoffset: 420}, {strokeDashoffset: 0, duration: 0.7 * scale, ease: 'power1.inOut'}, at);
+      tl.fromTo(edges, {strokeDashoffset: 1200}, {strokeDashoffset: 0, duration: 0.7 * scale, ease: 'power1.inOut'}, at);
       tl.fromTo(L.wipe, {x: -(L.W + 60)}, {x: 0, duration: 0.75 * scale, ease: 'circ.out'}, at + 0.35 * scale);
       tl.fromTo(L.jumps, {scaleY: 2.6, opacity: 0}, {scaleY: 1, opacity: 1, duration: 0.5 * scale, ease: 'back.out(3)', transformOrigin: '50% 0%'}, at + 0.85 * scale);
       tl.add(() => L.svg.classList.add('sewn'), at + 1.3 * scale);
@@ -156,7 +156,7 @@ const Stitch = (() => {
     return tl;
   }
   // Prepare lettering hidden (so its first paint is the start of the sew, not the finished word).
-  function hold(E) { const g = motion(); if (!E || !g || E.drawn) return; [E.desk, E.mob].filter(Boolean).forEach(L => { g.set(L.wipe, {x: -(L.W + 60)}); L.edges.querySelectorAll('text').forEach(t => { t.style.strokeDashoffset = '420'; }); L.jumps.forEach(j => { j.style.opacity = '0'; }); }); }
+  function hold(E) { const g = motion(); if (!E || !g || E.drawn) return; [E.desk, E.mob].filter(Boolean).forEach(L => { g.set(L.wipe, {x: -(L.W + 60)}); L.edges.querySelectorAll('text').forEach(t => { t.style.strokeDashoffset = '1200'; }); L.jumps.forEach(j => { j.style.opacity = '0'; }); }); }
 
   // A divider sewn across the page as you scroll past it (scrubbed).
   function divider(el, seed) {

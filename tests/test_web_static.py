@@ -332,3 +332,34 @@ def test_judge_hooks_are_wired():
     assert 'id="build"' in html and "Read it from your own agent (MCP)" in html
     assert "name: 'list_nights'" in app and "structuredContent?.result" in app
     assert "act('box_search'" in app and 'class="post op-only"' in html
+
+
+def test_guard_review_is_never_shown_as_allowed():
+    app = read("app.js")
+    line = next(x for x in app.splitlines() if x.startswith("const verdictWord"))
+    src = (
+        line
+        + "\nconsole.log(JSON.stringify(['block', 'review', 'allow', 'odd'].map(verdictWord)));"
+    )
+    label = "const label = v => String(v || '').replaceAll('_', ' ');\n"
+    node = shutil.which("node")
+    if not node:
+        import pytest
+
+        pytest.skip("node is not installed")
+    out = subprocess.run(
+        [node, "-e", label + src], capture_output=True, encoding="utf-8", check=True
+    ).stdout
+    words = json.loads(out)
+    assert (
+        words[0].startswith("✗") and "review" in words[1] and words[2].startswith("✓")
+    )
+    assert not words[1].startswith("✓") and not words[3].startswith("✓")
+
+
+def test_lettering_edges_never_paint_the_satin():
+    """The edge clones copy the satin tspans; only the masked fill may paint satin before it is sewn."""
+    css = read("style.css")
+    assert ".emb-edge tspan { fill: none; }" in css
+    dash = re.search(r"\.emb-edge text \{[^}]*stroke-dasharray: (\d+)", css).group(1)
+    assert f"strokeDashoffset: {dash}" in read("stitch.js")

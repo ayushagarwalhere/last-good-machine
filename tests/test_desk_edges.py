@@ -247,8 +247,7 @@ class StaticFiles(PublicDesk):
     def test_known_files_are_served_with_their_types(self):
         for path, mime in (
             ("/replay.json", "application/json"),
-            ("/fonts/Silkscreen-Regular.ttf", "font/ttf"),
-            ("/fonts/Silkscreen-OFL.txt", "text/plain; charset=utf-8"),
+            ("/fonts/InstrumentSans-OFL.txt", "text/plain; charset=utf-8"),
             ("/fonts/InstrumentSans.woff2", "font/woff2"),
             ("/vendor/gsap.min.js", "text/javascript; charset=utf-8"),
             ("/vendor/GSAP-LICENSE.txt", "text/plain; charset=utf-8"),

@@ -53,7 +53,7 @@ Sprites, driven from a laptop over the public Sprites API. Misses are listed wit
 - **Not yet measured:** Deepgram on human voices (pre-registered, clips not recorded); every
   Deepgram number so far is on synthetic clips.
 
-![The Ugly Sweater desk replaying a real Sprite night: 13 stitches, stitch 10 (a write over the shared minireq) drops, lab swatches test it, both rewinds are stamped NAUGHTY, LGM darns only stitch 10 in gold](docs/media/hero.gif)
+![The desk's night walk for a real Sprite night: 13 stitches, stitch 10 (a write over the shared minireq) snags, nine lab threads test it, the bisect narrows to stitch 10, and only stitch 10 is re-sewn in gold because the receipt says that repair was applied](docs/media/hero.gif)
 
 *A real Sprite night, `run-045f5124f4b9` (Haiku 5.5, post-hoc N3 night 5), replayed from its committed receipt.*
 
@@ -64,13 +64,13 @@ It applies it only if every check goes green; otherwise it declines and says why
 incident goes to your Box, Pinecone indexes it, Deepgram reads you the morning briefing,
 and WorkOS handles owner sign-in, repair approval and the audit trail.
 
-The desk is an ugly sweater, and the knitting *is* the bisect: stitch = one agent action,
-ladder = the culprit's dropped column, swatches = lab forks, FROGGED = a rewind (it rips out
-every row after its lifeline, your task work with it), gold pick-up = the one-action repair
-(drawn only when the receipt says it was applied), care label = the guard. The Machine, a
-beige box computer in a too-big sweater, wakes up aghast at the drop and beams only when
-both checks pass. The GIF predates the frog and the Machine; current screenshots are in
-[`examples/sweater-knit/`](examples/sweater-knit/README.md).
+The desk is embroidered, and the stitching *is* the bisect: stitch = one agent action, a
+snag = the culprit, the threads running down = lab forks, the pale bands = the bisect halving
+the suspect stretch, gold re-stitch = the one-action repair (drawn only when the receipt says
+it was applied), care label = the guard. Screen recordings of the page load, the night walk
+and the track sheets are in [`docs/ui-evidence/`](docs/ui-evidence/README.md); a still of
+the first screen is [`docs/media/hero.png`](docs/media/hero.png). The older knitted desk's
+screenshots stay in [`examples/sweater-knit/`](examples/sweater-knit/README.md).
 
 ## Results: 25 pre-registered, unscripted nights
 
@@ -331,8 +331,9 @@ MIT licensed, see [LICENSE](LICENSE).
 
 ## Credits
 
-- Knit canvas: two round-capped legs per V stitch, rows drawn bottom-up, after the Emergent Mind knitting visualization (https://www.emergentmind.com/visualizations/knitting). Our own code; no shader or art copied from any entry.
+- Embroidered desk: satin lettering and running stitches are SVG drawn in code (`lgm/web/stitch.js`); no image files. Animation uses GSAP 3.15.1 and ScrollTrigger (GSAP Standard "No Charge" licence) and Lenis 1.3.32 (MIT), vendored with their licences in `lgm/web/vendor/`. Type: Instrument Sans (SIL Open Font License), subset to Latin.
+- The earlier knit canvas (two round-capped legs per V stitch) followed the Emergent Mind knitting visualization (https://www.emergentmind.com/visualizations/knitting). Our own code; no shader or art copied from any entry.
 - "Lifeline" for a checkpoint thread is standard knitting vocabulary, also used by Nana Purl (`nana-purl/README.md`); we only use the word, not their lifeline visual. Frogging, ladders and pick-up are plain knitting terms.
-- Sweater sounds are synthesized in the browser (off by default); the carol is Jingle Bells (J. Pierpont, 1857, public domain). Silkscreen font: SIL Open Font License. All art, including the Machine, is drawn in code.
+- Sweater sounds are synthesized in the browser (off by default); the carol is Jingle Bells (J. Pierpont, 1857, public domain). All art is drawn in code.
 - The Box "Tonight" inbox follows paper-elf's `pollBox()` + `seenBoxIds` in `src/pipeline.js` (skip a Box file already handled; we key on file id + etag), and writes the answer as a sibling file because the connector can't move, as in paper-elf's `src/box.js` l.85. Read for ideas only, never run; our own code.
 - Speaking only lines LGM already wrote (the TTS ticket gate) is the same idea as Not on the List's "he only reads what he has just said" (`not-on-the-list/src/voice.js`, `README.md`).

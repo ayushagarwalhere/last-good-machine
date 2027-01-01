@@ -796,7 +796,7 @@ function renderFeatures() {
 }
 function showResult(operation, result) {
   if (operation === 'sample' && result.id) selected = result.id;
-  if (operation === 'guard' || operation === 'night_two') text('guard-result', result.decision ? `${result.decision === 'block' ? '✗ Blocked' : '✓ Allowed'}: ${result.reason || ''}\n\n${pretty(result)}` : pretty(result));
+  if (operation === 'guard' || operation === 'night_two') text('guard-result', result.decision ? `${verdictWord(result.decision)}: ${result.reason || ''}\n\n${pretty(result)}` : pretty(result));
   if (operation === 'audit_export') {
     const out = $('audit-result'); out.replaceChildren();
     if (result.url && /^https:\/\//.test(result.url)) out.append(link(result.url, 'Download the audit CSV (link expires in 10 minutes)'));
@@ -837,6 +837,8 @@ function showResult(operation, result) {
     if (src) { $(ids[2]).src = src; $(ids[2]).classList.remove('hidden'); }
   }
 }
+// The guard's three answers; anything unknown is shown as it came, never as allowed.
+const verdictWord = d => ({block: '✗ Blocked', review: '⚠ Held for review', allow: '✓ Allowed'})[d] || `? ${label(d)}`;
 async function job(operation, data = {}) {
   if (busy) return;
   busy = true; buttonState(); notice(`${label(operation)} is running. Receipts are being recorded…`);
