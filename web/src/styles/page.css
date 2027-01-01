@@ -238,13 +238,38 @@
   max-width: none;
   margin: 0;
 }
-/* the wordmark alone fills the first screen, like a label sewn on the cloth; the desk's facts follow */
+/* the first screen: the wordmark sewn on the cloth, one line of what it does and the two ways in; the desk's facts follow */
+.hero-first {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(28 * var(--u));
+  padding: calc(190 * var(--u)) 0 var(--s4);
+}
 .hero-mark {
   width: 100%;
-  min-height: 100vh;
   display: flex;
   align-items: center;
-  padding: calc(190 * var(--u)) 0 calc(60 * var(--u));
+}
+.hero-lede {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+  padding: 0 var(--s3);
+  text-align: center;
+}
+.hero-line {
+  margin: 0;
+  max-width: 62ch;
+  font: 500 clamp(16px, calc(20 * var(--u)), 20px) / 1.5 var(--font);
+  color: var(--thread);
+  text-wrap: balance;
+}
+.hero-lede .hero-actions {
+  justify-content: center;
 }
 .hero-desk {
   max-width: calc(1240 * var(--u));
@@ -570,9 +595,10 @@
   .emb-nav .small img {
     min-height: 0;
   }
-  .hero-mark {
-    min-height: 0;
-    padding: 215px 0 40px;
+  .hero-first {
+    justify-content: flex-start;
+    gap: var(--s3);
+    padding: 215px 0 var(--s4);
   }
   .emb-nav .big img {
     height: 19px;

@@ -2,7 +2,18 @@
 // what it does, how it works, the big number, the nights and the denim footer.
 import { useEffect, useRef } from 'react';
 import '../styles/sections.css';
-import { BIG_NUMBER, BOX_CASE_FILES, PARTS, JOURNAL_LINES, JOURNAL_NOTE, NIGHT9_FILE, PANELS, REPO, type Panel } from '../content';
+import {
+  BIG_NUMBER,
+  BOX_CASE_FILES,
+  HERO_LINE,
+  PARTS,
+  JOURNAL_LINES,
+  JOURNAL_NOTE,
+  NIGHT9_FILE,
+  PANELS,
+  REPO,
+  type Panel,
+} from '../content';
 import { Stitch } from '../stitch/Stitch';
 import { Island } from './Island';
 import { Nav } from './Header';
@@ -37,8 +48,22 @@ export function Hero() {
       <h1 id="wordmark" className="sr-only">
         Last Good Machine
       </h1>
-      <div className="hero-mark">
-        <Stitch art={{ pc: 'hero-pc', sp: 'hero-sp' }} play="intro" label="Last Good Machine" />
+      {/* the first screen: the wordmark, one line of what it does, and the two ways in */}
+      <div className="hero-first">
+        <div className="hero-mark">
+          <Stitch art={{ pc: 'hero-pc', sp: 'hero-sp' }} play="intro" label="Last Good Machine" />
+        </div>
+        <div className="hero-lede">
+          <p className="hero-line">{HERO_LINE}</p>
+          <div className="hero-actions">
+            <a href="#try" className="button primary" id="cta">
+              Break it yourself
+            </a>
+            <a href="#walk" className="button" id="watch-night">
+              Watch last night
+            </a>
+          </div>
+        </div>
       </div>
       <div className="hero-desk">
         <Island html={heroDesk} className="hero-grid" />
@@ -213,11 +238,16 @@ export function Product() {
       <div className="how-head">
         <Stitch art="product-title" label="How it works" />
       </div>
+      {/* a comic page of six panels, numbered in the corner like night 9 above; the panel sizes follow the grid areas in sections.css */}
       <ul className="how-parts" id="track-grid">
-        {PARTS.map(p => (
-          <li key={p.key} className={`how-part how-${p.key}`}>
+        {PARTS.map((p, i) => (
+          <li key={p.key} className={`how-part how-${p.key} frame-run`}>
+            <span className="how-num" aria-hidden="true">
+              #{i + 1}
+            </span>
             <h3 className="how-name">{p.name}</h3>
             <p className="how-line">{p.line}</p>
+            {'aside' in p && <p className="how-aside">{p.aside}</p>}
             {p.key === 'box' && (
               <p className="how-link">
                 <a href={BOX_CASE_FILES} rel="noreferrer" target="_blank">
@@ -233,7 +263,6 @@ export function Product() {
                 <span className="tc-word"></span>
               </span>
             </button>
-            <p className="how-credit">Powered by {p.credit}</p>
             {/* live cards, filled by the desk from their endpoints (docs/box-card.md, docs/memory-card.md); hidden until they answer */}
             {p.key === 'box' && (
               <div className="cards hidden" id="cards">
