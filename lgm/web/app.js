@@ -352,7 +352,7 @@ function buildWalkTimeline(r, m, p) {
   const update = () => { const now = tl.time(); let beat = 0; starts.forEach((s, i) => { if (now >= s) beat = i; }); walkState(r, beat); const sewn = p.threads.filter(th => +gs.getProperty(th, 'strokeDashoffset') < 0.5).length; if (sewn > walk.sewn) tone('click'); walk.sewn = sewn; tickerShow(p, Math.max(0, sewn - 1)); };
   tl.eventCallback('onUpdate', update);
   walk.tl = tl;
-  walk.st = ScrollTrigger.create({trigger: '#walk-stage', start: () => `top ${narrow() ? 64 : Math.max(80, Math.round((innerHeight - $('walk-stage').offsetHeight) / 2))}px`, end: `+=${narrow() ? 1500 : 2000}`, pin: true, scrub: 0.6, animation: tl, anticipatePin: 1});
+  walk.st = ScrollTrigger.create({trigger: '#walk-stage', start: () => `top ${narrow() ? 64 : Math.max(80, Math.round((innerHeight - $('walk-stage').offsetHeight) / 2))}px`, end: `+=${narrow() ? 1500 : 2000}`, pin: true, scrub: 0.6, animation: tl, anticipatePin: 1, onRefresh: update}); // a refresh (a section below growing) moves tl silently
   update();
 }
 // Final state without motion: everything drawn, the curl left undone unless the receipt says applied.
@@ -1478,6 +1478,8 @@ function setupMotion() {
   if (window.Lenis && !matchMedia('(pointer: coarse)').matches) { lenis = new Lenis({lerp: 0.1}); lenis.on('scroll', ScrollTrigger.update); gs.ticker.add(t => lenis.raf(t * 1000)); gs.ticker.lagSmoothing(0); }
   // Cards settle into their fixed tilt from a slightly larger tilt and a 12 px lift, with a spring. One-shot
   // entrances use IntersectionObservers, not ScrollTriggers: nothing is measured or tweened until a card arrives.
+  // The pinned walk stage is framed but never tweened: a transform on a pinned element upsets the pin.
+  Stitch.frameAll([...document.querySelectorAll('.walk-stage')], 9);
   const cards = [...document.querySelectorAll('.cc, .film, .receipt, .track-card, .mcp-wrap')], frames = Stitch.frameAll(cards, 1);
   cards.forEach((c, i) => {
     const f = frames[i]; Stitch.unsew(f); c.style.opacity = '0';
@@ -1493,7 +1495,7 @@ function setupMotion() {
   });
 }
 function drawStatic() {
-  Stitch.frameAll([...document.querySelectorAll('.cc, .film, .receipt, .track-card, .mcp-wrap')], 1);
+  Stitch.frameAll([...document.querySelectorAll('.cc, .film, .receipt, .walk-stage, .track-card, .mcp-wrap')], 1);
   document.querySelectorAll('.sec-title, .foot-title').forEach(h => Stitch.embroider(h));
 }
 // Page load, under 1.8 s: ground fades in (CSS), the wordmark is sewn, the hook wipes in (CSS), the badge ring is stitched.
