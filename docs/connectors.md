@@ -491,6 +491,24 @@ selected run. Transcript matched; speak 2.9 s, listen 4.1 s (receipt
 `voice-live-20261230T211349` in [`lgm/web/live-receipts.json`](../lgm/web/live-receipts.json)).
 The answer came from the local sample run. Voice can never approve or apply a repair.
 
+### Streaming grant and Text Intelligence: refused by the connector (2 Jan 2027, 03:27 IST)
+
+Live streaming needs a short-lived token the browser can use on Deepgram's websocket, so the key
+never reaches the browser. Deepgram mints one at `POST /v1/auth/grant`. From `lgm-controller-main`,
+through the same connector path the desk uses (`Gateway` → `connector_worker.py`):
+
+| Call | Result |
+| --- | --- |
+| `POST /v1/auth/grant` `{"ttl_seconds": 30}` | **403** `endpoint is not supported by the Deepgram connector` |
+| `POST /v1/read?summarize=v2&topics=true&intents=true&language=en` | **403** `endpoint is not supported by the Deepgram connector` |
+
+Fly's gateway refused both before Deepgram saw them. Receipt:
+[`examples/connector-probes/deepgram-grant-read-probe.json`](../examples/connector-probes/deepgram-grant-read-probe.json).
+So the desk keeps batch `/v1/listen` (the owner records, then Deepgram transcribes), the morning
+briefing stays LGM's own text spoken by Deepgram, and intents come from `/v1/listen?intents=true`
+on the spoken question. Putting a raw Deepgram key on the Sprite to mint grants would break the
+rule that keys stay in Fly's connectors, so we don't.
+
 ## WorkOS: audit trail and owner sign-in
 
 WorkOS is not a native Sprites connector, so it goes through a Custom API connector
