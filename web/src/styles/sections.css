@@ -413,6 +413,48 @@
 }
 .how-part .cards {
   margin: 0;
+  grid-template-columns: 1fr;
+}
+/* A part whose live card has answered takes the whole row: its words on the left, the card beside them. */
+@media (min-width: 768px) {
+  .how-parts {
+    grid-auto-flow: row dense;
+  }
+  .how-part:has(> .cards:not(.hidden)),
+  .how-part:has(> #memory-card:not(.hidden)) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto auto auto 1fr; /* name, line, link, button; the card spans them all */
+    column-gap: calc(56 * var(--u));
+    row-gap: 12px;
+    align-items: start;
+  }
+  .how-part:has(> .cards:not(.hidden)) > :not(.cards, .how-credit),
+  .how-part:has(> #memory-card:not(.hidden)) > :not(#memory-card, .how-credit) {
+    grid-column: 1;
+  }
+  .how-part > .cards,
+  .how-part > #memory-card {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+  .how-parts .how-part:has(> .cards:not(.hidden)) > .track-card.how-open,
+  .how-parts .how-part:has(> #memory-card:not(.hidden)) > .track-card.how-open {
+    justify-self: start;
+    margin-top: var(--s2);
+  }
+  /* the card carries its own link to the case files, so the part's copy steps aside */
+  .how-part:has(> .cards:not(.hidden)) > .how-link {
+    display: none;
+  }
+  /* five small parts leave a gap in the last row of three: the agent's part closes it */
+  .how-parts:has(> .how-box > .cards:not(.hidden)) > .how-claude {
+    grid-column: span 2;
+  }
+  .how-parts:has(> .how-box > .cards:not(.hidden)):has(> .how-pinecone > #memory-card:not(.hidden)) > .how-claude {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ---------- the nights: a stitched title, a short note, then the carousel ---------- */
