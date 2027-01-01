@@ -85,6 +85,17 @@ class AskTheMemory(PublicDesk):
         result = self.app.ask_memory("lgm-report helper deleted from local bin")
         assert records[0]["id"] not in [r["incident"] for r in result["results"]]
 
+    def test_incidents_from_other_workbenches_are_shown(self):
+        records = bench.records("sprites-experimental")[:4]
+        records[0]["summary"] += EFFECT
+        box = BoxMemory(FakeBox(records), "conn-secret-9", "98765432101")
+        box.switches = lambda root: None
+        box.govern = lambda record, switches: record
+        self.app.authority = box
+        self.app.retrieval = Retrieval(box, FakeMemory(records), rerank_min_score=0.0)
+        result = self.app.ask_memory("lgm-report helper deleted from local bin")
+        assert result["results"][0]["incident"] == records[0]["id"]
+
     def test_http_is_capped_limited_and_leaks_nothing(self):
         box_app(self.app)
         code, body = self.request(

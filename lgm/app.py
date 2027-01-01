@@ -826,7 +826,8 @@ class Application:
     def ask_memory(self, text):
         """Read-only "ask the memory": the 3 best past incidents for free text, each reread from
         Box (its bytes must match the sha1 Box holds) before it is shown. Never a repair."""
-        result = self.retrieval.search(text, self.backend.kind, explain=False)
+        # Every workbench's past nights, not only this desk's backend (the desk replays locally).
+        result = self.retrieval.search(text, None, explain=False)
         verified = getattr(self.authority, "verified", {})
         top = []
         for hit in result["results"][:3]:
