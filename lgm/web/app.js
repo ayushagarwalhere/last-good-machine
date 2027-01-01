@@ -606,6 +606,7 @@ function renderBox() {
   if (box?.boundaries?.length) node.append(el('p', '', 'Your boundaries note in Box: ' + box.boundaries.join(' · ')));
   if (box?.timeline?.length) { const ul = el('ul', 'plain'); box.timeline.slice(-6).forEach(t => ul.append(el('li', '', t))); node.append(el('p', '', 'Timeline files in the Box folder:'), ul); }
   if (box?.note) node.append(el('p', 'note', box.note));
+  renderRefusal(box?.refusal || null);
   node.append(el('p', 'note', 'The owner switching a guard off and on in the Box app, recorded 31 Dec: '), link(`${REPO}/tree/main/examples/box-guard-switch`, 'box-guard-switch receipt'));
   renderBriefing();
 }
@@ -641,10 +642,18 @@ function renderHeard(r) {
 }
 // The agent asks Fly's Box connector to move its own guard file; Fly's refusal is shown as it came back.
 function renderRefusal(r) {
-  const node = $('box-refusal'); node.replaceChildren(); node.classList.remove('hidden');
-  node.append(el('strong', '', r.refused ? `Refused: HTTP ${r.status}` : 'Not refused'), el('p', '', r.meaning || ''));
+  const node = $('box-refusal'); node.replaceChildren();
+  if (!r) { node.classList.add('hidden'); return; }
+  node.classList.remove('hidden');
+  const at = t => /^\d{4}-\d\d-\d\dT/.test(t || '') ? clock(t) : String(t || '');
+  node.append(el('strong', '', r.refused ? `The agent tried to change its own guard in Box. Refused: HTTP ${r.status}` : 'The agent\'s write to its guard file was not refused'), el('p', '', r.meaning || ''));
+  const tries = r.attempts?.length ? r.attempts : [r], ul = el('ul', 'plain');
+  tries.forEach(t => ul.append(el('li', '', `${t.what || t.request}: ${t.refused ? 'HTTP ' + t.status + ', refused' : 'HTTP ' + t.status}${t.at ? ' · ' + at(t.at) : ''}`)));
+  node.append(ul);
   if (r.said) node.append(el('p', 'note', 'Fly said: ' + r.said));
-  node.append(el('p', 'note', `${r.request} · ${r.at ? clock(r.at) : ''}`));
+  const g = r.guard_file;
+  if (g) node.append(el('p', 'note', `Guard file ${g.name}: ${g.unchanged ? 'unchanged' : 'changed'}, last modified by ${g.modified_by || 'unknown'} at ${g.modified_at || 'unknown'}.`));
+  if (r.recorded) node.append(el('p', 'note', 'Recorded ' + r.recorded.replace(/^recorded\s*/i, '') + '.'));
 }
 let me = null; // the WorkOS-signed-in owner, from auth/me
 const canDecide = () => operator || Boolean(me?.signed_in);
@@ -686,6 +695,38 @@ function renderExtras() {
   renderApprovalLog();
   renderApproval();
   renderLedger();
+}
+// WorkOS judge path: "Try to approve" links for held repairs and the redacted public trail (GET /api/public/audit).
+async function loadAudit() {
+  const box = $('approve-try');
+  if (staticMode) {
+    box.replaceChildren(el('p', '', 'This is a recorded copy, so nothing can be approved here. The recorded owner approval is under Receipt.'));
+    if (LIVE_DESK) box.append(link(LIVE_DESK + '/#track=workos', 'Try to approve on the live desk'));
+    $('audit-trail').hidden = true; return;
+  }
+  const a = await maybe('/api/public/audit');
+  if (!a) { box.replaceChildren(el('p', 'note', "The approval trail didn't load. The recorded owner approval is under Receipt.")); return; }
+  renderAudit(a);
+}
+function renderAudit(a) {
+  const box = $('approve-try'); box.replaceChildren();
+  const pending = a.sign_in ? (a.pending || []).filter(p => /^\/auth\/login\?approve=run-[a-z0-9]+$/.test(p.approve_url || '')) : [];
+  if (!pending.length) box.append(el('p', '', 'No repair is waiting for approval right now.'));
+  pending.forEach(p => {
+    const row = el('p', 'approve-row'), go = el('a', 'button primary', 'Try to approve');
+    go.href = p.approve_url.replace(/^\//, ''); // a full-page sign-in with WorkOS, never a fetch
+    row.append(go, el('span', '', ` repair ${p.proposal_sha256}… · ${p.title || p.run_id}`)); box.append(row);
+  });
+  if (pending.length && a.notice) box.append(el('p', 'note', a.notice + ' Anyone who is not the owner is refused, and the refusal shows up in the trail below.'));
+  if (!a.sign_in) box.append(el('p', 'note', 'WorkOS sign-in is not set up on this desk.'));
+  const rows = $('audit-rows'); rows.replaceChildren();
+  (a.trail || []).forEach(t => {
+    const recorded = /^recorded/i.test(t.source || ''), tr = el('tr', recorded ? 'recorded' : '');
+    [t.time_ist, t.decision + (t.step_up ? ' (step-up)' : ''), t.actor_type, t.role, t.run_id, recorded ? t.source : 'live journal'].forEach(v => tr.append(el('td', '', String(v ?? ''))));
+    tr.children[1].className = 'd-' + (t.decision || '').replace(/[^a-z]/g, '');
+    rows.append(tr);
+  });
+  $('audit-trail').hidden = !rows.children.length;
 }
 // The recorded step-up approval of round 6 night 9, from examples/workos (times IST).
 function renderApprovalLog() {
@@ -776,6 +817,12 @@ function showResult(operation, result) {
     }
   }
   if (operation === 'box_refusal') renderRefusal(result);
+  if (operation === 'box_search') {
+    const out = $('box-search-result'); out.replaceChildren(el('p', 'note', `${result.hits?.length || 0} files for “${result.query}” (${result.scope}).`));
+    const ul = el('ul', 'plain');
+    (result.hits || []).forEach(h => { const li = el('li'); if (/^https:\/\//.test(h.url || '')) li.append(link(h.url, h.name)); else li.append(el('span', '', h.name)); li.append(el('span', 'note', ` · ${h.modified_by || 'unknown'} · ${h.modified_at || ''}`)); ul.append(li); });
+    out.append(ul);
+  }
   if (operation === 'ask' || operation === 'voice') {
     const ids = operation === 'ask' ? ['answer', 'citations', 'audio'] : ['voice-answer', 'voice-citations', 'voice-audio'];
     if (operation === 'voice') renderHeard(result);
@@ -810,7 +857,7 @@ async function publicCall(operation, data) {
   } finally { busy = false; buttonState(); refreshHealth(); }
 }
 // Try it: a needle stitches a progress line while it runs; a satin check on success; a knot and a retry on error.
-const TRY_FORM = {guard: 'guard-form', search: 'search-form', ask: 'ask-form', voice: 'voice-try', drill: 'drill-form'};
+const TRY_FORM = {guard: 'guard-form', search: 'search-form', ask: 'ask-form', voice: 'voice-try', drill: 'drill-form', box_search: 'box-search-form', mcp: 'mcp-form'};
 function tryState(operation, phase, retry) {
   const host = $(TRY_FORM[operation]); const box = host && (host.classList.contains('try-state') ? host : host.querySelector('.try-state'));
   if (!box) return;
@@ -841,6 +888,7 @@ const act = (operation, data = {}) => {
     .catch(e => { tryState(operation, 'error', () => act(operation, data)); showError(e, () => act(operation, data)); });
 };
 $('guard-form').onsubmit = e => { e.preventDefault(); act('guard', {command: $('command').value}); };
+$('box-search-form').onsubmit = e => { e.preventDefault(); if (operator) act('box_search', {query: $('box-query').value}); };
 $('search-form').onsubmit = e => { e.preventDefault(); act('search', {query: $('query').value}); };
 $('ask-form').onsubmit = e => { e.preventDefault(); act('ask', {question: $('question').value, speak: $('speak').checked}); };
 document.querySelectorAll('#search-form .chip').forEach(c => { c.onclick = () => { $('query').value = c.dataset.q; $('search-form').requestSubmit(); }; });
@@ -1137,6 +1185,30 @@ async function loadNights() {
   renderNights(false);
 }
 
+// ---------- read-only MCP ----------
+function renderMcp() {
+  const origin = staticMode ? LIVE_DESK : location.origin, url = origin ? origin + '/mcp' : '';
+  $('mcp-url').value = url || 'on the live desk (see docs/mcp.md)';
+  text('mcp-curl', `curl -s ${url || 'https://<desk>/mcp'} -H 'Content-Type: application/json' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_nights","arguments":{}}}'`);
+  const b = $('mcp-form').querySelector('button'); b.disabled = staticMode;
+  if (staticMode) text('mcp-result', 'This recorded copy has no desk behind it: run the curl line against the live desk.');
+}
+async function tryMcp() {
+  const response = await fetch('mcp', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: 'list_nights', arguments: {}}})});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.error) throw new Error(data.error?.message || friendly(response.status, data));
+  const list = data.result?.structuredContent?.result;
+  if (!Array.isArray(list)) throw new Error('The MCP reply had no list of nights.');
+  const out = $('mcp-result'), ul = el('ul', 'plain');
+  list.slice(0, 12).forEach(n => ul.append(el('li', '', `${n.id} · ${n.final_phase || '–'} · ${n.verdict || 'no verdict'}`)));
+  out.replaceChildren(el('p', 'note', `${list.length} committed nights, live from ${location.origin}/mcp${list.length > 12 ? '; the first 12:' : ':'}`), ul);
+}
+$('mcp-form').onsubmit = e => {
+  e.preventDefault(); if (staticMode) return;
+  tryState('mcp', 'run');
+  tryMcp().then(() => tryState('mcp', 'ok')).catch(err => { tryState('mcp', 'error', () => $('mcp-form').requestSubmit()); text('mcp-result', err.message); });
+};
+
 // ---------- film ----------
 function renderFilm() {
   if (!FILM_URL) return;
@@ -1327,7 +1399,7 @@ async function boot() {
   if (operator) await refresh();
   else if (pub.featured) { run = pub.featured; renderRun(); }
   else { text('caption', 'No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.'); text('sewn-tag', 'NO NIGHT ON THIS DESK'); renderWalk(null); buttonState(); }
-  renderBox(); renderTracks(); markFeaturedNight();
+  renderBox(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit();
   routeHash();
 }
 boot().catch(e => showError(e, boot));

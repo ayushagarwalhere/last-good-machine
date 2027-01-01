@@ -407,3 +407,17 @@ body.sweater .hero { background-image: url("data:image/svg+xml,%3Csvg xmlns='htt
   .certificate { position: absolute; inset: 0; box-shadow: none; }
   .no-print { display: none; }
 }
+
+/* ---------- approval trail, MCP drawer ---------- */
+.table-wrap { overflow-x: auto; margin: 0 0 var(--s2); }
+.trail { border-collapse: collapse; width: 100%; background: var(--white); font-size: 14px; }
+.trail caption { text-align: left; font-size: 14px; color: #4A4A52; padding: 0 0 6px; }
+.trail th, .trail td { text-align: left; padding: 6px 10px; border-bottom: 1px dashed var(--pale); vertical-align: top; }
+.trail th { color: var(--indigo); font-weight: 700; }
+.trail tr.recorded td { color: #4A4A52; }
+.trail .d-approved { color: var(--gold-ink); font-weight: 700; } .trail .d-refused, .trail .d-declined { color: var(--red); font-weight: 700; }
+#box-refusal { margin-top: var(--s2); }
+.approve-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.mcp { max-width: 820px; margin: var(--s3) auto; text-align: left; }
+.mcp summary { cursor: pointer; font-weight: 700; color: var(--indigo); }
+.mcp input { width: min(100%, 520px); }

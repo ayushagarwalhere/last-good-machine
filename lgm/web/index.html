@@ -166,9 +166,10 @@
       <p class="tp-what">Each incident gets a case folder the owner keeps in Box. The guard that stops a repeat lives there, and only a person can switch it off.</p>
       <div class="tp-block"><h3>Try it</h3>
         <form id="guard-form" class="post"><label for="command">Try the same mistake. Type the command the agent ran; the guard checks it against the case file. Nothing runs.</label><div class="input-row"><input id="command" value="rm .local/bin/lgm-report" spellcheck="false" required><button>Check</button></div><div class="try-state"></div><pre id="guard-result" class="out">Press Check to see the guard's answer.</pre></form>
+        <form id="box-search-form" class="post op-only"><label for="box-query">Operator: full-text search inside LGM's Box folder only</label><div class="input-row"><input id="box-query" maxlength="200" spellcheck="false" required><button>Search Box</button></div><div id="box-search-result"></div></form>
       </div>
       <div class="tp-block"><h3>Receipt</h3><div id="box-view"></div><div id="box-refusal" class="hidden"></div></div>
-      <p class="tp-limit"><strong>Honest limit.</strong> Box links open only for the Box account owner; nothing in Box is shared publicly. Fly's Box connector cannot move, tag or describe files, so the agent gets a 403 when it tries to flip its own guard. The Box "tonight" inbox is tested on a fake gateway only.</p>
+      <p class="tp-limit"><strong>Honest limit.</strong> Box links open only for the Box account owner; nothing in Box is shared publicly. Fly's Box connector cannot move, tag or describe files, so the agent gets a 403 when it tries to flip its own guard. The Box "tonight" inbox ran live once, on probe text the connector wrote, not on a task the owner typed.</p>
     </section>
 
     <section class="track-panel" id="search" data-track="pinecone" aria-labelledby="t-pinecone" hidden>
@@ -201,12 +202,14 @@
       <h2 id="t-workos" class="tp-title" data-embroider>WorkOS</h2>
       <p class="tp-what">Only a member with the approver role, checked live with a fresh step-up sign-in, can apply or decline a repair. Every decision is an audit event.</p>
       <div class="tp-block"><h3>Try it</h3>
-        <ol class="approval-log" id="approval-log"></ol>
+        <div id="approve-try" aria-live="polite"><p class="note">Loading the approval trail…</p></div>
+        <div class="table-wrap"><table class="trail" id="audit-trail" hidden><caption>Approval trail, newest first. Actor type and role only: the desk never sends names, emails or user ids.</caption><thead><tr><th scope="col">Time (IST)</th><th scope="col">Decision</th><th scope="col">Who</th><th scope="col">Role</th><th scope="col">Run</th><th scope="col">Source</th></tr></thead><tbody id="audit-rows"></tbody></table></div>
         <p class="lead" id="workos"></p>
         <p><a href="audit/workos" rel="noreferrer" target="_blank" id="audit-link">Open the WorkOS audit log</a> <span class="note">(owner only: a fresh 5-minute link per click)</span></p>
         <p class="op-only"><button type="button" id="audit-export">Export audit CSV</button> <span id="audit-result"></span></p>
         <p class="note" id="approve-note">Guests see the gate locked: approving a repair needs the owner's step-up sign-in.</p>
       </div>
+      <div class="tp-block"><h3>Receipt</h3><ol class="approval-log" id="approval-log"></ol></div>
       <p class="tp-limit"><strong>Honest limit.</strong> The gate is new since 31 Dec: none of the first 30 nights' repairs was approved by a signed-in person. The owner's first try was refused because the account was not yet a member, and that refusal was not journaled (fixed after the round).</p>
     </section>
 
@@ -234,6 +237,19 @@
     <li><a id="live-link" class="hidden" rel="noreferrer">Live desk</a></li>
   </ul></nav>
   <button type="button" class="page-top" id="page-top"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" class="ring-dash"/><path d="M20 34 L30 22 L40 34" class="pt-arrow"/></svg><span>Page top</span></button>
+  <details class="mcp card" id="build"><summary>Read it from your own agent (MCP)</summary>
+    <p>Read-only MCP over HTTP: the committed night receipts and the desk's health. No operator actions.</p>
+    <p><label for="mcp-url">Endpoint</label> <input id="mcp-url" readonly spellcheck="false"></p>
+    <div class="table-wrap"><table class="trail"><thead><tr><th scope="col">Tool</th><th scope="col">Returns</th></tr></thead><tbody>
+      <tr><td><code>list_nights</code></td><td>Every committed night receipt: id, round, night, scenario, verdict, final phase.</td></tr>
+      <tr><td><code>get_night {id}</code></td><td>That summary for one night.</td></tr>
+      <tr><td><code>get_receipt {id}</code></td><td>The full committed receipt JSON.</td></tr>
+      <tr><td><code>health</code></td><td>Each connector's last success or error, no live call.</td></tr>
+    </tbody></table></div>
+    <pre class="out" id="mcp-curl"></pre>
+    <form id="mcp-form" class="post"><div class="input-row"><button>Try it: list_nights</button></div><div class="try-state"></div><div id="mcp-result"></div></form>
+    <p class="note">300 calls per client per hour. More in <a href="https://github.com/ayushagarwalhere/last-good-machine/blob/main/docs/mcp.md" rel="noreferrer">docs/mcp.md</a>.</p>
+  </details>
   <p class="note">Replays say so. Recorded data carries its date. "Verified" means verified against the two checks shown.</p>
   <div class="op-line"><button id="status" type="button" class="link-button">Connector status</button><button id="unlock" type="button" class="link-button">Operator</button></div>
   <div id="health" class="card hidden" aria-live="polite"></div>

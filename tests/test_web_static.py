@@ -317,3 +317,18 @@ def test_nights_index_is_current_and_honest():
     assert sum(r["missed"] for r in rows if r["pre_registered"]) == 2
     text = read("nights.json")
     assert not re.search(r"conn_|token|secret|org_|daksh-wadhwa", text, re.I)
+
+
+def test_judge_hooks_are_wired():
+    """docs/ui-hooks.md: Try to approve is a plain link, the trail has its six columns, MCP is read-only."""
+    html, app = read("index.html"), read("app.js")
+    for column in ("Time (IST)", "Decision", "Who", "Role", "Run", "Source"):
+        assert f'<th scope="col">{column}</th>' in html
+    assert "maybe('/api/public/audit')" in app
+    assert "'Try to approve'" in app and "go.href = p.approve_url" in app
+    assert "No repair is waiting for approval right now." in app
+    # The Admin Portal link is a bearer URL: a plain link, never fetched from JS.
+    assert 'href="audit/workos"' in html and "fetch('audit/workos" not in app
+    assert 'id="build"' in html and "Read it from your own agent (MCP)" in html
+    assert "name: 'list_nights'" in app and "structuredContent?.result" in app
+    assert "act('box_search'" in app and 'class="post op-only"' in html

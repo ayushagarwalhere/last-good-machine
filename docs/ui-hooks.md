@@ -89,3 +89,11 @@ additions (`lgm doctor`, `--help` examples) have no UI.
   `voice_boundary_confirmed` event carries the same request id as a spoken readback.
 - The spoken refusal `REFUSAL_LINE` (`lgm/integrations.py`) names the button text
   "Approve with a fresh WorkOS sign-in"; `tests/test_owner_note_night.py` checks that both still match.
+
+## Status (lane C, 1 Jan 2027)
+
+Wired in the new desk: hook 1 is the WorkOS track sheet (#06: "Try to approve" links, the
+six-column trail, the recorded approval under Receipt; the replay site links to the live desk
+instead). Hook 2 is the footer drawer `#build` with a live `list_nights` try (disabled on the
+replay site). Lane E's Box refusal card (`box.refusal` in `/api/public`) shows under the Box
+sheet's Receipt, and operators get the folder-scoped Box search (`box_search` job) there too.
