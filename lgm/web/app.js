@@ -468,7 +468,8 @@ function showForkTree(r) {
   showForkTree.waiting = true;
   whenNear(document.querySelector('.walk-after'), () => { treeNear = true; renderForkTree(treeRun); window.ScrollTrigger?.refresh(); });
 }
-function renderForkTree(r, fitW = 0) {
+// compact: numbered beads and a word list (phones, and any screen too narrow for the full drawing).
+function renderForkTree(r, fitW = 0, compact = narrow()) {
   const box = $('forktree');
   $('to-tree').classList.toggle('hidden', !r?.actions?.length);
   if (!r?.actions?.length) { box.classList.add('hidden'); return; }
@@ -478,8 +479,8 @@ function renderForkTree(r, fitW = 0) {
   text('ft-sub', `${m.trunk.length - 1} actions on the bench${m.workbench ? ' (' + m.workbench + ')' : ''}, one stitch each. ${labs} lab ${labs === 1 ? 'copy was' : 'copies were'} forked from saved checkpoints${m.egress ? ', each with the network denied (verified on every lab),' : ' (local copies, no network sandbox),'} and tested with both checks. Times are IST.${tag.includes('SAMPLE') ? ' SAMPLE: a scripted local night, not a real incident.' : ''}`);
   box.classList.remove('hidden');
   // layout: the bench strand runs left to right; each lab hangs off its checkpoint on its own row.
-  // On a phone the drawing is compact (numbered beads, no words) and every row's words are in a list under it.
-  const phone = narrow(), TY = phone ? 84 : 104, X0 = phone ? 16 : 40, ROW0 = phone ? 190 : 280, GAP = phone ? 52 : 64;
+  // Compact, the drawing has numbered beads and no words, and every row's words are in a list under it.
+  const phone = compact, TY = phone ? 84 : 104, X0 = phone ? 16 : 40, ROW0 = phone ? 190 : 280, GAP = phone ? 52 : 64;
   const xs = []; let x = X0;
   m.trunk.forEach((s, i) => { if (i) x += s.kind === 'read' ? (phone ? 10 : 17) : (phone ? 21 : 36); xs.push(x); });
   const xEnd = x + (phone ? 28 : 50), LABX = xEnd + (phone ? 52 : 54), TX = LABX + 70;
@@ -573,7 +574,7 @@ function renderForkTree(r, fitW = 0) {
   if (!phone) info.forEach(([str, cls], i) => s.append(words(XM - 24, TY + 48 + i * 22 + (i > 1 ? 10 : 0), str, cls, 'end')));
   $('ft-scroll').replaceChildren(s);
   // The phone's words: the bench, then one item per numbered bead, then what happened on the bench after.
-  const list = $('ft-list'); list.replaceChildren(); list.classList.toggle('hidden', !phone);
+  const list = $('ft-list'); list.replaceChildren(); list.classList.toggle('hidden', !phone); $('ft-body').classList.toggle('compact', phone);
   if (phone) {
     const item = (cls, title, detail, num = '') => { const li = el('li', cls); if (num) li.append(el('span', 'ft-li-n', num)); const body = el('span', 'ft-li-b'); body.append(el('b', '', title), el('span', '', detail)); li.append(body); list.append(li); };
     item('bench', `Bench: cast on ${ftClock(m.trunk[0].at)}`, c ? callout : endWords);
@@ -584,6 +585,8 @@ function renderForkTree(r, fitW = 0) {
   // Estimated widths only seed the layout: once the text is on screen, redraw once to its measured width.
   const measured = fitW ? 0 : Math.ceil(Math.max(0, ...[...lanes.querySelectorAll('text.ft-title, text.ft-detail')].map(t => t.getComputedTextLength())));
   if (measured > 0) return renderForkTree(r, measured + 6);
+  const scroller = $('ft-scroll'), pad = parseFloat(getComputedStyle(scroller).paddingLeft) * 2;
+  if (!phone && fitW && W > scroller.clientWidth - pad) return renderForkTree(r, 0, true);
   // A long list of Sprite names is kept folded: the count is the point, the names are there to check.
   $('ft-unplaced-box').classList.toggle('hidden', !m.unplaced.length);
   text('ft-unplaced-sum', `Also forked and deleted that night, with no step in this receipt: ${m.unplaced.length} Sprite${m.unplaced.length === 1 ? '' : 's'}`);
@@ -1527,7 +1530,7 @@ function drawDividers() {
   if (Math.abs(w - dividerWidth) < 40) return; dividerWidth = w;
   document.querySelectorAll('.divider').forEach((d, i) => Stitch.divider(d, i + 1));
 }
-addEventListener('resize', () => { clearTimeout(drawDividers.t); drawDividers.t = setTimeout(() => { drawDividers(); window.ScrollTrigger?.refresh(); }, 200); });
+addEventListener('resize', () => { clearTimeout(drawDividers.t); drawDividers.t = setTimeout(() => { drawDividers(); if (treeNear && run && innerWidth !== renderForkTree.w) { renderForkTree.w = innerWidth; renderForkTree(run); } window.ScrollTrigger?.refresh(); }, 200); });
 
 // ---------- connector status (footer) ----------
 $('status').onclick = async () => {
