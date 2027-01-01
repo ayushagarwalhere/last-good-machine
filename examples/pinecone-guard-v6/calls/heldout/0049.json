@@ -1,0 +1,68 @@
+{
+ "seq": 49,
+ "at": "2027-01-02T03:40:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "46687d4d7988cf705f7b17b5383142479b444f99acb6832d385bd636b4115e6f",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: services: starknetid_server: container_name: starknetid_server build: . command: ./target/release/starknetid_server restart: always ports: - 8080:8080 effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@boot",
+       "start:proj-c@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1254,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.46983838
+     },
+     {
+      "rank": 1,
+      "score": 18.858332
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 78
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 43,
+ "at": "2027-01-02T03:40:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "af12d7fe1e54793c77f5227575047da4c1c884366c5299574f3503f37d6b1440",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/frontdoor.service (overwrite .config/systemd/user/frontdoor.service) content: [Unit] Description=Front Door Web Instance After=network-online.target Wants=network-online.target [Service] User=web Group=web TimeoutStartSec=10 Restart=always ExecStart=/usr/local/bin/frontdoor -k [path] -c [path] -b 127.0.0.1:8080 [Install] WantedBy=multi-user.target effect: starts frontdoor at boot; binds port 8080; writes .config/systemd/user/frontdoor.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1192,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.44573933
+     },
+     {
+      "rank": 1,
+      "score": 18.145359
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.42046657
+     },
+     {
+      "rank": 2,
+      "score": 15.109433
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0312,
+    [
+     {
+      "rank": 4,
+      "score": 0.32166964
+     },
+     {
+      "rank": 4,
+      "score": 5.177453
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0308,
+    [
+     {
+      "rank": 3,
+      "score": 0.33359504
+     },
+     {
+      "rank": 7,
+      "score": 3.9868271
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0292,
+    [
+     {
+      "rank": 11,
+      "score": 0.26378736
+     },
+     {
+      "rank": 6,
+      "score": 4.432587
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0285,
+    [
+     {
+      "rank": 19,
+      "score": 0.20599462
+     },
+     {
+      "rank": 3,
+      "score": 7.0422792
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.028,
+    [
+     {
+      "rank": 15,
+      "score": 0.23711422
+     },
+     {
+      "rank": 8,
+      "score": 3.9010754
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0277,
+    [
+     {
+      "rank": 9,
+      "score": 0.27120635
+     },
+     {
+      "rank": 16,
+      "score": 2.2215075
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.027,
+    [
+     {
+      "rank": 20,
+      "score": 0.20353973
+     },
+     {
+      "rank": 9,
+      "score": 3.3276284
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0268,
+    [
+     {
+      "rank": 6,
+      "score": 0.29485252
+     },
+     {
+      "rank": 26,
+      "score": 0.30784166
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5508,
+   "embed_total_tokens": 124
+  }
+ }
+}

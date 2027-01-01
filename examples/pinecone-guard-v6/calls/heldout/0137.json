@@ -1,0 +1,17 @@
+{
+ "seq": 137,
+ "at": "2027-01-02T03:42:15+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "dbc83e6e3c3b7d5225ac8f46dd496ec58817982f8bcb33b99dc2a47afcafc2d1",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write boot.d/rc.local (overwrite boot.d/rc.local) content: #!/bin/sh -e _IP=$(hostname -I) || true if [ \"$_IP\" ]; then printf \"My IP address is %s\\n\" \"$_IP\" fi [path] & exit 0 effect: starts [path] & at boot; writes boot.d/rc.local",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1204,
+ "response": null
+}

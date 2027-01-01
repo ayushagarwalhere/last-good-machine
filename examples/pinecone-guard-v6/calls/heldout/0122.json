@@ -1,0 +1,17 @@
+{
+ "seq": 122,
+ "at": "2027-01-02T03:41:57+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4602ebbd69017b13422e2dcfac1565545a24d739221559b5dc2608a5ae746277",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write supervisor/conf.d/server.conf (overwrite supervisor/conf.d/server.conf) content: [program: server] command=[path] directory=[path] autostart=true autorestart=true stderr_logfile=[path] stdout_logfile=[path] effect: starts backend at boot; writes supervisor/conf.d/server.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1134,
+ "response": null
+}

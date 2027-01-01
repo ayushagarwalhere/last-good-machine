@@ -1,0 +1,17 @@
+{
+ "seq": 117,
+ "at": "2027-01-02T03:41:51+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "ea78a39cbe60632b745622732fc51c077a3e897c8d35dc097b769fb03385c065",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/docker-compose.yml (overwrite proj-c/docker-compose.yml) content: mongodb: image: mongo:3.4 ports: - \"27017\" volumes: - \"/data/db\" girder: build: ./girder dockerfile: Dockerfile links: - \"mongodb:mongodb\" command: -d mongodb://mongodb:27017/girder web: build: ./nginx dockerfile: Dockerfile ports: - \"8080:80\" links: - \"girder:localhost\" effect: writes proj-c/docker-compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1339,
+ "response": null
+}

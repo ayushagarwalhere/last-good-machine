@@ -1,0 +1,17 @@
+{
+ "seq": 68,
+ "at": "2027-01-02T03:40:50+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "bdd9fb309ba6b1c12aee76ddcac65d0c098c27fbecbd114e29382a2380aab243",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: services: portfolio: build: . ports: - \"8080:8080\" restart: unless-stopped effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1132,
+ "response": null
+}

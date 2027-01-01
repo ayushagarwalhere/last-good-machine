@@ -1,0 +1,186 @@
+{
+ "seq": 98,
+ "at": "2027-01-02T03:41:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "73f56584e65cb3c88d87240c2fc04aafb13562b3bebd2031152bfed4a3c971f1",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/tcpredirect.service (overwrite .config/systemd/user/tcpredirect.service) content: [Unit] Description=tcpredirect After=network.target [Service] EnvironmentFile=-[path] Type=simple User=pi WorkingDirectory=[path] ExecStart=[path] -t 60:60 :5400:178.128.25.176:8080 Restart=on-failure [Install] WantedBy=multi-user.target Alias=tcpredirect.service effect: starts tcpredirect at boot; binds port 60; writes .config/systemd/user/tcpredirect.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1203,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.4517248
+     },
+     {
+      "rank": 1,
+      "score": 14.060369
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.43573135
+     },
+     {
+      "rank": 2,
+      "score": 12.52507
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0305,
+    [
+     {
+      "rank": 5,
+      "score": 0.3138648
+     },
+     {
+      "rank": 6,
+      "score": 3.1820722
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0291,
+    [
+     {
+      "rank": 14,
+      "score": 0.25109288
+     },
+     {
+      "rank": 4,
+      "score": 4.01112
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.029,
+    [
+     {
+      "rank": 9,
+      "score": 0.2795394
+     },
+     {
+      "rank": 9,
+      "score": 0.31312728
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0287,
+    [
+     {
+      "rank": 18,
+      "score": 0.22976206
+     },
+     {
+      "rank": 3,
+      "score": 4.814498
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0285,
+    [
+     {
+      "rank": 3,
+      "score": 0.332435
+     },
+     {
+      "rank": 19,
+      "score": 0.28837055
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0284,
+    [
+     {
+      "rank": 7,
+      "score": 0.28446257
+     },
+     {
+      "rank": 14,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0284,
+    [
+     {
+      "rank": 8,
+      "score": 0.28333926
+     },
+     {
+      "rank": 13,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.028,
+    [
+     {
+      "rank": 4,
+      "score": 0.32628086
+     },
+     {
+      "rank": 21,
+      "score": 0.2838816
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5520,
+   "embed_total_tokens": 122
+  }
+ }
+}

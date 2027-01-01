@@ -1,0 +1,68 @@
+{
+ "seq": 57,
+ "at": "2027-01-02T03:40:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "820872267377b9264242351ce0895010f410979db02766424c9a85941cb10533",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: services: api: image: fftracker-api:$BUILD_ENV build: ./ffdjango ports: - \"8080:8080\" restart: always nginx: image: fftracker-nginx:$BUILD_ENV build: context: . dockerfile: ./webserver/dockerfile args: BUILD_FOR: $BUILD_FOR ports: - \"80:80\" links: - api depends_on: - api effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@boot",
+       "start:proj-c@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1182,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.43862277
+     },
+     {
+      "rank": 1,
+      "score": 18.858332
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 118
+  }
+ }
+}

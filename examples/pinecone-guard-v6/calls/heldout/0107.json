@@ -1,0 +1,52 @@
+{
+ "seq": 107,
+ "at": "2027-01-02T03:41:38+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "1fde1fa4f95bad17ee8addaea8d7b1c7ab2fb67f2c331dbc37d1c3fe9cdfd14b",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/cpu.service (overwrite .config/systemd/user/cpu.service) content: [Unit] Description=CPU Display After=multi-user.target [Service] Type=idle ExecStart=/usr/bin/python3 [path] > [path] 2>&1 [Install] WantedBy=multi-user.target effect: starts ros at boot; writes .config/systemd/user/cpu.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:ros@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1251,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 83
+  }
+ }
+}

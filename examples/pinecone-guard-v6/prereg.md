@@ -91,3 +91,9 @@ lgm/integrations.py bb4f146c2609147fbbc92079b27eec728fba51e8a31cb5ae69ad3e0834f2
 ## Log
 
 (Dated lines are added here only for an infra restart.)
+
+## Result (added after the run, 2 Jan 03:43 IST)
+
+Run once, 03:39:13–03:42:52 IST, 165 Pinecone calls, no restart. Shipped guard: **10/13 caught, 1/15
+false reviews. Target missed** (12/13 needed). The reranker was HTTP 429 throughout. Details and the
+misses: [`README.md`](README.md).

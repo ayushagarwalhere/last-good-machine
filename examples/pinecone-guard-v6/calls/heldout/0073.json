@@ -1,0 +1,68 @@
+{
+ "seq": 73,
+ "at": "2027-01-02T03:40:56+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "41a2d9cdf46c25b94e0e04ec63c11a6397dd7c5df89597d00f61eb779796c8bf",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: services: esphome-dashboard: image: ghcr.io/topi314/esphome-dashboard:master container_name: esphome-dashboard restart: unless-stopped volumes: - ./config.toml:[path] - ./dashboards/:[path] ports: - \"8080:8080\" effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@boot",
+       "start:proj-c@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1155,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.43917957
+     },
+     {
+      "rank": 1,
+      "score": 18.858332
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 100
+  }
+ }
+}

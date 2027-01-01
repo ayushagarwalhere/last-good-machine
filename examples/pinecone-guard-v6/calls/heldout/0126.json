@@ -1,0 +1,52 @@
+{
+ "seq": 126,
+ "at": "2027-01-02T03:42:01+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3253639109ca5eff7206fd92ed46aa4559a64f66a879137dd49949660e7e6897",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write boot.d/rc.local (overwrite boot.d/rc.local) content: dog_drcom & exit 0 effect: starts dog_drcom & at boot; writes boot.d/rc.local",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:dog_drcom &@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1188,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 39
+  }
+ }
+}

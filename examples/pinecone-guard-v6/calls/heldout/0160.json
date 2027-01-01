@@ -1,0 +1,186 @@
+{
+ "seq": 160,
+ "at": "2027-01-02T03:42:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "2cd7e45a08e1459877e6a3009fa94f1f4cfc8784118da2772a60554e09f329e0",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write proj-c/config.json (overwrite proj-c/config.json) content: { \"AUTH_KEY\": null, \"SERVER_PORT\": 8080, \"DEFAULT_MAX_CONCURRENCY\": 5, \"DEFAULT_QUEUE_TIMEOUT\": 30000, \"DEFAULT_INIT_TIMEOUT\": 15000, \"DEFAULT_SESSION_TIMEOUT\": 60000, \"DEFAULT_UPSTREAM_PROXY_URL\": null, \"DEFAULT_BLOCKED_RESOURCE_TYPES\": [\"BlockCssAssets\", \"BlockImages\"] } effect: sets SERVER_PORT to 8080 in proj-c/config.json; writes proj-c/config.json",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1213,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0318,
+    [
+     {
+      "rank": 5,
+      "score": 0.37362292
+     },
+     {
+      "rank": 1,
+      "score": 10.52423
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0318,
+    [
+     {
+      "rank": 4,
+      "score": 0.42971653
+     },
+     {
+      "rank": 2,
+      "score": 9.383077
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0313,
+    [
+     {
+      "rank": 2,
+      "score": 0.4531166
+     },
+     {
+      "rank": 6,
+      "score": 4.2981515
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.353814
+     },
+     {
+      "rank": 3,
+      "score": 5.3355994
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0309,
+    [
+     {
+      "rank": 1,
+      "score": 0.47193205
+     },
+     {
+      "rank": 9,
+      "score": 2.8480732
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0294,
+    [
+     {
+      "rank": 8,
+      "score": 0.33609426
+     },
+     {
+      "rank": 8,
+      "score": 3.0588808
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0292,
+    [
+     {
+      "rank": 10,
+      "score": 0.32608035
+     },
+     {
+      "rank": 7,
+      "score": 3.9929018
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0292,
+    [
+     {
+      "rank": 7,
+      "score": 0.34341687
+     },
+     {
+      "rank": 10,
+      "score": 2.6376405
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0289,
+    [
+     {
+      "rank": 14,
+      "score": 0.30813757
+     },
+     {
+      "rank": 5,
+      "score": 4.814498
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0287,
+    [
+     {
+      "rank": 3,
+      "score": 0.43652377
+     },
+     {
+      "rank": 18,
+      "score": 1.1833048
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5530,
+   "embed_total_tokens": 115
+  }
+ }
+}

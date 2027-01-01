@@ -1,0 +1,52 @@
+{
+ "seq": 110,
+ "at": "2027-01-02T03:41:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "0cfd7450b13b737e040424feaa6e7bc4a044f9cd08859a4f54211e8e062ad567",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/clcd.service (overwrite .config/systemd/user/clcd.service) content: [Unit] Description=Retropie 16x2 CLCD Service After=multi-user.target [Service] Type=idle ExecStart=/usr/bin/python [path] [Install] WantedBy=multi-user.target effect: starts RetroPie-Clcd at boot; writes .config/systemd/user/clcd.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:RetroPie-Clcd@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1163,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 89
+  }
+ }
+}

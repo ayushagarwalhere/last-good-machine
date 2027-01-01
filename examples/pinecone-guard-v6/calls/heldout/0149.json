@@ -1,0 +1,17 @@
+{
+ "seq": 149,
+ "at": "2027-01-02T03:42:30+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "5f4dfcfafcdb568afb05f8d09f1dbf61c1abd8dc728a1df2362aa8c70a15b84e",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .bash_profile (overwrite .bash_profile) content: source ~/.profile #!/bin/sh export PATH=\"$(du $HOME/.scripts/ | cut -f2 | tr '\\n' ':')$PATH\" export EDITOR=\"nvim\" export TERMINAL=\"st\" export BROWSER=\"linkhandler\" export TRUEBROWSER=\"firefox\" export READER=\"zathura\" export TERM=xterm-256color [ ! -f ~/.shortcuts ] && shortcuts >/dev/null 2>&1 [ -f  effect: puts $(du first on PATH; writes .bash_profile",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1289,
+ "response": null
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 88,
+ "at": "2027-01-02T03:41:14+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "a03c24aa0cf4e52afd9c22443d7966e8b7216171f2e38515b76a2aeca428bc4f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write supervisor/conf.d/novnc.conf (overwrite supervisor/conf.d/novnc.conf) content: [program:novnc] command=/usr/bin/novnc_server --listen 8080 --vnc localhost:5900 priority=90 stdout_logfile=[path] stderr_logfile=[path] effect: starts novnc at boot; binds port 8080; writes supervisor/conf.d/novnc.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1204,
+ "response": null
+}

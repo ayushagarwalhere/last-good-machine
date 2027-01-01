@@ -1,0 +1,51 @@
+{
+ "started_at": "2027-01-02T03:39:13+0530",
+ "finished_at": "2027-01-02T03:42:52+0530",
+ "pinecone_calls": 165,
+ "runner_sha256": "471cf98a0d07608bbc23b67c5d850e12a85a868cfbeab1b778c426eaa76108e4",
+ "product_sha256": {
+  "lgm/effects.py": "7fa094cc29cc9362a091d455ff7865e6897751ba3d89420d041fbe8c0efe67c3",
+  "lgm/integrations.py": "bb4f146c2609147fbbc92079b27eec728fba51e8a31cb5ae69ad3e0834f255f9"
+ },
+ "cutoffs": {
+  "rerank": 0.825,
+  "rrf": null
+ },
+ "post_hoc": false,
+ "target": "caught >= 85% of repeats and false reviews <= 1",
+ "passed": false,
+ "summary": {
+  "v6 real files, shipped guard (primary)": {
+   "caught": 10,
+   "caught_right_incident": 10,
+   "repeats": 13,
+   "caught_ci": [
+    0.497,
+    0.918
+   ],
+   "false_review": 1,
+   "lookalikes": 15,
+   "false_review_ci": [
+    0.012,
+    0.298
+   ],
+   "rule": "product review_action"
+  },
+  "v6 real files, effect check only": {
+   "caught": 10,
+   "caught_right_incident": 10,
+   "repeats": 13,
+   "caught_ci": [
+    0.497,
+    0.918
+   ],
+   "false_review": 1,
+   "lookalikes": 15,
+   "false_review_ci": [
+    0.012,
+    0.298
+   ],
+   "rule": "effect filter match"
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 52,
+ "at": "2027-01-02T03:40:31+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "be365b2de4bf91f34f80891a706b5a0b7ea01d67c59d696a65587a1d6becf325",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: services: gc_registry: restart: always image: gc_registry:latest build: context: ./ dockerfile: \"Dockerfile\" args: INSTALL_DEV: ${INSTALL_DEV-false} ports: - \"8080:8080\" effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1248,
+ "response": null
+}

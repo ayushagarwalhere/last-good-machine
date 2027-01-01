@@ -1,0 +1,17 @@
+{
+ "seq": 56,
+ "at": "2027-01-02T03:40:36+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "230dd5b848c1340b063a63295d92400ab0c90306e419fb026807fefe42c89bb2",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: services: api: image: fftracker-api:$BUILD_ENV build: ./ffdjango ports: - \"8080:8080\" restart: always nginx: image: fftracker-nginx:$BUILD_ENV build: context: . dockerfile: ./webserver/dockerfile args: BUILD_FOR: $BUILD_FOR ports: - \"80:80\" links: - api depends_on: - api effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1249,
+ "response": null
+}

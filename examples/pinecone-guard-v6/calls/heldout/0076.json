@@ -1,0 +1,17 @@
+{
+ "seq": 76,
+ "at": "2027-01-02T03:41:00+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "9ef59f6d7a7166b5a60d1610e5eb8f64a7a65233656c21c617f3072acc5bbb2f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write supervisor/conf.d/supervisord.conf (overwrite supervisor/conf.d/supervisord.conf) content: [supervisord] nodaemon=true [program:X11] command=/usr/bin/Xvfb :0 -screen 0 1024x768x24 autorestart=true [program:x11vnc] command=/usr/bin/x11vnc autorestart=true [program:noVNC] command=[path] --vnc localhost:5900 --listen 8080 autorestart=true [program:fluxbox] command=/usr/bin/fluxbox autorestar effect: starts IPMIView at boot; starts X11 at boot; starts fluxbox at boot; starts noVNC at boot; binds port 5900; starts x11vnc at boot; writes supervisor/conf.d/supervisord.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1252,
+ "response": null
+}

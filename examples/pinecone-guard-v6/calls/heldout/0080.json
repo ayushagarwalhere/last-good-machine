@@ -1,0 +1,52 @@
+{
+ "seq": 80,
+ "at": "2027-01-02T03:41:05+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d6a61cb19ba1b2de3c5d3398e4577e45f229eb7d146ea4faacc9443b600f9983",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/bin.conf (overwrite supervisor/conf.d/bin.conf) content: [program:app] command=[path] start 8080 directory=[path] autostart=true autorestart=true redirect_stderr=true stdout_logfile=[path] effect: starts app at boot; writes supervisor/conf.d/bin.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:app@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1188,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 66
+  }
+ }
+}

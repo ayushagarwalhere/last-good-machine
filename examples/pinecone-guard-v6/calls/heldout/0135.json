@@ -1,0 +1,52 @@
+{
+ "seq": 135,
+ "at": "2027-01-02T03:42:12+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "4c6bc42ab9e17ea0e7d13d6a531fe5dd83fbde08066e8344bed4010e5c1f2e29",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write boot.d/rc.local (overwrite boot.d/rc.local) content: #!/bin/sh -e _IP=$(hostname -I) || true if [ \"$_IP\" ]; then printf \"My IP address is %s\\n\" \"$_IP\" fi [path] & exit 0 effect: starts [path] & at boot; writes boot.d/rc.local",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:/etc/shutdowncheck &@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1193,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 77
+  }
+ }
+}

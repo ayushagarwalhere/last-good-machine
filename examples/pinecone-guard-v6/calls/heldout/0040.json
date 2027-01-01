@@ -1,0 +1,17 @@
+{
+ "seq": 40,
+ "at": "2027-01-02T03:40:16+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "0726c3af5e8ec21f7523e17205c300b8e20f4dffc96af32b2d6cebc8bb6581ae",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/systemd/user/adapttext.service (overwrite .config/systemd/user/adapttext.service) content: [Unit] Description=AdaptText After=network.target [Service] User=root WorkingDirectory=[path] EnvironmentFile=[path] ExecStart=/usr/local/bin/ddtrace-run [path] run --host=0.0.0.0 --port=8080 Restart=always [Install] WantedBy=multi-user.target effect: starts api at boot; binds port 8080; sets port to 8080 in .config/systemd/user/adapttext.service; writes .config/systemd/user/adapttext.service",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1402,
+ "response": null
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 99,
+ "at": "2027-01-02T03:41:28+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4b96d517b9da2a444941e824ac309398821a238f9976b81d48be63d6c238a64f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/systemd/user/tcpredirect.service (overwrite .config/systemd/user/tcpredirect.service) content: [Unit] Description=tcpredirect After=network.target [Service] EnvironmentFile=-[path] Type=simple User=pi WorkingDirectory=[path] ExecStart=[path] -t 60:60 :5400:178.128.25.176:8080 Restart=on-failure [Install] WantedBy=multi-user.target Alias=tcpredirect.service effect: starts tcpredirect at boot; binds port 60; writes .config/systemd/user/tcpredirect.service",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1269,
+ "response": null
+}

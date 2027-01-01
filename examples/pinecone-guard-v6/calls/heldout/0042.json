@@ -1,0 +1,68 @@
+{
+ "seq": 42,
+ "at": "2027-01-02T03:40:19+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d55f1d3983bfc6dcadbd3a9ed3c5c7f970e11cdba387328001d76c8db7766686",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/frontdoor.service (overwrite .config/systemd/user/frontdoor.service) content: [Unit] Description=Front Door Web Instance After=network-online.target Wants=network-online.target [Service] User=web Group=web TimeoutStartSec=10 Restart=always ExecStart=/usr/local/bin/frontdoor -k [path] -c [path] -b 127.0.0.1:8080 [Install] WantedBy=multi-user.target effect: starts frontdoor at boot; binds port 8080; writes .config/systemd/user/frontdoor.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@boot",
+       "start:frontdoor@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1111,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.44581768
+     },
+     {
+      "rank": 1,
+      "score": 18.145357
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 124
+  }
+ }
+}

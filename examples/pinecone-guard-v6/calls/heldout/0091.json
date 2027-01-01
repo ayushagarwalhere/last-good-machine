@@ -1,0 +1,17 @@
+{
+ "seq": 91,
+ "at": "2027-01-02T03:41:18+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "435637ddebd0d083bb7e211df9571f5c1043d9ec111c9d360fb2ddc82d636919",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write boot.d/rc.local (overwrite boot.d/rc.local) content: /usr/sbin/httpd -p8080 -h /www echo 1 >/sys/kernel/debug/ieee80211/phy0/ath9k/ani (sleep 10; wifi start) & exit 0 effect: starts (sleep 10; wifi start) & at boot; writes boot.d/rc.local",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1344,
+ "response": null
+}

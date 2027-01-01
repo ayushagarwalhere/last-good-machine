@@ -1,0 +1,186 @@
+{
+ "seq": 105,
+ "at": "2027-01-02T03:41:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "a13c9fb1df0048e794cb6d152f0d5286abc6457262440604144feb5471303824",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/cpu.service (overwrite .config/systemd/user/cpu.service) content: [Unit] Description=CPU Display After=multi-user.target [Service] Type=idle ExecStart=/usr/bin/python3 [path] > [path] 2>&1 [Install] WantedBy=multi-user.target effect: starts ros at boot; writes .config/systemd/user/cpu.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1225,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.379203
+     },
+     {
+      "rank": 1,
+      "score": 10.481696
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0318,
+    [
+     {
+      "rank": 4,
+      "score": 0.33964542
+     },
+     {
+      "rank": 2,
+      "score": 9.375008
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0301,
+    [
+     {
+      "rank": 8,
+      "score": 0.3115271
+     },
+     {
+      "rank": 5,
+      "score": 3.9868271
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0295,
+    [
+     {
+      "rank": 2,
+      "score": 0.36039054
+     },
+     {
+      "rank": 15,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0294,
+    [
+     {
+      "rank": 14,
+      "score": 0.25714353
+     },
+     {
+      "rank": 3,
+      "score": 7.356995
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0289,
+    [
+     {
+      "rank": 5,
+      "score": 0.33513075
+     },
+     {
+      "rank": 14,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0288,
+    [
+     {
+      "rank": 7,
+      "score": 0.31563693
+     },
+     {
+      "rank": 12,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0284,
+    [
+     {
+      "rank": 3,
+      "score": 0.3569539
+     },
+     {
+      "rank": 20,
+      "score": 0.28837055
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0284,
+    [
+     {
+      "rank": 10,
+      "score": 0.28723925
+     },
+     {
+      "rank": 11,
+      "score": 0.31312728
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0282,
+    [
+     {
+      "rank": 12,
+      "score": 0.28186423
+     },
+     {
+      "rank": 10,
+      "score": 0.31312728
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5455,
+   "embed_total_tokens": 83
+  }
+ }
+}

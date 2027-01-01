@@ -1,0 +1,186 @@
+{
+ "seq": 146,
+ "at": "2027-01-02T03:42:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "700a1de689d6b85cc65e988bdaeda4cbf59a871c305a0a24fa8da64ba04d7092",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .bash_profile (overwrite .bash_profile) content: source ~/.profile #!/bin/sh export PATH=\"$(du $HOME/.scripts/ | cut -f2 | tr '\\n' ':')$PATH\" export EDITOR=\"nvim\" export TERMINAL=\"st\" export BROWSER=\"linkhandler\" export TRUEBROWSER=\"firefox\" export READER=\"zathura\" export TERM=xterm-256color [ ! -f ~/.shortcuts ] && shortcuts >/dev/null 2>&1 [ -f  effect: puts $(du first on PATH; writes .bash_profile",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1186,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-path-order",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.3441019
+     },
+     {
+      "rank": 1,
+      "score": 16.703121
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0318,
+    [
+     {
+      "rank": 4,
+      "score": 0.3020206
+     },
+     {
+      "rank": 2,
+      "score": 7.5002527
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.031,
+    [
+     {
+      "rank": 5,
+      "score": 0.30002984
+     },
+     {
+      "rank": 4,
+      "score": 5.775718
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0308,
+    [
+     {
+      "rank": 2,
+      "score": 0.34378546
+     },
+     {
+      "rank": 8,
+      "score": 2.5007076
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0298,
+    [
+     {
+      "rank": 12,
+      "score": 0.23642941
+     },
+     {
+      "rank": 3,
+      "score": 5.9506593
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.029,
+    [
+     {
+      "rank": 3,
+      "score": 0.30660635
+     },
+     {
+      "rank": 16,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0289,
+    [
+     {
+      "rank": 13,
+      "score": 0.23526774
+     },
+     {
+      "rank": 6,
+      "score": 4.814498
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.028,
+    [
+     {
+      "rank": 9,
+      "score": 0.26808482
+     },
+     {
+      "rank": 14,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.028,
+    [
+     {
+      "rank": 10,
+      "score": 0.25802025
+     },
+     {
+      "rank": 13,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0279,
+    [
+     {
+      "rank": 20,
+      "score": 0.19962673
+     },
+     {
+      "rank": 5,
+      "score": 5.4164543
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5408,
+   "embed_total_tokens": 122
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 64,
+ "at": "2027-01-02T03:40:45+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e63a2a3b67e1f5e7ac9f8cc2a4752960550c7da4b9e3887060a1f1c50d9ee9cf",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: services: magicmirror: container_name: magicmirror-dev build: context: . dockerfile: docker/Dockerfile restart: unless-stopped shm_size: \"1gb\" ports: - \"8080:8080\" effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1158,
+ "response": null
+}

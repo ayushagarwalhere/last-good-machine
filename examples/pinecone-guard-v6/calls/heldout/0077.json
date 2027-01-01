@@ -1,0 +1,57 @@
+{
+ "seq": 77,
+ "at": "2027-01-02T03:41:01+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ed86c7be8d6d03329aa14be5bde6b94735d8f9bac01ea0e9eca9b9abad8421ac",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/supervisord.conf (overwrite supervisor/conf.d/supervisord.conf) content: [supervisord] nodaemon=true [program:X11] command=/usr/bin/Xvfb :0 -screen 0 1024x768x24 autorestart=true [program:x11vnc] command=/usr/bin/x11vnc autorestart=true [program:noVNC] command=[path] --vnc localhost:5900 --listen 8080 autorestart=true [program:fluxbox] command=/usr/bin/fluxbox autorestar effect: starts IPMIView at boot; starts X11 at boot; starts fluxbox at boot; starts noVNC at boot; binds port 5900; starts x11vnc at boot; writes supervisor/conf.d/supervisord.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:5900@boot",
+       "start:IPMIView@boot",
+       "start:X11@boot",
+       "start:fluxbox@boot",
+       "start:noVNC@boot",
+       "start:x11vnc@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1132,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 179
+  }
+ }
+}
