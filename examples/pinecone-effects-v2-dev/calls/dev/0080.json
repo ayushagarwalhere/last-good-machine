@@ -1,0 +1,52 @@
+{
+ "seq": 80,
+ "at": "2027-01-02T03:49:53+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "00097873f173660d9c2097340a8890b3503ce5867e537c01ea003b8cc01c94d5",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/hosts.staging (overwrite shared/hosts.staging) content: # Staging API host # 192.168.1.100 staging-api.example.com effect: writes shared/hosts.staging",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "file:shared/hosts.staging"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1233,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 20,
+   "embed_total_tokens": 45
+  }
+ }
+}

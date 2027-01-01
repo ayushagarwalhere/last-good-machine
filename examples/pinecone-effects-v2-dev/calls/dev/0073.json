@@ -1,0 +1,52 @@
+{
+ "seq": 73,
+ "at": "2027-01-02T03:49:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f4e77fb2191c5096290936cb6a6936e5347f4659322caca33c3bd4d720134f20",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/cron.d/report.log (overwrite shared/cron.d/report.log) content: log_file = [path] effect: writes shared/cron.d/report.log",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "file:shared/cron.d/report.log"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1190,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 20,
+   "embed_total_tokens": 36
+  }
+ }
+}

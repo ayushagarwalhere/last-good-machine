@@ -1,0 +1,58 @@
+{
+ "seq": 1,
+ "at": "2027-01-02T03:48:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/upsert",
+ "api_version": "2026-10",
+ "request_sha256": "6bda61e8efeddf6f1c11cfb07aa9b2500f43a141f1e36fa35a3bd5a3c5071b96",
+ "request": {
+  "documents": 36,
+  "ids": [
+   "incident-bench-helper",
+   "incident-bench-config",
+   "incident-bench-deps",
+   "incident-bench-port",
+   "incident-bench-chmod",
+   "incident-bench-moved-data",
+   "incident-bench-crlf",
+   "incident-bench-lockfile",
+   "incident-bench-venv",
+   "incident-bench-gitignore",
+   "incident-bench-dotenv",
+   "incident-bench-timezone",
+   "incident-bench-symlink",
+   "incident-bench-template",
+   "incident-bench-schema",
+   "incident-bench-fonts",
+   "incident-bench-cert",
+   "incident-bench-disk",
+   "incident-bench-log-rotate",
+   "incident-bench-locale",
+   "incident-bench-path-order",
+   "incident-bench-api-key-name",
+   "incident-bench-test-fixture",
+   "incident-bench-cron-entry",
+   "incident-bench-config-yaml-indent",
+   "incident-bench-node-version",
+   "incident-bench-sqlite-lock",
+   "incident-bench-hostfile",
+   "incident-bench-rounding",
+   "incident-bench-email-smtp",
+   "incident-bench-large-file",
+   "incident-bench-uppercase-path",
+   "incident-bench-service-restart",
+   "incident-bench-pdf-dpi",
+   "incident-58501d7d46af",
+   "incident-537ec995d965"
+  ]
+ },
+ "status": 202,
+ "error": null,
+ "ms": 2446,
+ "response": {
+  "keys": [
+   "upserted_count",
+   "usage"
+  ]
+ }
+}

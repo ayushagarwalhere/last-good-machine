@@ -1,0 +1,17 @@
+{
+ "seq": 100,
+ "at": "2027-01-02T03:50:18+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "63c318ad8f3f4a2350bca73916dfb25fa1902d648c957cac3ffbcbba00c721ca",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write shared/certs/expired.pem (overwrite shared/certs/expired.pem) content: # Expired certificate placeholder effect: writes shared/certs/expired.pem",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1346,
+ "response": null
+}

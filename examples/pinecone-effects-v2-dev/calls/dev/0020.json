@@ -1,0 +1,25 @@
+{
+ "seq": 20,
+ "at": "2027-01-02T03:48:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/fetch",
+ "api_version": "2026-10",
+ "request_sha256": "1f0f3cba0912025993f0fa3dfbd9be3acd87ac9c7daef6d80cb76857a2b780aa",
+ "request": {
+  "ids": [
+   "incident-bench-log-rotate"
+  ]
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1288,
+ "response": {
+  "found": [
+   "incident-bench-log-rotate"
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 552
+  }
+ }
+}

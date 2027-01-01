@@ -1,0 +1,52 @@
+{
+ "seq": 89,
+ "at": "2027-01-02T03:50:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "2ef2a9ee527b27f4b37f9be6ecfbd02850cd5adea15a5df536e11c45260b2cab",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/logrotate.d/report (overwrite shared/logrotate.d/report) content: # Logrotate config for report [path] { daily rotate 7 } effect: writes shared/logrotate.d/report",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "file:shared/logrotate.d/report"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1164,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 20,
+   "embed_total_tokens": 42
+  }
+ }
+}

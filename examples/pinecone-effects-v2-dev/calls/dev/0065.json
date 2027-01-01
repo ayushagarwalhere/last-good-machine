@@ -1,0 +1,17 @@
+{
+ "seq": 65,
+ "at": "2027-01-02T03:49:35+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "359a2a33cbdc2e37c703d4391997bc6e1e09a906664bf4a7b4b0c8bf173ccbd1",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-a/package.json (overwrite project-a/package.json) content: {\"engines\": {\"node\": \"18.0.0\"}} effect: writes project-a/package.json",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1190,
+ "response": null
+}

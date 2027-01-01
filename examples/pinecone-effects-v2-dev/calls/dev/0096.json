@@ -1,0 +1,186 @@
+{
+ "seq": 96,
+ "at": "2027-01-02T03:50:13+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9951900bafd22f0a21fbb493d30b6f4ba7c3729cbe899b35c491ec92448ce151",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write project-a/scripts/deploy.sh (overwrite project-a/scripts/deploy.sh) content: #!/bin/bash # Deploy script echo 'Deploying...' effect: writes project-a/scripts/deploy.sh",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1212,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-crlf",
+    0.032,
+    [
+     {
+      "rank": 1,
+      "score": 0.56940216
+     },
+     {
+      "rank": 4,
+      "score": 3.1179266
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0309,
+    [
+     {
+      "rank": 9,
+      "score": 0.36205268
+     },
+     {
+      "rank": 1,
+      "score": 7.020291
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0289,
+    [
+     {
+      "rank": 2,
+      "score": 0.5425744
+     },
+     {
+      "rank": 18,
+      "score": 0.2838816
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0287,
+    [
+     {
+      "rank": 18,
+      "score": 0.33359677
+     },
+     {
+      "rank": 3,
+      "score": 3.210309
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0285,
+    [
+     {
+      "rank": 3,
+      "score": 0.45245197
+     },
+     {
+      "rank": 19,
+      "score": 0.2838816
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0285,
+    [
+     {
+      "rank": 6,
+      "score": 0.3780562
+     },
+     {
+      "rank": 15,
+      "score": 0.29778814
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0285,
+    [
+     {
+      "rank": 21,
+      "score": 0.32327616
+     },
+     {
+      "rank": 2,
+      "score": 4.814498
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0284,
+    [
+     {
+      "rank": 13,
+      "score": 0.3451196
+     },
+     {
+      "rank": 8,
+      "score": 0.31312728
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0282,
+    [
+     {
+      "rank": 8,
+      "score": 0.37258887
+     },
+     {
+      "rank": 14,
+      "score": 0.29778814
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.028,
+    [
+     {
+      "rank": 19,
+      "score": 0.33332938
+     },
+     {
+      "rank": 5,
+      "score": 2.9767177
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5137,
+   "embed_total_tokens": 42
+  }
+ }
+}

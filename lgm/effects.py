@@ -41,6 +41,22 @@ PORT_FLAG = re.compile(
 PORT_SETTING = re.compile(r"(?i)\b(\w*port)\b[\"']?\s*[:=]\s*[\"']?(\d{2,5})\b")
 SHARED_PKG = re.compile(r"(?:site-packages|dist-packages|node_modules)/([\w.-]+)")
 PATH_LINE = re.compile(r"\bPATH\s*=\s*[\"']?([^\"'\s]*)")
+# Effects v2 (dev-measured, examples/pinecone-effects-v2-dev/): env vars set in a shared file,
+# shared config files, and a listener on a unix socket.
+ENV_ASSIGN = re.compile(
+    r"^\s*(?:export\s+|Environment=[\"']?)?([A-Z][A-Z0-9_]*)=", re.M
+)
+ENV_FILES = re.compile(r"(?:^|/)(?:[\w.-]*\.env|\.env[\w.-]*|environment)$")
+PROJECT_DIR = re.compile(r"(?:proj(?:ect)?-[\w.-]+)/")
+SOCKET = re.compile(
+    r"(?:\bunix:(?://)?|\bListenStream=|--socket[= ]|--bind[= ]unix:)(/?[\w./-]+)"
+    r"|(?<![\w/.-])(/?[\w./-]+\.sock)\b"
+)
+
+
+def shared(path):
+    """A file outside any one project folder (shared/, .config/, a login file): every project reads it."""
+    return bool(path) and not PROJECT_DIR.match(path)
 
 
 def project_of(text):
@@ -156,6 +172,13 @@ def settings(path, content):
     out = set()
     for key, port in PORT_SETTING.findall(content):
         out.add(f"sets {key} to {port} in {path}")
+    name = path.rsplit("/", 1)[-1]
+    if shared(path) and (
+        ENV_FILES.search(path) or name in LOGIN_FILES or path.endswith(".service")
+    ):
+        for key in ENV_ASSIGN.findall(content):
+            if key != "PATH" and not key.lower().endswith("port"):
+                out.add(f"sets {key} in {path}")
     for line in content.splitlines():
         m = PATH_LINE.search(line)
         if m and not line.lstrip().startswith("#"):
@@ -193,7 +216,13 @@ def start_clauses(new, old, read):
             continue
         clause = f"starts {project} {at(when)}"
         port = host_port(text.split("[program:")[0]) or project_port(project, read)
-        clauses.append(clause + (f"; binds port {port}" if port else ""))
+        sock = SOCKET.search(text)
+        sock = sock and (sock.group(1) or sock.group(2))
+        clauses.append(
+            clause
+            + (f"; binds port {port}" if port else "")
+            + (f"; binds socket {sock}" if sock else "")
+        )
     for project, when in sorted(old_keys - new_keys):
         clauses.append(f"no longer starts {project} {at(when)}")
     return clauses
@@ -277,14 +306,17 @@ def describe_effect(action, read=None, pre_image=None):
     return "; ".join(lost + [f"{verb} {', '.join(map(str, paths))}"])
 
 
-# Effect keys the guard filters Pinecone on: something started at a time, the port it takes,
-# a shared package. File keys stay in the text only (the exact-path guard already covers a file),
-# and so does a port setting in a config file (it takes nothing until its app starts).
-FILTER_KEYS = ("port:", "start:", "pkg:")
+# Effect keys the guard filters Pinecone on: something started at a time, the port or unix
+# socket it takes, a shared package, an env var set in a shared file, a shared file itself.
+# Inside one project folder an env var or file is that project's own (`@local`, text only), and
+# a port setting in a config file takes nothing until its app starts (`@config`, text only).
+FILTER_KEYS = ("port:", "start:", "pkg:", "env:", "file:", "sock:")
 CLAUSE = re.compile(
     r"(?P<stop>no longer )?starts (?P<proj>.+?) (?:at (?P<when>boot|login)|(?P<now>now)|(?P<sched>on a schedule))$"
     r"|binds port (?P<port>\d+)$"
-    r"|sets (?P<key>\w+) to (?P<val>\S+) in \S+$"
+    r"|binds socket (?P<sock>\S+)$"
+    r"|sets (?P<key>\w+) to (?P<val>\S+) in (?P<in>\S+)$"
+    r"|sets (?P<env>\w+) in (?P<envin>\S+)$"
     r"|(?P<path>puts \S+ first on PATH|changes PATH)$"
     r"|changes shared package (?P<pkg>\S+) for every project$"
     r"|(?:deletes|overwrites|creates|writes|moves) (?P<file>[^\s,]+)"
@@ -310,16 +342,20 @@ def effect_fields(line, project=None):
             keys.add(f"start:{m['proj']}@{last}")
         elif m["port"]:
             keys.add(f"port:{m['port']}@{last or 'config'}")
+        elif m["sock"]:
+            keys.add(f"sock:{m['sock']}@{last or 'config'}")
         elif m["key"]:
             if m["key"].lower().endswith("port"):
                 keys.add(f"port:{m['val'].strip('.')}@config")
-            keys.add(f"env:{m['key']}")
+            keys.add(f"env:{m['key']}" + ("" if shared(m["in"]) else "@local"))
+        elif m["env"]:
+            keys.add(f"env:{m['env']}" + ("" if shared(m["envin"]) else "@local"))
         elif m["path"]:
             keys.add("env:PATH")
         elif m["pkg"]:
             keys.add(f"pkg:{m['pkg']}")
         elif m["file"]:
-            keys.add(f"file:{m['file']}")
+            keys.add(f"file:{m['file']}" + ("" if shared(m["file"]) else "@local"))
     return {
         "keys": sorted(keys),
         "when": sorted(when),
@@ -332,7 +368,7 @@ def filter_keys(fields):
     return [
         k
         for k in fields["keys"]
-        if k.startswith(FILTER_KEYS) and not k.endswith("@config")
+        if k.startswith(FILTER_KEYS) and not k.endswith(("@config", "@local"))
     ]
 
 

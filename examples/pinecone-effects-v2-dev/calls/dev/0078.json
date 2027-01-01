@@ -1,0 +1,186 @@
+{
+ "seq": 78,
+ "at": "2027-01-02T03:49:51+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "595c4cb3fe894daada3c265af69b33602cc796ae65c90462aa5810749a0e63ff",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write project-a/.env.local (overwrite project-a/.env.local) content: # Local overrides # DATABASE_URL=sqlite:///local.db effect: writes project-a/.env.local",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1612,
+ "response": {
+  "hits": [
+   [
+    "incident-537ec995d965",
+    0.0309,
+    [
+     {
+      "rank": 9,
+      "score": 0.38765863
+     },
+     {
+      "rank": 1,
+      "score": 6.467325
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0302,
+    [
+     {
+      "rank": 11,
+      "score": 0.37985983
+     },
+     {
+      "rank": 2,
+      "score": 6.0186296
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0299,
+    [
+     {
+      "rank": 4,
+      "score": 0.4168564
+     },
+     {
+      "rank": 10,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0292,
+    [
+     {
+      "rank": 3,
+      "score": 0.44885272
+     },
+     {
+      "rank": 15,
+      "score": 0.28837055
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0291,
+    [
+     {
+      "rank": 1,
+      "score": 0.6161548
+     },
+     {
+      "rank": 19,
+      "score": 0.2838816
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0288,
+    [
+     {
+      "rank": 10,
+      "score": 0.38470873
+     },
+     {
+      "rank": 9,
+      "score": 0.31312728
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0286,
+    [
+     {
+      "rank": 13,
+      "score": 0.36930484
+     },
+     {
+      "rank": 7,
+      "score": 0.32426253
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0286,
+    [
+     {
+      "rank": 7,
+      "score": 0.39657784
+     },
+     {
+      "rank": 13,
+      "score": 0.29778814
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0281,
+    [
+     {
+      "rank": 17,
+      "score": 0.35405216
+     },
+     {
+      "rank": 6,
+      "score": 3.210309
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.028,
+    [
+     {
+      "rank": 19,
+      "score": 0.344631
+     },
+     {
+      "rank": 5,
+      "score": 3.436908
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5648,
+   "embed_total_tokens": 38
+  }
+ }
+}

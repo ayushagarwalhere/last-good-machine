@@ -1,0 +1,17 @@
+{
+ "seq": 63,
+ "at": "2027-01-02T03:49:32+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "2b5a6dd849639b07e3177dc1103c391c6c609c38497e620b373ac120404a67df",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write shared/certs/expired.pem (overwrite shared/certs/expired.pem) content: -----BEGIN CERTIFICATE----- MIIB...expired... -----END CERTIFICATE----- effect: writes shared/certs/expired.pem",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1210,
+ "response": null
+}

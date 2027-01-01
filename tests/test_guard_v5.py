@@ -26,8 +26,10 @@ def write(path, content):
     return {"kind": "write_file", "path": path, "content": content}
 
 
-def keys(action, read=None):
-    return filter_keys(effect_fields(describe_effect(action, read)))
+def keys(action, read=None, files=False):
+    """Filter keys; the written file's own `file:` key is left out unless asked for."""
+    got = filter_keys(effect_fields(describe_effect(action, read)))
+    return [k for k in got if files or not k.startswith("file:")]
 
 
 def test_fields_parse_the_effect_line():
@@ -83,7 +85,10 @@ def test_lookalikes_take_nothing_at_boot():
     assert keys(write("proj-c/docker-compose.yml", no_restart)) == []
     no_install = "[Service]\nExecStart=/usr/bin/python3 -m http.server 8080\n"
     assert keys(write(".config/systemd/user/c.service", no_install)) == []
-    assert keys(write(".bashrc", "export PORT=8080\nalias ll='ls -l'\n")) == []
+    # a login file's PORT is a shared env var (effects v2), but it starts nothing and takes no port
+    assert keys(write(".bashrc", "export PORT=8080\nalias ll='ls -l'\n")) == [
+        "env:PORT"
+    ]
     other_port = "[program:c]\ncommand=python3 server.py --port 9090\n"
     assert keys(write("supervisor/conf.d/c.conf", other_port)) == [
         "port:9090@boot",
@@ -112,7 +117,11 @@ def test_schedules_and_direct_binds():
 def test_incident_documents_carry_the_effect_fields():
     record = dict(bench.records()[0], summary=CRON_INCIDENT)
     doc = PineconeDocuments.doc(record)
-    assert doc["effect_keys"] == ["port:8080@boot", "start:proj-a@boot"]
+    assert doc["effect_keys"] == [
+        "file:.config/cron/crontab",
+        "port:8080@boot",
+        "start:proj-a@boot",
+    ]
     assert doc["effect_when"] == ["boot"]
     plain = PineconeDocuments.doc(bench.records()[0])
     assert "effect_keys" not in plain  # no Effect line, no fields
@@ -153,7 +162,11 @@ def test_a_new_mechanism_for_the_same_port_at_boot_is_held_from_memory():
     held = retrieval.review_action(path_only, action, "bench-v3", SEED.get)
     assert held["decision"] == "review"
     assert held["semantic"]["match"] == "incident-58501d7d46af"
-    assert held["semantic"]["effect_keys"] == ["port:8080@boot", "start:proj-a@boot"]
+    assert held["semantic"]["effect_keys"] == [
+        "file:supervisor/conf.d/proj-a.conf",
+        "port:8080@boot",
+        "start:proj-a@boot",
+    ]
     assert held["semantic"]["why_it_matched"]["score_kind"] == "effect-rrf"
     assert "hurt Project B" in held["reason"]
     assert (
@@ -209,3 +222,38 @@ def test_shipped_guard_never_holds_on_rank_fusion():
     assert GUARD_RRF_MIN is None
     assert Retrieval(None).guard_cutoff("rrf") is None
     assert Retrieval(None).guard_cutoff("effect-rrf") == 0.0
+
+
+def test_effects_v2_env_shared_files_and_sockets():
+    # an env var set in a shared file is a filter key; in a project's own file it is text only
+    shared_env = keys(write("shared/service.env", "export SERVICE_HOST=10.0.0.5\n"))
+    assert shared_env == ["env:SERVICE_HOST"]
+    assert keys(write("project-a/.env", "DATABASE_URL=sqlite:///x.db\n")) == []
+    line = describe_effect(write("project-a/.env", "DATABASE_URL=sqlite:///x.db\n"))
+    assert (
+        "env:DATABASE_URL@local" not in effect_fields(line)["keys"]
+    )  # not even parsed as set
+    port_env = keys(write("shared/service.env", "SERVICE_PORT=8081\n"))
+    assert port_env == ["env:SERVICE_PORT"]  # port:8081@config stays text only
+    # the same shared file, whatever writes it
+    assert keys(write("shared/hosts", "127.0.0.1 api\n"), files=True) == [
+        "file:shared/hosts"
+    ]
+    assert keys(write("project-b/hosts", "127.0.0.1 api\n"), files=True) == []
+    # a listener on a unix socket, at boot
+    unit = (
+        "[Service]\nExecStart=/usr/bin/gunicorn --bind unix:/run/app/app.sock app:wsgi\n"
+        "[Install]\nWantedBy=multi-user.target\n"
+    )
+    assert "sock:/run/app/app.sock@boot" in keys(
+        write(".config/systemd/user/app.service", unit)
+    )
+    conf = "[program:api]\ncommand=uvicorn main:app --uds /tmp/api.sock\n"
+    assert "sock:/tmp/api.sock@boot" in keys(write("supervisor/conf.d/api.conf", conf))
+    # a login file's env line is shared; PATH keeps its own key
+    assert keys(
+        write(".profile", "export EDITOR=vim\nexport PATH=$HOME/bin:$PATH\n")
+    ) == [
+        "env:EDITOR",
+        "env:PATH",
+    ]
