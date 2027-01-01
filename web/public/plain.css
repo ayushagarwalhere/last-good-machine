@@ -3,3 +3,8 @@ body { margin: 0; background: #e8e8e6; color: #141414; font: 17px/1.6 'Helvetica
 .panel { max-width: 640px; margin: 12vh auto; padding: 32px; background: #fff; border-top: 4px solid #26466d; }
 h1 { color: #26466d; font-size: 28px; line-height: 1.2; margin: 0 0 16px; }
 a { color: #26466d; }
+/* The night's sweater share page (/nights/<run>): the chart at full width, the downloads in a row. */
+.panel.sweater { max-width: 1240px; margin-top: 4vh; }
+.sweater img { display: block; width: 100%; height: auto; margin: 16px 0; }
+.downloads a { display: inline-block; margin: 0 24px 8px 0; }
+h2 { color: #26466d; font-size: 20px; margin: 24px 0 8px; }

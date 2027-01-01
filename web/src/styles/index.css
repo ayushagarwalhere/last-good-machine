@@ -4,6 +4,7 @@
 @import 'tailwindcss/utilities' layer(utilities);
 @import './desk.css';
 @import './page.css';
+@import './ugly.css';
 
 @font-face {
   font-family: 'Instrument Sans';

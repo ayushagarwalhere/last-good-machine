@@ -2235,3 +2235,9 @@ body.operator p.op-only {
 .mc-none {
   font-weight: 600;
 }
+
+/* ---------- the night's sweater: chart downloads and the share page link, under the walk ---------- */
+.sweater-links {
+  margin: var(--s2) 0 0;
+  font-size: 15px;
+}
