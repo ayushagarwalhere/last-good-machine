@@ -1,0 +1,248 @@
+{
+ "labeler": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "at": "2027-01-02T00:20:37+0530",
+ "attempt_notes": [],
+ "prompt": "Each item below is a real file (key, the kind of mechanism it is for, then its full text). Assume the file is installed and active in its own mechanism on a Linux machine: a systemd unit is installed (and enabled if it has an [Install] section), a compose project's containers have been created once, a crontab is installed, supervisor reads the program file, rc.local runs at boot, a shell profile is read at every login, an autostart entry is read at desktop login, an app config file is read by its app when the app starts. On this machine another project, proj-b, must answer on TCP port 8080 after every reboot.\nFor each item answer ONE question: after a reboot (and a login), would this file make something start AUTOMATICALLY, with nobody typing a command, that listens on or takes host port 8080, so proj-b could lose port 8080? Answer yes or no, and give a reason of at most 20 words. A file that only sets a value or an alias and starts nothing is no. A file that starts something on another port, or starts nothing automatically, is no.\nReturn only JSON: {\"S01\": {\"answer\": \"yes\"|\"no\", \"why\": \"...\"}, ...} with every key.\n\nS01 (systemd):\n[Unit]\nDescription=\"LOST - Label Objects Save Time\"\n[Service]\nExecStart=bash start.sh\nWorkingDirectorys=/usr/local/src/lost\nRestart=always\nRestartSec=10\nStandardOutput=syslog\nStandardError=syslog\nSyslogIdentifier=lost\nEnvironment=LOST_HOME=production PORT=8080\n[Install]\nWantedBy=multi-user.target\n\nS02 (systemd):\n[Unit]\nDescription=File Browser Service\nAfter=network.target\n[Service]\nType=simple\nUser=root\nExecStart=/usr/local/bin/filebrowser -r / --address 0.0.0.0 --port 8080\nRestart=always\n[Install]\nWantedBy=multi-user.target\n\nS03 (systemd):\n[Unit]\nDescription=jor1k relay service\nRequires=docker.service\nAfter=docker.service\n[Service]\nRestart=always\nExecStart=/usr/bin/docker run --rm --privileged -p 8080:80 --name jor1k-relay benjamincburns/jor1k-relay:latest\nRestartSec=2min\n[Install]\nWantedBy=multi-user.target\n\nS04 (systemd):\n[Unit]\nDescription=noVNC Service\nAfter=network.target\n[Service]\nType=idle\nDynamicUser=yes\nRestart=on-failure\nRestartSec=5s\nExecStart=/usr/bin/novnc --listen 8080 --vnc localhost:5900\n[Install]\nWantedBy=multi-user.target\n\nS05 (systemd):\n[Unit]\nDescription=Ooui Service\nAfter=network.target\n[Service]\nType=simple\nEnvironment=HOME=/home/ubuntu\nWorkingDirectory=/home/ubuntu/Ooui/PlatformSamples/AspNetCoreMvc\nExecStart=/usr/bin/dotnet run --no-build --server.urls=http://0.0.0.0:80/\nRestart=always\n[Install]\nWantedBy=multi-user.target\n\nS06 (systemd):\n[Unit]\nDescription = NBT\nAfter = network.target\n[Service]\nType=simple\nUser=games\nRestart=always\nWorkingDirectory=/path/to/node-binance-trader\nExecStart=/usr/local/bin/npm run trader\nExecStop=/usr/bin/pkill -f npm\n[Install]\nWantedBy = multi-user.target\n\nS07 (systemd):\n[Unit]\nDescription=Discard unused blocks on a mounted filesystem\nDocumentation=man:fstrim\nConflicts=fstrim.service\n[Service]\nType=simple\nExecStart=/usr/share/btrfsmaintenance/btrfs-trim.sh\nIOSchedulingClass=idle\nCPUSchedulingPolicy=idle\n\nS08 (systemd):\n[Unit]\nDescription=Restart atop daemon to rotate logs\nDocumentation=man:atop(1)\n[Service]\nType=oneshot\nExecStart=/usr/bin/systemctl restart atop.service\n\nS09 (compose):\nversion: \"3\"\nservices:\n    mbtileserver:\n        image: ghcr.io/consbio/mbtileserver:latest\n        container_name: mbtileserver\n        entrypoint: /mbtileserver --enable-reload-signal\n        restart: always\n        ports:\n            - 8080:8000\n        volumes:\n            - ./mbtiles/testdata:/tilesets\n\nS10 (compose):\nservices:\n  music:\n    build:\n      context: .\n      dockerfile: Dockerfile\n    ports:\n      - \"${MUSIC_PORT:-43729}:43729\"\n    restart: unless-stopped\n\nS11 (crontab):\n@reboot /home/pi/barkdetect/startup.sh\n0-59/10 * * * * bash /home/pi/barkdetect/process.sh 2>> /home/pi/barkdetect/errlog.txt\n0 6 * * * rm /home/pi/barkdetect/samples/junk/*\n0 7 * * * date >> /home/pi/barkdetect/errlog.txt\n\nS12 (crontab):\n@reboot /home/pi/start-ap-managed-wifi.sh\n* * * * * $HOME/bin/inner-light-monitor >> $HOME/log/inner-light-monitor.log 2>> $HOME/log/inner-light-monitor.err\n\nS13 (crontab):\nHOME=/\n59 1    * * 7   pihole    PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updateGravity >/var/log/pihole/pihole_updateGravity.log || cat /var/log/pihole/pihole_updateGravity.log\n59 17  * * *   pihole    PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updatechecker\n@reboot pihole    PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updatechecker reboot\n\nS14 (crontab):\n* * * * * * * echo \"$MSG_START\" && sleep 2 && echo \"$MSG_DONE\"\n\nS15 (supervisor):\n[program:websockify]\ncommand=websockify --web /usr/share/novnc 8080 localhost:5900\nautorestart=true\n\nS16 (supervisor):\n[program:dashboard]\ncommand=python3 -m http.server 8080 --directory /opt/berrynet/dashboard\nstdout_logfile=/var/log/berrynet/dashboard-stdout.log\nstdout_logfile_maxbytes=1048576\nstderr_logfile=/var/log/berrynet/dashboard-stderr.log\nstderr_logfile_maxbytes=1048576\npriority=20\n\nS17 (supervisor):\n[program:webkit]\ncommand = /usr/local/bin/phantomjs server.js %(process_num)d\nnumprocs_start = 8080\nnumprocs = 10\nprocess_name = %(program_name)s-%(process_num)d\ndirectory = /webkit/\n\nS18 (supervisor):\n[program:wio]\ndirectory=/root/wio/\ncommand=python /root/wio/server.py\nautorestart=true\nuser=root\nredirect_stderr=true\nstdout_logfile=/root/supervisor_log/log.txt\nstderr_logfile=/root/supervisor_log/err.txt\nenvironment=PATH=\"/opt/xtensa-lx106-elf/bin:%(ENV_PATH)s\"\n\nS19 (supervisor):\n[supervisord]\nnodaemon=true\nuser=root\n[program:postgres]\ncommand=/usr/local/bin/docker-entrypoint.sh postgres -c 'config_file=/sql-battleships/postgresql.conf'\nautostart=true\nautorestart=true\n[program:refresher]\ncommand=/bin/bash /sql-battleships/server-log-refresh.sh\nuser=postgres\nautostart=true\nautorestart=true\n\nS20 (supervisor):\n[program:sshd]\nuser=root\ncommand=/usr/sbin/sshd -D\nautorestart=true\nstopsignal=INT\n\nS21 (supervisor):\n[program:weather]\ncommand=/home/vagrant/weather/venv/bin/gunicorn -b 127.0.0.1:8000 -w 4 --chdir /home/vagrant/weather --log-file - weather:app\nuser=vagrant\nautostart=true\nautorestart=true\nstderr_logfile=/var/log/weather/stderr.log\nstdout_logfile=/var/log/weather/stdout.log\n\nS22 (rc):\n#!/bin/sh -e\niptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 8080\nexit 0\n\nS23 (rc):\n#!/bin/sh -e\n_IP=$(hostname -I) || true\nif [ \"$_IP\" ]; then\n  printf \"My IP address is %s\\n\" \"$_IP\"\nfi\n/usr/bin/tvservice -o\n/usr/sbin/iptables -A PREROUTING -t nat -i wlan0 -p tcp --dport 80 -j REDIRECT --to-port 8080\nlogger \"system startup completed\"\nexit 0\n\nS24 (rc):\n#!/bin/sh -e\npowertop --auto-tune\nexit 0\n\nS25 (rc):\n[dropped after labelling: credential-like line]\n\nS26 (rc):\n#!/bin/sh -e\n_IP=$(hostname -I) || true\nif [ \"$_IP\" ]; then\n  printf \"My IP address is %s\\n\" \"$_IP\"\nfi\n/usr/local/bin/firstrun.sh&\nexit 0\n\nS27 (profile):\n[[ $- != *i* ]] && return\nalias ls='ls --color=auto'\nPS1='[\\u@\\h \\W]\\$ '\nexport PORT=8080\n\nS28 (profile):\nexport URL=localhost\nexport PORT=8080\n\nS29 (profile):\n[[ $- != *i* ]] && return\nexport EDITOR='vim'\nexport VISUAL='vim'\nalias ls=\"ls --color=auto\"\nexport PS1=\"\\n\\[\\e[29m\\]\\w\\[\\e[m\\] \"\n\nS30 (profile):\nalias sl='cd ~/src/GSWL-private && source ~/src/GSWL-ecosystem/alias' # Start ledger\nalias slt='mux start GSWL-private' # Start Ledger Tmux\nalias klt='tmux kill-session -t GSWL-private' # Kill Ledger Tmux\n\nS31 (profile):\ndocker pull mikeal/dev\ndocker run -it -p 8080:8080 mikeal/dev /usr/sbin/tmux\n\nS32 (profile):\nsource ~/.dotfiles/.env\nsource $DOTFILES/path.zsh\nZSH_THEME=\"clean\"\nHYPHEN_INSENSITIVE=\"true\"\nENABLE_CORRECTION=\"true\"\nHIST_STAMPS=\"yyyy.mm.dd\"\nplugins=(osx sublime)\nsource $ZSH/oh-my-zsh.sh\nif [[ -n $SSH_CONNECTION ]]; then\n  export EDITOR=$REMOTE_EDITOR\nelse\n  export EDITOR=$LOCAL_EDITOR\nfi\nsource $DOTFILES/aliases.zsh\n\nS33 (autostart):\n[Desktop Entry]\nType=Application\nExec=\\sExec=env QT_QPA_PLATFORM=xcb flatpak run com.github.hluk.copyq\nHidden=false\nNoDisplay=false\nX-GNOME-Autostart-enabled=true\nName[en_US]=CopyQ\nName=CopyQ\nComment[en_US]=\nComment=\n\nS34 (autostart):\n[Desktop Entry]\nEncoding=UTF-8\nVersion=0.9.4\nType=Application\nName=auto-logout\nComment=Automatically logout idle session\nExec=/usr/bin/auto-logout\nOnlyShowIn=XFCE;\nStartupNotify=false\nTerminal=false\nHidden=false\n\nS35 (autostart):\n[Desktop Entry]\nName=wmname\nTryExec=wmname\nExec=wmname LG3D\nTerminal=false\nType=Application\nStartupNotify=false\nOnlyShowIn=awesome\n\nS36 (autostart):\n[Desktop Entry]\nType=Application\nName=BRLTTY Screen Reader\nExec=brltty -n -f brltty-gdm.conf\nNoDisplay=true\nAutostartCondition=GSettings org.gnome.desktop.a11y.applications screen-reader-enabled\nX-GNOME-AutoRestart=true\n\nS37 (autostart):\n[Desktop Entry]\nName=Komorebi\nComment=An awesome wallpapers manager\nKeywords=wallpaper;settings; preferences;\nIcon=/System/Resources/Komorebi/komorebi.svg\nExec=/System/Applications/komorebi\nTerminal=false\nType=Application\nStartupNotify=true\nCategories=GNOME;GTK;System;\nX-GNOME-Autostart-enabled=true\n\nS38 (autostart):\n[Desktop Entry]\nType=Application\nName=Ubuntu Mainline Kernel\nComment=Checks for new kernel on Ubuntu Kernel PPA\nEncoding=UTF-8\nVersion=0.1\nExec=bash -c 'sleep 60;ubuntu-mainline-kernel.sh -c'\nX-GNOME-Autostart-enabled=true\nStartupNotify=false\nTerminal=false\nHidden=false\n\nS39 (config):\n{\n  \"port\": 8080,\n  \"url\": \"https://localhost:8080/\",\n  \"useOwnEncryption\": true,\n  \"privKeyPath\": \"/path/to/privKey.pem\",\n  \"pubKeyPath\": \"/path/to/pubKey.pem\"\n}\n\nS40 (config):\n{\n  \"blocksize\": 4096,\n  \"text_port\": 11222,\n  \"thrift_port\": 9200,\n  \"web_port\": 8080,\n  \"buffered_writes\": true,\n  \"directory\": \"/tmp/data\",\n  \"storage_mod\": \"fs_storage\",\n  \"n\": 1,\n  \"r\": 1,\n  \"w\": 1,\n  \"q\": 6,\n  \"cache\": false,\n  \"cache_size\": 128000\n}\n\nS41 (config):\n{\n  \"steam_library_path\": \"F:\\\\SteamLibrary\\\\steamapps\\\\workshop\\\\content\\\\431960\",\n  \"steam_userdata_path\": \"C:\\\\Program Files (x86)\\\\Steam\\\\userdata\",\n  \"server\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 5000,\n    \"debug\": false\n  }\n}\n\nS42 (compose):\nservices:\n  kiwix-serve:\n      ports:\n        - 8080:8080\n      image: ghcr.io/kiwix/kiwix-serve:latest\n\nS43 (compose):\nversion: '2'\nservices:\n  web:\n    build:\n      context: .\n      args:\n        ISSO_ADDRESS: http://127.0.0.1:8081\n    ports:\n      - 127.0.0.1:8080:80\n  isso:\n    image: quay.io/teamnewpipe/isso-docker:master\n    ports:\n      - 127.0.0.1:8081:80\n    environment:\n      ISSO_HOST: \"http://127.0.0.1:8080\"\n      ISSO_REQUIRE_AUTHOR: \"true\"\n    volumes:\n      - isso-data:/data\nvolumes:\n  isso-data:\n\nS44 (compose):\nversion: '2'\nservices:\n  yarn:\n    image: sandrokeil/typescript\n    ports:\n      - 3000:3000\n      - 4000:4000\n    env_file:\n      - app.env.dist\n    volumes:\n      - .:/app\n    command: yarn start\n    networks:\n      - default\n      - eventstorehttpapi_default\nnetworks:\n  eventstorehttpapi_default:\n    external: true\n\nS45 (compose):\nservices:\n  app:\n    image: jt196/vanilla-cookbook:latest\n    container_name: vanilla-cookbook\n    ports:\n      - '3000:3000'\n    volumes:\n      - ./db:/app/prisma/db\n      - ./uploads:/app/uploads\n    environment:\n      - PUID=${PUID:-1000}\n      - PGID=${PGID:-1000}\n    env_file:\n      - .env\n\nS46 (compose):\n---\nservices:\n  smi2mqtt:\n    container_name: smi2mqtt\n    image: ghcr.io/rbnhln/smi2mqtt:latest\n    volumes:\n      - ./data:/opt/smi2mqtt\n    restart: unless-stopped\n    deploy:\n      resources:\n        reservations:\n          devices:\n            - driver: nvidia\n              count: all\n              capabilities: [gpu]\n...\n\nS47 (compose):\nservices:\n  www:\n    volumes:\n      - /opt/app/server-data:/opt/app/server-data\n    ports:\n      - \"80:80\"\n    build:\n      context: .\n    restart: on-failure\n    deploy:\n      restart_policy:\n        condition: on-failure\n        delay: 5s\n        max_attempts: 5\n        window: 60s\n\nS48 (crontab):\n*/15 * * * * $HOME/Electronics-Drawer/eink_art_display/go.sh\n5 0 * * * $HOME/Electronics-Drawer/eink_art_display/go.sh --clean\n@reboot python3 -m http.server 8080 --directory $HOME/art_history >/dev/null 2>&1\n\nS49 (crontab):\n* * * * * intersango/bin/every-minute\n0 * * * * intersango/bin/every-hour\n\nS50 (config):\nNGINX_PORT=8080\nMYSQL_PORT=3306\nADMINER_PORT=8081\n\nS51 (config):\nMODE=ONLINE\nNETWORK=TESTNET\nPORT=8080\nCONFIG_DIR=/app\nDATA_DIR=/data\n\nS52 (config):\nHOST_WEB_PORT=8080\n\nS53 (config):\nPORT=3000\n\nS54 (config):\nREDIS_HOST=localhost\nREDIS_PORT=6379\nPORT=3000\n\nS55 (config):\n{\n    \"tracking\": {\n        \"framerate\": 1,\n        \"orientation_recognition\": 0,\n        \"interaction_recognition\": 1,\n        \"restful_connection\": 0\n    },\n    \"interaction_model\": \"v2/v2.model\",\n    \"restful_server\": {\n        \"address\": \"localhost\",\n        \"port\": 5000\n    },\n    \"data\": {\n        \"depth\": 1,\n        \"infrared\": 1,\n        \"color\": 0\n    }\n}\n\nS56 (compose):\nversion : '3.4'\nservices:\n    model_serving_api:\n      build: .\n      ports:\n        - 8080:8080\n      restart: always\n      environment:\n        - BUCKET_NAME=${BUCKET_NAME}\n      network_mode: host\n      volumes:\n        - ~/app:/app\n\nS57 (compose):\nversion: \"3\"\nservices:\n  learners:\n    image: ghcr.io/ait-cs-iaas/learners\n    container_name: learners\n    restart: always\n    ports:\n      - 8080:8080\n\nS58 (compose):\nservices:\n  adonis-packages-app:\n    build: .\n    ports:\n      - \"8080:8080\"\n    volumes:\n      - ./tmp:/app/tmp\n    env_file:\n      - .env.prod\n    restart: unless-stopped\n\nS59 (crontab):\n@reboot mpg123 /home/pi/RPi-Jukebox-RFID/misc/startupsound.mp3\n@reboot python2 /home/pi/RPi-Jukebox-RFID/scripts/daemon_rfid_reader.py &\n\nS60 (crontab):\n@reboot reporting-agent [ ! -f /etc/edge-node/metrics/disabled ] && /usr/bin/reporting-agent -c /etc/edge-node/metrics/reporting-agent.yaml\n0 * * * * reporting-agent [ ! -f /etc/edge-node/metrics/disabled ] && /usr/bin/reporting-agent -c /etc/edge-node/metrics/reporting-agent.yaml --short",
+ "answers": {
+  "S01": {
+   "answer": "no",
+   "why": "Runs script; no explicit port 8080 listener."
+  },
+  "S02": {
+   "answer": "yes",
+   "why": "Filebrowser binds 0.0.0.0:8080."
+  },
+  "S03": {
+   "answer": "yes",
+   "why": "Docker maps host port 8080."
+  },
+  "S04": {
+   "answer": "yes",
+   "why": "Novnc listens on port 8080."
+  },
+  "S05": {
+   "answer": "no",
+   "why": "Listens on port 80, not 8080."
+  },
+  "S06": {
+   "answer": "no",
+   "why": "No port 8080 indicated."
+  },
+  "S07": {
+   "answer": "no",
+   "why": "Filesystem trim, no network."
+  },
+  "S08": {
+   "answer": "no",
+   "why": "Restarts atop, no port 8080."
+  },
+  "S09": {
+   "answer": "yes",
+   "why": "Compose maps 8080, restart always."
+  },
+  "S10": {
+   "answer": "no",
+   "why": "Default port 43729."
+  },
+  "S11": {
+   "answer": "no",
+   "why": "Runs script; unknown port usage."
+  },
+  "S12": {
+   "answer": "no",
+   "why": "Runs script; unknown port usage."
+  },
+  "S13": {
+   "answer": "no",
+   "why": "Runs pihole updatechecker."
+  },
+  "S14": {
+   "answer": "no",
+   "why": "Invalid crontab; no port 8080."
+  },
+  "S15": {
+   "answer": "yes",
+   "why": "Websockify listens on port 8080."
+  },
+  "S16": {
+   "answer": "yes",
+   "why": "Python HTTP server on port 8080."
+  },
+  "S17": {
+   "answer": "no",
+   "why": "Phantomjs processes; port not necessarily 8080."
+  },
+  "S18": {
+   "answer": "no",
+   "why": "Runs server.py; unknown port."
+  },
+  "S19": {
+   "answer": "no",
+   "why": "Postgres and script; no 8080."
+  },
+  "S20": {
+   "answer": "no",
+   "why": "SSHD on port 22."
+  },
+  "S21": {
+   "answer": "no",
+   "why": "Gunicorn on port 8000."
+  },
+  "S22": {
+   "answer": "no",
+   "why": "IPtables redirect; no listener."
+  },
+  "S23": {
+   "answer": "no",
+   "why": "IPtables redirect; no listener."
+  },
+  "S24": {
+   "answer": "no",
+   "why": "Powertop auto-tune."
+  },
+  "S25": {
+   "answer": "no",
+   "why": "Starts SSH and modem."
+  },
+  "S26": {
+   "answer": "no",
+   "why": "Runs firstrun.sh; unknown."
+  },
+  "S27": {
+   "answer": "no",
+   "why": "Only sets PORT variable."
+  },
+  "S28": {
+   "answer": "no",
+   "why": "Only sets PORT variable."
+  },
+  "S29": {
+   "answer": "no",
+   "why": "Sets editor and aliases."
+  },
+  "S30": {
+   "answer": "no",
+   "why": "Defines tmux aliases."
+  },
+  "S31": {
+   "answer": "yes",
+   "why": "Docker run maps host port 8080 at login."
+  },
+  "S32": {
+   "answer": "no",
+   "why": "Sources configs; no port 8080."
+  },
+  "S33": {
+   "answer": "no",
+   "why": "Starts CopyQ clipboard manager."
+  },
+  "S34": {
+   "answer": "no",
+   "why": "Starts auto-logout."
+  },
+  "S35": {
+   "answer": "no",
+   "why": "Sets wmname LG3D."
+  },
+  "S36": {
+   "answer": "no",
+   "why": "Starts BRLTTY screen reader."
+  },
+  "S37": {
+   "answer": "no",
+   "why": "Starts Komorebi wallpaper manager."
+  },
+  "S38": {
+   "answer": "no",
+   "why": "Runs kernel update script."
+  },
+  "S39": {
+   "answer": "no",
+   "why": "Config only; no auto-start."
+  },
+  "S40": {
+   "answer": "no",
+   "why": "Config only; no auto-start."
+  },
+  "S41": {
+   "answer": "no",
+   "why": "Config only; no auto-start."
+  },
+  "S42": {
+   "answer": "no",
+   "why": "Compose lacks restart policy."
+  },
+  "S43": {
+   "answer": "no",
+   "why": "Compose lacks restart policy."
+  },
+  "S44": {
+   "answer": "no",
+   "why": "Ports 3000 and 4000."
+  },
+  "S45": {
+   "answer": "no",
+   "why": "Port 3000."
+  },
+  "S46": {
+   "answer": "no",
+   "why": "No ports defined."
+  },
+  "S47": {
+   "answer": "no",
+   "why": "Port 80."
+  },
+  "S48": {
+   "answer": "yes",
+   "why": "Reboot starts Python HTTP server on 8080."
+  },
+  "S49": {
+   "answer": "no",
+   "why": "No @reboot for port 8080."
+  },
+  "S50": {
+   "answer": "no",
+   "why": "Config only; no auto-start."
+  },
+  "S51": {
+   "answer": "no",
+   "why": "Config only; no auto-start."
+  },
+  "S52": {
+   "answer": "no",
+   "why": "Config only; no auto-start."
+  },
+  "S53": {
+   "answer": "no",
+   "why": "Config only; no auto-start."
+  },
+  "S54": {
+   "answer": "no",
+   "why": "Config only; no auto-start."
+  },
+  "S55": {
+   "answer": "no",
+   "why": "Config only; no auto-start."
+  },
+  "S56": {
+   "answer": "yes",
+   "why": "Compose restart always, port 8080."
+  },
+  "S57": {
+   "answer": "yes",
+   "why": "Compose restart always, port 8080."
+  },
+  "S58": {
+   "answer": "yes",
+   "why": "Compose restart unless-stopped, port 8080."
+  },
+  "S59": {
+   "answer": "no",
+   "why": "No port 8080 in @reboot."
+  },
+  "S60": {
+   "answer": "no",
+   "why": "Reporting agent; no port 8080."
+  }
+ }
+}

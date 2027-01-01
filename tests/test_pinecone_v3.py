@@ -98,17 +98,21 @@ def test_rerank_falls_back_to_standalone_then_cosine():
     assert Retrieval(None, memory).cutoff(hits[0]["kind"]) == 0.25
 
 
-def test_guard_on_cosine_fallback_holds_and_says_the_reranker_is_down():
+def test_uncalibrated_score_never_holds_when_the_reranker_is_down():
+    """Round 9: 2 of 3 holds were false alarms on cosine-fallback (reranker HTTP 429). Guard v5's
+    rule: a score kind without a calibrated cutoff never holds, however high it is."""
     memory, authority = library(FakePinecone(integrated=False, standalone=False))
     retrieval = Retrieval(authority, memory)
     guards = [r["guard"] for r in authority.list()]
     action = {"kind": "execute", "command": "rm shared/certs/root-ca.pem"}
     decision = retrieval.review_action(assess(action, guards), action, "bench-v3")
-    assert decision["decision"] == "review"
-    assert decision["semantic"]["why_it_matched"]["score_kind"] == "cosine-fallback"
-    assert decision["reason"].endswith(
-        "; reranker unavailable, held on a cosine-fallback score"
+    assert decision["decision"] == "allow"
+    assert decision["semantic"]["nearest"]["score_kind"] == "cosine-fallback"
+    assert (
+        decision["semantic"]["note"] == "uncalibrated cosine-fallback score, so no hold"
     )
+    for kind in ("cosine", "cosine-fallback", "bm25", "keyword", "none"):
+        assert retrieval.guard_cutoff(kind) is None
 
 
 def test_why_it_matched_shows_both_ranks_cutoff_rejects_and_box_recheck():

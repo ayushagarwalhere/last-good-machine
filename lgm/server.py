@@ -83,7 +83,7 @@ def ticket(text):
 
 
 # Read-only operations answer inline so they never wait behind a long queued job.
-INLINE = {"ask", "guard", "search", "voice"}
+INLINE = {"ask", "guard", "search", "voice", "memory"}
 MAX_AUDIO = 250 * 1024
 HOUR, DAY = 3600, 86400
 # (scope, limit, window seconds). "client" is the rightmost X-Forwarded-For entry (appended by
@@ -91,6 +91,10 @@ HOUR, DAY = 3600, 86400
 LIMITS = {
     "ask": [("all", 1000, HOUR), ("client", 120, HOUR)],  # local and free
     "search": [("all", 120, HOUR), ("client", 30, HOUR)],
+    "memory": [
+        ("all", 120, HOUR),
+        ("client", 20, HOUR),
+    ],  # Pinecone + Box reads per ask
     "guard": [("all", 120, HOUR), ("client", 30, HOUR)],
     "voice": [("all", 100, DAY), ("client", 10, DAY)],
     "drill": [
@@ -101,6 +105,7 @@ LIMITS = {
     "audit_portal": [("all", 60, HOUR), ("client", 5, HOUR)],
     "mcp": [("all", 3000, HOUR), ("client", 300, HOUR)],  # file reads only
 }
+MEMORY_QUERY_MAX = 300
 LIMIT_MESSAGE = (
     "Public demo limit reached. The recorded night and its receipts stay available."
 )
@@ -549,6 +554,8 @@ class IncidentServer(ThreadingHTTPServer):
             return app.dismiss_review(data["incident_id"])
         if operation == "search":
             return app.retrieval.search(data["query"], app.backend.kind)
+        if operation == "memory":
+            return app.ask_memory(data["query"])
         if operation == "reuse":
             return app.reuse(run_id, data["incident_id"])
         if operation == "decide":
@@ -1256,13 +1263,18 @@ class IncidentServer(ThreadingHTTPServer):
     def public_operation(self, operation, data, client):
         if operation == "drill":
             return self.start_drill(data.get("option"), client)
-        field = {"ask": "question", "search": "query", "guard": "command"}.get(
-            operation
-        )
+        field = {
+            "ask": "question",
+            "search": "query",
+            "guard": "command",
+            "memory": "query",
+        }.get(operation)
+        longest = MEMORY_QUERY_MAX if operation == "memory" else 500
         if field and not (
-            isinstance(data.get(field), str) and 1 <= len(data[field].strip()) <= 500
+            isinstance(data.get(field), str)
+            and 1 <= len(data[field].strip()) <= longest
         ):
-            raise LGMError("Send a short " + field)
+            raise LGMError(f"Send a {field} of at most {longest} characters")
         if operation == "voice" and not (
             isinstance(data.get("audio"), str)
             and isinstance(data.get("content_type"), str)
@@ -1270,7 +1282,7 @@ class IncidentServer(ThreadingHTTPServer):
         ):
             raise LGMError("Send base64 audio and an audio/* content type")
         run = self.featured()
-        if not run and operation != "search":
+        if not run and operation not in {"search", "memory"}:
             raise LGMError("No recorded night is featured yet")
         if operation == "voice" and not self.voice_budget(check_only=True):
             raise Limited(
@@ -1296,7 +1308,11 @@ class IncidentServer(ThreadingHTTPServer):
             )
             if k in data
         }
-        connector = {"search": "pinecone", "voice": "deepgram"}.get(operation)
+        connector = {
+            "search": "pinecone",
+            "memory": "pinecone",
+            "voice": "deepgram",
+        }.get(operation)
         try:
             result = self.dispatch(
                 operation, dict(safe, run_id=run["id"] if run else None)
@@ -1305,7 +1321,7 @@ class IncidentServer(ThreadingHTTPServer):
             if connector:
                 self.mark(connector, False, type(error).__name__)
             raise
-        if operation == "search" and self.app.semantic:
+        if operation in {"search", "memory"} and self.app.semantic:
             self.mark("pinecone", result.get("mode") == "pinecone", result.get("note"))
         elif operation == "voice":
             self.mark("deepgram", True)
