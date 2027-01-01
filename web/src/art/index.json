@@ -127,42 +127,42 @@
  "story-1": {
   "w": 560,
   "h": 620,
-  "label": "Line drawing: a woman with a short bob asleep, head tilted onto a pillow, a blanket pulled up to her shoulders"
+  "label": "Sketch: a woman asleep, her head tilted on a pillow, a blanket pulled up, a thin moon at the window"
  },
  "story-2": {
   "w": 520,
   "h": 460,
-  "label": "Line drawing: an open laptop on a desk, a few lines of code on its screen, a small coffee mug beside it"
+  "label": "Sketch: an open laptop on a desk at night, lines of a terminal on its screen, a mug steaming beside it"
  },
  "story-3": {
   "w": 520,
   "h": 460,
-  "label": "Line drawing: a wall socket with a small tag, one plug already in it and a second plug crowding in beside it"
+  "label": "Sketch: a wall socket with a small numbered tag, one plug already in it and a second plug pushing in beside it"
  },
  "story-4": {
   "w": 700,
   "h": 300,
-  "label": "Line drawing: ten round beads on a sagging thread, the ninth bead cracked"
+  "label": "Sketch: ten numbered beads on a thread, one per saved action; the ninth bead is split and the thread frayed there"
  },
  "story-5": {
   "w": 520,
   "h": 520,
-  "label": "Line drawing: a tree diagram, one thick trunk with nine thin branches, each ending in a closed padlock"
+  "label": "Sketch: one trunk opening into nine branches, each ending in a closed padlock"
  },
  "story-6": {
   "w": 520,
   "h": 460,
-  "label": "Line drawing: a magnifying glass held over one ruled line of an index card"
+  "label": "Sketch: a magnifying glass held over one handwritten line of an index card"
  },
  "story-7": {
   "w": 560,
   "h": 620,
-  "label": "Line drawing: the same woman awake at night, frowning slightly as she reads a phone held up near her chin"
+  "label": "Sketch: the same woman awake at night, looking down at a phone in her hand, her thumb over an approve button"
  },
  "story-8": {
   "w": 560,
   "h": 620,
-  "label": "Line drawing: the same woman in the morning with a small tired half-smile, holding a mug of coffee in both hands"
+  "label": "Sketch: the same woman in the morning with a small tired smile, holding a mug of coffee in both hands"
  },
  "strike": {
   "w": 300,

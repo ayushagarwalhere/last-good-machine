@@ -264,9 +264,25 @@ export class Embroidery {
           extend: 0.1,
           jumps: 'none',
         });
-      else
+      else if (s.kind === 'ticks') {
+        // short single stitches (brow hairs, lashes, handwriting): one thread each, one mask path through them all
+        const c = s.tone ? THREAD[s.tone] : color,
+          w = s.width ?? 1.8;
+        const segs = subs.filter(p => p.length > 1).map(p => [p[0], p.at(-1)]);
+        if (!segs.length) continue;
+        this.jump(segs[0][0], { color: c, show: false });
+        for (const [a, b] of segs) this.thread(a, b, { color: c, width: w });
+        const reach = Math.max(...segs.map(([a, b]) => Math.hypot(b.x - a.x, b.y - a.y)));
+        this.paths.push({ d: toD(segs.flat()), w: +(reach + w * 2).toFixed(1), g: this.group });
+        this.last = segs.at(-1)[1];
+      } else
         for (const sub of subs)
-          if (polyLength(sub) > 1) this.stem(sub, { color: s.tone ? THREAD[s.tone] : color, thickness: lineThickness });
+          if (polyLength(sub) > 1)
+            this.stem(sub, {
+              color: s.tone ? THREAD[s.tone] : color,
+              thickness: s.width ?? lineThickness,
+              length: s.width && s.width < 1.8 ? 5 : 6,
+            });
     }
   }
 
