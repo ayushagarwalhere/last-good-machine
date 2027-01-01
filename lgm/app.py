@@ -16,6 +16,7 @@ from .integrations import (
     BOUNDARIES_NOTE,
     DESK_URL,
     IST,
+    OTHERS_NAMESPACE,
     BoxMemory,
     Deepgram,
     Gateway,
@@ -65,6 +66,10 @@ class Application:
                     self.settings["LGM_CLAUDE_CONNECTION_ID"],
                     self.settings["LGM_CLAUDE_MODEL"],
                     self.settings.get("LGM_CLAUDE_QUERY", "anthropic"),
+                )
+            if self.settings.get("LGM_PINECONE_NAMESPACE") == OTHERS_NAMESPACE:
+                raise LGMError(
+                    "The guard's Pinecone namespace can't be 'others' (public reports, not incidents)"
                 )
             if self.settings.get("LGM_PINECONE_CONNECTION_ID") and self.settings.get(
                 "LGM_PINECONE_HYBRID_INDEX"

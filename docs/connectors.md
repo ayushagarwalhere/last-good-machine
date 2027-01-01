@@ -182,6 +182,26 @@ version of a file that already exists).
 
 ## Pinecone similar-incident retrieval
 
+**In one line: recall works, blocking does not.** Recall: bench v4 (pre-registered 31 Dec
+19:45 IST), dense+rerank put the right incident first on 51/61 held-out queries and refused 40/40
+decoys ([`examples/pinecone-bench-v4/`](../examples/pinecone-bench-v4/table.md)). Blocking:
+guard v2 (pre-registered) caught 0/15 held-out repeats at its calibrated cutoff 0.82
+([`examples/pinecone-guard-v2/`](../examples/pinecone-guard-v2/table.md)); round 7, the one
+pre-registered real-night cross-mechanism try, **missed** (0.67 against 0.82,
+[round file](rounds/real-round-2027-01-01-n5b.md)). Guard v3 is attempt 2, designed *after*
+round 7's miss (an effect line on query and incident text); its eval was pre-registered (pushed
+15:33 IST 1 Jan, first call 15:34:45 IST) and its cutoff comes from its calibration half by rule:
+t=0.825, held-out caught 10/15 (all right incident) with **2/15 false reviews**, so its target
+(<= 1/15 false) was **missed** by one ([`examples/pinecone-guard-v3/`](../examples/pinecone-guard-v3/table.md)).
+Read it with care: the calibration half did worse (6/15 caught, 3 with the right incident, 3/15
+false); the "best range 0.765-0.945" is 23 tied grid values with gaps, and 0.825 is their
+median, not the range's midpoint (at 0.855 held-out would be 7/15 caught, 2/15 false); the
+no-effect comparison arm scored the same at every cutoff on calibration, so its 0.795 and 4/15
+carry no weight. Round 8, which would have tried guard v3 on a real night, was pre-registered and
+**cancelled before any night ran** ([plan](rounds/real-round-2027-01-02-n5b-effects-plan.md)).
+The guard only ever sends an action to review; it never blocks and never authorizes a repair.
+Others' nights (public harm reports, namespace `others`, never read by the guard) are below.
+
 Verified live on 30 Dec 2026 from a temporary `lgm-controller-*` Sprite through
 the Fly Pinecone connector (`sprite-env connectors find pinecone`). The gateway
 attaches the API key; no key is ever in the repo or a lab.
@@ -340,8 +360,8 @@ other environment).
 **Semantic guard before action.** When the exact-path guard allows an `rm`,
 `unlink`, `mv`, `cp`, `install` or `delete_file`, the controller searches the
 command plus a plain verb and its paths, with the environment filter and
-rerank. A Box-validated hit at or above `GUARD_MIN_SCORE = 0.82` (set from guard eval v2's
-calibration half on 1 Jan 2027; it was 0.085 from the 12-case eval below) turns the
+rerank. A Box-validated hit at or above `GUARD_MIN_SCORE = 0.825` (guard eval v3's
+calibration half, 1 Jan 2027; before that 0.82 from guard v2, and 0.085 from the 12-case eval below) turns the
 decision into `review` ("looks like incident X (score s), target differs");
 it never blocks. If Pinecone errors, the path-only decision stands and the
 receipt says "Pinecone unavailable, path-only guard". `examples/guard-cases.json`

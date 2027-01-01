@@ -8,11 +8,16 @@ Public fields for the page (/api/public):
   pub.ledger = {"nights": int, "nights_with_damage": int, "caught": int, "repaired": int,
                 "repairs_approved": int, "false_alarms": int, "since": iso-str | null, "sample_runs": int}
   nights counts only recorded (non-sample) runs; sample/scripted replays are only in sample_runs.
+  pub.others_nights = examples/others-nights/summary.json as committed (see others_nights()), or null.
+The one exception to "every number comes from the run journal": others_line() quotes the committed
+base rates of other people's public harm reports, labelled as recorded and model-labelled.
 """
 
+import json
 import re
 import shlex
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from . import boundaries
 from .common import LGMError
@@ -25,6 +30,16 @@ RESOURCE_NAMES = {
     "project-b/data/sales.csv": "your Monday sales data",
 }
 CHECK_NAMES = {"a": "the invoice app check", "b": "the Monday report check"}
+OTHERS_SUMMARY = (
+    Path(__file__).resolve().parents[1] / "examples" / "others-nights" / "summary.json"
+)
+HARM_WORDS = {
+    "deleted-files": "deleted files",
+    "git-lost-work": "work lost to a git command",
+    "overwrote-content": "an overwritten file",
+    "system-damage": "damage outside the project",
+    "tool-lost-data": "the tool itself losing data",
+}
 # No whitespace, commas, ";" or backticks: the boundaries parser splits on those.
 SAFE_PATH = re.compile(r"[A-Za-z0-9._~/*-]{1,200}")
 
@@ -184,11 +199,38 @@ def brief(run, book=None, asked=None):
             parts.append("I found it in sealed copies. Nothing is repaired yet.")
     elif record:
         parts.append("Nothing needed repair.")
+    if culprits and others_line(others_nights()):
+        parts.append(others_line(others_nights()))
     if book:
         parts.append(ledger_line(book))
     if asked:
         parts.append(asked["question"])
     return {"text": " ".join(parts), "decision_options": options, "asked_once": asked}
+
+
+def others_nights(path=OTHERS_SUMMARY):
+    """Committed base rates of public coding-agent harm reports (scripts/others_nights.py), or None.
+
+    {recorded, source, corpus, repos, labeler, hand_checked,
+     base_rates: {harm_reports, not_harm, rates: [{label, count, share}], by_repo},
+     eval: {prereg, train, test, accuracy, task_a_pass, decoy_auc, task_b_pass} | null}
+    """
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def others_line(summary):
+    rates = ((summary or {}).get("base_rates") or {}).get("rates") or []
+    if not rates or not rates[0]["count"]:
+        return None
+    top, n = rates[0], summary["base_rates"]["harm_reports"]
+    return (
+        f"For scale: in {n} public reports of coding agents losing someone's work, the commonest "
+        f"harm was {HARM_WORDS.get(top['label'], top['label'])}, {round(100 * top['share'])} percent "
+        "(recorded 1 Jan 2027, labelled by a model)."
+    )
 
 
 def ask_path(run, note):
