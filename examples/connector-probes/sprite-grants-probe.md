@@ -1,4 +1,4 @@
-# Sprite-to-Sprite control through service grants (probe, 1 Jan 2027, 15:2x IST)
+# Sprite-to-Sprite control through service grants (probe, 1 Jan 2027, 10:00 IST)
 
 Question: with service grants by label, can `sprite-env sprite ...` run inside `lgm-controller-main`
 (no token on the Sprite) checkpoint, restore, create/fork, exec on and destroy another Sprite?
