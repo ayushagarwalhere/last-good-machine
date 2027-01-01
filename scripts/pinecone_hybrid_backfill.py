@@ -1,18 +1,19 @@
-"""Index every real Box incident into the hybrid index (lgm-hybrid, namespace lgm), so the desk's
-guard can run on the Documents API with effect fields (guard v5). cwd = repo.
+"""Copy the guard's memory to the hybrid index (lgm-hybrid, namespace lgm), so the desk's guard
+runs on the Documents API with effect fields (guard v5). cwd = repo.
 
-    python scripts/pinecone_hybrid_backfill.py --env-file .env           # live
-    python scripts/pinecone_hybrid_backfill.py --env-file .env --dry-run # no writes
+    python scripts/pinecone_hybrid_backfill.py --env-file F            # live
+    python scripts/pinecone_hybrid_backfill.py --env-file F --dry-run  # no writes
 
-Each incident is read from Box (bytes must match Box's sha1). Its Pinecone text is the Box
-summary, except for the two incidents re-indexed on 1 Jan with their attempt-2 text
-(examples/pinecone-fleet/backfill-v2/backfill.json): that text is used only if it starts with
-the Box summary, so it is the same incident plus its `Effect:` line. Writes
-examples/pinecone-fleet/hybrid-backfill/backfill.json (ids, effect keys, visibility; no
-connection, folder or Box file ids).
+The records index's namespace lgm holds exactly the incidents the guard remembers
+(examples/pinecone-fleet/backfill-v2/backfill.json, `records_in_namespace`), each with its
+attempt-2 text built from its run journal (that file's `new_text`). The same ids and texts are
+written here. Each incident is first read from Box (its bytes must match Box's sha1); its Box
+guard status decides `status`. Writes examples/pinecone-fleet/hybrid-backfill/backfill.json (ids,
+effect keys, visibility; no connection, folder or Box file ids).
 """
 
 import argparse
+import hashlib
 import json
 import sys
 from datetime import datetime, timedelta, timezone
@@ -45,28 +46,20 @@ def main():
     app = Application(args.state, settings)
     if not isinstance(app.semantic, PineconeDocuments):
         raise SystemExit("the hybrid index is not configured")
-    attempt2 = {
-        r["id"]: r["new_text"]
-        for r in json.loads(V2.read_text(encoding="utf-8"))["records"]
-    }
-    rows = []
+    v2 = json.loads(V2.read_text(encoding="utf-8"))
+    texts = {r["id"]: r["new_text"] for r in v2["records"]}
     entries = {e["name"]: e for e in app.authority.entries()}
-    for record in app.authority.list():
-        entry = entries["lgm-" + record["id"] + ".json"]
-        text, source = record["summary"], "box summary"
-        better = attempt2.get(record["id"])
-        if better and better.startswith(record["summary"].rstrip()):
-            text, source = (
-                better,
-                "attempt-2 text (backfill-v2), same Box summary + Effect line",
-            )
-        record = dict(record, summary=text, _box_record_id=entry["id"])
+    rows = []
+    for incident_id in v2["records_in_namespace"]:
+        record = app.authority.get(incident_id)
+        entry = entries["lgm-" + incident_id + ".json"]
+        record = dict(record, summary=texts[incident_id], _box_record_id=entry["id"])
         doc = PineconeDocuments.doc(record)
         seen = None if args.dry_run else app.semantic.index(record)
         rows.append(
             {
-                "id": record["id"],
-                "text_source": source,
+                "id": incident_id,
+                "text_sha256": hashlib.sha256(texts[incident_id].encode()).hexdigest(),
                 "environment": doc["environment"],
                 "status": doc["status"],
                 "effect_keys": doc.get("effect_keys", []),

@@ -1498,6 +1498,10 @@ class PineconeDocuments:
             incident_id, status="retired", retired_at=now(), retired_because=why[:200]
         )
 
+    def revive(self, incident_id):
+        """The owner turned the guard back on in Box: the incident is searchable again."""
+        return self.update(incident_id, status="active", retired_because="")
+
     def dismissed(self, incident_id):
         """The owner said a review was a false alarm: count it on the incident."""
         current = self.fetch([incident_id], ("verdicts_dismissed",)).get(incident_id)

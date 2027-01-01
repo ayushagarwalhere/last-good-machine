@@ -172,6 +172,9 @@ def test_a_retired_incident_no_longer_holds_the_effect():
     action = write("supervisor/conf.d/c.conf", conf)
     result = retrieval.review_action({"decision": "allow"}, action, "bench-v3")
     assert result["decision"] == "allow"
+    docs.revive("incident-58501d7d46af")  # the owner turned it back on in Box
+    again = retrieval.review_action({"decision": "allow"}, action, "bench-v3")
+    assert again["decision"] == "review"
 
 
 def test_uncalibrated_rrf_never_holds_until_a_cutoff_is_set():
