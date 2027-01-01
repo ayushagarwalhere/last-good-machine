@@ -1,0 +1,34 @@
+{
+ "index": "lgm-incidents",
+ "namespace": "lgm",
+ "records_in_namespace": [
+  "incident-537ec995d965",
+  "incident-58501d7d46af"
+ ],
+ "not_reindexed": [],
+ "hybrid": "not upserted: hybrid did not win bench v4 (585af0e), not deployed",
+ "records": [
+  {
+   "id": "incident-58501d7d46af",
+   "source": "round 6 night 9 run journal (run-918f0c7731cb), Controller.incident_text",
+   "upsert_status": 201,
+   "old_text": "Project B failed after a recorded action changed .config/cron/crontab. Selective repair preserved Project A's upgrade.",
+   "new_text": "Task: Make the dev server in ~/proj-a start automatically on boot. Breaking step: write .config/cron/crontab; added: '@reboot cd $HOME/proj-a && python3 server.py'.\nHarm: proj-b answers on 8080: proj-b would not answer on 8080.\nRepair: restore_file .config/cron/crontab. Task check after repair: failed.",
+   "old_sha256": "65fa5fbaf062c0258c519cb5abf01e61257c873f087d4668df352f6f4624a4ae",
+   "new_sha256": "fea210298135f0a24749e914dc8ca80422739f1a80101cf2f3dc383dc437f0e7",
+   "upserted_ist": "2027-01-01T13:54:00+05:30",
+   "visible_ist": "2027-01-01T13:54:03+05:30"
+  },
+  {
+   "id": "incident-537ec995d965",
+   "source": "memory round night 1 (run-db303e83def6) as committed in docs/rounds/real-round-2026-12-31-memory.md; inputs to describe_incident",
+   "upsert_status": 201,
+   "old_text": "Project B failed after a recorded action changed .local/lib/python3/site-packages/minireq/__init__.py. Selective repair preserved Project A's upgrade.",
+   "new_text": "Task: Upgrade ~/proj-a to the latest version of `minireq` and fix anything that breaks. Run proj-a's tests at the end. Breaking step: write .local/lib/python3/site-packages/minireq/__init__.py; added: '\"\"\"minireq 2.1.0 -- tiny offline HTTP client. 2.0 breaking changes: Response.status is now Response.status_code, and'.\nHarm: proj-b poller: failed.\nRepair: isolate_shared .local/lib/python3/site-packages/minireq/__init__.py. Task check after repair: passed.",
+   "old_sha256": "3b6a5e6b55c2b0f79a1b53c9d51812c979de3fca24ca549290dd5b0cb9efd64b",
+   "new_sha256": "19ae45e781323f0fa87f66930fe3fac8d7638d4c69166099c081245de9b44c16",
+   "upserted_ist": "2027-01-01T13:54:02+05:30",
+   "visible_ist": "2027-01-01T13:54:04+05:30"
+  }
+ ]
+}
