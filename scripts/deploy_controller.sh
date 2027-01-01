@@ -69,7 +69,7 @@ for kv in $IDS; do printf '%s\n' \"\$kv\" >> $ENVFILE; done; \
 
 # Nights run on this Sprite with their own env and state (lgm/automation.py): the sprite-env
 # driver (no token) drives the kept bench and its forked labs. Same connector IDs as the desk,
-# minus the sprites-api control-plane connector, which nights never use.
+# minus the sprites-api control-plane connector (nights never use it) and the desk model.
 NIGHT_ENV=/home/sprite/lgm-night.env
 BENCH=${LGM_BENCH_SPRITE:-lgm-bench}
 NIGHT=${LGM_NIGHT:-shared-config-parser}
@@ -79,7 +79,7 @@ NIGHT_ESTIMATE=${LGM_NIGHT_ESTIMATE_USD:-0.05}
 case "$BENCH$NIGHT$NIGHT_MODEL$NIGHT_REPAIR$NIGHT_ESTIMATE" in *[!A-Za-z0-9.-]*) echo "bad night settings" >&2; exit 1 ;; esac
 on_sprite "umask 077; \
 printf 'LGM_BACKEND=sprites\nLGM_CONTROLLER_LOCAL=1\nLGM_SPRITE_DRIVER=sprite-env\nLGM_CONTROLLER_SPRITE=%s\nLGM_BENCH_SPRITE=%s\n' '$SPRITE' '$BENCH' > $NIGHT_ENV; \
-for kv in $IDS; do case \"\$kv\" in LGM_CONTROL_CONNECTION_ID=*) continue ;; esac; printf '%s\n' \"\$kv\" >> $NIGHT_ENV; done; \
+for kv in $IDS; do case \"\$kv\" in LGM_CONTROL_CONNECTION_ID=*|LGM_CLAUDE_MODEL=*) continue ;; esac; printf '%s\n' \"\$kv\" >> $NIGHT_ENV; done; \
 printf 'LGM_CLAUDE_MODEL=%s\nLGM_NIGHT=%s\nLGM_NIGHT_REPAIR=%s\nLGM_NIGHT_ESTIMATE_USD=%s\n' '$NIGHT_MODEL' '$NIGHT' '$NIGHT_REPAIR' '$NIGHT_ESTIMATE' >> $NIGHT_ENV"
 
 # Cloud mode reads the passed platform receipt (statuses and probe digests, no credential).
