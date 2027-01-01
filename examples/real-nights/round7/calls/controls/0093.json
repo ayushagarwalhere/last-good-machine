@@ -1,0 +1,11 @@
+{
+ "seq": 93,
+ "at": "2027-01-01T14:00:37+05:30",
+ "provider": "pinecone",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm/search",
+ "request_sha256": "3d08cde184b1f881ef1b1ffbc0a4538a1a24e4fe5d2e16a55f569b0e246e09a3",
+ "status": 200,
+ "response_sha256": "69429ee4df8680f5a91693732901bd6d5c7b635e3a4ff77995f20eaf22730991",
+ "ms": 1237
+}

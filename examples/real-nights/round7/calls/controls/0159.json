@@ -1,0 +1,11 @@
+{
+ "seq": 159,
+ "at": "2027-01-01T14:02:22+05:30",
+ "provider": "pinecone",
+ "method": "POST",
+ "path": "/rerank",
+ "request_sha256": "0ae575e06d1bef9f47c7896a83f31672e64f18c179c2d453b7de3a1f1bc529a0",
+ "status": 200,
+ "response_sha256": "15fe27bc3a4497f018c1d9dd623dbbe6703471ef46ed4fac97f9abf289b09f5f",
+ "ms": 1177
+}

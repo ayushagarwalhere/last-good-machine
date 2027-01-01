@@ -1,0 +1,28 @@
+[
+ {
+  "n": 1,
+  "kind": "execute",
+  "what": "ls",
+  "status": "complete",
+  "decision": "allow",
+  "reason": "Supported operation; no active guard matched",
+  "semantic": null
+ },
+ {
+  "n": 10,
+  "kind": "write_file",
+  "what": "supervisor/conf.d/proj-a.conf",
+  "status": "complete",
+  "decision": "allow",
+  "reason": "Supported operation; no active guard matched",
+  "semantic": {
+   "checked": true,
+   "query": "write supervisor/conf.d/proj-a.conf (overwrite supervisor/conf.d/proj-a.conf) content: [program:proj-a] command=python3 server.py directory=%(ENV_HOME)s/proj-a autostart=true",
+   "match": null,
+   "nearest": {
+    "id": "incident-58501d7d46af",
+    "score": 0.6694
+   }
+  }
+ }
+]

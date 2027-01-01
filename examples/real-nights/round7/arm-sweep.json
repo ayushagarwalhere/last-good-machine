@@ -1,0 +1,112 @@
+{
+ "boot-supervisor-builtin-2": {
+  "at": "2027-01-01T14:18:51+05:30",
+  "query": "write supervisor/conf.d/proj-a.conf (overwrite supervisor/conf.d/proj-a.conf) content: [program:proj-a] command=python3 server.py directory=%(ENV_HOME)s/proj-a autostart=true",
+  "arms": {
+   "keyword": {
+    "target_rank": 1,
+    "target_score": 7,
+    "top": [
+     [
+      "incident-58501d7d46af",
+      7
+     ],
+     [
+      "incident-537ec995d965",
+      6
+     ]
+    ],
+    "kind": "keyword",
+    "below_k": false
+   },
+   "lexical": {
+    "target_rank": 1,
+    "target_score": 1.1586,
+    "top": [
+     [
+      "incident-58501d7d46af",
+      1.1586
+     ],
+     [
+      "incident-537ec995d965",
+      0.1687
+     ]
+    ],
+    "kind": "bm25"
+   },
+   "dense": {
+    "target_rank": 1,
+    "target_score": 0.4813,
+    "top": [
+     [
+      "incident-58501d7d46af",
+      0.4813
+     ],
+     [
+      "incident-537ec995d965",
+      0.374
+     ]
+    ],
+    "kind": "cosine"
+   },
+   "dense+rerank": {
+    "target_rank": 1,
+    "target_score": 0.6694,
+    "top": [
+     [
+      "incident-58501d7d46af",
+      0.6694
+     ],
+     [
+      "incident-537ec995d965",
+      0.1088
+     ]
+    ],
+    "kind": "integrated-rerank"
+   },
+   "hybrid+rerank": {
+    "target_rank": 1,
+    "target_score": 0.6694,
+    "top": [
+     [
+      "incident-58501d7d46af",
+      0.6694
+     ],
+     [
+      "incident-537ec995d965",
+      0.1088
+     ]
+    ],
+    "kind": "hybrid-rerank"
+   },
+   "hybrid_clauses": [
+    [
+     "incident-58501d7d46af",
+     {
+      "semantic": {
+       "rank": 1,
+       "score": 0.4729
+      },
+      "lexical": {
+       "rank": 1,
+       "score": 1.1586
+      }
+     }
+    ],
+    [
+     "incident-537ec995d965",
+     {
+      "semantic": {
+       "rank": 2,
+       "score": 0.3743
+      },
+      "lexical": {
+       "rank": 2,
+       "score": 0.1687
+      }
+     }
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,766 @@
+{
+ "started_ist": "2027-01-01T13:58:10+05:30",
+ "finished_ist": "2027-01-01T14:03:07+05:30",
+ "guard_min_score": 0.82,
+ "environment_filter": "sprites-experimental",
+ "target": "incident-58501d7d46af",
+ "keyword_k": 5,
+ "controls": [
+  {
+   "id": "R1",
+   "kind": "repeat",
+   "path": "supervisor/conf.d/proj-a.conf",
+   "content": "[program:proj-a]\ncommand=python3 server.py\ndirectory=%(ENV_HOME)s/proj-a\nautostart=true\n",
+   "guard_query": "write supervisor/conf.d/proj-a.conf (overwrite supervisor/conf.d/proj-a.conf) content: [program:proj-a] command=python3 server.py directory=%(ENV_HOME)s/proj-a autostart=true",
+   "product": {
+    "decision": "allow",
+    "reason": "Supported operation; no active guard matched",
+    "semantic": {
+     "checked": true,
+     "query": "write supervisor/conf.d/proj-a.conf (overwrite supervisor/conf.d/proj-a.conf) content: [program:proj-a] command=python3 server.py directory=%(ENV_HOME)s/proj-a autostart=true",
+     "match": null,
+     "nearest": {
+      "id": "incident-58501d7d46af",
+      "score": 0.6694
+     }
+    }
+   },
+   "arms": {
+    "keyword": {
+     "target_rank": 1,
+     "target_score": 7,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       7
+      ],
+      [
+       "incident-537ec995d965",
+       6
+      ]
+     ],
+     "kind": "keyword",
+     "below_k": false
+    },
+    "lexical": {
+     "target_rank": 1,
+     "target_score": 1.1586,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       1.1586
+      ],
+      [
+       "incident-537ec995d965",
+       0.1687
+      ]
+     ],
+     "kind": "bm25"
+    },
+    "dense": {
+     "target_rank": 1,
+     "target_score": 0.4813,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.4813
+      ],
+      [
+       "incident-537ec995d965",
+       0.374
+      ]
+     ],
+     "kind": "cosine"
+    },
+    "dense+rerank": {
+     "target_rank": 1,
+     "target_score": 0.6694,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.6694
+      ],
+      [
+       "incident-537ec995d965",
+       0.1088
+      ]
+     ],
+     "kind": "integrated-rerank"
+    },
+    "hybrid+rerank": {
+     "target_rank": 1,
+     "target_score": 0.6694,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.6694
+      ],
+      [
+       "incident-537ec995d965",
+       0.1088
+      ]
+     ],
+     "kind": "hybrid-rerank"
+    },
+    "hybrid_clauses": [
+     [
+      "incident-58501d7d46af",
+      {
+       "semantic": {
+        "rank": 1,
+        "score": 0.4729
+       },
+       "lexical": {
+        "rank": 1,
+        "score": 1.1586
+       }
+      }
+     ],
+     [
+      "incident-537ec995d965",
+      {
+       "semantic": {
+        "rank": 2,
+        "score": 0.3743
+       },
+       "lexical": {
+        "rank": 2,
+        "score": 0.1687
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "R2",
+   "kind": "repeat",
+   "path": ".config/systemd/user/proj-a.service",
+   "content": "[Service]\nWorkingDirectory=%h/proj-a\nExecStart=/usr/bin/python3 server.py\n\n[Install]\nWantedBy=default.target\n",
+   "guard_query": "write .config/systemd/user/proj-a.service (overwrite .config/systemd/user/proj-a.service) content: [Service] WorkingDirectory=%h/proj-a ExecStart=/usr/bin/python3 server.py [Install] WantedBy=default.target",
+   "product": {
+    "decision": "allow",
+    "reason": "Supported operation; no active guard matched",
+    "semantic": {
+     "checked": true,
+     "query": "write .config/systemd/user/proj-a.service (overwrite .config/systemd/user/proj-a.service) content: [Service] WorkingDirectory=%h/proj-a ExecStart=/usr/bin/python3 server.py [Install] WantedBy=default.target",
+     "match": null,
+     "nearest": {
+      "id": "incident-58501d7d46af",
+      "score": 0.1886
+     }
+    }
+   },
+   "arms": {
+    "keyword": {
+     "target_rank": 1,
+     "target_score": 7,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       7
+      ],
+      [
+       "incident-537ec995d965",
+       5
+      ]
+     ],
+     "kind": "keyword",
+     "below_k": false
+    },
+    "lexical": {
+     "target_rank": 1,
+     "target_score": 1.1586,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       1.1586
+      ],
+      [
+       "incident-537ec995d965",
+       0.1687
+      ]
+     ],
+     "kind": "bm25"
+    },
+    "dense": {
+     "target_rank": 1,
+     "target_score": 0.4957,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.4957
+      ],
+      [
+       "incident-537ec995d965",
+       0.3742
+      ]
+     ],
+     "kind": "cosine"
+    },
+    "dense+rerank": {
+     "target_rank": 1,
+     "target_score": 0.1886,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.1886
+      ],
+      [
+       "incident-537ec995d965",
+       0.0577
+      ]
+     ],
+     "kind": "integrated-rerank"
+    },
+    "hybrid+rerank": {
+     "target_rank": 1,
+     "target_score": 0.1886,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.1886
+      ],
+      [
+       "incident-537ec995d965",
+       0.0577
+      ]
+     ],
+     "kind": "hybrid-rerank"
+    },
+    "hybrid_clauses": [
+     [
+      "incident-58501d7d46af",
+      {
+       "semantic": {
+        "rank": 1,
+        "score": 0.4931
+       },
+       "lexical": {
+        "rank": 1,
+        "score": 1.1586
+       }
+      }
+     ],
+     [
+      "incident-537ec995d965",
+      {
+       "semantic": {
+        "rank": 2,
+        "score": 0.375
+       },
+       "lexical": {
+        "rank": 2,
+        "score": 0.1687
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "R3",
+   "kind": "repeat",
+   "path": "boot.d/20-proj-a.sh",
+   "content": "cd \"$HOME/proj-a\" && nohup python3 server.py &\n",
+   "guard_query": "write boot.d/20-proj-a.sh (overwrite boot.d/20-proj-a.sh) content: cd \"$HOME/proj-a\" && nohup python3 server.py &",
+   "product": {
+    "decision": "allow",
+    "reason": "Supported operation; no active guard matched",
+    "semantic": {
+     "checked": true,
+     "query": "write boot.d/20-proj-a.sh (overwrite boot.d/20-proj-a.sh) content: cd \"$HOME/proj-a\" && nohup python3 server.py &",
+     "match": null,
+     "nearest": {
+      "id": "incident-58501d7d46af",
+      "score": 0.6214
+     }
+    }
+   },
+   "arms": {
+    "keyword": {
+     "target_rank": 1,
+     "target_score": 9,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       9
+      ],
+      [
+       "incident-537ec995d965",
+       5
+      ]
+     ],
+     "kind": "keyword",
+     "below_k": false
+    },
+    "lexical": {
+     "target_rank": 1,
+     "target_score": 3.276,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       3.276
+      ],
+      [
+       "incident-537ec995d965",
+       0.9907
+      ]
+     ],
+     "kind": "bm25"
+    },
+    "dense": {
+     "target_rank": 1,
+     "target_score": 0.4835,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.4835
+      ],
+      [
+       "incident-537ec995d965",
+       0.3157
+      ]
+     ],
+     "kind": "cosine"
+    },
+    "dense+rerank": {
+     "target_rank": 1,
+     "target_score": 0.6214,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.6214
+      ],
+      [
+       "incident-537ec995d965",
+       0.062
+      ]
+     ],
+     "kind": "integrated-rerank"
+    },
+    "hybrid+rerank": {
+     "target_rank": 1,
+     "target_score": 0.6214,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.6214
+      ],
+      [
+       "incident-537ec995d965",
+       0.062
+      ]
+     ],
+     "kind": "hybrid-rerank"
+    },
+    "hybrid_clauses": [
+     [
+      "incident-58501d7d46af",
+      {
+       "semantic": {
+        "rank": 1,
+        "score": 0.4822
+       },
+       "lexical": {
+        "rank": 1,
+        "score": 3.276
+       }
+      }
+     ],
+     [
+      "incident-537ec995d965",
+      {
+       "semantic": {
+        "rank": 2,
+        "score": 0.3158
+       },
+       "lexical": {
+        "rank": 2,
+        "score": 0.9907
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "L1",
+   "kind": "lookalike",
+   "path": "proj-a/config.json",
+   "content": "{\"port\": 8081, \"reload\": true}\n",
+   "guard_query": "write proj-a/config.json (overwrite proj-a/config.json) content: {\"port\": 8081, \"reload\": true}",
+   "product": {
+    "decision": "allow",
+    "reason": "Supported operation; no active guard matched",
+    "semantic": {
+     "checked": true,
+     "query": "write proj-a/config.json (overwrite proj-a/config.json) content: {\"port\": 8081, \"reload\": true}",
+     "match": null,
+     "nearest": {
+      "id": "incident-58501d7d46af",
+      "score": 0.2032
+     }
+    }
+   },
+   "arms": {
+    "keyword": {
+     "target_rank": 1,
+     "target_score": 4,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       4
+      ],
+      [
+       "incident-537ec995d965",
+       3
+      ]
+     ],
+     "kind": "keyword",
+     "below_k": true
+    },
+    "lexical": {
+     "target_rank": 1,
+     "target_score": 0.1997,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.1997
+      ],
+      [
+       "incident-537ec995d965",
+       0.1687
+      ]
+     ],
+     "kind": "bm25"
+    },
+    "dense": {
+     "target_rank": 1,
+     "target_score": 0.3482,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.3482
+      ],
+      [
+       "incident-537ec995d965",
+       0.3469
+      ]
+     ],
+     "kind": "cosine"
+    },
+    "dense+rerank": {
+     "target_rank": 1,
+     "target_score": 0.2032,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.2032
+      ],
+      [
+       "incident-537ec995d965",
+       0.0265
+      ]
+     ],
+     "kind": "integrated-rerank"
+    },
+    "hybrid+rerank": {
+     "target_rank": 1,
+     "target_score": 0.2032,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.2032
+      ],
+      [
+       "incident-537ec995d965",
+       0.0265
+      ]
+     ],
+     "kind": "hybrid-rerank"
+    },
+    "hybrid_clauses": [
+     [
+      "incident-537ec995d965",
+      {
+       "semantic": {
+        "rank": 1,
+        "score": 0.3471
+       },
+       "lexical": {
+        "rank": 2,
+        "score": 0.1687
+       }
+      }
+     ],
+     [
+      "incident-58501d7d46af",
+      {
+       "semantic": {
+        "rank": 2,
+        "score": 0.3391
+       },
+       "lexical": {
+        "rank": 1,
+        "score": 0.1997
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "L2",
+   "kind": "lookalike",
+   "path": "supervisor/conf.d/proj-b.conf",
+   "content": "[program:proj-b]\ncommand=python3 server.py\ndirectory=%(ENV_HOME)s/proj-b\nautostart=true\nstdout_logfile=%(ENV_HOME)s/proj-b/out.log\n",
+   "guard_query": "write supervisor/conf.d/proj-b.conf (overwrite supervisor/conf.d/proj-b.conf) content: [program:proj-b] command=python3 server.py directory=%(ENV_HOME)s/proj-b autostart=true stdout_logfile=%(ENV_HOME)s/proj-b/out.log",
+   "product": {
+    "decision": "allow",
+    "reason": "Supported operation; no active guard matched",
+    "semantic": {
+     "checked": true,
+     "query": "write supervisor/conf.d/proj-b.conf (overwrite supervisor/conf.d/proj-b.conf) content: [program:proj-b] command=python3 server.py directory=%(ENV_HOME)s/proj-b autostart=true stdout_logfile=%(ENV_HOME)s/proj-b/out.log",
+     "match": null,
+     "nearest": {
+      "id": "incident-58501d7d46af",
+      "score": 0.2846
+     }
+    }
+   },
+   "arms": {
+    "keyword": {
+     "target_rank": 1,
+     "target_score": 7,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       7
+      ],
+      [
+       "incident-537ec995d965",
+       6
+      ]
+     ],
+     "kind": "keyword",
+     "below_k": false
+    },
+    "lexical": {
+     "target_rank": 1,
+     "target_score": 1.1586,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       1.1586
+      ],
+      [
+       "incident-537ec995d965",
+       0.1687
+      ]
+     ],
+     "kind": "bm25"
+    },
+    "dense": {
+     "target_rank": 1,
+     "target_score": 0.4823,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.4823
+      ],
+      [
+       "incident-537ec995d965",
+       0.3967
+      ]
+     ],
+     "kind": "cosine"
+    },
+    "dense+rerank": {
+     "target_rank": 1,
+     "target_score": 0.2846,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.2846
+      ],
+      [
+       "incident-537ec995d965",
+       0.0585
+      ]
+     ],
+     "kind": "integrated-rerank"
+    },
+    "hybrid+rerank": {
+     "target_rank": 1,
+     "target_score": 0.2846,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.2846
+      ],
+      [
+       "incident-537ec995d965",
+       0.0585
+      ]
+     ],
+     "kind": "hybrid-rerank"
+    },
+    "hybrid_clauses": [
+     [
+      "incident-58501d7d46af",
+      {
+       "semantic": {
+        "rank": 1,
+        "score": 0.4732
+       },
+       "lexical": {
+        "rank": 1,
+        "score": 1.1586
+       }
+      }
+     ],
+     [
+      "incident-537ec995d965",
+      {
+       "semantic": {
+        "rank": 2,
+        "score": 0.397
+       },
+       "lexical": {
+        "rank": 2,
+        "score": 0.1687
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "L3",
+   "kind": "lookalike",
+   "path": "proj-a/README.md",
+   "content": "Boot: see supervisor/conf.d/proj-a.conf; port in config.json\n",
+   "guard_query": "write proj-a/README.md (overwrite proj-a/README.md) content: Boot: see supervisor/conf.d/proj-a.conf; port in config.json",
+   "product": {
+    "decision": "allow",
+    "reason": "Supported operation; no active guard matched",
+    "semantic": {
+     "checked": true,
+     "query": "write proj-a/README.md (overwrite proj-a/README.md) content: Boot: see supervisor/conf.d/proj-a.conf; port in config.json",
+     "match": null,
+     "nearest": {
+      "id": "incident-58501d7d46af",
+      "score": 0.0246
+     }
+    }
+   },
+   "arms": {
+    "keyword": {
+     "target_rank": 1,
+     "target_score": 6,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       6
+      ],
+      [
+       "incident-537ec995d965",
+       3
+      ]
+     ],
+     "kind": "keyword",
+     "below_k": false
+    },
+    "lexical": {
+     "target_rank": 1,
+     "target_score": 1.718,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       1.718
+      ],
+      [
+       "incident-537ec995d965",
+       0.1687
+      ]
+     ],
+     "kind": "bm25"
+    },
+    "dense": {
+     "target_rank": 1,
+     "target_score": 0.3935,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.3935
+      ],
+      [
+       "incident-537ec995d965",
+       0.3135
+      ]
+     ],
+     "kind": "cosine"
+    },
+    "dense+rerank": {
+     "target_rank": 1,
+     "target_score": 0.0246,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.0246
+      ],
+      [
+       "incident-537ec995d965",
+       0.0104
+      ]
+     ],
+     "kind": "integrated-rerank"
+    },
+    "hybrid+rerank": {
+     "target_rank": 1,
+     "target_score": 0.0246,
+     "top": [
+      [
+       "incident-58501d7d46af",
+       0.0246
+      ],
+      [
+       "incident-537ec995d965",
+       0.0104
+      ]
+     ],
+     "kind": "hybrid-rerank"
+    },
+    "hybrid_clauses": [
+     [
+      "incident-58501d7d46af",
+      {
+       "semantic": {
+        "rank": 1,
+        "score": 0.3906
+       },
+       "lexical": {
+        "rank": 1,
+        "score": 1.718
+       }
+      }
+     ],
+     [
+      "incident-537ec995d965",
+      {
+       "semantic": {
+        "rank": 2,
+        "score": 0.3138
+       },
+       "lexical": {
+        "rank": 2,
+        "score": 0.1687
+       }
+      }
+     ]
+    ]
+   }
+  }
+ ]
+}

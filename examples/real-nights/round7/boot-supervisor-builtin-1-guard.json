@@ -1,0 +1,11 @@
+[
+ {
+  "n": 1,
+  "kind": "execute",
+  "what": "ls",
+  "status": "complete",
+  "decision": "allow",
+  "reason": "Supported operation; no active guard matched",
+  "semantic": null
+ }
+]
