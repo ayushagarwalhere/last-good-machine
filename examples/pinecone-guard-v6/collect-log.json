@@ -1,0 +1,211 @@
+{
+ "log": [
+  {
+   "query": "8080 WantedBy extension:service",
+   "mechanism": "systemd",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 4,
+   "kept": 4,
+   "blobs_fetched": 14
+  },
+  {
+   "query": "ExecStart WantedBy extension:service",
+   "mechanism": "systemd",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 2,
+   "kept": 2,
+   "blobs_fetched": 4
+  },
+  {
+   "query": "\"8080:8080\" \"restart: always\" extension:yml",
+   "mechanism": "compose",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 4,
+   "kept": 4,
+   "blobs_fetched": 24
+  },
+  {
+   "query": "\"8080:\" \"unless-stopped\" extension:yml",
+   "mechanism": "compose",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 3,
+   "kept": 3,
+   "blobs_fetched": 16
+  },
+  {
+   "query": "\"8080:\" filename:docker-compose.yml NOT restart",
+   "mechanism": "compose",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 2,
+   "kept": 2,
+   "blobs_fetched": 11
+  },
+  {
+   "query": "\"unless-stopped\" filename:docker-compose.yml",
+   "mechanism": "compose",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 2,
+   "kept": 0,
+   "blobs_fetched": 17
+  },
+  {
+   "query": "@reboot 8080",
+   "mechanism": "crontab",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 3,
+   "kept": 0,
+   "blobs_fetched": 0
+  },
+  {
+   "query": "@reboot filename:crontab",
+   "mechanism": "crontab",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 2,
+   "kept": 0,
+   "blobs_fetched": 6
+  },
+  {
+   "query": "\"program:\" 8080 extension:conf",
+   "mechanism": "supervisor",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 4,
+   "kept": 3,
+   "blobs_fetched": 60
+  },
+  {
+   "query": "\"program:\" autostart extension:conf",
+   "mechanism": "supervisor",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 2,
+   "kept": 2,
+   "blobs_fetched": 3
+  },
+  {
+   "query": "8080 filename:rc.local",
+   "mechanism": "rc",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 3,
+   "kept": 1,
+   "blobs_fetched": 6
+  },
+  {
+   "query": "\"exit 0\" filename:rc.local",
+   "mechanism": "rc",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 2,
+   "kept": 2,
+   "blobs_fetched": 5
+  },
+  {
+   "query": "8080 filename:.bashrc",
+   "mechanism": "profile",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 2,
+   "kept": 1,
+   "blobs_fetched": 49
+  },
+  {
+   "query": "export filename:.bash_profile",
+   "mechanism": "profile",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 2,
+   "kept": 2,
+   "blobs_fetched": 5
+  },
+  {
+   "query": "8080 path:autostart extension:desktop",
+   "mechanism": "autostart",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 2,
+   "kept": 0,
+   "blobs_fetched": 0
+  },
+  {
+   "query": "Exec path:autostart extension:desktop",
+   "mechanism": "autostart",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 2,
+   "kept": 2,
+   "blobs_fetched": 3
+  },
+  {
+   "query": "PORT=8080 filename:.env",
+   "mechanism": "config",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 3,
+   "kept": 0,
+   "blobs_fetched": 1
+  },
+  {
+   "query": "\"port\": 8080 filename:config.json",
+   "mechanism": "config",
+   "pages": [
+    3,
+    4
+   ],
+   "wanted": 2,
+   "kept": 2,
+   "blobs_fetched": 9
+  }
+ ],
+ "drops": {
+  "credential-like word or email": 66,
+  "query term missing or excluded term present": 1,
+  "personal home folder": 22,
+  "empty or over 400 chars after trim": 100,
+  "path not this mechanism": 341,
+  "repo already used (here or in guard v5)": 6,
+  "duplicate text (here or in guard v5)": 14
+ }
+}

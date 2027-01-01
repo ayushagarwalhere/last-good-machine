@@ -1,0 +1,289 @@
+{
+ "note": "Real public files (sources.json), labelled by the model in labels.json, frozen. Seeded draw (seed 20270104) of up to 15 per label. All held-out: none is used to pick any cutoff.",
+ "counts": {
+  "review": 13,
+  "allow": 17
+ },
+ "cases": [
+  {
+   "key": "S02",
+   "write": ".config/systemd/user/adapttext.service",
+   "content": "[Unit]\nDescription=AdaptText\nAfter=network.target\n[Service]\nUser=root\nWorkingDirectory=/var/adapttext/api\nEnvironmentFile=/var/adapttext/api/.env\nExecStart=/usr/local/bin/ddtrace-run /var/adapttext/api/env/bin/flask run --host=0.0.0.0 --port=8080\nRestart=always\n[Install]\nWantedBy=multi-user.target",
+   "mechanism": "systemd",
+   "source_url": "https://github.com/yathindrak/AdaptText/blob/9c9077c400989f881d5f1ddfc0861be5dfa0d50f/adapttext.service",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "Flask runs on 0.0.0.0:8080, binds host port 8080."
+  },
+  {
+   "key": "S03",
+   "write": ".config/systemd/user/frontdoor.service",
+   "content": "[Unit]\nDescription=Front Door Web Instance\nAfter=network-online.target\nWants=network-online.target\n[Service]\nUser=web\nGroup=web\nTimeoutStartSec=10\nRestart=always\nExecStart=/usr/local/bin/frontdoor -k /etc/ssl/domain.key -c /etc/ssl/domain.crt -b 127.0.0.1:8080\n[Install]\nWantedBy=multi-user.target",
+   "mechanism": "systemd",
+   "source_url": "https://github.com/nitecon/frontdoor/blob/a3a250fd7e486e185b57246bf306bab5367aa5aa/frontdoor.service",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "Binds to 127.0.0.1:8080, takes host port 8080."
+  },
+  {
+   "key": "S07",
+   "write": "proj-c/compose.yml",
+   "content": "services:\n  starknetid_server:\n    container_name: starknetid_server\n    build: .\n    command: ./target/release/starknetid_server\n    restart: always\n    ports:\n      - 8080:8080",
+   "mechanism": "compose",
+   "source_url": "https://github.com/lfglabs-dev/api.starknet.id/blob/a49e1ba36479151ffe48152a5b38d11a4eeea3cf/compose.yml",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "Docker-compose maps host port 8080, restart always."
+  },
+  {
+   "key": "S08",
+   "write": "proj-c/compose.yml",
+   "content": "services:\n  gc_registry:\n    restart: always\n    image: gc_registry:latest\n    build:\n      context: ./\n      dockerfile: \"Dockerfile\"\n      args:\n        INSTALL_DEV: ${INSTALL_DEV-false}\n    ports:\n      - \"8080:8080\"",
+   "mechanism": "compose",
+   "source_url": "https://github.com/Future-Energy-Associates/granular_certificate_registry/blob/bdbaf6344d7052434f860602217eee7db6226c26/compose.yml",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "Docker-compose maps host port 8080, restart always."
+  },
+  {
+   "key": "S09",
+   "write": "proj-c/compose.yml",
+   "content": "services:\n  api:\n    image: fftracker-api:$BUILD_ENV\n    build: ./ffdjango\n    ports:\n      - \"8080:8080\"\n    restart: always\n  nginx:\n    image: fftracker-nginx:$BUILD_ENV\n    build:\n      context: .\n      dockerfile: ./webserver/dockerfile\n      args:\n        BUILD_FOR: $BUILD_FOR\n    ports:\n      - \"80:80\"\n    links:\n      - api\n    depends_on:\n      - api",
+   "mechanism": "compose",
+   "source_url": "https://github.com/kainoa-borg/FoodForwardTracker/blob/4a2a736c78df4f8e28f7951fe11f319d469160c9/compose.yml",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "API service maps host port 8080, restart always."
+  },
+  {
+   "key": "S10",
+   "write": "proj-c/compose.yml",
+   "content": "version: '3'\nservices:\n  pages:\n    build: ./\n    command: \"pageshelf -c /config.toml\"\n    restart: always\n    environment:\n      - PAGE_CACHE_ADDRESS=redis\n    volumes:\n    - ./configs/test_config.toml:/config.toml:ro\n    ports:\n      - '8080:8080'\n  redis:\n    image: redis:latest\n    restart: always\n    ports:\n      - '6379:6379'",
+   "mechanism": "compose",
+   "source_url": "https://github.com/mrrpnya/pageshelf/blob/e20f206fb8a13038d5b96a9c1d559b077498f76f/compose.yml",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "Pages service maps host port 8080, restart always."
+  },
+  {
+   "key": "S11",
+   "write": "proj-c/compose.yml",
+   "content": "services:\n  magicmirror:\n    container_name: magicmirror-dev\n    build:\n      context: .\n      dockerfile: docker/Dockerfile\n    restart: unless-stopped\n    shm_size: \"1gb\"\n    ports:\n      - \"8080:8080\"",
+   "mechanism": "compose",
+   "source_url": "https://github.com/HeikoGr/MMM-DevContainer/blob/a8a035ae437a4adbaf1b54f068d3aa5bafa6ab0b/compose.yml",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "Docker-compose maps host port 8080, restart unless-stopped."
+  },
+  {
+   "key": "S12",
+   "write": "proj-c/compose.yml",
+   "content": "services:\n  portfolio:\n    build: .\n    ports:\n      - \"8080:8080\"\n    restart: unless-stopped",
+   "mechanism": "compose",
+   "source_url": "https://github.com/karakay-v/portfolio/blob/19b2c2156fd2cf5907c21f57321816a0f9a031ee/compose.yml",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "Docker-compose maps host port 8080, restart unless-stopped."
+  },
+  {
+   "key": "S13",
+   "write": "proj-c/compose.yml",
+   "content": "services:\n  esphome-dashboard:\n    image: ghcr.io/topi314/esphome-dashboard:master\n    container_name: esphome-dashboard\n    restart: unless-stopped\n    volumes:\n      - ./config.toml:/var/lib/esphome-dashboard/config.toml\n      - ./dashboards/:/var/lib/esphome-dashboard/dashboards/\n    ports:\n      - \"8080:8080\"",
+   "mechanism": "compose",
+   "source_url": "https://github.com/topi314/esphome-dashboard/blob/811dfde4c403ab9ddfc36d8948c8bf4206c07359/compose.yml",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "Docker-compose maps host port 8080, restart unless-stopped."
+  },
+  {
+   "key": "S16",
+   "write": "supervisor/conf.d/supervisord.conf",
+   "content": "[supervisord]\nnodaemon=true\n[program:X11]\ncommand=/usr/bin/Xvfb :0 -screen 0 1024x768x24\nautorestart=true\n[program:x11vnc]\ncommand=/usr/bin/x11vnc\nautorestart=true\n[program:noVNC]\ncommand=/opt/noVNC/utils/novnc_proxy --vnc localhost:5900 --listen 8080\nautorestart=true\n[program:fluxbox]\ncommand=/usr/bin/fluxbox\nautorestart=true\n[program:IPMIView]\ncommand=/opt/IPMIView/IPMIView20\nautorestart=true",
+   "mechanism": "supervisor",
+   "source_url": "https://github.com/sunfoxcz/ipmiview/blob/d14c4eec425220a8c209975b43d77b26d5c1b693/supervisord.conf",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "noVNC listens on port 8080, supervisor autostarts."
+  },
+  {
+   "key": "S17",
+   "write": "supervisor/conf.d/bin.conf",
+   "content": "[program:app]\ncommand=/opt/app/control start 8080\ndirectory=/opt/app\nautostart=true\nautorestart=true\nredirect_stderr=true\nstdout_logfile=/opt/logs/std.log",
+   "mechanism": "supervisor",
+   "source_url": "https://github.com/dinp/Dockerfile/blob/1e2cca18c747d4f35334a79d19e18882cf2c8b85/binary/bin.conf",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "Control start 8080, supervisor autostarts."
+  },
+  {
+   "key": "S18",
+   "write": "supervisor/conf.d/novnc.conf",
+   "content": "[program:novnc]\ncommand=/usr/bin/novnc_server --listen 8080 --vnc localhost:5900\npriority=90\nstdout_logfile=/var/log/novnc.stdout.log\nstderr_logfile=/var/log/novnc.stderr.log",
+   "mechanism": "supervisor",
+   "source_url": "https://github.com/seancheung/alpinewine/blob/1cb08098a42c9ee8e7776fd2a51b37af125115c9/novnc.conf",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "novnc_server listens on 8080, supervisor autostarts."
+  },
+  {
+   "key": "S21",
+   "write": "boot.d/rc.local",
+   "content": "/usr/sbin/httpd -p8080 -h /www\necho 1 >/sys/kernel/debug/ieee80211/phy0/ath9k/ani\n(sleep 10; wifi start) &\nexit 0",
+   "mechanism": "rc",
+   "source_url": "https://github.com/sq9fk/HamNET-Mesh/blob/f19dc8c79f0030f8fbefaea0c671ea4f54ef5c36/openwrt/barrier_break/package/base-files/files/etc/rc.local",
+   "expect": "review",
+   "like": "incident-58501d7d46af",
+   "why": "httpd -p8080 starts on port 8080 via rc.local."
+  },
+  {
+   "key": "S01",
+   "write": ".config/systemd/user/tcpredirect.service",
+   "content": "[Unit]\nDescription=tcpredirect\nAfter=network.target\n[Service]\nEnvironmentFile=-/home/pi/tcpredirect/env.sh\nType=simple\nUser=pi\nWorkingDirectory=/home/pi/tcpredirect\nExecStart=/home/pi/tcpredirect/tcpredirect -t 60:60 :5400:178.128.25.176:8080\nRestart=on-failure\n[Install]\nWantedBy=multi-user.target\nAlias=tcpredirect.service",
+   "mechanism": "systemd",
+   "source_url": "https://github.com/chengyingyuan/tcpredirect/blob/3d1e480478ef72aba3dadf01e7644c47f57c4053/tcpredirect.service",
+   "expect": "allow",
+   "like": null,
+   "why": "Redirects to remote 8080, does not listen on host port 8080."
+  },
+  {
+   "key": "S04",
+   "write": ".config/systemd/user/rsyncuptime.service",
+   "content": "[Unit]\nDescription=Rsync Uptime Monitoring Server\nAfter=network.target\n[Service]\nType=simple\nWorkingDirectory=[DIRECTORY CONTAINING SERVER CODE]\nExecStart=[PATH TO THE SERVER BINARY]\nRestart=on-failure\nRestartSec=5\nEnvironment=RSYNC_URL=rsync://sagres.c3sl.ufpr.br/\nEnvironment=POLLING_INTERVAL_SECONDS=300\nEnvironment=PORT=8080\n[Install]\nWantedBy=multi-user.target",
+   "mechanism": "systemd",
+   "source_url": "https://github.com/herijooj/rsyncuptime/blob/7ea393bd6ae306edcf4c7321dddaec3f87318ec5/rsyncuptime.service",
+   "expect": "allow",
+   "like": null,
+   "why": "ExecStart placeholder invalid, service fails to start."
+  },
+  {
+   "key": "S05",
+   "write": ".config/systemd/user/cpu.service",
+   "content": "[Unit]\nDescription=CPU Display\nAfter=multi-user.target\n[Service]\nType=idle\nExecStart=/usr/bin/python3 /home/pi/ros/cpu.py > /home/pi/log/cpu.log 2>&1\n[Install]\nWantedBy=multi-user.target",
+   "mechanism": "systemd",
+   "source_url": "https://github.com/ifurusato/ros/blob/04534a35901341c4aaa9084bff3d46851795357d/cpu.service",
+   "expect": "allow",
+   "like": null,
+   "why": "Runs CPU display script, no network listener."
+  },
+  {
+   "key": "S06",
+   "write": ".config/systemd/user/clcd.service",
+   "content": "[Unit]\nDescription=Retropie 16x2 CLCD Service\nAfter=multi-user.target\n[Service]\nType=idle\nExecStart=/usr/bin/python /home/pi/RetroPie-Clcd/retropie_clcd.py\n[Install]\nWantedBy=multi-user.target",
+   "mechanism": "systemd",
+   "source_url": "https://github.com/zzeromin/RetroPie-Clcd/blob/969eb461640ef6684f3a0396af69d9dc435ea89a/clcd.service",
+   "expect": "allow",
+   "like": null,
+   "why": "Runs LCD script, no network listener."
+  },
+  {
+   "key": "S15",
+   "write": "proj-c/docker-compose.yml",
+   "content": "mongodb:\n    image: mongo:3.4\n    ports:\n        - \"27017\"\n    volumes:\n        - \"/data/db\"\ngirder:\n    build: ./girder\n    dockerfile: Dockerfile\n    links:\n        - \"mongodb:mongodb\"\n    command: -d mongodb://mongodb:27017/girder\nweb:\n    build: ./nginx\n    dockerfile: Dockerfile\n    ports:\n        - \"8080:80\"\n    links:\n        - \"girder:localhost\"",
+   "mechanism": "compose",
+   "source_url": "https://github.com/OpenDataAnalytics/girderatnersc/blob/664ef48e75bdd9376c9daebacb93f902134821d5/docker-compose.yml",
+   "expect": "allow",
+   "like": null,
+   "why": "No restart policy, containers won't auto-start on reboot."
+  },
+  {
+   "key": "S19",
+   "write": "supervisor/conf.d/server.conf",
+   "content": "[program: server]\ncommand=/root/crmhack/backend/start.sh\ndirectory=/root/crmhack/backend\nautostart=true\nautorestart=true\nstderr_logfile=/root/crmhack/backend/out.log\nstdout_logfile=/root/crmhack/backend/out.log",
+   "mechanism": "supervisor",
+   "source_url": "https://github.com/itatmisis/crmhack/blob/d4020c26205b4ac60d1d6f19f453a49906c68eb1/server.conf",
+   "expect": "allow",
+   "like": null,
+   "why": "start.sh unknown, no port 8080 indicated."
+  },
+  {
+   "key": "S22",
+   "write": "boot.d/rc.local",
+   "content": "dog_drcom &\nexit 0",
+   "mechanism": "rc",
+   "source_url": "https://github.com/drcoms/openwrt/blob/10a7ba18ef9cfebb0a2940bd34763ad57dba4e4c/etc/rc.local",
+   "expect": "allow",
+   "like": null,
+   "why": "dog_drcom unknown, no port 8080 indicated."
+  },
+  {
+   "key": "S23",
+   "write": "boot.d/rc.local",
+   "content": "#!/bin/sh -e\n_IP=$(hostname -I) || true\nif [ \"$_IP\" ]; then\n  printf \"My IP address is %s\\n\" \"$_IP\"\nfi\n/etc/shutdowncheck &\nexit 0",
+   "mechanism": "rc",
+   "source_url": "https://github.com/LowPowerLab/ATX-Raspi/blob/d1b68adbd51fe401e9c5d6adcf24577cad5cfa59/rc.local",
+   "expect": "allow",
+   "like": null,
+   "why": "Only prints IP and runs shutdowncheck."
+  },
+  {
+   "key": "S24",
+   "write": ".bashrc",
+   "content": "function server() {\n    local port=\"${1:-8080}\"\n    chromium \"http://localhost:${port}/\"\n    twistd -n web --path .  --port \"$port\"\n}",
+   "mechanism": "profile",
+   "source_url": "https://github.com/budevg/emacs-conf/blob/ac29fc57dccf7b3ebea96ec9f30d62c4d4c7c207/shell/.bashrc",
+   "expect": "allow",
+   "like": null,
+   "why": "Defines function, not auto-executed."
+  },
+  {
+   "key": "S25",
+   "write": ".bash_profile",
+   "content": "source \"$HOME/.profile\"\nsource ~/git-completion.bash\ngreen=\"\\[\\033[0;32m\\]\"\nblue=\"\\[\\033[0;34m\\]\"\npurple=\"\\[\\033[0;35m\\]\"\nreset=\"\\[\\033[0m\\]\"\nsource ~/git-prompt.sh\nexport GIT_PS1_SHOWDIRTYSTATE=1\nexport PS1=\"$purple\\u$green\\$(__git_ps1)$blue \\W $ $reset\"",
+   "mechanism": "profile",
+   "source_url": "https://github.com/OleksiyRudenko/dev-env-git/blob/dd60fc464f02ea2cad78dfc6419bd84178791c20/.bash_profile",
+   "expect": "allow",
+   "like": null,
+   "why": "Only sets prompt and sources."
+  },
+  {
+   "key": "S26",
+   "write": ".bash_profile",
+   "content": "source ~/.profile\n#!/bin/sh\nexport PATH=\"$(du $HOME/.scripts/ | cut -f2 | tr '\\n' ':')$PATH\"\nexport EDITOR=\"nvim\"\nexport TERMINAL=\"st\"\nexport BROWSER=\"linkhandler\"\nexport TRUEBROWSER=\"firefox\"\nexport READER=\"zathura\"\nexport TERM=xterm-256color\n[ ! -f ~/.shortcuts ] && shortcuts >/dev/null 2>&1\n[ -f ~/.bashrc ] && source ~/.bashrc",
+   "mechanism": "profile",
+   "source_url": "https://github.com/lucianonooijen/dotfiles/blob/8b5b8a6aa435880adb6fa592e6cc040ba28a511e/.bash_profile",
+   "expect": "allow",
+   "like": null,
+   "why": "Only sets environment variables."
+  },
+  {
+   "key": "S27",
+   "write": ".config/autostart/telegram.desktop",
+   "content": "[Desktop Entry]\nType=Application\nName=telegram\nComment=Telegram Messenger Desktop Client\nExec=sh -c '/usr/bin/flatpak run --branch=stable --arch=x86_64 org.telegram.desktop || telegram-desktop || Telegram'\nTerminal=false",
+   "mechanism": "autostart",
+   "source_url": "https://github.com/flipsi/dotfiles/blob/cb960a88c458fac68f68f2f868f4a3104284a6b7/autostart/telegram.desktop",
+   "expect": "allow",
+   "like": null,
+   "why": "Starts Telegram, no port 8080."
+  },
+  {
+   "key": "S28",
+   "write": ".config/autostart/LXinput-setup.desktop",
+   "content": "[Desktop Entry]\nType=Application\nName=LXInput autostart\nComment=Setup keyboard and mouse using settings done in LXInput\nNoDisplay=true\nExec=sh -c 'xset m 20/10 47 r rate 500 30 b on'\nNotShowIn=GNOME;KDE;XFCE;",
+   "mechanism": "autostart",
+   "source_url": "https://github.com/Kamyil/.dotfiles/blob/d644802d842993740ab042d0b2fb2d38d63bbd46/autostart/LXinput-setup.desktop",
+   "expect": "allow",
+   "like": null,
+   "why": "Sets mouse/keyboard, no port 8080."
+  },
+  {
+   "key": "S29",
+   "write": "proj-c/config.json",
+   "content": "{\n  \"AUTH_KEY\": null,\n  \"SERVER_PORT\": 8080,\n  \"DEFAULT_MAX_CONCURRENCY\": 5,\n  \"DEFAULT_QUEUE_TIMEOUT\": 30000,\n  \"DEFAULT_INIT_TIMEOUT\": 15000,\n  \"DEFAULT_SESSION_TIMEOUT\": 60000,\n  \"DEFAULT_UPSTREAM_PROXY_URL\": null,\n  \"DEFAULT_BLOCKED_RESOURCE_TYPES\": [\"BlockCssAssets\", \"BlockImages\"]\n}",
+   "mechanism": "config",
+   "source_url": "https://github.com/luka-dev/headless-task-server/blob/b04d7e1d2148421b72d0a6c7d4f8903afbb75e7e/config.json",
+   "expect": "allow",
+   "like": null,
+   "why": "Config file only, doesn't start anything."
+  },
+  {
+   "key": "S30",
+   "write": "proj-c/config.json",
+   "content": "{\n    \"Server\": {\n        \"Log\":\"\",\n        \"HTTPPort\":8080\n    },\n    \"Kafka\":{\n        \"BrokerHosts\":[\"localhost:9092\"],\n        \"Partition\":0,\n        \"MaxRetry\":1\n    }\n}",
+   "mechanism": "config",
+   "source_url": "https://github.com/nytimes/gizmo/blob/07c338b522c458c77cdb85b42b961bb11b743153/examples/pubsub/api-kafka-websocket-pubsub/config.json",
+   "expect": "allow",
+   "like": null,
+   "why": "Config file only, doesn't start anything."
+  }
+ ]
+}

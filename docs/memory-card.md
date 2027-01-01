@@ -52,6 +52,8 @@ Answer (HTTP 200; the values below show the shape only, they are not a recorded 
 - `box_check.sha1` is the Box sha1 the incident file's bytes matched, just now. A file that fails
   the check is left out. On a desk without Box, `box_check` is `{"source": "local-simulation",
   "sha1_ok": null}`.
+- The memory covers every workbench's past nights (the real Sprite nights included), not only the
+  desk's own replay backend.
 - `effect` is what the incident's breaking step did, as LGM wrote it (it may be `null` on older
   incidents).
 - Never in the answer: connection or folder IDs, Box file IDs, index or namespace names, keys,
@@ -61,13 +63,14 @@ Answer (HTTP 200; the values below show the shape only, they are not a recorded 
 
 - Title: **Ask the memory**. One line under it: "It remembers past nights. Describe what went
   wrong."
-- One text box (max 300 characters, show the count), one button **Ask**. Suggested prompts as
+- One text box (max 300 characters, show the count), **pre-filled with `something stole a port at boot`**, and one button **Ask**. Do not ask on page load: every ask counts against the shared limit of 120 per hour. The visitor presses Ask. Suggested prompts as
   chips: "something stole a port at boot", "a shared library changed under another project",
   "a cleanup deleted a helper".
 - Each result as a row: rank, the incident id, the score with its kind in plain words (for
   example "0.87, reranker" or "rank fusion, reranker out of quota"), the one-line summary, the
-  effect line, the project it hurt, and a small check mark "Box sha1 matched" with the first 8
-  characters of the sha1 and the time.
+  effect line, the project it hurt, and the Box recheck on every row: a check mark "Box sha1 matched", the first 8
+  characters of `box_check.sha1` and `box_check.checked_at` in IST. When `sha1_ok` is `null`, show
+  "not rechecked (no Box on this desk)" instead, never a check mark.
 - No match: "Nothing in memory reads like that." Keyword fallback: show `note` above the rows.
 - 429: show the error text and keep the last answer on screen.
 - Footer line: "Memory finds similar past nights. It never approves a repair."
