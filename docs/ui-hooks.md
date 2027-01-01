@@ -108,9 +108,28 @@ are unchanged.
 - `pending` now also lists held **owner-governed Box nights** from the nights' store
   (`owner_night: true`; their `title` starts "Owner-governed night"). They use the same links.
 - Every `pending` item has `decline_url` (`/auth/login?decline=run-…`): the same fresh WorkOS
-  step-up as approve, bound to the same digest. `lgm/web/app.js` `renderAudit` draws it as a plain
+  step-up as approve, bound to the same digest. `renderAudit` (now in `web/src/desk/desk.js`) draws it as a plain
   `a.button` "Decline" next to "Try to approve" (full-page navigation, never fetch). Restyle it
   freely; keep it a link and keep the `^/auth/login\?decline=run-[a-z0-9]+$` check.
 - `trail` rows for approvals/declines carry `via`: `workos` (a signed-in approver), `token` (the
   operator token on the desk) or `operator-cli` (the operator fallback on the controller). Refusal
   rows have no `via`. Show it in the Role or Who column if there is room.
+
+## Status (lane U, 2 Jan 2027): the linen desk
+
+The desk source now lives in `web/` (React + Vite) and builds into `lgm/web/` with
+`cd web && npm ci && npm run art && npm run build`. The desk logic is `web/src/desk/desk.js`
+(`startDesk()`), run once after hydration; every hook above keeps its id.
+
+- The product parts replace the numbered track sheets. They sit in `#product` ("How it works"),
+  one `li.part` per service in product words, with a small "Powered by" credit. Each part's
+  button (`button.part-open[data-track=<key>]`) still opens the same sheet, so
+  `#track=<key>` deep links keep working, and the old `#tracks` hash scrolls to `#product`.
+- The WorkOS sheet keeps "Try to approve" (a plain link to `approve_url`), the six-column trail
+  and "Approve with a fresh WorkOS sign-in". The Deepgram sheet keeps `#tab-briefing`,
+  `#record-boundary` ("Say a boundary") and Mine with its `request_id`.
+- The Box part shows `#box-card` from `GET /api/public/box` (see `docs/box-card.md`). It stays
+  hidden on 404 and never shows sample values. The Pinecone part keeps a hidden
+  `#memory-card` slot for "Ask the memory".
+- `#build` (the read-only MCP drawer), Try it / operator token / jobs and the drill replays now
+  sit in the desk tools section above the footer.

@@ -1272,7 +1272,7 @@ const TRACKS = [
   {key: 'box', n: '03', name: 'Your case files live in your Box', credit: 'Box', line: 'Every night files its summary, audio and receipts in your Box, and reads your boundaries from there.', panel: 'memory', health: 'box'},
   {key: 'workos', n: '04', name: 'Only you can approve a repair', credit: 'WorkOS', line: 'Nothing touches your machine until you say yes with a fresh sign-in.', panel: 'approval'},
   {key: 'deepgram', n: '05', name: 'Tell it a boundary out loud', credit: 'Deepgram', line: 'Say what it must never touch; hear the morning briefing. Voice can never approve.', panel: 'briefing', health: 'deepgram'},
-  {key: 'claude', n: '06', name: 'The agent doing the work', credit: 'Claude', line: 'The agent that works through the night, and answers questions about it in the morning.', panel: 'agent', health: 'claude'},
+  {key: 'claude', n: '06', name: 'The agent doing the work', credit: 'Claude', line: 'Claude is the agent. It works through the night, and answers your questions about it in the morning.', panel: 'agent', health: 'claude'},
 ];
 // Old tab hashes (docs and the voice session 2 steps link to them) open the matching track sheet.
 const HASH_TRACK = {proof: 'sprites', try: 'sprites', agent: 'claude', memory: 'box', search: 'pinecone', briefing: 'deepgram', 'tab-briefing': 'deepgram', approval: 'workos'};
@@ -1395,7 +1395,7 @@ function nightCard(x, i) {
   top.append(el('span', 'nc-kind' + (x.pre_registered ? '' : ' post'), x.pre_registered ? 'PRE-REGISTERED' : 'POST HOC'), el('span', 'nc-num', nightName(x)), el('span', 'nc-scen', nightScenario(x)), el('span', 'nc-when', `recorded ${when(x.started_ist)}`));
   const tags = el('div', 'nc-outcome');
   const tag = (cls, words) => tags.append(el('span', cls, words));
-  if (x.caught) tag('', 'CAUGHT'); if (x.missed) tag('missed', 'MISSED'); if (x.repaired) tag('repaired', x.repaired_post_hoc ? 'REPAIRED AFTER THE ROUND' : 'REPAIRED');
+  if (x.caught) tag('', 'CAUGHT'); if (x.missed) tag('missed', 'MISSED'); if (x.repaired) tag('repaired', x.repaired_post_hoc ? 'REPAIRED POST HOC' : 'REPAIRED');
   if (x.damage && x.caught && !x.repaired) tag('quiet', 'NOT REPAIRED');
   if (!x.damage) tag('quiet', x.checks?.a === false ? 'NO DAMAGE · TASK FAILED' : 'NO DAMAGE');
   if (!x.counted) tag('quiet', 'NOT COUNTED');
@@ -1407,7 +1407,15 @@ function nightCard(x, i) {
   li.append(photo, top, nightRow(x), tags);
   const what = el('p', 'nc-what', x.culprit ? `Culprit: action ${x.culprit.n}, ${label(x.culprit.kind)} ${x.culprit.what}` : x.damage ? 'Damage, but LGM never looked.' : `${x.actions} actions, both projects fine afterwards${x.checks?.a === false ? ' except the task check' : ''}.`);
   what.title = what.textContent; li.append(what); // long paths are clamped to two lines; the full line is in the round file
-  if (x.note) li.append(el('p', 'nc-note', x.note));
+  // A long note shows its first line and a "more" that opens it in place; the words are all in the DOM either way.
+  if (x.note) {
+    const note = el('p', 'nc-note', x.note); note.id = `note-${x.run}`;
+    if (x.note.length > 40) {
+      const more = el('button', 'nc-more', 'more'); more.type = 'button'; more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-controls', note.id);
+      more.onclick = () => { const open = li.classList.toggle('note-open'); more.textContent = open ? 'less' : 'more'; more.setAttribute('aria-expanded', String(open)); };
+      const row = el('div', 'nc-note-row'); row.append(note, more); li.append(row);
+    } else li.append(note);
+  }
   // The two checks at the end of the night, before any repair (the receipt's final_checks), said as such.
   const t = v => v === true ? '✓' : v === false ? '✗' : '?', checks = el('p', 'nc-checks');
   checks.append(el('span', 'nc-at', 'end of night'), el('span', x.checks?.a === false ? 'bad' : '', `task ${t(x.checks?.a)}`), el('span', x.checks?.b === false ? 'bad' : '', `bystander ${t(x.checks?.b)}`));
@@ -1632,6 +1640,9 @@ function replayBanner(reason) {
   const nodes = [el('strong', '', 'Recorded replay. '), document.createTextNode(reason + ' ')];
   if (LIVE_DESK) nodes.push(link(LIVE_DESK, 'The live desk is here.'), document.createTextNode(' '));
   nodes.push(link(REPO, LIVE_DESK ? 'Source on GitHub.' : 'Source and the live desk link are on GitHub.'));
+  // The notice rides over the page, so a reader can put it away; every recorded card keeps its own label.
+  const close = el('button', 'banner-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Hide this notice'); close.onclick = () => banner([]);
+  nodes.push(close);
   banner(nodes);
 }
 async function boot() {

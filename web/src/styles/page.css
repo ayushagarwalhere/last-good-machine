@@ -38,8 +38,6 @@
   transform: scaleY(1);
 }
 .frame-run.no-left::after,
-.story-grid::after,
-.story-one::after,
 .desk-tools::after,
 .cc::after {
   display: none;
@@ -125,6 +123,9 @@
   max-width: calc(360 * var(--u));
   min-width: 240px;
 }
+.emb-nav li {
+  display: flex; /* no inline baseline gap: the rows sit as tight as the stitched type */
+}
 .emb-nav li.big {
   flex: 0 0 100%;
 }
@@ -168,44 +169,40 @@
   gap: var(--s2);
   margin-top: 2px;
 }
-.top-right .settings summary {
-  padding: 4px 0;
-  font-size: 14px;
-}
-.settings summary {
-  list-style: none;
-  cursor: pointer;
-  font: 600 14px/1 var(--font);
-  color: var(--thread);
-  padding: 8px 0;
-}
-.settings summary::-webkit-details-marker {
-  display: none;
-}
-.settings-menu {
-  position: absolute;
-  right: 0;
-  top: 36px;
-  background: var(--white);
-  padding: var(--s2);
-  display: grid;
-  gap: 8px;
-  min-width: 180px;
-  box-shadow: 0 8px 24px rgb(20 20 20 / 0.12);
-  z-index: 30;
-}
-.settings {
-  position: relative;
-}
 .banner {
-  position: relative;
-  z-index: 21;
-  max-width: var(--wrap);
-  margin: 0 auto;
+  /* the read-only notice rides along the bottom edge, so it never covers the header's nav */
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   padding: 10px var(--s3);
   font-size: 15px;
-  background: var(--white);
+  line-height: 1.45;
+  background: var(--linen);
   border-left: 3px solid var(--thread);
+  box-shadow: 0 6px 20px rgb(20 30 45 / 0.16);
+}
+.banner.hidden {
+  display: none;
+}
+.banner-close {
+  min-width: 32px;
+  min-height: 32px;
+  margin: -6px -10px -6px 10px;
+  padding: 0;
+  font: 400 22px/1 var(--font);
+  color: var(--thread);
+  background: none;
+  box-shadow: none;
+  border: 0;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.banner-close::before {
+  display: none;
 }
 
 /* ---------- loader ---------- */
@@ -284,168 +281,11 @@
   max-width: 46ch;
 }
 
-/* ---------- the manga grid ---------- */
-.story-one,
-.story-grid {
-  max-width: none;
-  margin: 0;
-}
-.story-one {
-  display: grid;
-  grid-template-columns: calc(720 * var(--u)) 1fr;
-  min-height: calc(640 * var(--u));
-}
-.story-one .vtitle {
-  position: relative;
-  display: flex;
-  justify-content: flex-end;
-  padding: calc(80 * var(--u)) calc(110 * var(--u)) 0 0;
-}
-.story-one .vtitle::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 5px;
-  background: url('/art/run-v.webp') repeat-y center top / 10px 240px;
-}
-.story-one .vtitle .stitch {
-  width: calc(96 * var(--u));
-}
-
-.panel {
-  position: relative;
-  padding: calc(22 * var(--u)) calc(20 * var(--u)) 0;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto auto 1fr auto;
-  column-gap: calc(24 * var(--u));
-  overflow: hidden;
-}
-.p-num {
-  grid-column: 1;
-  font: 700 18px/1 var(--slab);
-  color: var(--thread);
-  letter-spacing: 0.04em;
-}
-.p-title {
-  grid-column: 1;
-  margin: 10px 0 0;
-  font: 700 clamp(16px, calc(22 * var(--u)), 22px)/1.2 var(--slab);
-  letter-spacing: 0;
-  text-transform: none;
-  max-width: 24ch;
-}
-.p-who {
-  grid-column: 1;
-  margin: 6px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #3a3a42;
-  max-width: 36ch;
-}
-.p-quote {
-  grid-column: 2;
-  grid-row: 1 / span 4;
-  margin: 0;
-  align-self: start;
-}
-.p-quote p {
-  margin: 0;
-  writing-mode: vertical-rl;
-  font: 500 clamp(15px, calc(19 * var(--u)), 19px)/1.7 var(--font);
-  color: var(--thread);
-  max-height: calc(430 * var(--u));
-  min-height: 180px;
-  letter-spacing: 0.02em;
-}
-.p-art {
-  grid-column: 1 / span 2;
-  grid-row: 4;
-  align-self: end;
-  justify-self: center;
-  width: 78%;
-  margin-top: var(--s2);
-}
-.p-art.big {
-  width: 88%;
-}
-.panel.small .p-art {
-  width: 92%;
-}
-.panel.small .p-quote p {
-  max-height: calc(250 * var(--u));
-  font-size: 15px;
-}
-.panel.right .p-num {
-  justify-self: start;
-}
-
-.story-grid {
-  display: grid;
-  grid-template-columns: calc(720 * var(--u)) calc(360 * var(--u)) 1fr;
-  grid-template-areas: 'p2 p3 p3' 'num p4 p5' 'stack p8 p8' 'src src src';
-  grid-template-rows: minmax(calc(640 * var(--u)), auto) minmax(calc(360 * var(--u)), auto) minmax(calc(720 * var(--u)), auto) auto;
-}
-.panel-2 {
-  grid-area: p2;
-}
-.panel-3 {
-  grid-area: p3;
-}
-.panel-num {
-  grid-area: num;
-}
-.panel-4 {
-  grid-area: p4;
-}
-.panel-5 {
-  grid-area: p5;
-}
+/* ---------- stacked sections ---------- */
 .stack {
   grid-area: stack;
   display: grid;
   grid-template-rows: 1fr 1fr;
-}
-.panel-8 {
-  grid-area: p8;
-}
-.panel-2::after,
-.panel-num::after,
-.stack .panel::after {
-  display: none;
-}
-.panel-num {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: calc(40 * var(--u)) calc(90 * var(--u));
-  gap: var(--s2);
-}
-.panel-num .stitch {
-  width: calc(240 * var(--u));
-  min-width: 120px;
-}
-.panel-num .p-who {
-  font-size: 16px;
-  max-width: 30ch;
-}
-.grid-source {
-  grid-area: src;
-  position: relative;
-  margin: 0;
-  padding: var(--s2) calc(20 * var(--u));
-  font-size: 14px;
-}
-.grid-source::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 5px;
-  background: url('/art/run-h.webp') repeat-x left center / 240px 10px;
 }
 
 /* ---------- movie ---------- */
@@ -547,37 +387,6 @@
 }
 
 /* the big number */
-.numbers {
-  position: relative;
-  display: grid;
-  grid-template-columns: calc(720 * var(--u)) 1fr;
-  align-items: center;
-  gap: var(--s4);
-  padding: calc(70 * var(--u)) calc(60 * var(--u));
-}
-.numbers::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 5px;
-  background: url('/art/run-h.webp') repeat-x left center / 240px 10px;
-}
-.big-number .stitch {
-  width: 100%;
-}
-.number-words {
-  max-width: 44ch;
-  margin: 0;
-  font-size: 16px;
-}
-.number-words strong {
-  display: block;
-  font: 700 24px/1.2 var(--slab);
-  color: var(--thread);
-  margin-bottom: 6px;
-}
 
 /* the nights carousel: each card's photo swaps to its embroidered twin on hover */
 .nc-photo {
@@ -775,58 +584,13 @@
     height: 12px;
     min-height: 0;
   }
-  .panel {
-    grid-template-rows: none;
-  }
-  .p-who {
-    margin-top: 4px;
-  }
   .hero-desk .hero-grid {
     grid-template-columns: 1fr;
     gap: var(--s3);
   }
-  .story-one,
-  .story-grid,
-  .numbers,
   .foot-top,
   .journal {
     grid-template-columns: 1fr;
-  }
-  .story-grid {
-    grid-template-areas: 'p2' 'p3' 'num' 'p4' 'p5' 'stack' 'p8' 'src';
-    grid-template-rows: none;
-  }
-  .story-one .vtitle {
-    display: none;
-  }
-  .panel {
-    grid-template-columns: 1fr;
-    padding: 16px 14px 0;
-  }
-  .panel::after {
-    display: none !important;
-  }
-  .p-quote {
-    grid-column: 1;
-    grid-row: auto;
-    margin-top: 10px;
-  }
-  .p-quote p,
-  .panel.small .p-quote p {
-    writing-mode: horizontal-tb;
-    max-height: none;
-    min-height: 0;
-    font-size: 16px;
-  }
-  .p-art,
-  .p-art.big,
-  .panel.small .p-art {
-    grid-column: 1;
-    grid-row: auto;
-    width: 100%;
-  }
-  .panel-num {
-    padding: 24px 14px;
   }
   .movie-art {
     width: 100%;
@@ -920,66 +684,7 @@
   background-color: rgb(255 255 255 / 0.35);
 }
 
-/* ---------- how it works: the product, part by part ---------- */
-.parts {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-.part {
-  padding: var(--s3) var(--s3) var(--s4);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-.part:nth-child(3n + 1)::after {
-  display: none;
-}
-.part-name {
-  margin: 0;
-  font: 700 clamp(20px, calc(26 * var(--u)), 26px) / 1.2 var(--slab);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--thread);
-}
-.part-line {
-  margin: 0;
-  font-size: 16px;
-}
-.part-link a {
-  font-weight: 600;
-}
-.part-credit {
-  margin: auto 0 0;
-  font-size: 14px;
-  color: #45454d;
-}
-.parts .track-card.part-open {
-  min-height: 0;
-  height: auto;
-  width: auto;
-  align-self: flex-start;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 10px 16px;
-  background-color: rgb(255 255 255 / 0.35);
-  text-align: left;
-}
-.part-open-word {
-  font: 700 17px/1.2 var(--slab);
-  color: var(--thread);
-}
-.parts .tc-state {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 14px;
-}
+/* ---------- desk cards inside how it works ---------- */
 .cards {
   margin-top: var(--s2);
 }
@@ -1037,27 +742,17 @@
   box-shadow: inset 0 0 0 1.4px var(--thread);
   border-radius: 999px;
 }
-.sound-toggle {
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 14px;
+.top-right .sound-toggle {
+  min-height: 32px;
+  padding: 4px 0;
+  font: 600 14px/1 var(--font);
+  color: var(--thread);
+  background: none;
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 4px;
 }
-@media (max-width: 1023px) {
-  .parts {
-    grid-template-columns: 1fr 1fr;
-  }
-  .part:nth-child(3n + 1)::after {
-    display: block;
-  }
-  .part:nth-child(2n + 1)::after {
-    display: none;
-  }
-}
-@media (max-width: 767px) {
-  .parts {
-    grid-template-columns: 1fr;
-  }
-  .part::after {
-    display: none !important;
-  }
+.top-right .sound-toggle::before {
+  display: none;
 }

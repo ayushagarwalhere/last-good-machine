@@ -94,7 +94,7 @@ for (const spec of ART) {
 }
 writeFileSync(INDEX, JSON.stringify(Object.fromEntries(Object.entries(index).sort()), null, 1) + '\n');
 if (!want.length || want.includes('textures')) {
-  writeFileSync(`${OUT}linen.jpg`, linen().toBuffer('image/jpeg', 86));
-  writeFileSync(`${OUT}denim.jpg`, denim().toBuffer('image/jpeg', 84));
+  writeFileSync(`${OUT}linen.jpg`, linen().toBuffer('image/jpeg', 82));
+  writeFileSync(`${OUT}denim.jpg`, denim().toBuffer('image/jpeg', 82));
   console.log('textures: linen.jpg, denim.jpg');
 }

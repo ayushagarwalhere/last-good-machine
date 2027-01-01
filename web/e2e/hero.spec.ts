@@ -73,9 +73,10 @@ test('the Box card shows what the endpoint returns, and hides when there is none
 
   await page.unroute('**/api/public/box');
   await page.route('**/api/public/box', r => r.fulfill({ status: 404, json: { error: 'Not found' } }));
+  const answered = page.waitForResponse('**/api/public/box');
   await page.reload();
-  await page.waitForTimeout(3000);
+  await answered;
   await expect(card).toBeHidden();
   // the plain link to the case files stays in the product section either way
-  await expect(page.locator('#product .part-link a')).toHaveAttribute('href', BOX.shared_link);
+  await expect(page.locator('#product .how-link a')).toHaveAttribute('href', BOX.shared_link);
 });

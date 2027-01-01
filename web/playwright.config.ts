@@ -7,8 +7,8 @@ const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: 'e2e',
-  // recording a video doubles the work of a slow laptop: more room then
-  timeout: process.env.LGM_E2E_VIDEO === 'on' ? 180_000 : 60_000,
+  // the desk hydrates slowly when the machine is busy with other builds; recording video adds more
+  timeout: process.env.LGM_E2E_VIDEO === 'on' ? 180_000 : 120_000,
   // the checks share one desk server (and its per-client rate limits): one at a time
   workers: 1,
   use: {

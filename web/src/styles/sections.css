@@ -1,0 +1,641 @@
+/* The story sections: night 9 as a comic page (#1–#8), the stitched number, how it works and the nights.
+   Lengths are artboard pixels (--u: 1366 wide on a desktop, 375 on a phone), like the rest of the cloth.
+   Borders are the lead's running stitch (.frame-run: top and left edges, sewn in on scroll). */
+
+/* ---------- night 9: the comic page ---------- */
+.n9-open,
+.n9-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(720 * var(--u)) calc(323 * var(--u)) 1fr;
+}
+.n9-open {
+  grid-template-areas: 'p1 title title';
+  grid-template-rows: calc(660 * var(--u));
+}
+.n9-grid {
+  grid-template-areas:
+    'p2 p3 p3'
+    'ten p4 p5'
+    'p6 p8 p8'
+    'p7 p8 p8'
+    'src src src';
+  grid-template-rows: calc(500 * var(--u)) calc(350 * var(--u)) calc(350 * var(--u)) calc(350 * var(--u)) auto;
+}
+.n9-p1 {
+  grid-area: p1;
+}
+.n9-p2 {
+  grid-area: p2;
+}
+.n9-p3 {
+  grid-area: p3;
+}
+.n9-ten {
+  grid-area: ten;
+}
+.n9-p4 {
+  grid-area: p4;
+}
+.n9-p5 {
+  grid-area: p5;
+}
+.n9-p6 {
+  grid-area: p6;
+}
+.n9-p7 {
+  grid-area: p7;
+}
+.n9-p8 {
+  grid-area: p8;
+}
+/* a panel on the page's left edge needs no left seam: the cloth ends there */
+.n9-p1::after,
+.n9-p2::after,
+.n9-ten::after,
+.n9-p6::after,
+.n9-p7::after,
+.n9-source::after {
+  display: none;
+}
+
+.n9-panel {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+/* number, caption and source time sit in the top corner; the drawing fills the rest and runs into the seam below */
+.n9-head {
+  position: absolute;
+  z-index: 1;
+  top: calc(18 * var(--u));
+  left: calc(20 * var(--u));
+  max-width: calc(250 * var(--u));
+}
+.n9-right .n9-head {
+  left: auto;
+  right: calc(22 * var(--u));
+  text-align: right;
+}
+.n9-num {
+  display: block;
+  font: 700 clamp(13px, calc(17 * var(--u)), 17px) / 1 var(--slab);
+  letter-spacing: 0.04em;
+  color: var(--thread);
+}
+.n9-title {
+  margin: calc(8 * var(--u)) 0 0;
+  font: 700 clamp(15px, calc(19 * var(--u)), 19px) / 1.25 var(--slab);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--thread);
+}
+.n9-who {
+  margin: 4px 0 0;
+  font-size: clamp(12px, calc(13 * var(--u)), 13px);
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+.n9-small .n9-head {
+  max-width: calc(150 * var(--u));
+}
+.n9-small .n9-who {
+  display: none;
+}
+
+/* the quote is set vertically, beside the drawing, like the speech in a manga panel */
+.n9-quote {
+  position: absolute;
+  z-index: 1;
+  top: calc(22 * var(--u));
+  right: calc(28 * var(--u));
+  margin: 0;
+}
+.n9-right .n9-quote {
+  right: auto;
+  left: calc(34 * var(--u));
+}
+.n9-quote p {
+  margin: 0;
+  writing-mode: vertical-rl;
+  /* every glyph turns with the line, so apostrophes and backticks sit where they do across */
+  text-orientation: sideways;
+  max-height: calc(var(--qh, 420) * var(--u));
+  font: 500 clamp(14px, calc(19 * var(--u)), 19px) / 1.75 var(--font);
+  letter-spacing: 0.03em;
+  color: var(--thread);
+  text-wrap: pretty;
+}
+.n9-p1 .n9-quote p {
+  --qh: 560;
+  font-size: clamp(16px, calc(22 * var(--u)), 22px);
+}
+.n9-p2 .n9-quote p,
+.n9-p3 .n9-quote p {
+  --qh: 440;
+}
+.n9-p6 .n9-quote p,
+.n9-p7 .n9-quote p {
+  --qh: 300;
+  font-size: clamp(13px, calc(17 * var(--u)), 17px);
+}
+.n9-p8 .n9-quote p {
+  --qh: 520;
+  font-size: clamp(16px, calc(22 * var(--u)), 22px);
+}
+.n9-small .n9-quote {
+  top: calc(18 * var(--u));
+  right: calc(18 * var(--u));
+}
+.n9-small.n9-right .n9-quote {
+  right: calc(18 * var(--u));
+  left: auto;
+}
+.n9-small .n9-quote p {
+  --qh: 200;
+  font-size: clamp(12px, calc(15 * var(--u)), 15px);
+}
+.n9-small.n9-right .n9-head {
+  right: auto;
+  left: calc(20 * var(--u));
+  text-align: left;
+}
+
+/* the drawing stands on the seam below, cut off by it like a portrait in a comic frame */
+.n9-art {
+  position: absolute;
+  bottom: -2px;
+  left: calc(var(--ax, 60) * var(--u));
+  height: calc(var(--ah, 400) * var(--u));
+}
+.n9-right .n9-art {
+  left: auto;
+  right: calc(var(--ax, 60) * var(--u));
+}
+.n9-art .stitch {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.n9-p1 .n9-art {
+  --ax: 56;
+  --ah: 540;
+}
+.n9-p2 .n9-art {
+  --ax: 40;
+  --ah: 380;
+}
+.n9-p3 .n9-art {
+  --ax: 80;
+  --ah: 400;
+}
+.n9-p4 .n9-art {
+  --ax: 14;
+  --ah: 124;
+  bottom: calc(18 * var(--u));
+}
+.n9-p5 .n9-art {
+  --ax: 46;
+  --ah: 210;
+}
+.n9-p6 .n9-art {
+  --ax: 270;
+  --ah: 250;
+  bottom: calc(24 * var(--u));
+}
+.n9-p7 .n9-art {
+  --ax: 300;
+  --ah: 290;
+}
+.n9-p8 .n9-art {
+  --ax: 70;
+  --ah: 600;
+}
+
+/* the opening spread: a tall stitched NIGHT 9 on the right, like a chapter title */
+.n9-vtitle {
+  grid-area: title;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: calc(40 * var(--u));
+  padding: calc(80 * var(--u)) calc(110 * var(--u)) 0 0;
+}
+.n9-vtitle::before {
+  display: none;
+}
+.n9-vtitle .stitch {
+  width: calc(96 * var(--u));
+  height: auto;
+}
+.n9-dates {
+  order: -1;
+  margin: 0;
+  writing-mode: vertical-rl;
+  font: 700 clamp(13px, calc(16 * var(--u)), 16px) / 1.8 var(--slab);
+  letter-spacing: 0.08em;
+  color: var(--thread-mid);
+}
+
+/* the count panel: a big stitched 10 and what the ten were */
+.n9-ten {
+  display: flex;
+  align-items: center;
+  gap: calc(40 * var(--u));
+  padding: 0 calc(70 * var(--u));
+}
+.n9-ten .stitch {
+  flex: none;
+  width: calc(220 * var(--u));
+  min-width: 96px;
+  height: auto;
+}
+.n9-ten-words {
+  margin: 0;
+  max-width: 28ch;
+  font-size: clamp(14px, calc(17 * var(--u)), 17px);
+  line-height: 1.55;
+  color: var(--thread);
+}
+.n9-ten-words code {
+  font-size: 0.95em;
+}
+
+.n9-source {
+  grid-area: src;
+  margin: 0;
+  padding: calc(18 * var(--u)) calc(20 * var(--u)) calc(22 * var(--u));
+  font-size: 13px;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+
+/* ---------- the stitched number ---------- */
+.tally {
+  display: grid;
+  /* number and words sit together as one centred pair, not pinned to opposite edges */
+  grid-template-columns: calc(700 * var(--u)) minmax(0, 44ch);
+  justify-content: center;
+  align-items: center;
+  gap: calc(72 * var(--u));
+  padding: calc(84 * var(--u)) calc(60 * var(--u)) calc(90 * var(--u));
+}
+.tally::after,
+.nts::after {
+  display: none;
+}
+.tally-art .stitch {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tally-words {
+  max-width: 46ch;
+}
+.tally-words p {
+  margin: 0;
+  font-size: clamp(14px, calc(16 * var(--u)), 16px);
+  line-height: 1.6;
+}
+.tally-words .tally-lead {
+  margin-bottom: 10px;
+  font: 700 clamp(20px, calc(26 * var(--u)), 26px) / 1.2 var(--slab);
+  color: var(--thread);
+}
+.tally-words .tally-src {
+  margin-top: 14px;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+.tally-src a {
+  font-weight: 600;
+}
+
+/* ---------- how it works: six framed parts, each with its woven credit label ---------- */
+.how {
+  padding: calc(110 * var(--u)) calc(44 * var(--u)) calc(60 * var(--u));
+}
+.how-head {
+  width: calc(900 * var(--u));
+  max-width: 100%;
+  margin: 0 auto calc(64 * var(--u));
+}
+.how-head .stitch {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.how-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(40 * var(--u)) calc(34 * var(--u));
+}
+/* a sewn running-stitch frame, the same thread as the desk's cards */
+.how-part {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: calc(30 * var(--u)) calc(28 * var(--u)) calc(76 * var(--u));
+  background-image: url('/art/run-h.webp'), url('/art/run-h.webp'), url('/art/run-v.webp'), url('/art/run-v.webp');
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  background-position:
+    left top,
+    left bottom,
+    left top,
+    right top;
+  background-size:
+    240px 5px,
+    240px 5px,
+    5px 240px,
+    5px 240px;
+}
+.how-name {
+  margin: 0;
+  font: 700 clamp(19px, calc(25 * var(--u)), 25px) / 1.2 var(--slab);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--thread);
+  text-wrap: balance;
+}
+.how-line {
+  margin: 0;
+  font-size: clamp(15px, calc(16 * var(--u)), 16px);
+  line-height: 1.55;
+}
+.how-link {
+  margin: 0;
+}
+.how-link a {
+  font-weight: 600;
+}
+.how-parts .track-card.how-open {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  /* the buttons line up along the bottom of each row */
+  margin-top: auto;
+  padding: 10px 16px;
+  text-align: left;
+  cursor: pointer;
+}
+.how-open-word {
+  font: 700 17px/1.2 var(--slab);
+  color: var(--thread);
+}
+.how-parts .tc-state {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+/* the credit is a small woven label sewn onto the frame's lower edge */
+.how-credit {
+  position: absolute;
+  left: calc(22 * var(--u));
+  bottom: calc(-10 * var(--u));
+  margin: 0;
+  padding: 8px 14px 9px;
+  font: 600 13px/1 var(--font);
+  letter-spacing: 0.02em;
+  color: var(--white);
+  background: var(--thread);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--white) 18%, transparent),
+    0 2px 3px color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.how-part .cards {
+  margin: 0;
+  grid-template-columns: 1fr;
+}
+/* A part whose live card has answered takes the whole row: its words on the left, the card beside them. */
+@media (min-width: 768px) {
+  .how-parts {
+    grid-auto-flow: row dense;
+  }
+  .how-part:has(> .cards:not(.hidden)),
+  .how-part:has(> #memory-card:not(.hidden)) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto auto auto 1fr; /* name, line, link, button; the card spans them all */
+    column-gap: calc(56 * var(--u));
+    row-gap: 12px;
+    align-items: start;
+  }
+  .how-part:has(> .cards:not(.hidden)) > :not(.cards, .how-credit),
+  .how-part:has(> #memory-card:not(.hidden)) > :not(#memory-card, .how-credit) {
+    grid-column: 1;
+  }
+  .how-part > .cards,
+  .how-part > #memory-card {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+  .how-parts .how-part:has(> .cards:not(.hidden)) > .track-card.how-open,
+  .how-parts .how-part:has(> #memory-card:not(.hidden)) > .track-card.how-open {
+    justify-self: start;
+    margin-top: var(--s2);
+  }
+  /* the card carries its own link to the case files, so the part's copy steps aside */
+  .how-part:has(> .cards:not(.hidden)) > .how-link {
+    display: none;
+  }
+  /* five small parts leave a gap in the last row of three: the agent's part closes it */
+  .how-parts:has(> .how-box > .cards:not(.hidden)) > .how-claude {
+    grid-column: span 2;
+  }
+  .how-parts:has(> .how-box > .cards:not(.hidden)):has(> .how-pinecone > #memory-card:not(.hidden)) > .how-claude {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- the nights: a stitched title, a short note, then the carousel ---------- */
+.nts {
+  padding: calc(110 * var(--u)) calc(44 * var(--u)) calc(60 * var(--u));
+}
+.nts-head {
+  display: grid;
+  grid-template-columns: calc(760 * var(--u)) 1fr;
+  align-items: end;
+  gap: calc(56 * var(--u));
+  margin-bottom: calc(48 * var(--u));
+}
+.nts-art .stitch {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.nts-sub {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(14px, calc(16 * var(--u)), 16px);
+  line-height: 1.6;
+}
+/* every card in the row is as tall as the tallest, so the stitched frames line up; the end-of-night checks and run id sit on the bottom seam.
+   Long notes fold to one line with a "more", so the tallest card stays the typical card. */
+.nts .night-row {
+  align-items: stretch;
+}
+.nts .night-card,
+.nts .nc-note-row {
+  min-width: 0; /* a folded note must not widen its card */
+}
+.nts .nc-note-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.nts .nc-note-row .nc-note {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nts .night-card.note-open .nc-note {
+  white-space: normal;
+}
+.nts .nc-more {
+  flex: none;
+  min-height: 24px;
+  padding: 0;
+  font: 600 14px/1 var(--font);
+  color: var(--thread);
+  background: none;
+  box-shadow: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline dashed;
+  text-underline-offset: 4px;
+}
+.nts .nc-more::before {
+  display: none;
+}
+.nts .night-card.note-open .nc-note-row {
+  align-items: flex-end;
+}
+.nts .night-card .nc-checks {
+  margin-top: auto;
+}
+.nts .carousel {
+  padding-bottom: var(--s4);
+}
+
+/* ---------- phone: one panel per row, quotes read across ---------- */
+@media (max-width: 767px) {
+  .n9-open,
+  .n9-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+  .n9-open {
+    grid-template-areas: 'p1';
+  }
+  .n9-grid {
+    grid-template-areas: 'p2' 'p3' 'ten' 'p4' 'p5' 'p6' 'p7' 'p8' 'src';
+  }
+  .n9-vtitle {
+    display: none;
+  }
+  .n9-panel::after {
+    display: none;
+  }
+  .n9-panel {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px 0;
+  }
+  .n9-head,
+  .n9-small .n9-head,
+  .n9-right .n9-head,
+  .n9-small.n9-right .n9-head,
+  .n9-quote,
+  .n9-right .n9-quote,
+  .n9-small .n9-quote,
+  .n9-small.n9-right .n9-quote {
+    position: static;
+    max-width: none;
+    text-align: left;
+  }
+  .n9-small .n9-who {
+    display: block;
+  }
+  .n9-quote {
+    margin-top: 12px;
+    padding-left: 12px;
+    box-shadow: inset 2px 0 0 var(--thread-pale);
+  }
+  .n9-quote p,
+  .n9-small .n9-quote p,
+  .n9-p6 .n9-quote p,
+  .n9-p7 .n9-quote p {
+    writing-mode: horizontal-tb;
+    max-height: none;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .n9-art,
+  .n9-right .n9-art,
+  .n9-p4 .n9-art {
+    position: static;
+    align-self: center;
+    height: auto;
+    width: min(86%, 300px);
+    margin-top: 16px;
+  }
+  .n9-p4 .n9-art {
+    margin-bottom: 18px;
+  }
+  .n9-art .stitch {
+    width: 100%;
+    height: auto;
+  }
+  .n9-ten {
+    padding: 28px 16px;
+    gap: 20px;
+  }
+  .n9-ten .stitch {
+    width: 110px;
+  }
+  .n9-source {
+    padding: 16px;
+  }
+  .tally,
+  .nts-head {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .tally {
+    padding: 56px 16px 64px;
+  }
+  .how,
+  .nts {
+    padding: 64px 16px 40px;
+  }
+  .how-parts {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .how-part {
+    padding: 22px 20px 60px;
+  }
+  .how-credit {
+    left: 16px;
+    bottom: -8px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .how-parts {
+    grid-template-columns: 1fr 1fr;
+  }
+}

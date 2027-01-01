@@ -7,7 +7,7 @@ import { layoutFor } from './math';
 import { useStitchStore } from './store';
 import { useReducedMotion } from './useReducedMotion';
 
-type ArtPath = { d: string; w: number; g: number };
+type ArtPath = { d: string; w: number; g: number; p?: number };
 type Art = { w: number; h: number; src: string; label: string; groups: number; paths: ArtPath[] };
 type IndexEntry = { w: number; h: number; label: string };
 const ART = index as Record<string, IndexEntry>;
@@ -162,7 +162,17 @@ export function Stitch({ art, play = 'scroll', speed, anchor, groupMs, threadCol
       <defs>
         <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={meta.w} height={meta.h}>
           {data?.paths.map((p, i) => (
-            <path key={i} d={p.d} data-g={p.g} stroke="#fff" strokeWidth={p.w} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              key={i}
+              d={p.d}
+              data-g={p.g}
+              data-p={p.p}
+              stroke="#fff"
+              strokeWidth={p.w}
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           ))}
         </mask>
       </defs>

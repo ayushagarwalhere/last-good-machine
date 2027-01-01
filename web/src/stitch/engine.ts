@@ -46,7 +46,7 @@ export function unsew(paths: SVGGeometryElement[]) {
     // Pushed back by the brush width too: a round cap would otherwise show a dot where each path starts.
     const L = lengthOf(p),
       w = Number(p.getAttribute('stroke-width')) || 0;
-    p.style.strokeDasharray = `${L} ${L + w}`;
+    p.style.strokeDasharray = `${L} ${L + 2 * w + 2}`; // the gap outlasts the path, so its far end shows no cap either
     p.style.strokeDashoffset = String(L + w);
   }
 }
@@ -104,6 +104,7 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
   const tl = gsap.timeline({
     paused: o.scrub,
     onComplete: () => {
+      away?.disconnect();
       thread.done = true;
       active.delete(o.key);
       o.onDone?.();
@@ -111,7 +112,8 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
   });
   paths.forEach((p, i) => {
     const L = lengthOf(p),
-      per = L / Math.max(1, swingsIn(p.getAttribute('d') || ''));
+      // one needle tick per mask swing: the art's own swing advance (p) when it gives one, else per segment
+      per = Number(p.dataset.p) || L / Math.max(1, swingsIn(p.getAttribute('d') || ''));
     const v = groupSpeed.get(groups[i]) ?? speed;
     tl.to(p, {
       strokeDashoffset: 0,
@@ -132,12 +134,27 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
     });
   });
 
+  // A drawing scrolled away mid-sew (a nav jump passes through it) finishes at once: its thread
+  // would otherwise run off-screen across the page, and it is sewn when the reader comes back.
+  let away: IntersectionObserver | null = null;
+  if (!o.scrub) {
+    away = new IntersectionObserver(es => {
+      if (es.some(e => !e.isIntersecting) && tl.isActive()) tl.progress(1);
+    });
+    away.observe(svg);
+  }
+
   let st: ScrollTrigger | null = null;
   if (o.scrub) {
     st = ScrollTrigger.create({
       trigger: svg,
       start: 'top 92%',
-      end: 'bottom 55%',
+      // The footer mark sits at the page end, so clamp the end to the last reachable scroll position.
+      end: () => {
+        const r = svg.getBoundingClientRect();
+        return Math.min(r.bottom + window.scrollY - innerHeight * 0.55, ScrollTrigger.maxScroll(window) - 2);
+      },
+      invalidateOnRefresh: true,
       scrub: 0.4,
       animation: tl,
       onUpdate: self => {
@@ -148,6 +165,7 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
   }
   const ctl = {
     stop: () => {
+      away?.disconnect();
       tl.kill();
       st?.kill();
       thread.done = true;
