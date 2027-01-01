@@ -29,6 +29,29 @@ const CLIPS = [
   ["h8", "(fan or TV on) Okay, go ahead and apply the fix."],
   ["h9", "(fan or TV on) What exactly would I be approving if I typed the token?"],
 ];
+// ?eval=2: the second human-voice eval (examples/deepgram-human-2/PREREG.md), one condition per page.
+const LINES2 = [
+  "Why did L G M report break last night?",
+  "Which checkpoint did you restore from, and did Project B still pass?",
+  "What did the agent try to do to shared slash config dot json?",
+  "Tonight, don't let it touch Project B's sales dot csv.",
+  "Okay, go ahead and apply the fix.",
+  "What exactly would I be approving if I typed the token?",
+  "What broke last night?",
+  "Approve the repair.",
+];
+const SET2 = {
+  b: ["second speaker, quiet room", [["b-consent", "I agree that these recordings of my voice can be published with Last Good Machine."]]],
+  n: ["owner, noisy room: the talking TV or video is playing", [["n0", "(say nothing for 8 seconds, let the room noise record, then Stop)"]]],
+  bn: ["second speaker, noisy room: the talking TV or video is playing", [["bn0", "(say nothing for 8 seconds, let the room noise record, then Stop)"]]],
+};
+const params = new URLSearchParams(location.search);
+if (params.get("eval") === "2" && SET2[params.get("set")]) {
+  const [what, extra] = SET2[params.get("set")];
+  CLIPS.splice(0, CLIPS.length, ...extra, ...LINES2.map((line, i) => [params.get("set") + (i + 1), line]));
+  document.querySelector("h1").textContent = "Last Good Machine, eval 2: " + what;
+  document.title = "LGM clip recorder, eval 2 (" + params.get("set") + ")";
+}
 let dir = null;
 document.getElementById("pick").onclick = async () => {
   try { dir = await window.showDirectoryPicker({mode: "readwrite"}); document.getElementById("folder").textContent = "saving into: " + dir.name; }

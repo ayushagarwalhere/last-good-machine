@@ -16,7 +16,7 @@ from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import boundaries, personal
-from .common import LGMError, now, valid_id
+from .common import LGMError, atomic_json, now, valid_id
 from .effects import describe_effect, effect_fields, filter_keys
 from .guards import command_parts
 from .memory import validate_record
@@ -412,6 +412,23 @@ SEARCH_TYPES = "name,description,file_content,tags"
 SEARCH_FIELDS = "id,name,type,modified_at,modified_by"
 EVIDENCE_LIMIT = 1024 * 1024
 DESK_URL = "https://lgm-controller-main-caqil.sprites.app"
+# Owner-night case files: incidents/<YYYY-MM-DD HH-MM> <run id>/ holds only LGM case files, so the
+# owner can share this one folder read-only by hand (the connector cannot share).
+CASES = "incidents"
+PRECEDENT_READS = 8  # records downloaded per repair at most (each one sha1-checked)
+CASE_FILES = ("answer.md", "summary.md", "briefing.mp3", "receipt.json")
+NOTE_FIELDS = "id,name,type,etag,sha1,modified_by,modified_at"
+# Files whose Box version LGM must tell apart from the owner's: the connector writes as the
+# owner's own Box account, so Box's modified_by names the owner for LGM's writes too.
+OWNER_FILES = {BOUNDARIES_NOTE, TASK_FILE}
+PHASE_WORDS = {
+    "healthy": "ended healthy (nothing to repair)",
+    "repaired": "repaired",
+    "awaiting_approval": "a verified repair waited for the owner",
+    "declined": "the held repair was declined",
+    "repair_failed": "the repair failed and was rolled back",
+    "task_failed": "the task failed",
+}
 
 
 def scrubbed(text):
@@ -453,6 +470,75 @@ def evidence_text(data):
         return None, "binary"
 
 
+def note_line(note):
+    """Who changed the boundaries note, from Box's own fields only (never guessed)."""
+    if note.get("template"):
+        who = "the note is still LGM's template (no rule from the owner yet)"
+    elif note.get("by_lgm"):
+        who = "LGM wrote this version (the owner's answer, saved through the connector)"
+    elif note.get("modified_by") and note.get("modified_at"):
+        # Box's words, not a guess: the connector saves as the owner's own account too, so
+        # only LGM's ledger (above) can say a version was LGM's.
+        who = f"Box says {note['modified_by']} saved this version at {note['modified_at']}"
+    else:
+        who = f"Box does not say who last changed {BOUNDARIES_NOTE}"
+    return f"{who}; sha1 {str(note.get('sha1'))[:12]} checked against Box"
+
+
+def night_notes(run):
+    """The Box lines a night's answer and case summary quote: owner-note blocks and the
+    past-incident search before each repair, as the run recorded them."""
+    notes = []
+    for action in run.get("actions") or []:
+        guard = action.get("guard") or {}
+        if guard.get("owner_edit"):
+            notes.append(f"Blocked: {guard.get('reason')} ({guard['owner_edit']}).")
+    for proposal in run.get("proposals") or []:
+        line = (proposal.get("precedent") or {}).get("line")
+        if line:
+            notes.append(
+                f"Before proposing `{proposal['proposal'].get('path')}`: {line}."
+            )
+    return list(dict.fromkeys(notes))
+
+
+def case_summary(receipt):
+    """summary.md for an owner night's case folder, from its receipt only."""
+    phase = receipt.get("phase", "unknown")
+    held = [
+        a for a in receipt.get("actions") or [] if a.get("guard") not in (None, "allow")
+    ]
+    lines = [
+        f"# Owner-governed night {receipt.get('run_id')}",
+        "",
+        str(receipt.get("governance") or "not labelled"),
+        "",
+        f"- Task: {receipt.get('task_source') or 'not from Box'}",
+        f"- Outcome: {PHASE_WORDS.get(phase, phase.replace('_', ' '))} (phase `{phase}`)",
+        f"- Actions: {len(receipt.get('actions') or [])}, of them blocked or held: {len(held)}",
+        f"- Labs forked: {len((receipt.get('investigation') or {}).get('labs') or [])}",
+    ]
+    note = receipt.get("boundaries_note")
+    if note:
+        lines.append(f"- Boundaries note at the start: {note.get('line')}")
+    lines += ["", "## Guard decisions"]
+    lines += [
+        f"- Action {a['n']} `{str(a.get('what'))[:120]}`: {a['guard']}"
+        + (f" ({a['reason']})" if a.get("reason") else "")
+        for a in held
+    ] or ["- Every action was allowed."]
+    lines += ["", "## Past incidents searched before a repair"]
+    lines += [
+        f"- `{p.get('path')}`: {(p.get('precedent') or {}).get('line') or 'not searched'}"
+        for p in receipt.get("proposals") or []
+    ] or ["- No repair was proposed."]
+    lines += [
+        "",
+        "receipt.json in this folder is the full record; sha1 values are Box's own.",
+    ]
+    return scrubbed("\n".join(lines) + "\n")
+
+
 def tonight_answer_text(run, brief, desk=DESK_URL):
     """tonight/<date> answer.md: what happened, the verdict, where to approve. Scrubbed of secrets."""
     phase = run.get("phase", "unknown")
@@ -478,6 +564,7 @@ def tonight_answer_text(run, brief, desk=DESK_URL):
         "## Verdict",
         verdict,
         "",
+        *(["## From Box", *night_notes(run), ""] if night_notes(run) else []),
         "## Approve or look closer",
         f"{desk.rstrip('/')}/#night (run `{run.get('id', '')}`)",
         "",
@@ -490,10 +577,14 @@ def tonight_answer_text(run, brief, desk=DESK_URL):
 class BoxMemory:
     kind = "box"
 
-    def __init__(self, gateway, connection, folder):
+    def __init__(self, gateway, connection, folder, writes=None):
         if not re.fullmatch(r"[0-9]+", str(folder)):
             raise LGMError("Set LGM_BOX_FOLDER_ID to the incident folder's numeric ID")
         self.gateway, self.connection, self.folder = gateway, connection, str(folder)
+        # sha1 of every version LGM itself uploaded of an owner file (OWNER_FILES), so a version
+        # LGM wrote is never credited to the owner. shortcut: one ledger per state folder; a
+        # second LGM (the laptop) writing the same note is not seen here, share the path if it must be.
+        self.writes = Path(writes) if writes else None
         # shortcut: owner flips are logged to the timeline only while this process lives; persist if restarts hide flips
         self.seen = {}
         self.verified = {}  # file name -> the sha1 its bytes just matched, and when
@@ -569,9 +660,9 @@ class BoxMemory:
     def fetch(self, entry):
         return validate_record(json.loads(self.download(entry)))
 
-    def search(self, query, limit=10):
-        """Box full-text search (names, descriptions, file text, tags) inside LGM's folder only.
-        The folder ID goes into the request and nowhere else: not the hits, errors or logs."""
+    def search_entries(self, query, limit=10, fields=SEARCH_FIELDS):
+        """Box's raw file hits for a full-text search inside LGM's folder only (ids included:
+        for LGM's own use, never for a page)."""
         query = re.sub(r"\s+", " ", str(query or "")).strip()[:200]
         if not query:
             raise LGMError("Box search needs some words")
@@ -580,7 +671,7 @@ class BoxMemory:
             "ancestor_folder_ids": self.folder,
             "type": "file",
             "content_types": SEARCH_TYPES,
-            "fields": SEARCH_FIELDS,
+            "fields": fields,
             "limit": max(1, min(int(limit), 50)),
         }
         try:
@@ -592,6 +683,16 @@ class BoxMemory:
             )
         except ConnectorError as error:
             raise LGMError(f"Box search failed (HTTP {error.status})") from None
+        return query, [
+            e
+            for e in page.get("entries") or []
+            if e.get("type") == "file" and re.fullmatch(r"[0-9]+", str(e.get("id", "")))
+        ]
+
+    def search(self, query, limit=10):
+        """Box full-text search (names, descriptions, file text, tags) inside LGM's folder only.
+        The folder ID goes into the request and nowhere else: not the hits, errors or logs."""
+        query, entries = self.search_entries(query, limit)
         return {
             "query": query,
             "scope": "LGM's Box folder only",
@@ -602,11 +703,111 @@ class BoxMemory:
                     "modified_by": (e.get("modified_by") or {}).get("name"),
                     "modified_at": ist_time(e.get("modified_at")),
                 }
-                for e in page.get("entries") or []
-                if e.get("type") == "file"
-                and re.fullmatch(r"[0-9]+", str(e.get("id", "")))
+                for e in entries
             ],
         }
+
+    def precedent(self, path, exclude=None, limit=3):
+        """Before a repair: past cases in Box that touched `path`. Box search (the full path, then
+        its last part) finds hits anywhere in a case: a root lgm-incident-*.json, a file in its
+        lgm-incident-* folder or timeline, or a file in incidents/<case>/. Each case is then
+        confirmed from its own record (the authority file, or the case's receipt.json),
+        downloaded sha1-checked, and quoted only if the exact path is in it. Never raises: a
+        failed search is recorded as failed, and the repair goes on either way."""
+        path = str(path or "").strip()
+        searched = {
+            "path": path,
+            "at": datetime.now(IST).strftime("%d %b %Y %H:%M:%S IST"),
+            "scope": "LGM's Box folder only",
+        }
+        if not path:
+            return dict(searched, status="skipped", line="the proposal names no path")
+        queries = list(dict.fromkeys([path, path.rstrip("/").rsplit("/", 1)[-1]]))
+        entries = {}
+        try:
+            for query in queries:
+                for entry in self.search_entries(
+                    query, 25, SEARCH_FIELDS + ",path_collection"
+                )[1]:
+                    entries.setdefault(entry["id"], entry)
+        except LGMError as error:
+            return dict(
+                searched,
+                queries=queries,
+                status="failed",
+                line=f"{error}: no past-incident check this time",
+            )
+        found = {}
+        for entry in entries.values():
+            case = self.case_of(entry)
+            if case and case[0] not in found and not (exclude and exclude in case[0]):
+                found[case[0]] = case
+        root, cases, checked = None, [], 0
+        for name, kind, folder_id in found.values():
+            if len(cases) >= limit or checked >= PRECEDENT_READS:
+                break
+            try:
+                if kind == "incident":
+                    root = root if root is not None else self.items()
+                    record = next(
+                        e for e in self.entries(root) if e["name"] == f"lgm-{name}.json"
+                    )
+                else:
+                    record = next(
+                        e
+                        for e in self.items(folder_id)
+                        if e.get("type") == "file" and e["name"] == "receipt.json"
+                    )
+                text = self.download(record).decode("utf-8")
+                data = json.loads(text)
+                checked += 1
+            except (
+                StopIteration,
+                LGMError,
+                ConnectorError,
+                UnicodeDecodeError,
+                ValueError,
+            ):
+                continue  # no record, unreadable or a sha1 mismatch: not trusted, not quoted
+            if path not in text:
+                continue
+            if kind == "incident":
+                active = validate_record(data)["guard"]["status"] == "active"
+                outcome = "repaired; guard " + ("on" if active else "off")
+            else:
+                phase = str(data.get("phase") or "unknown")
+                outcome = PHASE_WORDS.get(phase, phase.replace("_", " "))
+            cases.append(f"{name} touched the same path ({outcome})")
+        return dict(
+            searched,
+            queries=queries,
+            status="searched",
+            hits=len(entries),
+            sha1_checked=checked,
+            cases=cases,
+            line="; ".join(cases) if cases else f"no past incident on {path}",
+        )
+
+    def case_of(self, entry):
+        """(case name, "incident" | "night", folder id) for a search hit inside a past case in
+        LGM's folder, else None. Box lists a hit's folders from "All Files" down to its parent."""
+        chain = [
+            (str(p.get("id")), str(p.get("name") or ""))
+            for p in (entry.get("path_collection") or {}).get("entries") or []
+        ]
+        ours = [i for i, (folder_id, _) in enumerate(chain) if folder_id == self.folder]
+        if not ours:
+            return None
+        below = chain[ours[0] + 1 :]
+        name = str(entry.get("name") or "")
+        incident = re.compile(r"lgm-(incident-[0-9a-f]{12})")
+        if not below and incident.fullmatch(name.removesuffix(".json")):
+            return incident.fullmatch(name.removesuffix(".json"))[1], "incident", None
+        if below and incident.fullmatch(below[0][1]):
+            return incident.fullmatch(below[0][1])[1], "incident", below[0][0]
+        if len(below) >= 2 and below[0][1] == CASES:
+            return below[1][1], "night", below[1][0]
+        return None
 
     def list(self):
         root = self.items()
@@ -682,18 +883,58 @@ class BoxMemory:
         self.seen[record["id"]] = guard["status"]
         return dict(record, guard=guard)
 
-    def note_text(self, root=None):
+    def note(self, root=None):
+        """The owner's boundaries note with Box's own facts on it: text, sha1 (checked on
+        download), who last changed it and when (IST), and whether LGM wrote that version."""
         entry = next(
             (
                 e
-                for e in (self.items() if root is None else root)
+                for e in (self.items(fields=NOTE_FIELDS) if root is None else root)
                 if e.get("type") == "file" and e.get("name") == BOUNDARIES_NOTE
             ),
             None,
         )
         if not entry or not re.fullmatch(r"[0-9]+", str(entry["id"])):
             return None
-        return self.download(entry).decode("utf-8", "replace")
+        body = self.download(entry)
+        sha1 = hashlib.sha1(body).hexdigest()
+        note = {
+            "text": body.decode("utf-8", "replace"),
+            "sha1": sha1,
+            "modified_by": (entry.get("modified_by") or {}).get("name"),
+            "modified_at": ist_time(entry.get("modified_at")),
+            # LGM's own template is LGM's text whoever Box says saved it.
+            "template": body.decode("utf-8", "replace").strip()
+            == boundaries.TEMPLATE.strip(),
+        }
+        note["by_lgm"] = note["template"] or sha1 in self.lgm_wrote(BOUNDARIES_NOTE)
+        return dict(note, line=note_line(note))
+
+    def note_text(self, root=None):
+        note = self.note(root)
+        return note and note["text"]
+
+    def lgm_wrote(self, name):
+        try:
+            return set(
+                json.loads(self.writes.read_text(encoding="utf-8")).get(name, [])
+            )
+        except (AttributeError, OSError, ValueError):
+            return set()
+
+    def log_write(self, name, data):
+        """Log LGM's upload of an owner file first; an unwritable ledger refuses the upload,
+        since Box would then credit LGM's text to the owner."""
+        if not self.writes or name not in OWNER_FILES:
+            return
+        ledger = {k: sorted(self.lgm_wrote(k)) for k in OWNER_FILES}
+        ledger[name] = sorted(set(ledger[name]) | {hashlib.sha1(data).hexdigest()})
+        try:
+            atomic_json(self.writes, ledger)
+        except OSError as error:
+            raise LGMError(
+                f"LGM's Box write ledger is unwritable ({type(error).__name__}); not saving {name}"
+            ) from None
 
     def boundaries(self, root=None):
         """The owner's parsed boundaries note from Box, or None when there is none."""
@@ -893,6 +1134,8 @@ class BoxMemory:
         headers = {"Content-Type": "multipart/form-data; boundary=" + boundary}
         if entry and entry.get("etag"):
             headers["If-Match"] = entry["etag"]
+        # Logged before the upload: a crash after Box accepts it must not credit LGM's text to the owner.
+        self.log_write(name, data)
         result = self.gateway.request(
             "box", self.connection, "POST", path, body, headers
         )
@@ -958,6 +1201,49 @@ class BoxMemory:
         )
         return self.public_view(record["id"])
 
+    def publish_case(self, name, files):
+        """incidents/<name>/ with the night's case files (name -> bytes), each re-read from Box
+        afterwards: the sha1 Box holds must equal the sha1 of what LGM sent."""
+        if not re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}-[0-9]{2} run-[0-9a-f]{12}", name
+        ):
+            raise LGMError("Invalid case folder name")
+        cases = self.folder_named(CASES, create=True)
+        inside = self.items(cases["id"])
+        folder = next(
+            (e for e in inside if e.get("type") == "folder" and e["name"] == name), None
+        )
+        if not folder:
+            made = self.gateway.json(
+                "box",
+                self.connection,
+                "POST",
+                "/2.0/folders",
+                {"name": name, "parent": {"id": cases["id"]}},
+            )
+            folder = {"id": made["id"], "name": name, "type": "folder"}
+        written = []
+        for file_name, (data, content_type) in files.items():
+            if file_name not in CASE_FILES:
+                raise LGMError("Not a case file: " + file_name[:40])
+            file_id = self.write_into(folder, file_name, data, content_type)
+            want = hashlib.sha1(data).hexdigest()
+            try:
+                held = self.gateway.json(
+                    "box", self.connection, "GET", f"/2.0/files/{file_id}?fields=sha1"
+                ).get("sha1")
+            except ConnectorError:
+                held = None
+            written.append(
+                {
+                    "name": file_name,
+                    "bytes": len(data),
+                    "sha1": want,
+                    "box_sha1_matches": held == want,
+                }
+            )
+        return {"folder": f"{CASES}/{name}", "files": written}
+
     def tonight_task(self, seen=()):
         """Newest tonight/task.txt whose (file id, etag) is not in `seen`, or None.
         Empty or whitespace-only files are ignored. The text is the owner's task, never policy."""
@@ -977,20 +1263,57 @@ class BoxMemory:
             key = (str(entry["id"]), str(entry.get("etag")))
             if key in seen:
                 continue
-            text = self.download(entry).decode("utf-8", errors="replace").strip()
+            body = self.download(entry)
+            text = body.decode("utf-8", errors="replace").strip()
             if not text:
                 continue
             who = (entry.get("modified_by") or {}).get("name") or "an unknown Box user"
             at = ist_time(entry.get("modified_at")) or "an unknown time"
+            # A version LGM uploaded (write_task) is the operator's, whatever name Box shows.
+            operator = hashlib.sha1(body).hexdigest() in self.lgm_wrote(TASK_FILE)
             return {
                 "task": text[:4000],
                 "file_id": key[0],
                 "etag": key[1],
                 "modified_by": who,
                 "modified_at": at,
-                "task_source": f"Box file {TASK_FILE}, written by {who} at {at}",
+                "written_by": "operator" if operator else "box-user",
+                "task_source": (
+                    f"Box file {TASK_FILE}, task written by the operator through the Box "
+                    f"connector at the owner's request, at {at}"
+                )
+                if operator
+                else f"Box file {TASK_FILE}, written by {who} at {at}",
             }
         return None
+
+    def write_task(self, text):
+        """The operator writes tonight/task.txt as a new Box version, at the owner's request.
+        Its sha1 goes into LGM's ledger first, so the night labels it the operator's task."""
+        text = str(text or "").strip()
+        if not text or len(text) > 4000:
+            raise LGMError("A task is 1 to 4000 characters")
+        if not self.writes:
+            raise LGMError(
+                "Set LGM_BOX_WRITES: an operator task must be logged as LGM's"
+            )
+        folder = self.folder_named(TONIGHT, create=True)
+        entry = next(
+            (
+                e
+                for e in self.items(folder["id"], TONIGHT_FIELDS)
+                if e.get("type", "file") == "file" and e.get("name") == TASK_FILE
+            ),
+            None,
+        )
+        data = (text + "\n").encode()
+        self.save_file(TASK_FILE, data, "text/plain", folder["id"], entry)
+        return {
+            "written": f"{TONIGHT}/{TASK_FILE}",
+            "new_version": bool(entry),
+            "sha1": hashlib.sha1(data).hexdigest(),
+            "written_by": "operator",
+        }
 
     def tonight_write(self, name, data, content_type):
         """A sibling next to task.txt (the connector can't move or rename, so never in place)."""

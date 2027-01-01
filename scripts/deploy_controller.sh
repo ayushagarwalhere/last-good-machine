@@ -15,6 +15,9 @@ SPRITE=${LGM_CONTROLLER_SPRITE:-lgm-controller-main}
 APP=/home/sprite/lgm
 STATE=${LGM_DESK_STATE:-/home/sprite/lgm-controller-state}
 ENVFILE=/home/sprite/lgm-controller.env
+# The desk and its nights log LGM's own writes to the owner's Box note in one file, so neither
+# credits the other's write to the owner (lgm/integrations.py BoxMemory.writes).
+BOX_WRITES=/home/sprite/.lgm/box-writes.json
 RESEED=${1:-}
 
 cd "$(dirname "$0")/.."
@@ -62,7 +65,7 @@ on_sprite "umask 077; T=\$(grep '^LGM_UI_TOKEN=' $ENVFILE 2>/dev/null | cut -d= 
 [ \${#T} -ge 32 ] || T=\$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))'); \
 printf 'LGM_BACKEND=%s\nLGM_CONTROLLER_LOCAL=1\nLGM_PUBLIC_ORIGIN=%s\nLGM_PUBLIC_HOSTS=%s\nLGM_DRILL_OFF=%s\nLGM_UI_TOKEN=%s\n' '$BACKEND' '$URL' '$HOSTS' '$DRILL_OFF' \"\$T\" > $ENVFILE; \
 for kv in $IDS; do printf '%s\n' \"\$kv\" >> $ENVFILE; done; \
-printf 'LGM_NIGHT_RECEIPTS=/home/sprite/.lgm/nights\nLGM_OWNER_NIGHTS_STATUS=/home/sprite/.lgm/owner-nights.json\n' >> $ENVFILE; \
+printf 'LGM_NIGHT_RECEIPTS=/home/sprite/.lgm/nights\nLGM_OWNER_NIGHTS_STATUS=/home/sprite/.lgm/owner-nights.json\nLGM_BOX_WRITES=%s\n' '$BOX_WRITES' >> $ENVFILE; \
 printf 'LGM_OWNER_NIGHTS_STATE=/home/sprite/lgm-night-state\nLGM_OWNER_NIGHTS_ENV=/home/sprite/lgm-night.env\n' >> $ENVFILE; \
 [ -z '$FEATURED' ] || printf 'LGM_FEATURED_RUN=%s\n' '$FEATURED' >> $ENVFILE"
 
@@ -83,7 +86,7 @@ on_sprite "umask 077; \
 printf 'LGM_BACKEND=sprites\nLGM_CONTROLLER_LOCAL=1\nLGM_SPRITE_DRIVER=sprite-env\nLGM_CONTROLLER_SPRITE=%s\nLGM_BENCH_SPRITE=%s\n' '$SPRITE' '$BENCH' > $NIGHT_ENV; \
 for kv in $IDS; do case \"\$kv\" in LGM_CONTROL_CONNECTION_ID=*|LGM_CLAUDE_MODEL=*) continue ;; esac; printf '%s\n' \"\$kv\" >> $NIGHT_ENV; done; \
 printf 'LGM_CLAUDE_MODEL=%s\nLGM_NIGHT=%s\nLGM_NIGHT_REPAIR=%s\nLGM_NIGHT_ESTIMATE_USD=%s\nLGM_OWNER_NIGHT_ENV=%s\n' '$NIGHT_MODEL' '$NIGHT' '$NIGHT_REPAIR' '$NIGHT_ESTIMATE' '$OWNER_ENV' >> $NIGHT_ENV; \
-printf 'LGM_NIGHT_RECEIPTS=/home/sprite/.lgm/nights\nLGM_OWNER_NIGHTS_STATUS=/home/sprite/.lgm/owner-nights.json\n' >> $NIGHT_ENV"
+printf 'LGM_NIGHT_RECEIPTS=/home/sprite/.lgm/nights\nLGM_OWNER_NIGHTS_STATUS=/home/sprite/.lgm/owner-nights.json\nLGM_BOX_WRITES=%s\n' '$BOX_WRITES' >> $NIGHT_ENV"
 
 # Cloud mode reads the passed platform receipt (statuses and probe digests, no credential).
 if [ "$BACKEND" = sprites ]; then

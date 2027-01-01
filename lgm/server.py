@@ -1660,6 +1660,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(405, {"error": "POST JSON-RPC to /mcp"})
         if path == "/api/public/nights":
             return self.send(200, self.server.night_feed())
+        if path == "/api/public/box":
+            # The desk's Box card (docs/box-card.md): receipts only, redacted like every public view.
+            return self.send(
+                200,
+                self.server.public(public_views.box_card(self.server.night_receipts)),
+            )
         if path == "/api/public/health":
             return self.send(200, self.server.public(self.server.health_summary()))
         if path == "/api/public/patdown":

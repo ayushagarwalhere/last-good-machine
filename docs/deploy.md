@@ -349,7 +349,19 @@ in the nights' store (`lgm/automation.py` `owner_night`):
    pre-registered round"`. That label is in its receipt, in `/api/public/nights`, on the desk line and in the
    Box answer. These nights are never counted in a pre-registered round.
 5. After the night: `tonight/<date> <HH-MM> answer.md` in Box (plus the briefing mp3 if one was
-   spoken), a receipt under `/home/sprite/.lgm/nights/`, one `night.log` line.
+   spoken), a receipt under `/home/sprite/.lgm/nights/`, one `night.log` line, and the night's
+   case file in Box: `incidents/<date HH-MM> <run>/` with `answer.md`, `summary.md`,
+   `briefing.mp3` (if spoken) and `receipt.json`. Each file is re-read after upload and its Box
+   sha1 compared (`box_case_files` in the receipt). When the owner approves or declines the
+   held night through `Application.apply`/`decline`, the case file and the desk's receipt copy
+   are rewritten. `incidents/` holds only case files, so the owner can share it read-only.
+6. Box inside the loop: every guarded write re-reads `my-boundaries.txt` (sha1-checked) and a
+   "mine" rule (`never touch crontab` works) blocks it, quoting Box's `modified_by`/`modified_at`
+   on that version. LGM logs the sha1 of its own note writes in `LGM_BOX_WRITES`
+   (`/home/sprite/.lgm/box-writes.json`, shared by the desk and the nights) and calls those
+   versions LGM's. Before a repair is verified, Box search looks for its path in past cases
+   (`BoxMemory.precedent`); the result is on the proposal and in the receipt.
+   `GET /api/public/box` is the desk's Box card ([spec](box-card.md)).
 
 While Pinecone's rerank quota is used up (429), the guard's lookalike check runs on the cosine
 fallback and sends lookalike writes to review. Expect some actions held for review on these nights.
