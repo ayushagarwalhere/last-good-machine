@@ -991,9 +991,6 @@ function renderDrill() {
     const wrap = el('label', 'drill-option'), input = el('input'); input.type = 'radio'; input.name = 'drill-option'; input.value = o.id; input.checked = !i;
     wrap.append(input, el('span', '', o.label)); $('drill-options').append(wrap);
   });
-  const sprites = d.sprites?.enabled && !staticMode;
-  $('drill-sprites-row').classList.toggle('hidden', !sprites);
-  if (sprites) text('drill-sprites-words', `Run it on real Sprites instead of a local sample (one drill every 10 minutes for everyone; ${d.sprites.left > 0 ? 'free now' : 'used, try again later'})`);
   $('drill-replay').classList.toggle('hidden', staticMode || !replayFor(pickedOption()));
   text('drill-left', staticMode ? 'This is a recorded replay; the drill runs on the live desk.' : !d.enabled ? 'The drill is switched off on this desk right now.' : d.busy ? 'Someone else is breaking it right now. Their result shows here when it lands.' : d.left_this_hour > 0 ? `${d.left_this_hour} ${d.left_this_hour === 1 ? 'try' : 'tries'} left this hour.` : "You've used this hour's tries; your last one is below.");
   buttonState();
@@ -1053,8 +1050,7 @@ $('drill-form').onsubmit = async event => {
   const picked = choice.nextElementSibling.textContent, started = Date.now();
   drillBusy = true; buttonState(); $('drill-progress').classList.remove('hidden'); $('drill-result').classList.add('hidden'); notice(''); tryState('drill', 'run');
   try {
-    const onSprites = !$('drill-sprites-row').classList.contains('hidden') && $('drill-sprites').checked;
-    const work = await api('/api/public/drill', {method: 'POST', body: JSON.stringify(onSprites ? {option: choice.value, mode: 'sprites'} : {option: choice.value})});
+    const work = await api('/api/public/drill', {method: 'POST', body: JSON.stringify({option: choice.value})});
     await pollDrill(work.id, picked, started);
     tryState('drill', 'ok');
   } catch (e) {

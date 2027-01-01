@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import fixture
 from .app import Application
-from .common import LGMError, identifier
+from .common import identifier
 from .controller import PROJECTS
 
 
@@ -87,32 +87,11 @@ def record_night(app, actions, title="Drill night", night="sample"):
     return app.controller.finish(run["id"])
 
 
-# The mini night's backend name. Application builds nothing for it (the nights' no-token driver is
-# LGM_BACKEND=sprites + LGM_SPRITE_DRIVER), so sprite_backend_ready() is False and the mini night refuses.
-SPRITE_BACKEND = "sprite-env"
-
-
-def sprite_backend_ready(root, backend=SPRITE_BACKEND):
-    """True only if LGM_BACKEND=<backend> builds a non-local backend here (never the simulator)."""
-    try:
-        app = Application(Path(root), {"LGM_BACKEND": backend})
-    except LGMError:
-        return False
-    return app.backend.kind != "local-simulation"
-
-
-def run_drill(root, option_id, backend=None):
-    """Build a fresh night with the chosen culprit and recover it. Returns the run.
-
-    backend=None is the local sample; any other LGM_BACKEND name must give a non-local
-    backend, or the drill refuses rather than label a local run as Sprites."""
+def run_drill(root, option_id):
+    """Build a fresh local-sample night with the chosen culprit and recover it. Returns the run."""
     actions = fixture.actions(option_id)  # raises ValueError for unknown ids
     # A fresh directory per drill: earlier drills' guards must not block this night.
-    app = Application(
-        Path(root) / identifier("drill"), {"LGM_BACKEND": backend} if backend else None
-    )
-    if backend and app.backend.kind == "local-simulation":
-        raise LGMError(f"The {backend} backend is not available on this desk")
+    app = Application(Path(root) / identifier("drill"))
     run = record_night(app, actions)
     if run["phase"] == "regression":
         run = recover(app.controller, run["id"])

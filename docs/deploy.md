@@ -460,7 +460,6 @@ Public routes (no token, redacted, rate limited):
 | `POST /api/public/guard` `{command}` | guard check only, never executes |
 | `POST /api/public/drill` `{option}`, `GET /api/public/drill/<id>` | a fresh scripted local night with the culprit you pick, recovered on a disposable copy (deleted after; only the redacted receipt is kept, in memory) |
 | `GET /api/public/drill/replay-<option>` | the recorded replay of that option (scripted local sample, labelled `recorded <date>`), to show before any live drill |
-| `POST /api/public/drill` `{option, mode: "sprites"}` | the same night on real Sprites, 1 per 10 minutes for everyone (the slot is taken only when the run starts); 400 unless `LGM_DRILL_SPRITES=1` and a no-token Sprite backend (`LGM_BACKEND=sprite-env`) exists, 429 with `cached` = the recorded replay when used. **Not wired yet:** the drill asks `Application` for `LGM_BACKEND=sprite-env`, which it does not build (the nights' no-token driver is `LGM_BACKEND=sprites` with `LGM_SPRITE_DRIVER=sprite-env`, and the drill does not use it), so today this always answers 400 and `drill.sprites.enabled` stays false even with the flag on |
 | `GET /live-receipts.json` | the static live-receipt summary |
 
 Everything else stays token-only: state, runs, jobs, sample, propose, apply,
@@ -481,9 +480,19 @@ second global limit):
 | search, guard | 120/h | 30/h |
 | voice | 60/day | 15/day |
 | drill | 1 at a time, 6/h, 40/day | 3/h |
-| drill on Sprites | 1 at a time (lock file), 1 per 10 min | — |
 
 Over a limit the API answers 429 "Public demo limit reached...".
+
+**Why "Break it" never runs on real Sprites** (decided 2 Jan 2027). The drill is a local
+sample only; the `LGM_DRILL_SPRITES` flag and its unwired backend hook were removed. A visitor
+mini night on Sprites would have to use `lgm-bench` and fork its labs into the free plan's one
+spare slot, the same slot the owner's nights and voice sessions need. It would also need the
+nights' store (the bench's base checkpoint and lab records live there) while keeping a visitor's
+incidents out of the owner's Box memory. A crashed visitor night would leave a lab that no other
+store sweeps, and that lab would block every owner night until someone deleted it by hand. A
+public button should not be able to take the owner's only Sprite slot, so the drill stays local
+and labelled "scripted local sample". The real Sprite path is shown by the owner's own nights
+(`/api/public/nights`).
 
 Settings (in `/home/sprite/lgm-controller.env`, set by the deploy script from
 your shell): `LGM_PUBLIC_HOSTS`, `LGM_DRILL_OFF=1` (kill switch: drill off,
@@ -492,7 +501,7 @@ the real Sprite night to feature, read-only; default round 6 night 9,
 `examples/featured-night/round6/run-918f0c7731cb.json`, set it empty to feature the
 desk's own runs), `LGM_DESK_SEED` (folder of committed receipts the ledger and the
 `recorded` list read; default `examples/featured-night`, set it empty for none),
-`LGM_DRILL_SPRITES=1` (allow the mini night on Sprites; off by default; ignored, with a startup line, until the drill is wired to a no-token Sprite backend, which it is not today), `LGM_FEATURED_RUN` (run id to feature when no receipt is
+`LGM_FEATURED_RUN` (run id to feature when no receipt is
 loaded; default is the newest run). Example: `LGM_DRILL_OFF=1 sh scripts/deploy_controller.sh`.
 
 ### Seeded fields (added 1 Jan 2027, all backward compatible)

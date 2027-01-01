@@ -29,10 +29,6 @@ case "$URL" in https://*) ;; *) echo "no HTTPS Sprite URL: $URL" >&2; exit 1 ;; 
 # Fly serves the http service on the short URL above and on SERVICE--SPRITE--default--ORG.
 HOSTS=${LGM_PUBLIC_HOSTS:-http--$SPRITE--default--$ORG.sprites.app}
 DRILL_OFF=${LGM_DRILL_OFF:-0}
-# 1 lets "Break it" run its mini night on real Sprites once the drill is wired to a no-token
-# Sprite backend. It is not yet, so the server ignores 1 (never falls back to local). Off by default.
-DRILL_SPRITES=${LGM_DRILL_SPRITES:-0}
-case "$DRILL_SPRITES" in 0|1) ;; *) echo "LGM_DRILL_SPRITES must be 0 or 1" >&2; exit 1 ;; esac
 FEATURED=${LGM_FEATURED_RUN:-}
 BACKEND=local
 if [ "${LGM_DESK_BACKEND:-local}" = sprites ]; then
@@ -63,7 +59,7 @@ IDS=$(grep -E '^LGM_(DEEPGRAM_CONNECTION_ID|BOX_CONNECTION_ID|BOX_FOLDER_ID|PINE
 # UI token is generated on the Sprite, kept in a 0600 env file, never printed.
 on_sprite "umask 077; T=\$(grep '^LGM_UI_TOKEN=' $ENVFILE 2>/dev/null | cut -d= -f2-); \
 [ \${#T} -ge 32 ] || T=\$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))'); \
-printf 'LGM_BACKEND=%s\nLGM_CONTROLLER_LOCAL=1\nLGM_PUBLIC_ORIGIN=%s\nLGM_PUBLIC_HOSTS=%s\nLGM_DRILL_OFF=%s\nLGM_DRILL_SPRITES=%s\nLGM_UI_TOKEN=%s\n' '$BACKEND' '$URL' '$HOSTS' '$DRILL_OFF' '$DRILL_SPRITES' \"\$T\" > $ENVFILE; \
+printf 'LGM_BACKEND=%s\nLGM_CONTROLLER_LOCAL=1\nLGM_PUBLIC_ORIGIN=%s\nLGM_PUBLIC_HOSTS=%s\nLGM_DRILL_OFF=%s\nLGM_UI_TOKEN=%s\n' '$BACKEND' '$URL' '$HOSTS' '$DRILL_OFF' \"\$T\" > $ENVFILE; \
 for kv in $IDS; do printf '%s\n' \"\$kv\" >> $ENVFILE; done; \
 printf 'LGM_NIGHT_RECEIPTS=/home/sprite/.lgm/nights\n' >> $ENVFILE; \
 [ -z '$FEATURED' ] || printf 'LGM_FEATURED_RUN=%s\n' '$FEATURED' >> $ENVFILE"
@@ -100,5 +96,5 @@ if [ "$RESEED" = "--reseed" ]; then on_sprite "rm -rf $STATE"; fi
   -- python3 -m lgm --state "$STATE" --env-file "$ENVFILE" serve --host 0.0.0.0 --port 8080
 "$FLY" sprites services restart -o "$ORG" -s "$SPRITE" http >/dev/null 2>&1 || true
 
-echo "Deployed $SPRITE at $URL (URL auth unchanged). Hosts: $URL, $HOSTS. Drill off: $DRILL_OFF. Sprite drill: $DRILL_SPRITES."
+echo "Deployed $SPRITE at $URL (URL auth unchanged). Hosts: $URL, $HOSTS. Drill off: $DRILL_OFF."
 echo "UI token: $FLY sprites exec -o $ORG -s $SPRITE -- grep LGM_UI_TOKEN $ENVFILE"
