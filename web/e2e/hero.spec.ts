@@ -77,5 +77,5 @@ test('the Box card shows what the endpoint returns, and hides when there is none
   await answered;
   await expect(card).toBeHidden();
   // the plain link to the case files stays in the product section either way
-  await expect(page.locator('#product .part-link a')).toHaveAttribute('href', BOX.shared_link);
+  await expect(page.locator('#product .how-link a')).toHaveAttribute('href', BOX.shared_link);
 });

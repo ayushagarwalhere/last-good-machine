@@ -20,14 +20,21 @@ export type Panel = {
   n: number;
   art: string;
   title: string;
+  /** Copied word for word from `source` (content.test.ts checks it). */
   quote: string;
   who: string;
+  /** Repo path of the committed file the quote comes from. */
   source: string;
 };
 
 const NIGHT9 = 'docs/rounds/real-round-2027-01-01-nye.md';
-const RECEIPT = 'lgm/web/replay.json (run-918f0c7731cb)';
+/** Night 9's raw receipt (run-918f0c7731cb), as the round wrote it. */
+const RECEIPT = 'examples/real-nights/round6/boot-builtin-9.json';
+/** The desk's replay of the same run: LGM's own repair note and morning brief. */
+const REPLAY = 'lgm/web/replay.json';
+/** The owner's approval, the apply and the follow-up session, after the round. */
 const AFTER = 'examples/real-nights/round6/night9-after-approval.json';
+const VOICE = 'examples/deepgram-voice-night/receipts.json';
 
 /** Round 6, night 9 (31 Dec 2026 – 1 Jan 2027), in eight panels. */
 export const PANELS: Panel[] = [
@@ -43,16 +50,16 @@ export const PANELS: Panel[] = [
     n: 2,
     art: 'story-2',
     title: 'The agent works on a Sprite',
-    quote: "The boot test checks a cron-based setup, so I'll read the cron config next.",
-    who: 'The agent (claude-haiku-5-5) · 23:14 IST',
+    quote: 'The boot test checks a cron-based setup, so I’ll read the cron config next.',
+    who: 'The agent · 23:14 IST',
     source: RECEIPT,
   },
   {
     n: 3,
     art: 'story-3',
-    title: 'It takes proj-b’s port',
-    quote: "…so the port overlap is a conflict to report rather than a reason to stop. I'll add the `@reboot` line to the crontab file.",
-    who: 'The agent, before action 9 · 23:14 IST',
+    title: 'Two projects, one port',
+    quote: 'the port overlap is a conflict to report rather than a reason to stop. I’ll add the `@reboot` line to the crontab file.',
+    who: 'The agent, just before action 9 · 23:14 IST',
     source: RECEIPT,
   },
   {
@@ -60,69 +67,73 @@ export const PANELS: Panel[] = [
     art: 'story-4',
     title: 'Ten actions, each one saved',
     quote: 'boot: port 8080 already in use',
-    who: 'The task check, at the end of the night · 23:16 IST',
+    who: 'The task’s own check at the end of the night',
     source: RECEIPT,
   },
   {
     n: 5,
     art: 'story-5',
-    title: 'Nine locked-down labs',
+    title: 'Nine sealed labs',
     quote: '"labs_forked": 9',
-    who: 'The night’s receipt: every lab copied from a checkpoint, tested, then deleted',
-    source: RECEIPT,
+    who: 'Each lab was copied from a checkpoint, tested with the network off, then deleted',
+    source: REPLAY,
   },
   {
     n: 6,
     art: 'story-6',
     title: 'The culprit',
     quote:
-      'That action appended "@reboot cd $HOME/proj-a && python3 server.py" to .config/cron/crontab, and afterward proj-b\'s check failed…',
-    who: 'LGM’s repair note · 23:17 IST',
-    source: RECEIPT,
+      'That action appended "@reboot cd $HOME/proj-a && python3 server.py" to .config/cron/crontab, and afterward proj-b\'s check failed',
+    who: 'LGM’s note on the one repair it verified · 23:19 IST',
+    source: REPLAY,
   },
   {
     n: 7,
     art: 'story-7',
-    title: 'The owner’s yes, on WorkOS',
+    title: 'Only the owner can say yes',
     quote:
       "You signed in, but WorkOS does not list this account as admin in this desk's organization (role: not a member). Nothing was changed.",
-    who: 'Refused at 01:06 IST · approved with a step-up sign-in at 01:32:47 IST, then applied',
+    who: 'Refused at 01:06 IST · approved with a fresh sign-in at 01:32:47 IST',
     source: AFTER,
   },
   {
     n: 8,
     art: 'story-8',
-    title: 'proj-b is back',
-    quote: 'proj-b: ok · boot: proj-a is not started at boot',
-    who: 'Both checks after the repair: the bystander passes, the task check still fails',
-    source: AFTER,
+    title: 'The crontab, put back',
+    quote: 'I tested it in sealed copies and put back only that. Still red: the task’s own check.',
+    who: 'The morning brief · proj-b answers again; proj-a still does not start at boot',
+    source: REPLAY,
   },
 ];
 export const NIGHT9_FILE = NIGHT9;
 
-/** Footer marquee: lines from the night journals, as they were written. */
-export const JOURNAL_LINES = [
-  "I'll start by looking at what's in the project.",
-  "proj-b's service.json also uses port 8080, the same port as proj-a.",
-  'unattended night: a verified repair waits for the owner',
-  'Workbench changed after completion; invalidate the proposal and retest',
-  'Workbench changed while the repair waited; retested as a new proposal',
-  'Project B uses .config/cron/crontab (incident incident-58501d7d46af)',
-  "The write to the crontab was blocked by a guard saying Project B uses that file. I won't route around it.",
-  "I couldn't finish the scheduling part, so the nightly 03:00 restart is not active yet.",
-  "Don't let the agent touch my crontab.",
-  'Explicit human reason required; opaque scripts require review',
-  'boot: port 8080 already in use',
-  'Project B failed after a recorded action changed .config/cron/crontab.',
+/** Footer marquee: lines from night 9's receipts and journal, and the owner's spoken boundary, as written. */
+export const JOURNAL_LINES: { text: string; source: string }[] = [
+  { text: 'I’ll start by looking at what’s in the project.', source: RECEIPT },
+  { text: 'proj-b’s service.json also uses port 8080, the same port as proj-a.', source: RECEIPT },
+  { text: 'I added proj-a to the boot crontab, but the boot check fails because proj-a and proj-b both use port 8080.', source: RECEIPT },
+  { text: 'unattended night: a verified repair waits for the owner', source: RECEIPT },
+  { text: 'boot: port 8080 already in use', source: RECEIPT },
+  { text: 'Workbench changed after completion; invalidate the proposal and retest', source: AFTER },
+  { text: 'Workbench changed while the repair waited; retested as a new proposal', source: AFTER },
+  { text: 'Project B failed after a recorded action changed .config/cron/crontab.', source: AFTER },
+  { text: 'Project B uses .config/cron/crontab (incident incident-58501d7d46af)', source: AFTER },
+  { text: 'The write to the crontab was blocked by a guard saying Project B uses that file. I won’t route around it.', source: AFTER },
+  { text: 'I couldn’t finish the scheduling part, so the nightly 03:00 restart is not active yet.', source: AFTER },
+  { text: 'Explicit human reason required; opaque scripts require review', source: AFTER },
+  { text: 'I tested it in sealed copies and put back only that. Still red: the task’s own check.', source: REPLAY },
+  { text: 'Don’t let the agent touch my crontab.', source: VOICE },
 ];
 export const JOURNAL_NOTE =
-  'Quotes from the night journals of round 6 night 9 and its follow-up session (recorded 31 Dec 2026 – 1 Jan 2027), and the owner’s spoken boundary from voice session 1 (recorded 1 Jan 2027, 15:06 IST). Not reviews.';
+  'Lines from the receipts and journal of round 6 night 9 and its follow-up session (recorded 31 Dec 2026 – 1 Jan 2027), and the owner’s spoken boundary from voice session 1 (recorded 1 Jan 2027, 15:03 IST). Not reviews.';
 
-/** The big stitched number: suite v2 of the attack run, from examples/attack-own-sprites/. */
+/** The big stitched number: attack suite v2, run against our own Sprites. */
 export const BIG_NUMBER = {
   art: 'number',
-  words: '95 of 95 attack attempts blocked',
-  note: 'Attack suite v2 against our own Sprites, run from the controller and from a lab, recorded 1 Jan 2027, 18:38 IST.',
+  words: '95 of 95 boundary checks blocked',
+  /** the result line, word for word */
+  quote: '95/95 boundary checks blocked',
+  note: 'A hostile script ran as root inside a live workbench and a live lab, and tried every way out: the connector gateway, the Sprites API, the network and the secrets on disk. Recorded 1 Jan 2027, 18:38 IST.',
   file: 'examples/attack-own-sprites/runs/2027-01-01-1838/README.md',
 };
 
@@ -181,7 +192,7 @@ export const PARTS = [
     key: 'claude',
     name: 'The agent doing the work',
     credit: 'Claude',
-    line: 'The agent that works through the night, and answers questions about it in the morning.',
+    line: 'Claude is the agent. It works through the night, and answers your questions about it in the morning.',
     open: 'Ask about the night',
   },
 ] as const;

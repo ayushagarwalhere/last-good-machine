@@ -104,6 +104,7 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
   const tl = gsap.timeline({
     paused: o.scrub,
     onComplete: () => {
+      away?.disconnect();
       thread.done = true;
       active.delete(o.key);
       o.onDone?.();
@@ -133,6 +134,16 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
     });
   });
 
+  // A drawing scrolled away mid-sew (a nav jump passes through it) finishes at once: its thread
+  // would otherwise run off-screen across the page, and it is sewn when the reader comes back.
+  let away: IntersectionObserver | null = null;
+  if (!o.scrub) {
+    away = new IntersectionObserver(es => {
+      if (es.some(e => !e.isIntersecting) && tl.isActive()) tl.progress(1);
+    });
+    away.observe(svg);
+  }
+
   let st: ScrollTrigger | null = null;
   if (o.scrub) {
     st = ScrollTrigger.create({
@@ -154,6 +165,7 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
   }
   const ctl = {
     stop: () => {
+      away?.disconnect();
       tl.kill();
       st?.kill();
       thread.done = true;

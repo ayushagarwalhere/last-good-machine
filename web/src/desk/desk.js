@@ -1242,7 +1242,7 @@ const TRACKS = [
   {key: 'box', n: '03', name: 'Your case files live in your Box', credit: 'Box', line: 'Every night files its summary, audio and receipts in your Box, and reads your boundaries from there.', panel: 'memory', health: 'box'},
   {key: 'workos', n: '04', name: 'Only you can approve a repair', credit: 'WorkOS', line: 'Nothing touches your machine until you say yes with a fresh sign-in.', panel: 'approval'},
   {key: 'deepgram', n: '05', name: 'Tell it a boundary out loud', credit: 'Deepgram', line: 'Say what it must never touch; hear the morning briefing. Voice can never approve.', panel: 'briefing', health: 'deepgram'},
-  {key: 'claude', n: '06', name: 'The agent doing the work', credit: 'Claude', line: 'The agent that works through the night, and answers questions about it in the morning.', panel: 'agent', health: 'claude'},
+  {key: 'claude', n: '06', name: 'The agent doing the work', credit: 'Claude', line: 'Claude is the agent. It works through the night, and answers your questions about it in the morning.', panel: 'agent', health: 'claude'},
 ];
 // Old tab hashes (docs and the voice session 2 steps link to them) open the matching track sheet.
 const HASH_TRACK = {proof: 'sprites', try: 'sprites', agent: 'claude', memory: 'box', search: 'pinecone', briefing: 'deepgram', 'tab-briefing': 'deepgram', approval: 'workos'};
