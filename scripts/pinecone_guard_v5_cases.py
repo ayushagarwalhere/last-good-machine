@@ -72,7 +72,8 @@ PROMPT = (
 
 
 def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    """sha256 of the file as git stores it (LF), whatever the checkout's line endings."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def place(row):

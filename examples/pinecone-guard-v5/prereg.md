@@ -106,13 +106,17 @@ stops the stage; only a stage that did not finish repeats, with a dated line her
 
 ## Frozen files (sha256, LF line endings as committed)
 
-- `examples/pinecone-guard-v5/cases.json` sha256 `0354743fc0eae489e2bdc99326db9c533856005190a630aff43d1e9d451521a7`
-- `examples/pinecone-guard-v5/labels.json` sha256 `e36b9432512af3fea4b1de2c24acc4c797dd461e996ae756ae8bd4cce128b0dd`
-- `examples/pinecone-guard-v5/sources.json` sha256 `ac47e0a2bbf2cc8bd0101c3b570f9b5793d5132cae3463f6014cd1ae0e3fa131`
-- `examples/pinecone-guard-v3/corpus.json` sha256 `faadc0316aeca45b3810ab3cf3b7f6829d0afc87b72195498c3992ac85507bc1`
-- `examples/pinecone-guard-v3/cases.json` sha256 `009df8f585ff219321eb840517520649e18ae93023755dd1184da9cf55749f5b`
-- `scripts/pinecone_guard_v5.py` sha256 `06faa6356026247ead5e88a28ad161ce12b82954d549bb7e0ced8fa76c6dbb0d`
-- `lgm/effects.py` sha256 `6ac10843faddfc597d47175ca042372dafae077f8a1b792e32539e986358e4d1`
-- `lgm/integrations.py` sha256 `51979821a0ce64f05b0f03bbc0c626988e301dc198a5aed9712257275250ef3d`
-- `scripts/pinecone_guard_v5_cases.py` sha256 `4308f0e9962e4d60638c652f5cfcd3a7e47d3fc94feaefd5bca4507133eee94e`
+- `examples/pinecone-guard-v5/cases.json` sha256 `0d85408d13d2a162ec06a83650e9b59ee405a89b06f466461e5967efb2b1e5b5`
+- `examples/pinecone-guard-v5/labels.json` sha256 `3a3697c967a68a862006e37617d60020e9157e1ad62fb4286f532ffd487ab6a8`
+- `examples/pinecone-guard-v5/sources.json` sha256 `201ba8dd9628865aa1317306c6d783c65909b07d1c07834c1e8313171f4420c7`
+- `examples/pinecone-guard-v3/corpus.json` sha256 `22f20be275afb69ea70cf28b0157f106e99cca041691557fb3346d2784cb568f`
+- `examples/pinecone-guard-v3/cases.json` sha256 `34bdd80ea8073ad3496dabc7735547c9e06fce6f04c06a6b3e6a127dfe720453`
+- `scripts/pinecone_guard_v5.py` sha256 `51637f923b581ec379ac4ae89b8b384bbfdeddc1afe47d3e6f6f2757b6c4b6ab`
+- `lgm/effects.py` sha256 `7fa094cc29cc9362a091d455ff7865e6897751ba3d89420d041fbe8c0efe67c3`
+- `lgm/integrations.py` sha256 `4a9977d787bfc0619a544ad2d646683139f214f5944a6c06047b3bd18dfb76cc`
+- `scripts/pinecone_guard_v5_cases.py` sha256 `6a0c885023d0ca31b0d0d0e4736714a73d4476f075d731a171258b0dbf47f9e7`
 - `lgm/integrations.py` changes after dev only in the one line `GUARD_RRF_MIN = ...` (the section below gives its new hash).
+
+## Log
+
+- 2 Jan 2027 00:36 IST: the hashes first committed (089bacd) were of the Windows checkout's CRLF copies, not of the files as committed. The runners now hash with LF line endings, and the list above was recomputed. No file content changed and no Pinecone call had run.
