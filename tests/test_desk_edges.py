@@ -1,6 +1,7 @@
 """Edges of the public desk and the guard: rate limiter, X-Forwarded-For, health route,
 static-file traversal, WER, the Box folder-switch truth table and the Pinecone fallback."""
 
+import gzip
 import http.client
 import json
 import random
@@ -248,6 +249,11 @@ class StaticFiles(PublicDesk):
             ("/replay.json", "application/json"),
             ("/fonts/Silkscreen-Regular.ttf", "font/ttf"),
             ("/fonts/Silkscreen-OFL.txt", "text/plain; charset=utf-8"),
+            ("/fonts/InstrumentSans.woff2", "font/woff2"),
+            ("/vendor/gsap.min.js", "text/javascript; charset=utf-8"),
+            ("/vendor/GSAP-LICENSE.txt", "text/plain; charset=utf-8"),
+            ("/nights.json", "application/json"),
+            ("/stitch.js", "text/javascript; charset=utf-8"),
             ("/", "text/html; charset=utf-8"),
         ):
             with self.subTest(path=path):
@@ -276,6 +282,9 @@ class StaticFiles(PublicDesk):
             "/fonts/../../pyproject.toml",
             "/fonts/../replay.json",
             "/fonts/sub/x.ttf",
+            "/vendor/../server.py.txt",
+            "/vendor/sub/x.js",
+            "/../server.js",
             "/.replay.json",
             "/-replay.json",
             "/replay.json/",
@@ -290,6 +299,57 @@ class StaticFiles(PublicDesk):
                 code, body = self.request("GET", path)
                 self.assertNotEqual(code, 200)
                 self.assertNotIn(secret, body)
+
+    def get(self, path, accept_encoding=None):
+        headers = {"Host": SHORT}
+        if accept_encoding is not None:
+            headers["Accept-Encoding"] = accept_encoding
+        connection = http.client.HTTPConnection(
+            "127.0.0.1", self.server.server_port, timeout=10
+        )
+        connection.request("GET", path, headers=headers)
+        response = connection.getresponse()
+        body = response.read()
+        connection.close()
+        return response, body
+
+    def test_text_files_are_gzipped_only_when_the_browser_accepts_it(self):
+        web = Path(server_module.__file__).parent / "web"
+        for path, file in (
+            ("/app.js", "app.js"),
+            ("/", "index.html"),
+            ("/vendor/gsap.min.js", "vendor/gsap.min.js"),
+            ("/nights.json", "nights.json"),
+        ):
+            with self.subTest(path=path):
+                response, body = self.get(path, "gzip, deflate, br")
+                self.assertEqual(response.getheader("Content-Encoding"), "gzip")
+                self.assertEqual(response.getheader("Vary"), "Accept-Encoding")
+                self.assertEqual(gzip.decompress(body), (web / file).read_bytes())
+                for refused in (None, "identity", "br", "gzip;q=0"):
+                    response, body = self.get(path, refused)
+                    self.assertIsNone(response.getheader("Content-Encoding"))
+                    self.assertEqual(body, (web / file).read_bytes())
+
+    def test_fonts_are_never_gzipped(self):
+        response, _ = self.get("/fonts/InstrumentSans.woff2", "gzip")
+        self.assertEqual(response.status, 200)
+        self.assertIsNone(response.getheader("Content-Encoding"))
+
+    def test_accept_encoding_parsing(self):
+        for header, expected in (
+            ("gzip", True),
+            ("deflate, GZIP;q=0.5", True),
+            ("*", True),
+            ("gzip;q=0", False),
+            ("gzip;q=0.0", False),
+            ("gzip;q=oops", False),
+            ("br, deflate", False),
+            ("", False),
+            (None, False),
+        ):
+            with self.subTest(header=header):
+                self.assertIs(server_module.accepts_gzip(header), expected)
 
 
 class WordErrorRate(unittest.TestCase):
