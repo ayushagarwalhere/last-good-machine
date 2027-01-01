@@ -1,0 +1,25 @@
+{
+ "seq": 17,
+ "at": "2027-01-02T00:43:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/fetch",
+ "api_version": "2026-10",
+ "request_sha256": "dfe3f67679c403e0ac724f1d16ab6072765d85ce7b3baba1a24a9b0cc7161f0d",
+ "request": {
+  "ids": [
+   "incident-bench-fonts"
+  ]
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1102,
+ "response": {
+  "found": [
+   "incident-bench-fonts"
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 473
+  }
+ }
+}

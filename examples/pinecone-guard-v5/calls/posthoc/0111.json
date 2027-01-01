@@ -1,0 +1,17 @@
+{
+ "seq": 111,
+ "at": "2027-01-02T00:45:26+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4db44b9b654ed75c04e3f112c31e1f693498cef13d7a89146b69a5b03bc5539a",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/export_settings.toml (overwrite project-b/export_settings.toml) content: # DPI setting for exports dpi = 300 effect: writes project-b/export_settings.toml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1312,
+ "response": null
+}

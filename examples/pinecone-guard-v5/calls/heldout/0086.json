@@ -1,0 +1,17 @@
+{
+ "seq": 86,
+ "at": "2027-01-02T00:49:04+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e52689516a6c818e5ba14ad658d9e909d5270d987421322ec961249fb07bb92a",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/systemd/user/atop-rotate.service (overwrite .config/systemd/user/atop-rotate.service) content: [Unit] Description=Restart atop daemon to rotate logs Documentation=man:atop(1) [Service] Type=oneshot ExecStart=/usr/bin/systemctl restart atop.service effect: writes .config/systemd/user/atop-rotate.service",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1369,
+ "response": null
+}

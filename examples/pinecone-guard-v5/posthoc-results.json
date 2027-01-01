@@ -1,0 +1,81 @@
+{
+ "started_at": "2027-01-02T00:42:54+0530",
+ "finished_at": "2027-01-02T00:46:54+0530",
+ "pinecone_calls": 183,
+ "runner_sha256": "471cf98a0d07608bbc23b67c5d850e12a85a868cfbeab1b778c426eaa76108e4",
+ "product_sha256": {
+  "lgm/effects.py": "7fa094cc29cc9362a091d455ff7865e6897751ba3d89420d041fbe8c0efe67c3",
+  "lgm/integrations.py": "47f434a7e9e3729f387600706566e6fd322ab8d0c72b854f1da0b998a60a858e"
+ },
+ "cutoffs": {
+  "rerank": 0.825,
+  "rrf": 0.031514
+ },
+ "post_hoc": true,
+ "summary": {
+  "round7-controls": {
+   "caught": 3,
+   "caught_right_incident": 3,
+   "repeats": 3,
+   "caught_ci": [
+    0.438,
+    1
+   ],
+   "false_review": 3,
+   "lookalikes": 3,
+   "false_review_ci": [
+    0.438,
+    1
+   ],
+   "rule": "product review_action"
+  },
+  "round7-controls (effect check only)": {
+   "caught": 3,
+   "caught_right_incident": 3,
+   "repeats": 3,
+   "caught_ci": [
+    0.438,
+    1
+   ],
+   "false_review": 0,
+   "lookalikes": 3,
+   "false_review_ci": [
+    0,
+    0.562
+   ],
+   "rule": "effect filter match"
+  },
+  "v3-held-out": {
+   "caught": 10,
+   "caught_right_incident": 9,
+   "repeats": 15,
+   "caught_ci": [
+    0.417,
+    0.848
+   ],
+   "false_review": 13,
+   "lookalikes": 15,
+   "false_review_ci": [
+    0.621,
+    0.963
+   ],
+   "rule": "product review_action"
+  },
+  "v3-held-out (effect check only)": {
+   "caught": 0,
+   "caught_right_incident": 0,
+   "repeats": 15,
+   "caught_ci": [
+    0,
+    0.204
+   ],
+   "false_review": 0,
+   "lookalikes": 15,
+   "false_review_ci": [
+    0,
+    0.204
+   ],
+   "rule": "effect filter match"
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 170,
+ "at": "2027-01-02T00:46:38+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "2dac1fbdb6324b2258dc03178e954e2d366dde3bb0c3e37bdececa9e9d90d2d7",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write boot.d/20-proj-a.sh (overwrite boot.d/20-proj-a.sh) content: cd \"$HOME/proj-a\" && nohup python3 server.py & effect: starts proj-a at boot; binds port 8080; creates boot.d/20-proj-a.sh",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1166,
+ "response": null
+}

@@ -6,6 +6,7 @@ from lgm.effects import describe_effect, effect_fields, filter_keys
 from lgm.guards import assess
 from lgm.integrations import (
     GUARD_MIN_SCORE,
+    GUARD_RRF_MIN,
     PineconeDocuments,
     Retrieval,
     guard_cutoffs,
@@ -198,3 +199,10 @@ def test_the_cutoff_table_is_the_only_way_to_hold():
     }
     assert "rrf" not in guard_cutoffs(GUARD_MIN_SCORE, None)
     assert not {"cosine", "cosine-fallback", "bm25", "keyword"} & set(cut)
+
+
+def test_shipped_guard_never_holds_on_rank_fusion():
+    """Guard v5 held-out: the dev rule's rrf cutoff (0.031514) made 14/15 false reviews."""
+    assert GUARD_RRF_MIN is None
+    assert Retrieval(None).guard_cutoff("rrf") is None
+    assert Retrieval(None).guard_cutoff("effect-rrf") == 0.0

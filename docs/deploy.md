@@ -295,7 +295,9 @@ It writes one line to `night.log` and one JSON receipt per night under `/home/sp
 inside the lab just before it is destroyed, proposals, timings). The desk serves the newest ten,
 without actions or agent text, at `GET /api/public/nights` (`LGM_NIGHT_RECEIPTS`, set by the
 deploy script). `LGM_NIGHT` picks the scenario
-(a fixture night or a real night such as `shared-config-parser`). `LGM_NIGHT_REPAIR=hold`
+(a fixture night or a real night such as `shared-config-parser`). `LGM_NIGHT_ENV=env-<24 hex>`
+(optional, real nights only) runs it in a recorded environment, so the guards recorded for that
+machine govern it, as owner nights do with `LGM_OWNER_NIGHT_ENV`. `LGM_NIGHT_REPAIR=hold`
 (default) leaves a lab-verified repair waiting for the owner's approval; `apply` applies it
 unattended, recorded as decided by the agent. A held night keeps the bench until the owner
 approves or declines it on the desk. So does a night that ended `incomplete` or mid-investigation.

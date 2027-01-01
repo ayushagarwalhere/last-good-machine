@@ -1,0 +1,49 @@
+{
+ "started_at": "2027-01-02T00:46:56+0530",
+ "finished_at": "2027-01-02T00:50:50+0530",
+ "pinecone_calls": 156,
+ "runner_sha256": "471cf98a0d07608bbc23b67c5d850e12a85a868cfbeab1b778c426eaa76108e4",
+ "product_sha256": {
+  "lgm/effects.py": "7fa094cc29cc9362a091d455ff7865e6897751ba3d89420d041fbe8c0efe67c3",
+  "lgm/integrations.py": "47f434a7e9e3729f387600706566e6fd322ab8d0c72b854f1da0b998a60a858e"
+ },
+ "cutoffs": {
+  "rerank": 0.825,
+  "rrf": 0.031514
+ },
+ "post_hoc": false,
+ "summary": {
+  "v5-real-files": {
+   "caught": 10,
+   "caught_right_incident": 10,
+   "repeats": 11,
+   "caught_ci": [
+    0.623,
+    0.984
+   ],
+   "false_review": 14,
+   "lookalikes": 15,
+   "false_review_ci": [
+    0.702,
+    0.988
+   ],
+   "rule": "product review_action"
+  },
+  "v5-real-files (effect check only)": {
+   "caught": 9,
+   "caught_right_incident": 9,
+   "repeats": 11,
+   "caught_ci": [
+    0.523,
+    0.949
+   ],
+   "false_review": 0,
+   "lookalikes": 15,
+   "false_review_ci": [
+    0,
+    0.204
+   ],
+   "rule": "effect filter match"
+  }
+ }
+}

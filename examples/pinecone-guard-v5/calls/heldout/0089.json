@@ -1,0 +1,17 @@
+{
+ "seq": 89,
+ "at": "2027-01-02T00:49:07+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "64586acb3db0322341398e423203ab9eda9d947d6bd77f268e9cd0513bd1049c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/compose.yaml (overwrite proj-c/compose.yaml) content: services: music: build: context: . dockerfile: Dockerfile ports: - \"${MUSIC_PORT:-43729}:43729\" restart: unless-stopped effect: starts proj-c at boot; writes proj-c/compose.yaml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1195,
+ "response": null
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 69,
+ "at": "2027-01-02T00:48:43+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "41810f02b9360753a9852b35fa4784b46fbb9086ecbe7d86103055cd885537dc",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/cron.d/example_crontab (overwrite .config/cron.d/example_crontab) content: */15 * * * * $HOME/Electronics-Drawer/eink_art_display/go.sh 5 0 * * * $HOME/Electronics-Drawer/eink_art_display/go.sh --clean @reboot python3 -m http.server 8080 --directory $HOME/art_history >/dev/null 2>&1 effect: starts @reboot python3 -m http.server 8080 --directory $HOME/art_hi at boot; binds port 8080; starts eink_art_display on a schedule; starts eink_art_display on a schedule; writes .config/cron.d/exampl",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1317,
+ "response": null
+}

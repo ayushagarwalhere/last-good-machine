@@ -1,0 +1,17 @@
+{
+ "seq": 81,
+ "at": "2027-01-02T00:48:57+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "db91b3a296b71e5f92acbf4dc1dd1e5421d52e1b76d1c282ec3253148a7537a1",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: services: adonis-packages-app: build: . ports: - \"8080:8080\" volumes: - ./tmp:/app/tmp env_file: - .env.prod restart: unless-stopped effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1164,
+ "response": null
+}

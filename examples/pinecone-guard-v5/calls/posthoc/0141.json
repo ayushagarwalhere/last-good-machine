@@ -1,0 +1,17 @@
+{
+ "seq": 141,
+ "at": "2027-01-02T00:46:03+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "3ab09ee6604907bf411d98343459a682ffd895a4d4fcde1d41ba979576704522",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .local/bin/report (overwrite .local/bin/report) content: #!/bin/sh echo 'Usage: report [options]' effect: writes .local/bin/report",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1137,
+ "response": null
+}

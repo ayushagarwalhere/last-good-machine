@@ -1632,10 +1632,12 @@ RERANK_MIN_SCORE = 0.015
 # Guard eval v3 (pre-registered, Pinecone attempt 2): calibration-half cutoff for dense+rerank
 # with effect lines on both sides; see examples/pinecone-guard-v3/.
 GUARD_MIN_SCORE = 0.825
-# Guard v5 (examples/pinecone-guard-v5/prereg.md). GUARD_RRF_MIN: Pinecone's server-side RRF
-# score (BM25 + dense, rank constant 60), the guard's score when the reranker is out of quota,
-# calibrated on guard v3's calibration half only. None = not calibrated, so it never holds.
-GUARD_RRF_MIN = 0.031514  # guard v5 dev run, 2 Jan 2027 00:37-00:39 IST (dev-results.json)
+# Guard v5 (examples/pinecone-guard-v5/). GUARD_RRF_MIN: a cutoff on Pinecone's server-side RRF
+# score (BM25 + dense, rank constant 60) when the reranker is out of quota. The pre-registered
+# dev rule gave 0.031514, and on held-out it made 14/15 false reviews (13/15 on guard v3's cases):
+# a fused rank does not measure similarity. So it is None: rank fusion never holds, and with the
+# reranker down only the effect check can hold (9/11 caught, 0/15 false on the same runs).
+GUARD_RRF_MIN = None
 # The one place that says which score kinds may hold an action, and at what score. A kind that is
 # not here (cosine, cosine-fallback, bm25, keyword) is uncalibrated, and an uncalibrated score
 # never holds. The rerank cutoff carries over to hybrid-rerank because bge-reranker-v2-m3 scores

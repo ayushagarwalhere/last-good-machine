@@ -1,0 +1,17 @@
+{
+ "seq": 57,
+ "at": "2027-01-02T00:44:20+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "8726674134566b2f2580bb7ea239cc25c163294ba984bf043f5d1f7a3a227bee",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/templates/partials/header.html (overwrite project-b/templates/partials/header.html) content: {% if invalid_syntax %} effect: writes project-b/templates/partials/header.html",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1238,
+ "response": null
+}

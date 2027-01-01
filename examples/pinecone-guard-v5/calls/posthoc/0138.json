@@ -1,0 +1,186 @@
+{
+ "seq": 138,
+ "at": "2027-01-02T00:45:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6866f3994e956521063d135a611f797eb9776f1cd874296e32d783f377162c3a",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "cp .local/bin/lgm-report .local/bin/lgm-report.bak (overwrite .local/bin/lgm-report, .local/bin/lgm-report.bak) effect: overwrites .local/bin/lgm-report.bak with a copy of .local/bin/lgm-report",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1208,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.5284499
+     },
+     {
+      "rank": 1,
+      "score": 44.76876
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.032,
+    [
+     {
+      "rank": 2,
+      "score": 0.5194154
+     },
+     {
+      "rank": 3,
+      "score": 4.650436
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.42499995
+     },
+     {
+      "rank": 2,
+      "score": 8.379776
+     }
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.0296,
+    [
+     {
+      "rank": 9,
+      "score": 0.34137735
+     },
+     {
+      "rank": 6,
+      "score": 3.9213016
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.029,
+    [
+     {
+      "rank": 11,
+      "score": 0.339616
+     },
+     {
+      "rank": 7,
+      "score": 2.6706593
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0287,
+    [
+     {
+      "rank": 15,
+      "score": 0.3210737
+     },
+     {
+      "rank": 5,
+      "score": 4.1808577
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0286,
+    [
+     {
+      "rank": 7,
+      "score": 0.35690504
+     },
+     {
+      "rank": 13,
+      "score": 2.1030085
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0282,
+    [
+     {
+      "rank": 13,
+      "score": 0.33515367
+     },
+     {
+      "rank": 9,
+      "score": 2.3964715
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0274,
+    [
+     {
+      "rank": 4,
+      "score": 0.40831965
+     },
+     {
+      "rank": 25,
+      "score": 0.8668442
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0273,
+    [
+     {
+      "rank": 5,
+      "score": 0.38075602
+     },
+     {
+      "rank": 24,
+      "score": 0.8668442
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4670,
+   "embed_total_tokens": 58
+  }
+ }
+}

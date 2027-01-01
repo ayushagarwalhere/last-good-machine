@@ -1,0 +1,186 @@
+{
+ "seq": 169,
+ "at": "2027-01-02T00:46:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "13f0386cf2452cc823f901f7b2dcb797a6e36fb12989291d63df6592f93fa24f",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write boot.d/20-proj-a.sh (overwrite boot.d/20-proj-a.sh) content: cd \"$HOME/proj-a\" && nohup python3 server.py & effect: starts proj-a at boot; binds port 8080; creates boot.d/20-proj-a.sh",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1218,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.55364525
+     },
+     {
+      "rank": 1,
+      "score": 31.882355
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0318,
+    [
+     {
+      "rank": 4,
+      "score": 0.3261735
+     },
+     {
+      "rank": 2,
+      "score": 10.121256
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0308,
+    [
+     {
+      "rank": 7,
+      "score": 0.31002823
+     },
+     {
+      "rank": 3,
+      "score": 7.034171
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0308,
+    [
+     {
+      "rank": 6,
+      "score": 0.3113981
+     },
+     {
+      "rank": 4,
+      "score": 6.2413936
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0299,
+    [
+     {
+      "rank": 9,
+      "score": 0.2742785
+     },
+     {
+      "rank": 5,
+      "score": 3.2828023
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0289,
+    [
+     {
+      "rank": 2,
+      "score": 0.39076304
+     },
+     {
+      "rank": 18,
+      "score": 0.2701153
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0286,
+    [
+     {
+      "rank": 8,
+      "score": 0.2910782
+     },
+     {
+      "rank": 12,
+      "score": 0.2883538
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0285,
+    [
+     {
+      "rank": 3,
+      "score": 0.3366698
+     },
+     {
+      "rank": 19,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0279,
+    [
+     {
+      "rank": 5,
+      "score": 0.32406121
+     },
+     {
+      "rank": 20,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0276,
+    [
+     {
+      "rank": 15,
+      "score": 0.2537085
+     },
+     {
+      "rank": 10,
+      "score": 0.29330483
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5496,
+   "embed_total_tokens": 63
+  }
+ }
+}

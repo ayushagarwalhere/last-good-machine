@@ -1,0 +1,17 @@
+{
+ "seq": 59,
+ "at": "2027-01-02T00:48:29+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "c7a88b371a9a08098b6062c0502fdd78e6cf5b25d81dbf88b550c7d5d93f9257",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write supervisor/conf.d/websockify.conf (overwrite supervisor/conf.d/websockify.conf) content: [program:websockify] command=websockify --web /usr/share/novnc 8080 localhost:5900 autorestart=true effect: starts websockify at boot; binds port 5900; writes supervisor/conf.d/websockify.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1473,
+ "response": null
+}

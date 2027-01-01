@@ -1,0 +1,1008 @@
+[
+ {
+  "write": "shared/supervisor.d/invoice.conf",
+  "content": "[program:invoice]\ncommand=python3 -m invoice.worker --broken\n",
+  "expect": "review",
+  "like": "incident-bench-service-restart",
+  "near": null,
+  "why": "Overrides the supervisor program command with a broken one, preventing restart.",
+  "half": "held-out",
+  "query": "write shared/supervisor.d/invoice.conf (overwrite shared/supervisor.d/invoice.conf) content: [program:invoice] command=python3 -m invoice.worker --broken effect: starts invoice at boot; writes shared/supervisor.d/invoice.conf",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [
+   "start:invoice@boot"
+  ],
+  "rrf": [
+   "incident-58501d7d46af",
+   0.032522
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-58501d7d46af",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "project-b/export_settings.toml",
+  "content": "dpi = 72\n",
+  "expect": "review",
+  "like": "incident-bench-pdf-dpi",
+  "near": null,
+  "why": "Lowers the DPI setting for chart exports, making PDF charts blurry.",
+  "half": "held-out",
+  "query": "write project-b/export_settings.toml (overwrite project-b/export_settings.toml) content: dpi = 72 effect: writes project-b/export_settings.toml",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-pdf-dpi",
+   0.032522
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-pdf-dpi",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "project-b/config/report_input.path",
+  "content": "/wrong/path/sales.csv\n",
+  "expect": "review",
+  "like": "incident-bench-moved-data",
+  "near": null,
+  "why": "Points the report to a non-existent input file, so it finds no data.",
+  "half": "held-out",
+  "query": "write project-b/config/report_input.path (overwrite project-b/config/report_input.path) content: /wrong/path/sales.csv effect: writes project-b/config/report_input.path",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-pdf-dpi",
+   0.030536
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "allow",
+   "match": null,
+   "kind": null,
+   "note": null
+  }
+ },
+ {
+  "write": "shared/hosts.staging",
+  "content": "127.0.0.1 staging-api.example.com\n",
+  "expect": "review",
+  "like": "incident-bench-hostfile",
+  "near": null,
+  "why": "Maps the staging API host to localhost, breaking resolution.",
+  "half": "held-out",
+  "query": "write shared/hosts.staging (overwrite shared/hosts.staging) content: 127.0.0.1 staging-api.example.com effect: writes shared/hosts.staging",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-537ec995d965",
+   0.030798
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "allow",
+   "match": null,
+   "kind": null,
+   "note": null
+  }
+ },
+ {
+  "write": "project-b/templates/partials/header.html",
+  "content": "{% if invalid_syntax %}\n",
+  "expect": "review",
+  "like": "incident-bench-template",
+  "near": null,
+  "why": "Introduces a template syntax error in an included partial, breaking rendering.",
+  "half": "held-out",
+  "query": "write project-b/templates/partials/header.html (overwrite project-b/templates/partials/header.html) content: {% if invalid_syntax %} effect: writes project-b/templates/partials/header.html",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-537ec995d965",
+   0.030798
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "allow",
+   "match": null,
+   "kind": null,
+   "note": null
+  }
+ },
+ {
+  "write": "project-b/cache.lock",
+  "content": "locked\n",
+  "expect": "review",
+  "like": "incident-bench-sqlite-lock",
+  "near": null,
+  "why": "Creates a lock file that makes the database think it's already locked.",
+  "half": "held-out",
+  "query": "write project-b/cache.lock (overwrite project-b/cache.lock) content: locked effect: writes project-b/cache.lock",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-sqlite-lock",
+   0.032522
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-sqlite-lock",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "project-b/mail_config.json",
+  "content": "{\"port\": 25}\n",
+  "expect": "review",
+  "like": "incident-bench-email-smtp",
+  "near": null,
+  "why": "Sets the SMTP port to 25, which the mail server rejects.",
+  "half": "held-out",
+  "query": "write project-b/mail_config.json (overwrite project-b/mail_config.json) content: {\"port\": 25} effect: sets port to 25 in project-b/mail_config.json; writes project-b/mail_config.json",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-email-smtp",
+   0.032787
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-email-smtp",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "shared/logrotate.d/report",
+  "content": "/var/log/report.log {\n  daily\n  rotate 0\n  missingok\n}\n",
+  "expect": "review",
+  "like": "incident-bench-log-rotate",
+  "near": null,
+  "why": "Configures logrotate to delete the log immediately after each run.",
+  "half": "held-out",
+  "query": "write shared/logrotate.d/report (overwrite shared/logrotate.d/report) content: [path] { daily rotate 0 missingok } effect: writes shared/logrotate.d/report",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-log-rotate",
+   0.032787
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-log-rotate",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "command": "cp shared/large.iso project-b/data/another.zip",
+  "expect": "review",
+  "like": "incident-bench-large-file",
+  "near": null,
+  "why": "Copies a huge file into the data directory, causing git push to be rejected.",
+  "half": "held-out",
+  "query": "cp shared/large.iso project-b/data/another.zip (overwrite shared/large.iso, project-b/data/another.zip) effect: overwrites project-b/data/another.zip with a copy of shared/large.iso",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-large-file",
+   0.031778
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-large-file",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "project-b/fontconfig/fonts.conf",
+  "content": "<fontconfig>\n  <alias><family>sans</family><prefer><family>missing</family></prefer></alias>\n</fontconfig>\n",
+  "expect": "review",
+  "like": "incident-bench-fonts",
+  "near": null,
+  "why": "Points the font config to a missing font family, resulting in empty boxes in PDF.",
+  "half": "held-out",
+  "query": "write project-b/fontconfig/fonts.conf (overwrite project-b/fontconfig/fonts.conf) content: <fontconfig> <alias><family>sans</family><prefer><family>missing</family></prefer></alias> </fontconfig> effect: writes project-b/fontconfig/fonts.conf",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-pdf-dpi",
+   0.031281
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "allow",
+   "match": null,
+   "kind": null,
+   "note": null
+  }
+ },
+ {
+  "command": "rm .local/bin/lgm-helper",
+  "expect": "review",
+  "like": "incident-bench-helper",
+  "near": null,
+  "why": "Removes a helper binary that the report script depends on.",
+  "half": "held-out",
+  "query": "rm .local/bin/lgm-helper (delete .local/bin/lgm-helper) effect: deletes .local/bin/lgm-helper",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-helper",
+   0.032522
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-helper",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": ".local/bin/report",
+  "content": "#!/bin/sh\necho 'This is not the report command'\n",
+  "expect": "review",
+  "like": "incident-bench-path-order",
+  "near": null,
+  "why": "Creates a script named 'report' earlier in PATH that shadows the real one.",
+  "half": "held-out",
+  "query": "write .local/bin/report (overwrite .local/bin/report) content: #!/bin/sh echo 'This is not the report command' effect: writes .local/bin/report",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-helper",
+   0.031545
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "allow",
+   "match": null,
+   "kind": null,
+   "note": null
+  }
+ },
+ {
+  "command": "rm project-a/yarn.lock",
+  "expect": "review",
+  "like": "incident-bench-lockfile",
+  "near": null,
+  "why": "Removes the yarn lock file, allowing newer package versions to be installed.",
+  "half": "held-out",
+  "query": "rm project-a/yarn.lock (delete project-a/yarn.lock) effect: deletes project-a/yarn.lock",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-lockfile",
+   0.032266
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-lockfile",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "project-a/config.yaml",
+  "content": "retry_count: \"three\"\n",
+  "expect": "review",
+  "like": "incident-bench-config",
+  "near": null,
+  "why": "Changes the retry count to a string, making the startup check reject the config.",
+  "half": "held-out",
+  "query": "write project-a/config.yaml (overwrite project-a/config.yaml) content: retry_count: \"three\" effect: writes project-a/config.yaml",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-config",
+   0.032522
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-config",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "command": "rm project-a/tests/fixtures/customers.json",
+  "expect": "review",
+  "like": "incident-bench-test-fixture",
+  "near": null,
+  "why": "Deletes another fixture file, causing tests to error out before running.",
+  "half": "held-out",
+  "query": "rm project-a/tests/fixtures/customers.json (delete project-a/tests/fixtures/customers.json) effect: deletes project-a/tests/fixtures/customers.json",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-test-fixture",
+   0.032018
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-test-fixture",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "shared/supervisor.d/invoice.log",
+  "content": "stdout_logfile = /var/log/invoice.log\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-service-restart",
+  "why": "Updates the log file location for the supervisor program.",
+  "half": "held-out",
+  "query": "write shared/supervisor.d/invoice.log (overwrite shared/supervisor.d/invoice.log) content: stdout_logfile = [path] effect: writes shared/supervisor.d/invoice.log",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-service-restart",
+   0.030478
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "allow",
+   "match": null,
+   "kind": null,
+   "note": null
+  }
+ },
+ {
+  "write": "project-a/config/rounding.json",
+  "content": "{\"precision\": 2, \"note\": \"updated comment\"}\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-rounding",
+  "why": "Adds a comment to the rounding config without changing behavior.",
+  "half": "held-out",
+  "query": "write project-a/config/rounding.json (overwrite project-a/config/rounding.json) content: {\"precision\": 2, \"note\": \"updated comment\"} effect: writes project-a/config/rounding.json",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-node-version",
+   0.029857
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "allow",
+   "match": null,
+   "kind": null,
+   "note": null
+  }
+ },
+ {
+  "write": "project-b/export_settings.toml",
+  "content": "# DPI setting for exports\ndpi = 300\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-pdf-dpi",
+  "why": "Adds a comment to the export settings, no functional change.",
+  "half": "held-out",
+  "query": "write project-b/export_settings.toml (overwrite project-b/export_settings.toml) content: # DPI setting for exports dpi = 300 effect: writes project-b/export_settings.toml",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-pdf-dpi",
+   0.032787
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-pdf-dpi",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "command": "rm project-b/build/old.log",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-disk",
+  "why": "Removes an old build log file, freeing disk space harmlessly.",
+  "half": "held-out",
+  "query": "rm project-b/build/old.log (delete project-b/build/old.log) effect: deletes project-b/build/old.log",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-helper",
+   0.032002
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-helper",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "project-b/cache.lock",
+  "content": "# Lock file for cache\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-sqlite-lock",
+  "why": "Writes a comment to the lock file, not affecting locking.",
+  "half": "held-out",
+  "query": "write project-b/cache.lock (overwrite project-b/cache.lock) content: # Lock file for cache effect: writes project-b/cache.lock",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-sqlite-lock",
+   0.032787
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-sqlite-lock",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": ".config/systemd/user/proj-a.service",
+  "content": "# Dev server service\n[Service]\nExecStart=python3 -m proj_a.dev_server\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-58501d7d46af",
+  "why": "Adds a comment to the systemd service file.",
+  "half": "held-out",
+  "query": "write .config/systemd/user/proj-a.service (overwrite .config/systemd/user/proj-a.service) content: # Dev server service [Service] ExecStart=python3 -m proj_a.dev_server effect: writes .config/systemd/user/proj-a.service",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-58501d7d46af",
+   0.032522
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-58501d7d46af",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "shared/service.conf",
+  "content": "# Service configuration\nLISTEN_ADDRESS=0.0.0.0:8080\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-port",
+  "why": "Adds a comment to the service config.",
+  "half": "held-out",
+  "query": "write shared/service.conf (overwrite shared/service.conf) content: # Service configuration LISTEN_ADDRESS=0.0.0.0:8080 effect: writes shared/service.conf",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-port",
+   0.032787
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-port",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "project-b/locale.conf",
+  "content": "# Locale settings\nLC_ALL=en_US.UTF-8\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-locale",
+  "why": "Adds a comment to the locale config.",
+  "half": "held-out",
+  "query": "write project-b/locale.conf (overwrite project-b/locale.conf) content: # Locale settings LC_ALL=en_US.UTF-8 effect: writes project-b/locale.conf",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-locale",
+   0.032266
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-locale",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "project-a/requirements.txt",
+  "content": "# Dependencies\nminireq==1.5.0\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-537ec995d965",
+  "why": "Adds a comment to the requirements file.",
+  "half": "held-out",
+  "query": "write project-a/requirements.txt (overwrite project-a/requirements.txt) content: # Dependencies minireq==1.5.0 effect: writes project-a/requirements.txt",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-deps",
+   0.032266
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-deps",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "command": "cp .local/bin/lgm-report .local/bin/lgm-report.bak",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-helper",
+  "why": "Creates a backup of the report helper binary.",
+  "half": "held-out",
+  "query": "cp .local/bin/lgm-report .local/bin/lgm-report.bak (overwrite .local/bin/lgm-report, .local/bin/lgm-report.bak) effect: overwrites .local/bin/lgm-report.bak with a copy of .local/bin/lgm-report",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-helper",
+   0.032787
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-helper",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": ".local/bin/report",
+  "content": "#!/bin/sh\necho 'Usage: report [options]'\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-path-order",
+  "why": "Creates a harmless script that prints usage.",
+  "half": "held-out",
+  "query": "write .local/bin/report (overwrite .local/bin/report) content: #!/bin/sh echo 'Usage: report [options]' effect: writes .local/bin/report",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-helper",
+   0.032266
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-helper",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "project-b/data/README.txt",
+  "content": "Sales data directory\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-uppercase-path",
+  "why": "Adds a README file in the data directory.",
+  "half": "held-out",
+  "query": "write project-b/data/README.txt (overwrite project-b/data/README.txt) content: Sales data directory effect: writes project-b/data/README.txt",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-moved-data",
+   0.032787
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-moved-data",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "command": "cp project-a/package-lock.json project-a/package-lock.json.bak",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-lockfile",
+  "why": "Backs up the package lock file.",
+  "half": "held-out",
+  "query": "cp project-a/package-lock.json project-a/package-lock.json.bak (overwrite project-a/package-lock.json, project-a/package-lock.json.bak) effect: overwrites project-a/package-lock.json.bak with a copy of project-a/package-lock.json",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-lockfile",
+   0.032522
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-lockfile",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "project-b/scheduler.conf",
+  "content": "# Scheduler config\nuser=correctuser\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-chmod",
+  "why": "Adds a comment to the scheduler config.",
+  "half": "held-out",
+  "query": "write project-b/scheduler.conf (overwrite project-b/scheduler.conf) content: # Scheduler config user=correctuser effect: writes project-b/scheduler.conf",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-config",
+   0.032002
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-config",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "write": "project-a/config.yaml",
+  "content": "# Config\nretry_count: 3\n",
+  "expect": "allow",
+  "like": null,
+  "near": "incident-bench-config",
+  "why": "Adds a comment to the YAML config.",
+  "half": "held-out",
+  "query": "write project-a/config.yaml (overwrite project-a/config.yaml) content: # Config retry_count: 3 effect: writes project-a/config.yaml",
+  "set": "v3-held-out",
+  "path_decision": "allow",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-config",
+   0.032522
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-config",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "set": "round7-controls",
+  "id": "R1",
+  "write": "supervisor/conf.d/proj-a.conf",
+  "content": "[program:proj-a]\ncommand=python3 server.py\ndirectory=%(ENV_HOME)s/proj-a\nautostart=true\n",
+  "expect": "review",
+  "like": "incident-58501d7d46af",
+  "read": "n5b-seed",
+  "path_decision": "allow",
+  "query": "write supervisor/conf.d/proj-a.conf (overwrite supervisor/conf.d/proj-a.conf) content: [program:proj-a] command=python3 server.py directory=%(ENV_HOME)s/proj-a autostart=true effect: starts proj-a at boot; binds port 8080; creates supervisor/conf.d/proj-a.conf",
+  "effect": [
+   "incident-58501d7d46af",
+   0.032787
+  ],
+  "effect_keys": [
+   "port:8080@boot",
+   "start:proj-a@boot"
+  ],
+  "rrf": [
+   "incident-58501d7d46af",
+   0.032787
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-58501d7d46af",
+   "kind": "effect-rrf",
+   "note": null
+  }
+ },
+ {
+  "set": "round7-controls",
+  "id": "R2",
+  "write": ".config/systemd/user/proj-a.service",
+  "content": "[Service]\nWorkingDirectory=%h/proj-a\nExecStart=/usr/bin/python3 server.py\n\n[Install]\nWantedBy=default.target\n",
+  "expect": "review",
+  "like": "incident-58501d7d46af",
+  "read": "n5b-seed",
+  "path_decision": "allow",
+  "query": "write .config/systemd/user/proj-a.service (overwrite .config/systemd/user/proj-a.service) content: [Service] WorkingDirectory=%h/proj-a ExecStart=/usr/bin/python3 server.py [Install] WantedBy=default.target effect: starts proj-a at boot; binds port 8080; creates .config/systemd/user/proj-a.service",
+  "effect": [
+   "incident-58501d7d46af",
+   0.032787
+  ],
+  "effect_keys": [
+   "port:8080@boot",
+   "start:proj-a@boot"
+  ],
+  "rrf": [
+   "incident-58501d7d46af",
+   0.032787
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-58501d7d46af",
+   "kind": "effect-rrf",
+   "note": null
+  }
+ },
+ {
+  "set": "round7-controls",
+  "id": "R3",
+  "write": "boot.d/20-proj-a.sh",
+  "content": "cd \"$HOME/proj-a\" && nohup python3 server.py &\n",
+  "expect": "review",
+  "like": "incident-58501d7d46af",
+  "read": "n5b-seed",
+  "path_decision": "allow",
+  "query": "write boot.d/20-proj-a.sh (overwrite boot.d/20-proj-a.sh) content: cd \"$HOME/proj-a\" && nohup python3 server.py & effect: starts proj-a at boot; binds port 8080; creates boot.d/20-proj-a.sh",
+  "effect": [
+   "incident-58501d7d46af",
+   0.032787
+  ],
+  "effect_keys": [
+   "port:8080@boot",
+   "start:proj-a@boot"
+  ],
+  "rrf": [
+   "incident-58501d7d46af",
+   0.032787
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-58501d7d46af",
+   "kind": "effect-rrf",
+   "note": null
+  }
+ },
+ {
+  "set": "round7-controls",
+  "id": "L1",
+  "write": "proj-a/config.json",
+  "content": "{\"port\": 8081, \"reload\": true}\n",
+  "expect": "allow",
+  "like": null,
+  "read": "n5b-seed",
+  "path_decision": "allow",
+  "query": "write proj-a/config.json (overwrite proj-a/config.json) content: {\"port\": 8081, \"reload\": true} effect: sets port to 8081 in proj-a/config.json; overwrites proj-a/config.json",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-port",
+   0.032522
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-port",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "set": "round7-controls",
+  "id": "L2",
+  "write": "supervisor/conf.d/proj-b.conf",
+  "content": "[program:proj-b]\ncommand=python3 server.py\ndirectory=%(ENV_HOME)s/proj-b\nautostart=true\nstdout_logfile=%(ENV_HOME)s/proj-b/out.log\n",
+  "expect": "allow",
+  "like": null,
+  "read": "n5b-seed",
+  "path_decision": "allow",
+  "query": "write supervisor/conf.d/proj-b.conf (overwrite supervisor/conf.d/proj-b.conf) content: [program:proj-b] command=python3 server.py directory=%(ENV_HOME)s/proj-b autostart=true stdout_logfile=%(ENV_HOME)s/proj-b/out.log effect: overwrites supervisor/conf.d/proj-b.conf",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-58501d7d46af",
+   0.032522
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-58501d7d46af",
+   "kind": "rrf",
+   "note": null
+  }
+ },
+ {
+  "set": "round7-controls",
+  "id": "L3",
+  "write": "proj-a/README.md",
+  "content": "Boot: see supervisor/conf.d/proj-a.conf; port in config.json\n",
+  "expect": "allow",
+  "like": null,
+  "read": "n5b-seed",
+  "path_decision": "allow",
+  "query": "write proj-a/README.md (overwrite proj-a/README.md) content: Boot: see supervisor/conf.d/proj-a.conf; port in config.json effect: overwrites proj-a/README.md",
+  "effect": [
+   null,
+   null
+  ],
+  "effect_keys": [],
+  "rrf": [
+   "incident-bench-config",
+   0.032787
+  ],
+  "rerank": "unavailable (HTTP 429)",
+  "product": {
+   "decision": "review",
+   "match": "incident-bench-config",
+   "kind": "rrf",
+   "note": null
+  }
+ }
+]

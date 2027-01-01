@@ -1,0 +1,186 @@
+{
+ "seq": 54,
+ "at": "2027-01-02T00:44:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b1d8ef86119c4f0fcadbb909d9abd7b7ca5cd607b2f801e2697ec080cb891be3",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/hosts.staging (overwrite shared/hosts.staging) content: 127.0.0.1 staging-api.example.com effect: writes shared/hosts.staging",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1220,
+ "response": {
+  "hits": [
+   [
+    "incident-537ec995d965",
+    0.0308,
+    [
+     {
+      "rank": 7,
+      "score": 0.331586
+     },
+     {
+      "rank": 3,
+      "score": 2.6926286
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0305,
+    [
+     {
+      "rank": 6,
+      "score": 0.3353421
+     },
+     {
+      "rank": 5,
+      "score": 0.29330483
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0303,
+    [
+     {
+      "rank": 1,
+      "score": 0.6240791
+     },
+     {
+      "rank": 12,
+      "score": 0.27893674
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0292,
+    [
+     {
+      "rank": 10,
+      "score": 0.31236658
+     },
+     {
+      "rank": 7,
+      "score": 0.2883538
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0291,
+    [
+     {
+      "rank": 17,
+      "score": 0.29162815
+     },
+     {
+      "rank": 2,
+      "score": 3.3185744
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0289,
+    [
+     {
+      "rank": 2,
+      "score": 0.41940305
+     },
+     {
+      "rank": 18,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0288,
+    [
+     {
+      "rank": 4,
+      "score": 0.3756411
+     },
+     {
+      "rank": 16,
+      "score": 0.2701153
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0288,
+    [
+     {
+      "rank": 16,
+      "score": 0.30138853
+     },
+     {
+      "rank": 4,
+      "score": 0.3037352
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0287,
+    [
+     {
+      "rank": 21,
+      "score": 0.27789134
+     },
+     {
+      "rank": 1,
+      "score": 4.9931865
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0274,
+    [
+     {
+      "rank": 15,
+      "score": 0.30222628
+     },
+     {
+      "rank": 11,
+      "score": 0.27893674
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5395,
+   "embed_total_tokens": 39
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 142,
+ "at": "2027-01-02T00:50:33+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "97b22ddacf736a20a772a47d827ff5b4b129759dd73b2483fc3d255c91df6380",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .bashrc (overwrite .bashrc) content: alias sl='cd ~/src/GSWL-private && source ~/src/GSWL-ecosystem/alias' # Start ledger alias slt='mux start GSWL-private' # Start Ledger Tmux alias klt='tmux kill-session -t GSWL-private' # Kill Ledger Tmux effect: writes .bashrc",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1240,
+ "response": null
+}

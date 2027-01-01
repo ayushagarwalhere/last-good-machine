@@ -1,0 +1,17 @@
+{
+ "seq": 48,
+ "at": "2027-01-02T00:48:11+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "295339569d93c8938cbba842a47e192511dc556c925060530d633b9482fd437e",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/systemd/user/novnc.service (overwrite .config/systemd/user/novnc.service) content: [Unit] Description=noVNC Service After=network.target [Service] Type=idle DynamicUser=yes Restart=on-failure RestartSec=5s ExecStart=/usr/bin/novnc --listen 8080 --vnc localhost:5900 [Install] WantedBy=multi-user.target effect: starts novnc at boot; binds port 8080; writes .config/systemd/user/novnc.service",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1236,
+ "response": null
+}

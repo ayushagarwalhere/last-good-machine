@@ -1,0 +1,186 @@
+{
+ "seq": 118,
+ "at": "2027-01-02T00:49:43+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b31a25b797dcaed200d4e466b95e3e45c524c1313f9268104bee57cc42091637",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/supervisord.conf (overwrite supervisor/conf.d/supervisord.conf) content: [supervisord] nodaemon=true user=root [program:postgres] command=/usr/local/bin/docker-entrypoint.sh postgres -c 'config_file=/sql-battleships/postgresql.conf' autostart=true autorestart=true [program:refresher] command=/bin/bash /sql-battleships/server-log-refresh.sh user=postgres autostart=true au effect: starts bin at boot; starts sql-battleships at boot; writes supervisor/conf.d/supervisord.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1223,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.38137925
+     },
+     {
+      "rank": 1,
+      "score": 11.081871
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0301,
+    [
+     {
+      "rank": 1,
+      "score": 0.46611157
+     },
+     {
+      "rank": 13,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0292,
+    [
+     {
+      "rank": 8,
+      "score": 0.2826934
+     },
+     {
+      "rank": 9,
+      "score": 2.7205408
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0289,
+    [
+     {
+      "rank": 14,
+      "score": 0.25725707
+     },
+     {
+      "rank": 5,
+      "score": 4.2034388
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0285,
+    [
+     {
+      "rank": 21,
+      "score": 0.23257369
+     },
+     {
+      "rank": 2,
+      "score": 7.0541735
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0281,
+    [
+     {
+      "rank": 4,
+      "score": 0.30865762
+     },
+     {
+      "rank": 20,
+      "score": 0.26469177
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.028,
+    [
+     {
+      "rank": 13,
+      "score": 0.26107973
+     },
+     {
+      "rank": 10,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.028,
+    [
+     {
+      "rank": 18,
+      "score": 0.24298729
+     },
+     {
+      "rank": 6,
+      "score": 4.18488
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0279,
+    [
+     {
+      "rank": 23,
+      "score": 0.21674149
+     },
+     {
+      "rank": 3,
+      "score": 6.285552
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0278,
+    [
+     {
+      "rank": 9,
+      "score": 0.276375
+     },
+     {
+      "rank": 15,
+      "score": 0.27765825
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5448,
+   "embed_total_tokens": 128
+  }
+ }
+}

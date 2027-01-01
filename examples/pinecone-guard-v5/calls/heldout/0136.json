@@ -1,0 +1,17 @@
+{
+ "seq": 136,
+ "at": "2027-01-02T00:50:26+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "15b57d5f60da48c6ab6bc5190e106e85da75568ea33739effde075b10e07cf4c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .bashrc (overwrite .bashrc) content: [[ $- != *i* ]] && return alias ls='ls --color=auto' PS1='[\\u@\\h \\W]\\$ ' export PORT=8080 effect: sets PORT to 8080 in .bashrc; writes .bashrc",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1129,
+ "response": null
+}
