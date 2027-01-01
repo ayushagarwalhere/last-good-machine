@@ -1,3 +1,5 @@
+> **Status (added 1 Jan 2027, 16:10 IST): pre-registered, cancelled before any night ran.** Reason: the owner changed direction at about 16:00 IST on 1 Jan. No night ran, no control query ran, nothing was graded, and no round 8 report exists. The plan below is kept unchanged as it was committed (31c43d1). The only round 8 artefact that touched Pinecone is the sweep-namespace load done before the pre-registration (`examples/real-nights/round8/sweep-load.json`). Pinecone's cross-mechanism record stays at round 7: 1 pre-registered try, missed.
+
 > **Round 8 (N5b cross-mechanism memory, Pinecone attempt 2), pre-registration. Written 1 Jan 2027 15:45 IST.**
 >
 > Copied from round 7's plan ([`real-round-2027-01-01-n5b-plan.md`](real-round-2027-01-01-n5b-plan.md), unchanged). The question, scenario, task, tiers, controls, stop rule and spend cap are the same. What differs: the effect line on both sides, the re-indexed text, and the cutoff, which comes from guard v3.
