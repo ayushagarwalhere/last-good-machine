@@ -234,7 +234,8 @@ files and invoke `check_projects` to exercise the fixed contracts.
 ### Nights on the controller Sprite (sprite-env, no token)
 
 The night loop (workbench, agent, checkpoints, bisect labs, repair decision, receipts) runs on
-`lgm-controller-main` itself. No Sprites token and no `sprites-api` connector is on it: it
+`lgm-controller-main` itself. No Sprites token is on it, and nights do not use the `sprites-api`
+connector (it still exists in the org; see [connectors.md](connectors.md#sprites-api-connector-not-used-by-nights)). It
 drives other Sprites with `sprite-env sprite ...` and the socket fork route, authorized by
 service grants by label (`lgm/sprites.py` `SpriteEnv`, `lgm/cloud.py` `SpriteEnvBackend`;
 evidence: [`examples/connector-probes/sprite-grants-probe.md`](../examples/connector-probes/sprite-grants-probe.md)).

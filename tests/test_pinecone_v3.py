@@ -98,6 +98,19 @@ def test_rerank_falls_back_to_standalone_then_cosine():
     assert Retrieval(None, memory).cutoff(hits[0]["kind"]) == 0.25
 
 
+def test_guard_on_cosine_fallback_holds_and_says_the_reranker_is_down():
+    memory, authority = library(FakePinecone(integrated=False, standalone=False))
+    retrieval = Retrieval(authority, memory)
+    guards = [r["guard"] for r in authority.list()]
+    action = {"kind": "execute", "command": "rm shared/certs/root-ca.pem"}
+    decision = retrieval.review_action(assess(action, guards), action, "bench-v3")
+    assert decision["decision"] == "review"
+    assert decision["semantic"]["why_it_matched"]["score_kind"] == "cosine-fallback"
+    assert decision["reason"].endswith(
+        "; reranker unavailable, held on a cosine-fallback score"
+    )
+
+
 def test_why_it_matched_shows_both_ranks_cutoff_rejects_and_box_recheck():
     memory, authority = library(FakePinecone())
     authority.items["incident-bench-cert"]["guard"]["status"] = "disabled"

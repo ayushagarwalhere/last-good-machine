@@ -1836,9 +1836,13 @@ class Retrieval:
                     "nearest": top and {"id": top["id"], "score": score},
                 },
             )
+        reason = f"looks like incident {top['id']} (score {score:.2f}), target differs"
+        if not kind.endswith("rerank"):
+            # The 0.825 cutoff is calibrated on rerank scores only; say why a low cosine score holds.
+            reason += f"; reranker unavailable, held on a {kind} score"
         return {
             "decision": "review",
-            "reason": f"looks like incident {top['id']} (score {score:.2f}), target differs",
+            "reason": reason,
             "guard_ids": [],
             "semantic": {
                 "checked": True,

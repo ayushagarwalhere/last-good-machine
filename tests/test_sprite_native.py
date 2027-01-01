@@ -219,6 +219,7 @@ class AuditTests(unittest.TestCase):
         b = backend(api)
         result = b.egress_audit("bench", 1798661000000, run_id="run-1")
         self.assertTrue(result["complete"])
+        self.assertEqual(result["covered_until_ms"], 2)
         self.assertEqual(
             result["denied"],
             [
@@ -246,7 +247,9 @@ class AuditTests(unittest.TestCase):
         )
 
     def test_incomplete_range_is_flagged(self):
-        self.assertFalse(backend(FakeSprites()).egress_audit("bench", 0)["complete"])
+        result = backend(FakeSprites()).egress_audit("bench", 0)
+        self.assertFalse(result["complete"])
+        self.assertIsNone(result["covered_until_ms"])
 
 
 class AwakeAndRestoreTests(unittest.TestCase):

@@ -266,7 +266,8 @@ class SpriteBackend:
     def lab_audit(self, lab, since_ms):
         """Fly's egress audit for a lab, read just before it is destroyed (best effort).
 
-        Records land about a minute late, so `complete` is often false for a short lab.
+        Records land about a minute late and a destroyed lab's audit is gone (404), so a
+        short lab's read often misses its own traffic: `covered_until_ms` says how far it reaches.
         """
         try:
             audit = self.egress_audit(lab, since_ms)
@@ -364,14 +365,15 @@ class SpriteBackend:
                     "action": action,
                 }
             )
+        status = next((e for e in events if e.get("type") == "egress_audit_status"), {})
         result = {
             "kind": "sprite-egress-audit",
             "machine": machine,
             "since_ms": int(since_ms),
-            "complete": any(
-                e.get("type") == "egress_audit_status" and e.get("status") == "complete"
-                for e in events
-            ),
+            "complete": status.get("status") == "complete",
+            # Fly's own end of the window; traffic after it is not in this read (~1 min lag).
+            "covered_until_ms": status.get("until_ms"),
+            "read_at_ms": int(time.time() * 1000),
             "denied": denied,
         }
         if run_id:
