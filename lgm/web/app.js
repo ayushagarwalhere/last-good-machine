@@ -1026,7 +1026,8 @@ const TRACKS = [
   {key: 'workos', n: '06', name: 'WorkOS', line: 'Only the owner says yes, with a fresh step-up sign-in.', panel: 'approval'},
   {key: 'sweater', n: '07', name: 'Ugliest Sweater', line: 'The embroidery itself: stitches, snags and gold.', panel: 'sweater-panel'},
 ];
-const HASH_TRACK = {proof: 'sprites', try: 'sprites', agent: 'claude', memory: 'box', search: 'pinecone', briefing: 'deepgram', approval: 'workos'};
+// Old tab hashes (docs and the voice session 2 steps link to them) open the matching track sheet.
+const HASH_TRACK = {proof: 'sprites', try: 'sprites', agent: 'claude', memory: 'box', search: 'pinecone', briefing: 'deepgram', 'tab-briefing': 'deepgram', approval: 'workos'};
 let health = null; const seen = {};
 // Bulb state, in words and colour: lit (answered on this desk, with the time), recorded (from a receipt, dated), off (with why).
 function bulbOf(t) {

@@ -97,3 +97,8 @@ six-column trail, the recorded approval under Receipt; the replay site links to 
 instead). Hook 2 is the footer drawer `#build` with a live `list_nights` try (disabled on the
 replay site). Lane E's Box refusal card (`box.refusal` in `/api/public`) shows under the Box
 sheet's Receipt, and operators get the folder-scoped Box search (`box_search` job) there too.
+
+For lane F's list: the new desk has no tabs. The Briefing tab is now track sheet
+#05 Deepgram; `#tab-briefing` and `#briefing` still open it, and `#record-boundary` ("Say a
+boundary"), the Mine button with its `request_id`, and "Approve with a fresh WorkOS sign-in"
+are unchanged.
