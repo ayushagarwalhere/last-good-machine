@@ -570,8 +570,12 @@ A fresh desk is seeded from committed, redacted receipts (`python scripts/export
   round 7, voice session.
 - `drill.replays` (new): `[{id: "replay-<option>", option, recorded}]`; fetch each from
   `/api/public/drill/<id>` (same shape as a live drill plus `recorded` and `mode`).
-  `drill.sprites` (new): `{enabled, left}` for the mini night on Sprites. `enabled` is true only when
-  the flag is on and the backend builds; the drill is not wired to one yet, so it is false on every desk.
+  (`drill.sprites` was removed on 1 Jan 2027 with the Sprite mini night; see "Why Break it never runs
+  on real Sprites".)
+- `tonight` (new, or `null` without the poller's status file): the owner-governed Box nights,
+  `{checked_ist, governance, bench: free|busy|held, held_run: {id, phase}|null, task_waiting,
+  blocked, running, last_night: {run_id, phase, finished_ist}|null}`. Never the task text or the
+  Box user's name.
 - `GET /api/public/health` → `recorded` (new): the same `connectors` map. `connectors`
   itself stays live (what the desk saw since it started); never read a receipt as live.
 
