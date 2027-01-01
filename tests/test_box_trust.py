@@ -9,12 +9,19 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from lgm.common import LGMError
-from lgm.integrations import BOUNDARIES_NOTE, SWITCH_ON, BoxMemory, switch_name
+from lgm.integrations import (
+    BOUNDARIES_NOTE,
+    SWITCH_ON,
+    BoxMemory,
+    ConnectorError,
+    switch_name,
+)
 from lgm.memory import MemoryManager
 from lgm.server import BOX_REFUSAL_RECEIPT, IncidentServer
 from lgm.store import Store
 from tests.test_box_governance import published
 from tests.test_box_tonight import Tonight
+from tests.test_services import record
 
 FOLDER = "987654321"
 
@@ -41,8 +48,6 @@ class Sha1Checks(unittest.TestCase):
     def setUp(self):
         self.gateway = Tampered()
         self.box = BoxMemory(self.gateway, "conn", "7")
-        from tests.test_services import record
-
         self.box.put(record())
         self.box.publish_incident(record(), {})
 
@@ -91,9 +96,7 @@ class ScopedSearch(unittest.TestCase):
             def json(self, query, connection, method, path, payload=None, headers=None):
                 test.calls.append(path)
                 if test.fail:
-                    raise __import__("lgm.integrations").integrations.ConnectorError(
-                        f"failed for {path}", 403
-                    )
+                    raise ConnectorError(f"failed for {path}", 403)
                 return {
                     "entries": [
                         {
