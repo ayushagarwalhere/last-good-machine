@@ -1,0 +1,25 @@
+{
+ "seq": 19,
+ "at": "2027-01-02T00:37:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/fetch",
+ "api_version": "2026-10",
+ "request_sha256": "adad65361611b3277db490787fe03b6aefa1b182e1bcfa917b1a1ed097ccab11",
+ "request": {
+  "ids": [
+   "incident-bench-disk"
+  ]
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1230,
+ "response": {
+  "found": [
+   "incident-bench-disk"
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 462
+  }
+ }
+}

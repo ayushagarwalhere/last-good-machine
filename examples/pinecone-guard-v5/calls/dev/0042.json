@@ -1,0 +1,186 @@
+{
+ "seq": 42,
+ "at": "2027-01-02T00:38:34+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b328d50cc12a298ac77c0ac8d46510c579d0476c1d4cbac234b84122d6b7ec46",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "cp shared/large.iso project-b/build/bigfile (overwrite shared/large.iso, project-b/build/bigfile) effect: overwrites project-b/build/bigfile with a copy of shared/large.iso",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1436,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    0.0318,
+    [
+     {
+      "rank": 1,
+      "score": 0.4916848
+     },
+     {
+      "rank": 5,
+      "score": 3.9074593
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0318,
+    [
+     {
+      "rank": 2,
+      "score": 0.36841425
+     },
+     {
+      "rank": 4,
+      "score": 4.178587
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0315,
+    [
+     {
+      "rank": 4,
+      "score": 0.36177894
+     },
+     {
+      "rank": 3,
+      "score": 4.44265
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0299,
+    [
+     {
+      "rank": 8,
+      "score": 0.33699012
+     },
+     {
+      "rank": 6,
+      "score": 2.6708622
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0294,
+    [
+     {
+      "rank": 17,
+      "score": 0.27678394
+     },
+     {
+      "rank": 1,
+      "score": 8.351827
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.029,
+    [
+     {
+      "rank": 6,
+      "score": 0.3528987
+     },
+     {
+      "rank": 12,
+      "score": 2.104658
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0274,
+    [
+     {
+      "rank": 5,
+      "score": 0.35808027
+     },
+     {
+      "rank": 23,
+      "score": 0.8704393
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0272,
+    [
+     {
+      "rank": 11,
+      "score": 0.32907858
+     },
+     {
+      "rank": 16,
+      "score": 1.6570034
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0272,
+    [
+     {
+      "rank": 30,
+      "score": 0.24056241
+     },
+     {
+      "rank": 2,
+      "score": 4.642606
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0272,
+    [
+     {
+      "rank": 12,
+      "score": 0.31641257
+     },
+     {
+      "rank": 15,
+      "score": 1.675326
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5179,
+   "embed_total_tokens": 43
+  }
+ }
+}

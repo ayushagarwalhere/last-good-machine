@@ -1635,7 +1635,7 @@ GUARD_MIN_SCORE = 0.825
 # Guard v5 (examples/pinecone-guard-v5/prereg.md). GUARD_RRF_MIN: Pinecone's server-side RRF
 # score (BM25 + dense, rank constant 60), the guard's score when the reranker is out of quota,
 # calibrated on guard v3's calibration half only. None = not calibrated, so it never holds.
-GUARD_RRF_MIN = None
+GUARD_RRF_MIN = 0.031514  # guard v5 dev run, 2 Jan 2027 00:37-00:39 IST (dev-results.json)
 # The one place that says which score kinds may hold an action, and at what score. A kind that is
 # not here (cosine, cosine-fallback, bm25, keyword) is uncalibrated, and an uncalibrated score
 # never holds. The rerank cutoff carries over to hybrid-rerank because bge-reranker-v2-m3 scores

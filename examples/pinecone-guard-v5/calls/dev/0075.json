@@ -1,0 +1,17 @@
+{
+ "seq": 75,
+ "at": "2027-01-02T00:39:16+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "55fca06e75f13cd63bfa564c1bde64d3d6c9a99a7a4310deb68bcfb95e587747",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write shared/hosts.staging (overwrite shared/hosts.staging) content: # Staging API host # 192.168.1.100 staging-api.example.com effect: writes shared/hosts.staging",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1140,
+ "response": null
+}

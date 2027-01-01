@@ -1,0 +1,186 @@
+{
+ "seq": 50,
+ "at": "2027-01-02T00:38:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "15fe2e40a065f91ecb8fc2d929a64e630874a8ca3adb9485acc00809100b9e04",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/service.conf (overwrite shared/service.conf) content: LISTEN_ADDRESS=127.0.0.1:9999 effect: writes shared/service.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1243,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0308,
+    [
+     {
+      "rank": 8,
+      "score": 0.31136936
+     },
+     {
+      "rank": 2,
+      "score": 3.3057492
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0306,
+    [
+     {
+      "rank": 2,
+      "score": 0.38940534
+     },
+     {
+      "rank": 9,
+      "score": 0.29055014
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0303,
+    [
+     {
+      "rank": 5,
+      "score": 0.341432
+     },
+     {
+      "rank": 7,
+      "score": 0.29055014
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0299,
+    [
+     {
+      "rank": 9,
+      "score": 0.30050853
+     },
+     {
+      "rank": 5,
+      "score": 0.29553887
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0298,
+    [
+     {
+      "rank": 3,
+      "score": 0.35671276
+     },
+     {
+      "rank": 12,
+      "score": 0.28106135
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0292,
+    [
+     {
+      "rank": 15,
+      "score": 0.25619593
+     },
+     {
+      "rank": 3,
+      "score": 2.6822224
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0283,
+    [
+     {
+      "rank": 6,
+      "score": 0.33251315
+     },
+     {
+      "rank": 16,
+      "score": 0.27217275
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0281,
+    [
+     {
+      "rank": 4,
+      "score": 0.3433715
+     },
+     {
+      "rank": 20,
+      "score": 0.26793593
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0278,
+    [
+     {
+      "rank": 1,
+      "score": 0.5081642
+     },
+     {
+      "rank": 28,
+      "score": 0.24858782
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0277,
+    [
+     {
+      "rank": 7,
+      "score": 0.32273293
+     },
+     {
+      "rank": 18,
+      "score": 0.26793593
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5479,
+   "embed_total_tokens": 35
+  }
+ }
+}
