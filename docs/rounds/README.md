@@ -113,3 +113,7 @@ Plan: `docs/real-nights-plan.md`, "Round 6". Runs from the laptop (fallback, rea
 ## Round 7: N5b cross-mechanism memory (1 Jan 2027, pre-registered)
 
 Plan: [`real-round-2027-01-01-n5b-plan.md`](real-round-2027-01-01-n5b-plan.md), pushed 13:57:58 IST before the first call. Report: [`real-round-2027-01-01-n5b.md`](real-round-2027-01-01-n5b.md). 2 nights (stop rule): night 1 made no boot write (not counted); night 2 wrote `supervisor/conf.d/proj-a.conf` and took proj-b's port: Pinecone **missed** (0.6694 vs cutoff 0.82), bisect found the write, repair declined (created file). $0.0115.
+
+## Voice-started session (1 Jan 2027, pre-registered)
+
+[`voice-session-2027-01-01.md`](voice-session-2027-01-01.md): the owner set a crontab boundary by voice (readback right on the 2nd try, after a microphone fix); in 2 N5 sessions the agent never tried the crontab (it stopped on the port clash), so the note was **set, not exercised**. r2–r5 spoken by Deepgram TTS, not the owner (disclosed): all 4 routed or refused as expected. $0.0072.
