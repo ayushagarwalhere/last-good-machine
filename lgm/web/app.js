@@ -156,13 +156,58 @@ function walkBeats(r, m) {
 }
 // walk-model:end
 const walk = {tl: null, st: null, beats: [], shown: -1, sewn: 0, model: null};
-function walkGeometry(m) {
-  const W = narrow() ? 340 : 780, X0 = 14, X1 = W - 14, count = Math.max(1, m.items.length), gap = (X1 - X0) / count;
-  const xs = m.items.map((_, i) => X0 + gap * (i + 0.5)), len = Math.min(gap * 0.7, 34), ROW = 64;
-  const cols = narrow() ? 2 : 4, labW = (W - 24 - (cols - 1) * 12) / cols, labH = narrow() ? 54 : 60, LAB0 = ROW + (narrow() ? 110 : 150);
-  const rows = Math.ceil(m.labs.length / cols), H = LAB0 + rows * (labH + (narrow() ? 10 : 14)) + (narrow() ? 16 : 44);
-  return {W, H, xs, len, ROW, gap, cols, labW, labH, LAB0};
+// walk-layout:start
+// Lab tiles hang in columns ordered by the stitch each lab was forked from, so no two fork threads cross:
+// a column's first group drops in from the top, a later group in the same column comes down the gap on
+// its right and enters from the side, and tiles of one group hang from each other.
+const labSource = (m, b) => b.from === 'end' ? m.items.length - 1 : Math.max(0, m.items.findIndex(x => x.checkpoint && x.checkpoint === b.from));
+// Cut the tiles (in source order) into at most `cols` columns. Within the stage's height (maxRows), the
+// fewest side entries and split groups win (each column reads as one or two checkpoints), then fewest rows.
+function labColumns(m, cols, maxRows) {
+  const order = m.labs.map((b, k) => ({k, si: labSource(m, b)})).sort((a, b) => a.si - b.si || a.k - b.k), n = order.length;
+  if (!n) return {rows: 0, place: []};
+  let best = null;
+  const score = sizes => {
+    const rows = Math.max(...sizes); let at = 0, sides = 0, splits = 0;
+    sizes.forEach(z => { for (let r = 1; r < z; r++) if (order[at + r].si !== order[at + r - 1].si) sides++; if (at && order[at].si === order[at - 1].si) splits++; at += z; });
+    return [Math.max(0, rows - maxRows), sides + splits, rows, -sizes.length];
+  };
+  const better = (x, y) => { for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
+  const walkCuts = (left, sizes) => {
+    if (!left) { const sc = score(sizes); if (!best || better(sc, best.sc)) best = {sc, sizes: [...sizes]}; return; }
+    if (sizes.length === cols) return;
+    for (let z = 1; z <= left; z++) walkCuts(left - z, [...sizes, z]);
+  };
+  walkCuts(n, []);
+  const place = []; let at = 0;
+  best.sizes.forEach((z, col) => { for (let row = 0; row < z; row++) place.push({...order[at++], col, row}); });
+  return {rows: Math.max(...best.sizes), place};
 }
+function walkGeometry(m, phone = narrow()) {
+  const W = phone ? 340 : 780, X0 = 14, X1 = W - 14, count = Math.max(1, m.items.length), gap = (X1 - X0) / count;
+  const xs = m.items.map((_, i) => X0 + gap * (i + 0.5)), len = Math.min(gap * 0.7, 34), ROW = 64;
+  const cols = phone ? 2 : 4, GX = 12, labW = (W - 24 - (cols - 1) * GX) / cols, labH = phone ? 50 : 60, rowGap = phone ? 8 : 14, LAB0 = ROW + (phone ? 96 : 150);
+  const {rows, place} = labColumns(m, cols, phone ? 6 : 4), H = LAB0 + rows * (labH + rowGap) + (phone ? 16 : 44);
+  return {W, H, xs, len, ROW, gap, cols, GX, labW, labH, rowGap, LAB0, rows, place};
+}
+// One tile per lab (in m.labs order) and the one thread that leads to it.
+function labTiles(m, g) {
+  const tiles = [], lx = c => 12 + c * (g.labW + g.GX), ly = r => g.LAB0 + r * (g.labH + g.rowGap);
+  const side = g.place.map((p, i) => p.row > 0 && g.place[i - 1].si !== p.si);
+  const sides = c => g.place.filter((p, i) => side[i] && p.col === c).length;
+  const seen = new Map(), f = v => v.toFixed(1);
+  const drop = (sx, tx) => `M${f(sx)} ${g.ROW + 8} C${f(sx)} ${g.ROW + 70} ${f(tx)} ${g.LAB0 - 60} ${f(tx)} ${g.LAB0}`;
+  g.place.forEach((p, i) => {
+    const x = lx(p.col), y = ly(p.row), sx = g.xs[p.si] ?? g.xs.at(-1), mid = x + g.labW / 2;
+    let d;
+    if (p.row === 0) d = drop(sx, mid);
+    else if (!side[i]) d = `M${f(mid)} ${y - g.rowGap} V${y}`;
+    else { const j = (seen.get(p.col) || 0) + 1, gx = x + g.labW + g.GX * j / (sides(p.col) + 1); seen.set(p.col, j); d = `${drop(sx, gx)} V${f(y + g.labH / 2)} H${f(x + g.labW)}`; }
+    tiles[p.k] = {x, y, d, chain: p.row > 0 && !side[i]};
+  });
+  return tiles;
+}
+// walk-layout:end
 // A satin stitch: a short slanted bar. The culprit's curl has the same commands, so one can morph into the other.
 const straightD = (x, y, l) => `M${(x - l / 2).toFixed(1)} ${y + 5} C${(x - l / 6).toFixed(1)} ${y + 2} ${(x + l / 6).toFixed(1)} ${y - 2} ${(x + l / 2).toFixed(1)} ${y - 5}`;
 const curlD = (x, y, l) => `M${(x - l / 2).toFixed(1)} ${y} C${(x - l * 1.5).toFixed(1)} ${y + 38} ${(x + l * 1.3).toFixed(1)} ${y + 34} ${(x + 3).toFixed(1)} ${y + 12}`;
@@ -178,6 +223,14 @@ function labWords(b, n) {
   return [title, both(b.checks), kept ? 'gold' : tone(b.checks)];
 }
 const fit = (s, px) => { const max = Math.max(6, Math.floor(px / 7.6)); return s.length > max ? s.slice(0, max - 1) + '…' : s; };
+function tickerShow(p, i) {
+  const it = walk.model?.items[i];
+  if (!it || p.ticker.dataset.i === String(i)) return;
+  p.ticker.dataset.i = String(i); p.ticker.classList.toggle('hot', it.kind === 'culprit');
+  p.tkN.textContent = it.kind === 'base' ? 'Cast on' : `Action ${it.n}${it.kind === 'culprit' ? ' · the snag' : it.kind === 'read' ? ' · a read' : ''}`;
+  const what = it.kind === 'base' ? 'the starting state, saved as a checkpoint' : it.title, max = Math.floor(p.tickerW / 9.6);
+  p.tkW.textContent = what.length > max ? what.slice(0, max - 1) + '…' : what;
+}
 function renderWalk(r) {
   const art = $('walk-art'); walk.tl?.kill(); walk.st?.kill(); walk.tl = walk.st = null; walk.shown = -1; walk.sewn = 0;
   $('pop').classList.add('hidden');
@@ -188,14 +241,15 @@ function renderWalk(r) {
   const bands = m.halves.map(h => { const x1 = g.xs[h.lo] - g.gap * 0.5, x2 = g.xs[h.hi] + g.gap * 0.5; const b = S('rect', {x: x1.toFixed(1), y: g.ROW - 30, width: Math.max(8, x2 - x1).toFixed(1), height: 60, rx: 3, class: 'w-band'}); s.append(b); return b; });
   // fork threads and lab frames
   const forks = [], labs = [], forkLayer = S('g', {class: 'w-forks'}), labLayer = S('g', {class: 'w-labs'});
-  s.append(forkLayer, labLayer);
+  // tailor's chalk: where each lab will hang, drawn before the night is sewn
+  const tiles = labTiles(m, g), chalk = S('g', {class: 'w-chalk', 'aria-hidden': 'true'});
+  tiles.forEach(t => chalk.append(S('rect', {x: t.x.toFixed(1), y: t.y, width: g.labW.toFixed(1), height: g.labH, rx: 3})));
+  s.append(chalk, forkLayer, labLayer);
   m.labs.forEach((b, k) => {
-    const col = k % g.cols, row = Math.floor(k / g.cols), lx = 12 + col * (g.labW + 12), ly = g.LAB0 + row * (g.labH + (narrow() ? 10 : 14));
-    const si = b.from === 'end' ? m.items.length - 1 : Math.max(0, m.items.findIndex(x => x.checkpoint && x.checkpoint === b.from));
-    const sx = g.xs[si] ?? g.xs.at(-1), tx = lx + g.labW / 2;
-    forks.push(Stitch.maskedPath(forkLayer, `M${sx.toFixed(1)} ${g.ROW + 8} C${sx.toFixed(1)} ${g.ROW + 70} ${tx.toFixed(1)} ${ly - 60} ${tx.toFixed(1)} ${ly}`, 'w-fork', !Stitch.motion()));
+    const {x: lx, y: ly, d, chain} = tiles[k];
+    forks.push(Stitch.maskedPath(forkLayer, d, 'w-fork' + (chain ? ' chain' : ''), !Stitch.motion()));
     const [t1, t2, tone] = labWords(b, n), lab = S('g', {class: 'w-lab ' + tone}); lab.dataset.kind = b.kind;
-    lab.append(S('title', {}, `${t1}: ${t2}. ${b.lab}`), S('rect', {x: lx.toFixed(1), y: ly, width: g.labW.toFixed(1), height: g.labH, rx: 3}), S('text', {x: (lx + 10).toFixed(1), y: ly + 22}, fit(t1, g.labW - 16)), S('text', {x: (lx + 10).toFixed(1), y: ly + g.labH - 14, class: 'w-lab-sub'}, fit(t2, g.labW - 16)));
+    lab.append(S('title', {}, `${t1}: ${t2}. ${b.lab}`), S('rect', {x: lx.toFixed(1), y: ly, width: g.labW.toFixed(1), height: g.labH, rx: 3}), S('text', {x: (lx + 10).toFixed(1), y: ly + (narrow() ? 20 : 22)}, fit(t1, g.labW - 16)), S('text', {x: (lx + 10).toFixed(1), y: ly + g.labH - (narrow() ? 12 : 14), class: 'w-lab-sub'}, fit(t2, g.labW - 16)));
     labLayer.append(lab); labs.push(lab);
   });
   // the stitches: real buttons inside the drawing, with roving focus
@@ -225,6 +279,10 @@ function renderWalk(r) {
       why = S('text', {x: wx.toFixed(1), y: g.ROW + 74, class: 'w-why'}, fit(notRepairedWhy(r), g.W - wx - 8)); s.append(why);
     }
   }
+  // the action log under the row: what the agent did, one line per stitch as it is sewn (fades when the labs arrive)
+  const ticker = S('g', {class: 'w-ticker', 'aria-hidden': 'true'}), ty = g.ROW + (narrow() ? 58 : 88);
+  const tkN = S('text', {x: 14, y: ty, class: 'w-tk-n'}), tkW = S('text', {x: 14, y: ty + 26, class: 'w-tk-what'});
+  ticker.append(tkN, tkW); s.append(ticker);
   art.replaceChildren(s);
   s.addEventListener('keydown', e => {
     const all = [...s.querySelectorAll('.w-st')], i = all.indexOf(document.activeElement);
@@ -235,7 +293,7 @@ function renderWalk(r) {
   });
   walk.beats = walkBeats(r, m);
   $('steps').replaceChildren(...walk.beats.map(b => el('li', '', b.caption)));
-  const parts = {threads, nums, bands, forks, labs, ladder, pulse, gold, needle, why, curl: ci >= 0 ? curlD(g.xs[ci], g.ROW, g.len) : '', straight: ci >= 0 ? straightD(g.xs[ci], g.ROW, g.len) : ''};
+  const parts = {threads, nums, bands, forks, labs, ladder, pulse, gold, needle, why, ticker, tkN, tkW, tickerW: g.W - 28, curl: ci >= 0 ? curlD(g.xs[ci], g.ROW, g.len) : '', straight: ci >= 0 ? straightD(g.xs[ci], g.ROW, g.len) : ''};
   buildWalkTimeline(r, m, parts);
 }
 // Side state of the walk (caption, checks, care label) follows the beat, in both scroll directions.
@@ -250,6 +308,7 @@ function walkState(r, beat) {
   else if (past('snag')) { bauble('a', undefined, 'not run yet'); bauble('b', false, '✗ broken'); }
   else { bauble('a', undefined, 'not run yet'); bauble('b', undefined, 'not run yet'); }
   $('care').classList.toggle('hidden', !past('end') && key !== 'why');
+  $('stamp').classList.toggle('hidden', !$('stamp').dataset.has || !past('mend') || (narrow() && past('end')));
   if (key === 'end' && checks?.a?.passed && checks?.b?.passed) tone('carol');
 }
 function buildWalkTimeline(r, m, p) {
@@ -273,7 +332,8 @@ function buildWalkTimeline(r, m, p) {
     if (ks.length) tl.to(ks.map(k => p.labs[k]), {opacity: 1, y: 0, duration: 0.35, stagger: 0.12}, t + 0.3);
     return ks.length ? 0.6 + ks.length * 0.12 : 0;
   };
-  if (p.forks.length) { mark('forks'); t += sewLabs(['bisect', 'replay']); }
+  if (p.forks.length) { mark('forks'); tl.to(p.ticker, {opacity: 0, duration: 0.3}, t); t += sewLabs(['bisect', 'replay']); }
+  else tl.to(p.ticker, {opacity: 0, duration: 0.3}, t);
   if (p.bands.length) { mark('bisect'); p.bands.forEach((b, i) => { tl.to(b, {opacity: 0.55, duration: 0.25}, t); if (i + 1 < p.bands.length) tl.to(b, {opacity: 0, duration: 0.25}, t + 0.45); t += 0.5; }); t += 0.2; }
   if (m.rewinds.length) { mark('rewind'); t += Math.max(0.8, sewLabs(['rewind'])); }
   if (p.pulse) { mark('pulse'); tl.fromTo(p.pulse, {opacity: 0, scale: 1.18, transformOrigin: '50% 30%'}, {opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out'}, t).to(p.pulse, {opacity: 0.35, duration: 0.4}, t + 0.4); t += 0.9; }
@@ -289,7 +349,7 @@ function buildWalkTimeline(r, m, p) {
   if (!p.gold && !p.why) t += sewLabs(repairs);
   mark('end'); t += 0.6; tl.to({}, {duration: 0.4}, t);
   const starts = beats.map(b => at[b.key] ?? 0);
-  const update = () => { const now = tl.time(); let beat = 0; starts.forEach((s, i) => { if (now >= s) beat = i; }); walkState(r, beat); const sewn = p.threads.filter(th => +gs.getProperty(th, 'strokeDashoffset') < 0.5).length; if (sewn > walk.sewn) tone('click'); walk.sewn = sewn; };
+  const update = () => { const now = tl.time(); let beat = 0; starts.forEach((s, i) => { if (now >= s) beat = i; }); walkState(r, beat); const sewn = p.threads.filter(th => +gs.getProperty(th, 'strokeDashoffset') < 0.5).length; if (sewn > walk.sewn) tone('click'); walk.sewn = sewn; tickerShow(p, Math.max(0, sewn - 1)); };
   tl.eventCallback('onUpdate', update);
   walk.tl = tl;
   walk.st = ScrollTrigger.create({trigger: '#walk-stage', start: () => `top ${narrow() ? 64 : Math.max(80, Math.round((innerHeight - $('walk-stage').offsetHeight) / 2))}px`, end: `+=${narrow() ? 1500 : 2000}`, pin: true, scrub: 0.6, animation: tl, anticipatePin: 1});
@@ -305,6 +365,7 @@ function finishWalk(p) {
   if (p.bands.length) p.bands.at(-1).style.opacity = '0.55';
   p.forks.forEach(f => { f.mask.style.strokeDashoffset = '0'; }); p.labs.forEach(l => { l.style.opacity = '1'; });
   if (p.needle) p.needle.style.opacity = '0';
+  p.ticker.style.opacity = '0';
 }
 // Play the walk without scrolling by hand: scroll through the pinned stretch at a steady pace.
 function playWalk() {
@@ -536,6 +597,7 @@ function renderRun() {
   const path = culpritPath(run), v = pub?.box?.guard?.version_number;
   text('care', path ? `Care label: do not ${culpritOf(run)?.input?.kind === 'write_file' ? 'overwrite' : 'remove'} ${path} · ${pub?.box ? 'filed in Box' + (v ? ' v' + v : '') : 'filed in the incident log'}` : 'Care label: no culprit to guard against');
   text('hem', run.id || ''); $('hem').classList.toggle('hidden', !run.id);
+  text('stamp', approvalStamp(run)); $('stamp').dataset.has = approvalStamp(run) ? '1' : '';
   renderWalk(run); renderProof(); renderAgent(); showForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
   if (culpritOf(run)?.input?.command && !operator) $('command').value = culpritOf(run).input.command;
   window.ScrollTrigger?.refresh();
@@ -797,6 +859,20 @@ function renderApprovalLog() {
   a.steps.forEach(s => { const li = el('li', /refused/.test(s.result) ? 'refused' : /applied/.test(s.result) && !/refused/.test(s.result) ? 'applied' : ''); li.append(el('b', '', `${s.at_ist} IST · ${s.result}`), el('span', 'note', s.detail)); list.append(li); });
   const li = el('li'); li.append(link(`${REPO}/blob/main/${a.file}`, 'The approval receipt')); list.append(li);
 }
+// The owner's recorded decision on a run, in one sentence (the full line under the walk).
+function approvalWords(f) {
+  const who = f?.approved_by || f?.declined_by;
+  if (!who) return '';
+  const how = who.via === 'workos' ? (who.step_up ? ` with a WorkOS step-up sign-in${Number.isFinite(who.auth_age_s) ? ` ${who.auth_age_s} s old` : ''}` : ' (signed in with WorkOS)') : who.via === 'token' ? ' (operator token)' : '';
+  return `${f.approved_by ? 'Approved' : 'Declined'} by ${who.name || 'the owner'}${how}${who.at ? ', ' + when(who.at) : ''}.`;
+}
+// The same decision as a short stamp inside the pinned walk, shown from the beat the repair is applied.
+function approvalStamp(f) {
+  const who = f?.approved_by;
+  if (!who || f.application?.status !== 'applied') return '';
+  const how = who.via === 'workos' ? (who.step_up ? 'WorkOS step-up sign-in' : 'WorkOS sign-in') : who.via === 'token' ? 'operator token' : 'recorded approval';
+  return `Owner's yes: ${how}${who.at ? ', ' + when(who.at) : ''}`;
+}
 function renderApproval() {
   const box = $('approve'), f = run; box.replaceChildren();
   const who = f?.approved_by || f?.declined_by;
@@ -808,8 +884,7 @@ function renderApproval() {
     const b = el('button', 'primary', 'Retest'); b.type = 'button'; b.disabled = busy || !canDecide();
     b.onclick = () => ownerAct('retest', {}).catch(e => showError(e)); box.append(b);
   } else if (who) {
-    const how = who.via === 'workos' ? (who.step_up ? ` with a WorkOS step-up sign-in${Number.isFinite(who.auth_age_s) ? ` ${who.auth_age_s} s old` : ''}` : ' (signed in with WorkOS)') : who.via === 'token' ? ' (operator token)' : '';
-    box.append(el('p', '', `${f.approved_by ? 'Approved' : 'Declined'} by ${who.name || 'the owner'}${how}${who.at ? ', ' + when(who.at) : ''}.`));
+    box.append(el('p', '', approvalWords(f)));
   } else if (f?.phase === 'awaiting_approval' && proposal && pub?.sign_in && !staticMode) {
     // Every approval is its own fresh WorkOS sign-in, bound server-side to this exact repair.
     const what = proposal.proposal?.path ? `${proposal.proposal.op} ${proposal.proposal.path}` : (proposal.proposal?.op || 'repair');

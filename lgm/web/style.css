@@ -162,7 +162,11 @@ button:focus-visible, .button:focus-visible { outline: 2px dashed var(--indigo);
 .bauble.fail strong { color: var(--red); }
 .care { font-size: 15px; background: var(--cotton); padding: 10px 12px; margin: 0; border-left: 3px solid var(--indigo); }
 /* the care label keeps its room while hidden: the pinned stage is measured once, so nothing may grow inside it later */
-#care.hidden { display: block !important; visibility: hidden; }
+#care.hidden, #stamp.hidden[data-has="1"] { display: block !important; visibility: hidden; }
+/* the owner's approval, stamped in the pinned stage from the beat the repair is applied */
+.stamp { margin: 0; font-size: 15px; font-weight: 600; color: var(--indigo-ink); padding: 8px 12px; box-shadow: inset 0 0 0 1.4px var(--indigo); background: var(--white); }
+.stamp::before { content: '✓ '; color: var(--indigo); }
+.labels { display: grid; gap: var(--s2); }
 .hem { font: 14px ui-monospace, Consolas, monospace; color: #4A4A52; margin: 0; }
 .w-row { fill: none; stroke: var(--pale); stroke-width: 1.2; stroke-dasharray: 3 5; }
 .w-st path.st-thread { fill: none; stroke: url(#satin-a); stroke-width: 8; stroke-linecap: round; }
@@ -179,6 +183,12 @@ button:focus-visible, .button:focus-visible { outline: 2px dashed var(--indigo);
 .w-ladder { stroke: var(--red); stroke-width: 1.6; stroke-linecap: round; opacity: 0; }
 .w-pulse { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray: 5 3; opacity: 0; }
 .w-fork { fill: none; stroke: var(--indigo-2); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.w-fork.chain { stroke-dasharray: 3 3; }
+/* tailor's chalk: the outline of every lab tile before it is sewn */
+.w-chalk rect { fill: none; stroke: var(--pale); stroke-width: 1.2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.w-tk-n { font: 700 14px var(--font); letter-spacing: .12em; text-transform: uppercase; fill: #4A4A52; }
+.w-tk-what { font: 600 20px var(--font); fill: var(--ink); }
+.w-ticker.hot .w-tk-n, .w-ticker.hot .w-tk-what { fill: var(--red); }
 .w-lab rect { fill: var(--cotton); stroke: var(--indigo); stroke-width: 1.4; stroke-dasharray: 6 4; }
 .w-lab.bad rect { stroke: var(--red); }
 .w-lab.good rect { stroke: var(--indigo); }
@@ -404,7 +414,10 @@ body.sweater .hero { background-image: url("data:image/svg+xml,%3Csvg xmlns='htt
   /* The story line sits above the stitches on a phone, so caption, row and checks fit one pinned screen. */
   .walk-side { display: contents; }
   .caption { order: -1; }
-  .checks, .care, .hem { order: 1; }
+  .checks, .labels { order: 1; }
+  /* one slot on a phone: the approval stamp from the mend beat, then the care label; the run id is in the hero */
+  .labels > * { grid-area: 1 / 1; }
+  .walk-stage .hem { display: none; }
   .bauble { padding: 8px 10px; } .bauble strong { font-size: 16px; }
   .caption { min-height: 92px; font-size: 16px; }
   .track-grid { grid-template-columns: 1fr; }

@@ -207,7 +207,11 @@ console.log(JSON.stringify([forkTreeOf(r), forkTreeOf({{id: 'empty', actions: []
 
 
 def _walk(
-    receipt_patch="", receipt=None, load="{...d.run, night: d.night || d.run.night}"
+    receipt_patch="",
+    receipt=None,
+    load="{...d.run, night: d.night || d.run.night}",
+    tail=None,
+    phone=False,
 ):
     node = shutil.which("node")
     if not node:
@@ -241,17 +245,22 @@ def _walk(
     receipt = receipt or (
         WEB.parents[1] / "examples" / "featured-night" / "run-045f5124f4b9.json"
     )
-    script = f"""const ROLE = {{}}; const roleWords = x => x;
+    block = re.search(r"// walk-layout:start\n([\s\S]*?)// walk-layout:end", app).group(
+        1
+    )
+    default = """console.log(JSON.stringify({applied: m.applied, culprit: m.culpritIndex, halves: m.halves, labs: m.labs.length, beats: walkBeats(r, m).map(b => b.key), captions: walkBeats(r, m).map(b => b.caption), loses: rewindLoses(r), why: notRepairedWhy(r)}));
+"""
+    script = f"""const ROLE = {{}}; const roleWords = x => x; const narrow = () => {str(phone).lower()};
 {helpers}
 {funcs}
 {tree}
 {walk}
+{block}
 const d = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'));
 const r = {load};
 {receipt_patch}
 const m = walkModel(r);
-console.log(JSON.stringify({{applied: m.applied, culprit: m.culpritIndex, halves: m.halves, labs: m.labs.length, beats: walkBeats(r, m).map(b => b.key), captions: walkBeats(r, m).map(b => b.caption), loses: rewindLoses(r), why: notRepairedWhy(r)}}));
-"""
+{tail or default}"""
     out = subprocess.run(
         [node, "-e", script, str(receipt)],
         capture_output=True,
@@ -454,3 +463,98 @@ console.log(JSON.stringify([probe(bar(120, 200, 45, 10, 75, 190), 120, 200), pro
     assert tall["across"] > 0.9, tall
     assert wide["across"] < 0.1, wide
     assert tall["outside"] == 0 and wide["outside"] == 0, (tall, wide)
+
+
+def _walk_layout(receipt, load, phone):
+    tail = "const g = walkGeometry(m); console.log(JSON.stringify({W: g.W, H: g.H, labW: g.labW, labH: g.labH, tiles: labTiles(m, g), from: m.labs.map(b => labSource(m, b))}));"
+    return _walk(receipt=receipt, load=load, tail=tail, phone=phone)
+
+
+def _trace(d):
+    # Sample an SVG path made of M, C, V and H commands into a polyline.
+    tok = re.findall(r"[MCVH]|-?\d+(?:\.\d+)?", d)
+    pts, i, x, y = [], 0, 0.0, 0.0
+    while i < len(tok):
+        c = tok[i]
+        i += 1
+        if c == "M":
+            x, y = float(tok[i]), float(tok[i + 1])
+            i += 2
+            pts.append((x, y))
+        elif c == "C":
+            x1, y1, x2, y2, x3, y3 = map(float, tok[i : i + 6])
+            i += 6
+            for k in range(1, 41):
+                t = k / 40
+                u = 1 - t
+                pts.append(
+                    (
+                        u**3 * x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t**3 * x3,
+                        u**3 * y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t**3 * y3,
+                    )
+                )
+            x, y = x3, y3
+        elif c == "V":
+            y = float(tok[i])
+            i += 1
+            pts.append((x, y))
+        elif c == "H":
+            x = float(tok[i])
+            i += 1
+            pts.append((x, y))
+    return pts
+
+
+def _cross(a, b, c, d):
+    def orient(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    return (
+        orient(a, b, c) * orient(a, b, d) < 0 and orient(c, d, a) * orient(c, d, b) < 0
+    )
+
+
+def test_walk_fork_threads_never_cross():
+    nights = [
+        (WEB / "replay.json", "d.featured"),
+        (
+            WEB.parents[1] / "examples" / "featured-night" / "run-045f5124f4b9.json",
+            "{...d.run, night: d.night || d.run.night}",
+        ),
+    ]
+    for receipt, load in nights:
+        for phone in (False, True):
+            lay = _walk_layout(receipt, load, phone)
+            tiles = lay["tiles"]
+            assert tiles and len(tiles) == len(lay["from"])
+            boxes = [
+                (t["x"], t["y"], t["x"] + lay["labW"], t["y"] + lay["labH"])
+                for t in tiles
+            ]
+            # Tiles stay inside the drawing and never overlap.
+            for i, (x1, y1, x2, y2) in enumerate(boxes):
+                assert 0 <= x1 and x2 <= lay["W"] and y2 <= lay["H"], (phone, i)
+                for j, (u1, v1, u2, v2) in enumerate(boxes[:i]):
+                    assert x2 <= u1 or u2 <= x1 or y2 <= v1 or v2 <= y1, (phone, i, j)
+            paths = [_trace(t["d"]) for t in tiles]
+            segs = [list(zip(p, p[1:])) for p in paths]
+            for i in range(len(paths)):
+                # A thread ends on its own tile's edge and never runs through another tile.
+                end = paths[i][-1]
+                x1, y1, x2, y2 = boxes[i]
+                assert x1 - 0.5 <= end[0] <= x2 + 0.5 and y1 - 0.5 <= end[1] <= y2 + 0.5
+                for j, (u1, v1, u2, v2) in enumerate(boxes):
+                    if j != i:
+                        assert not any(
+                            u1 + 1 < x < u2 - 1 and v1 + 1 < y < v2 - 1
+                            for x, y in paths[i]
+                        ), (phone, i, j)
+                # No two threads cross (threads from the same stitch may share their first point).
+                for j in range(i):
+                    hits = [
+                        (a, b)
+                        for a, b in segs[i]
+                        for c, d in segs[j]
+                        if _cross(a, b, c, d)
+                    ]
+                    assert not hits, (str(receipt), phone, i, j)
