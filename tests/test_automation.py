@@ -34,6 +34,9 @@ class FakeController:
     def load(self, run_id):
         return self.run
 
+    def save(self, run):
+        self.run.update(guard_policy=run.get("guard_policy"))
+
 
 class FakeApp:
     def __init__(self, phase, proposals=()):
@@ -329,19 +332,13 @@ class RealNightSeedTests(unittest.TestCase):
             self.assertEqual(receipt["driver"], "local")
             self.assertEqual(receipt["investigation"]["labs"], [])
             self.assertNotIn(CONFPARSE_1[:40], json.dumps(receipt))
-            # the written receipt names the guard rules the night ran under, and a later
-            # rewrite (a held night decided after a redeploy) keeps them
-            out = Path(tmp) / "nights"
-            automation.write_receipt(app, run["id"], out)
-            written = json.loads(
-                (out / f"{run['id']}.json").read_text(encoding="utf-8")
-            )
-            self.assertEqual(written["guard_policy"], automation.guard_policy())
-            self.assertFalse(written["guard_policy"]["rank_fusion_holds"])
+            # the run records the guard rules it was seeded under; every receipt of it, the
+            # Box case file's included, names them, and a redeploy later does not change them
+            self.assertEqual(receipt["guard_policy"], automation.guard_policy())
+            self.assertFalse(receipt["guard_policy"]["rank_fusion_holds"])
             with patch.object(automation, "guard_policy", return_value={"guard": "v9"}):
-                automation.write_receipt(app, run["id"], out)
-            again = json.loads((out / f"{run['id']}.json").read_text(encoding="utf-8"))
-            self.assertEqual(again["guard_policy"], written["guard_policy"])
+                again = automation.night_receipt(app, run["id"])
+            self.assertEqual(again["guard_policy"], receipt["guard_policy"])
 
     def test_night_runs_in_a_recorded_environment(self):
         from lgm.backends import LocalBackend

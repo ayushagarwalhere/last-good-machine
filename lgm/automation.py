@@ -145,7 +145,16 @@ REPAIR_POLICIES = ("hold", "apply")
 
 
 def seed_night(app, night, evidence_kind="real-sprite-night", environment_id=None):
-    """Seed tonight's workbench: a fixture night (lgm/fixture.py) or a real night (lgm/real_nights.py)."""
+    """Seed tonight's workbench: a fixture night (lgm/fixture.py) or a real night (lgm/real_nights.py).
+    The run records the guard rules it runs under, so every receipt of it (the desk's, the Box
+    case file, a rewrite after the owner decides) names them, even after a redeploy."""
+    run, task = _seed(app, night, evidence_kind, environment_id)
+    run["guard_policy"] = guard_policy()
+    app.controller.save(run)
+    return run, task
+
+
+def _seed(app, night, evidence_kind, environment_id):
     from . import fixture, real_nights
     from .common import relative_path
 
@@ -328,6 +337,9 @@ def night_receipt(app, run_id):
         "title": run.get("title"),
         "evidence_kind": run.get("evidence_kind"),
         "governance": run.get("governance"),
+        "guard_policy": run.get(
+            "guard_policy"
+        ),  # None: seeded before policies were recorded
         "task_source": run.get("task_source"),
         "task_written_by": run.get("task_written_by"),
         "boundaries_note": run.get("boundaries_note"),
@@ -458,13 +470,10 @@ def guard_policy():
 def write_receipt(app, run_id, receipt_dir, **extra):
     if receipt_dir is None:
         return
-    path = Path(receipt_dir) / f"{run_id}.json"
     try:
-        try:  # a rewrite (a held night decided later) keeps the policy the night ran under
-            policy = json.loads(path.read_text(encoding="utf-8"))["guard_policy"]
-        except (OSError, ValueError, KeyError, TypeError):
-            policy = guard_policy()
-        atomic_json(path, night_receipt(app, run_id) | {"guard_policy": policy} | extra)
+        atomic_json(
+            Path(receipt_dir) / f"{run_id}.json", night_receipt(app, run_id) | extra
+        )
     except (LGMError, OSError, KeyError, TypeError) as error:
         # Never hide the night's own outcome behind a receipt failure.
         print("LGM night: receipt not written:", type(error).__name__, file=sys.stderr)

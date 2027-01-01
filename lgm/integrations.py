@@ -518,6 +518,13 @@ def case_summary(receipt):
         f"- Actions: {len(receipt.get('actions') or [])}, of them blocked or held: {len(held)}",
         f"- Labs forked: {len((receipt.get('investigation') or {}).get('labs') or [])}",
     ]
+    policy = receipt.get("guard_policy")
+    if policy:
+        lines.append(
+            f"- Guard: {policy.get('guard')}, effect fields v{policy.get('effects')}, "
+            f"reranker cutoff {policy.get('rerank_min_score')}, rank fusion "
+            + ("holds" if policy.get("rank_fusion_holds") else "never holds")
+        )
     note = receipt.get("boundaries_note")
     if note:
         lines.append(f"- Boundaries note at the start: {note.get('line')}")
