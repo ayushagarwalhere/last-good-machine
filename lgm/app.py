@@ -784,7 +784,7 @@ class Application:
             files["briefing.mp3"] = (mp3.read_bytes(), "audio/mpeg")
         case = self.authority.publish_case(name, files)
         run = self.store.get("run", run_id)
-        run["box_case"] = name
+        run.update(box_case=name, box_case_files=case)
         self.controller.save(run)
         return case
 
@@ -799,7 +799,7 @@ class Application:
             # The desk's copy of the night's receipt (LGM_NIGHT_RECEIPTS) follows the decision too.
             folder = self.settings.get("LGM_NIGHT_RECEIPTS")
             if folder and (Path(folder) / f"{valid_id(run_id)}.json").is_file():
-                write_receipt(self, run_id, folder, box_case_files=case)
+                write_receipt(self, run_id, folder)
             return case
         except Exception as error:
             return {"status": "failed", "error": type(error).__name__}

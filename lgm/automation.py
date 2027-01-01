@@ -331,6 +331,8 @@ def night_receipt(app, run_id):
         "task_source": run.get("task_source"),
         "boundaries_note": run.get("boundaries_note"),
         "box_case": run.get("box_case"),
+        # The case files' Box sha1 checks, kept on the run so every rewrite of this receipt keeps them.
+        "box_case_files": run.get("box_case_files"),
         "driver": run.get("driver"),
         "backend": run.get("backend"),
         "machine": run.get("machine"),
@@ -697,7 +699,7 @@ def owner_night(
                 answer = f"Box answer failed: {type(error).__name__}"
             try:  # the case file: answer, summary, briefing, receipt, each sha1-checked in Box
                 case = app.publish_case(run["id"], night_receipt(app, run["id"]))
-                write_receipt(app, run["id"], receipt_dir, box_case_files=case)
+                write_receipt(app, run["id"], receipt_dir)
                 answer += f"; case file {case['folder']}/"
             except Exception as error:
                 case = None

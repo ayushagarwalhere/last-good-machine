@@ -85,7 +85,11 @@ class Night(unittest.TestCase):
     def publish_case(self, run_id, receipt):
         assert receipt["run_id"] == run_id and receipt["governance"]
         self.cases.append(run_id)
-        return {"folder": f"incidents/{run_id}", "files": []}
+        case = {"folder": f"incidents/{run_id}", "files": []}
+        run = self.app.store.get("run", run_id)
+        run["box_case_files"] = case  # as Application.publish_case keeps it on the run
+        self.app.controller.save(run)
+        return case
 
     def tonight_task(self, claim=False):
         task = self.inbox[0] if self.inbox else None
