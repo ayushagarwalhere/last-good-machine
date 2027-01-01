@@ -150,11 +150,12 @@ guard-on". Not proven live yet: an owner drag or note edit in the Box app (a
 human step), and the repair chooser in `controller.py` does not read the note
 yet; the note acts on guard checks (`try_guard`, `night_two`).
 
-### Tonight inbox and the repair evidence pack (code and fake-gateway tests, 1 Jan 2027)
+### Tonight inbox and the repair evidence pack (1 Jan 2027)
 
-Not run live yet. Both use only calls Fly already allowed live: folder items,
-file content, `POST /2.0/folders` and `POST /upload/files/content` (or a new
-version of a file that already exists).
+Both ran live once on 1 Jan 2027 at 16:09 IST through the real connector (see
+"Box lane E" below). Neither has yet run as part of a real night. Both use only
+calls Fly already allowed live: folder items, file content, `POST /2.0/folders`
+and `POST /upload/files/content` (or a new version of a file that already exists).
 
 - **Tonight inbox.** The owner drops or edits `tonight/task.txt` in LGM's Box
   folder. `lgm tonight check` lists `tonight/` (`fields=id,name,etag,modified_by,modified_at`),
@@ -179,6 +180,66 @@ version of a file that already exists).
   that can't be checked, becomes a note line in `repair.diff`. Text goes
   through the server's redaction and credential lines are dropped. A Box
   failure is recorded in `box_evidence` and never blocks the repair.
+
+### Box lane E: sha1 checks, scoped search, refusal card (live, 1 Jan 2027 16:09 IST)
+
+Receipt: [`examples/box-live-e/receipt.json`](../examples/box-live-e/receipt.json),
+run once on `lgm-controller-main` with this code in `/tmp`. The desk's code and
+state were not touched, no Sprite was made, no night ran, and there was no Claude spend.
+
+- **sha1 on everything LGM trusts from Box.** `BoxMemory.download(entry)` hashes
+  the downloaded bytes and compares the result with the `sha1` Box lists for the file.
+  Folder listings now ask for `sha1`; without it, one `GET /2.0/files/F?fields=sha1`
+  is made. Used for every authority record `lgm-incident-*.json`,
+  `my-boundaries.txt`, `tonight/task.txt` and the `summary.md` rewrite. On a
+  mismatch it raises, so the guard refresh goes stale and risky actions go to
+  review (fail closed). A changed note or task is never read. Live: 14 authority
+  records and the boundaries note were all listed with a sha1 and all matched.
+  Tests: `tests/test_box_trust.py` (tampered note, tampered record → stale refresh,
+  tampered task, missing sha1 in the listing).
+- **Full-text search, limited to LGM's folder.** `BoxMemory.search(query)` calls
+  `GET /2.0/search` with `ancestor_folder_ids` set to LGM's folder in code (there is
+  no parameter to widen it), `type=file`, `content_types=name,description,file_content,tags`.
+  Hits carry only name, Box link, `modified_by` name and IST time. The folder ID is
+  never in a hit, an error (the message says only the HTTP status, and the cause is
+  dropped) or the gateway log (which records provider, method and status). CLI:
+  `lgm search --box "<words>"`. Desk job: `box_search` `{query}` (operator token),
+  which returns `{query, scope, hits: [{name, url, modified_by, modified_at}]}`.
+  Live: "guard" gave 10 hits in LGM's folder, against 19 across the whole account
+  (one unscoped count, run only in the probe for comparison); "crontab" gave 1 hit.
+- **Comment search is out of the product.** Probe v2 got a 200 for
+  `content_types=comments`, but nothing in `lgm/` calls it, and the scoped search
+  does not include comments. Owner gestures stay: moving the switch file, its
+  description, its tags and the boundaries note.
+- **Tonight inbox, live.** No owner `task.txt` existed, so the probe wrote one
+  through the connector. The connector acts as the owner's Box account, so Box's
+  `modified_by` names the owner, but the owner did not type it on a phone. Then:
+  peek returned it with `task_source`, `--claim` returned it, a second check
+  returned `null` (the same etag is skipped), a sibling
+  `tonight/2027-01-01 answer (probe, no night).md` was written and read back
+  sha1-checked, and `task.txt` was emptied again (an empty file is ignored).
+- **Evidence pack, live.** `evidence_pack("probe-evidence", ...)` with two
+  made-up crontab lines wrote `before - crontab`, `after - crontab` and
+  `repair.diff` into `lgm-probe-evidence/`. All three read back sha1-checked.
+  This is not a real night's repair.
+- **The 403 card on the real guard file.** `BoxMemory.refusal(incident)` now
+  tries two writes on `guard-<incident>.txt` in `guard-on/`: a `PUT` of its
+  description (where the owner writes `release`) and a `PUT` that moves it.
+  Each write carries the value the file already has, so even a yes would change
+  nothing. Live, on `guard-incident-58501d7d46af.txt` (round 6's guard): both
+  got **403** `{"error":"endpoint is not supported by the Box connector"}`. The
+  file's etag and `modified_at` were unchanged afterwards. This 403 is Fly's
+  connector route list refusing the write. It is not Box's own permission system.
+  The card also carries `guard_file: {name, modified_by, modified_at, unchanged}`.
+
+**API fields for the desk (lane C):**
+
+| Where | Field | Meaning |
+| --- | --- | --- |
+| public `box` (live view) | `guard_state.guard_file` | `{folder: "guard-on"/"guard-off", modified_by, modified_at}`: Box's own fields on the switch file, or `null` when there is no switch file |
+| public `box` (live view and receipt mode) | `refusal` | this desk's last `box_refusal` job result (saved in `<state>/box-refusal.json`). Before the first one, the committed live card [`examples/box-refusal/refusal.json`](../examples/box-refusal/refusal.json), which has a `recorded` line. Fields: `request`, `status`, `refused`, `said`, `at` (IST), `attempts[]` (one per write), `guard_file`, `meaning` |
+| job `box_refusal` result | same as `refusal` above | |
+| job `box_search` `{query}` | `{query, scope, hits[]}` | scoped full-text search; operator token only |
 
 ## Pinecone similar-incident retrieval
 

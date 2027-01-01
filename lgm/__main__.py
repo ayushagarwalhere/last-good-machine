@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import fixture
 from .common import LGMError, atomic_json, identifier, now
+from .integrations import BoxMemory
 from .platform_gate import cleanup_receipt, load_settings, run_gate
 from .sprites import PlatformError, Sprites
 
@@ -178,6 +179,11 @@ def arguments():
     tonight_answer.add_argument("--date", help="YYYY-MM-DD, default today in IST")
     search = commands.add_parser("search")
     search.add_argument("query")
+    search.add_argument(
+        "--box",
+        action="store_true",
+        help="Box full-text search, limited to LGM's folder",
+    )
     benchmark = commands.add_parser("benchmark")
     benchmark.add_argument("cases", type=Path)
     question = commands.add_parser("ask")
@@ -467,6 +473,10 @@ def main():
             else:
                 app.memory.disable(args.incident_id)
                 emit({"disabled": args.incident_id, "refresh_required": True})
+        elif command == "search" and args.box:
+            if not isinstance(app.authority, BoxMemory):
+                raise LGMError("Box search needs Box memory (LGM_BOX_FOLDER_ID)")
+            emit(app.authority.search(args.query))
         elif command == "search":
             emit(app.retrieval.search(args.query, app.backend.kind))
         elif command == "benchmark":

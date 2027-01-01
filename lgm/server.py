@@ -49,6 +49,10 @@ except ImportError:  # the drill is optional; the public desk works without it
 
 STATIC = Path(__file__).parent / "web"
 # The real Sprite night the public desk features (examples/featured-night/README.md).
+# The real 403 recorded live on the guard file, shown until this desk makes its own.
+BOX_REFUSAL_RECEIPT = (
+    Path(__file__).resolve().parents[1] / "examples" / "box-refusal" / "refusal.json"
+)
 FEATURED_RECEIPT = (
     Path(__file__).resolve().parents[1]
     / "examples"
@@ -237,6 +241,7 @@ class IncidentServer(ThreadingHTTPServer):
         # Box public view costs ~6 Sprite execs: refreshed in the background, never per request.
         self.box_view, self.box_view_at, self.box_refreshing = None, None, False
         self.box_view_file = app.root / "public-box-view.json"
+        self.box_refusal_file = app.root / "box-refusal.json"
         self.health_file = app.root / "public-health.json"
         self.health_lock = threading.Lock()
         self.health = self.load_json(self.health_file) or {}
@@ -450,7 +455,15 @@ class IncidentServer(ThreadingHTTPServer):
         if operation == "box_refusal":
             if not hasattr(app.authority, "refusal"):
                 raise LGMError("Connect Box first")
-            return app.authority.refusal(data["incident_id"])
+            card = app.authority.refusal(data["incident_id"])
+            # Kept for the desk's Box card: the last real refusal, with its time.
+            self.box_refusal_file.write_text(json.dumps(card), encoding="utf-8")
+            self.box_view_at = None
+            return card
+        if operation == "box_search":
+            if not hasattr(app.authority, "search"):
+                raise LGMError("Connect Box first")
+            return app.authority.search(data.get("query"))
         if operation == "guard":
             # The receipt's run is not in this desk's store; check against the desk's own guards.
             return app.try_guard(
@@ -621,11 +634,22 @@ class IncidentServer(ThreadingHTTPServer):
         runs = [r for r in self.app.store.list("run") if "drill" not in r]
         return max(runs, key=lambda r: r.get("created_at", ""), default=None)
 
+    def refusal_card(self):
+        """This desk's last Box refusal, else the committed live one (it says when it was recorded)."""
+        card = self.load_json(self.box_refusal_file) or self.load_json(
+            BOX_REFUSAL_RECEIPT
+        )
+        return self.public(card) if isinstance(card, dict) else None
+
     def box_summary(self, run):
         if run is not None and run is self.receipt:
             # Only the Box folder this night itself wrote, never the desk's cached view of another incident.
             box = (run.get("night") or {}).get("box")
-            return dict(box, note=BOX_NOTE, recorded=True) if box else None
+            return (
+                dict(box, note=BOX_NOTE, recorded=True, refusal=self.refusal_card())
+                if box
+                else None
+            )
         incident = (run or {}).get("incident") or {}
         if not incident.get("id") or not hasattr(self.app.authority, "public_view"):
             return None
@@ -641,7 +665,10 @@ class IncidentServer(ThreadingHTTPServer):
                 try:
                     view = self.app.authority.public_view(incident["id"])
                     self.box_view = dict(
-                        self.public(view), note=BOX_NOTE, refreshed_at=now()
+                        self.public(view),
+                        note=BOX_NOTE,
+                        refreshed_at=now(),
+                        refusal=self.refusal_card(),
                     )
                     self.box_view_file.write_text(
                         json.dumps(self.box_view), encoding="utf-8"
