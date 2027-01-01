@@ -35,10 +35,10 @@ if "$FLY" sprites info -o "$ORG" -s "$B" >/dev/null 2>&1; then
 else
   step "$FLY" sprites create -o "$ORG" "$B" --label lgm-lab --skip-console
 fi
-POLICY=$(mktemp)
-printf '%s' '{"rules":[{"domain":"*","action":"deny"}]}' > "$POLICY"
-step "$FLY" sprites network-policy set -o "$ORG" -s "$B" --file "$POLICY" -y
-rm -f "$POLICY"
+# From stdin: a Windows flyctl cannot read a Git Bash /tmp path.
+echo "+ $FLY sprites network-policy set -o $ORG -s $B --file - -y  (deny *)"
+printf '%s' '{"rules":[{"domain":"*","action":"deny"}]}' |
+  "$FLY" sprites network-policy set -o "$ORG" -s "$B" --file - -y || fail=1
 step "$FLY" sprites spend-limit set -o "$ORG" -s "$B" "$BENCH_LIMIT"
 step "$FLY" sprites network-policy show -o "$ORG" -s "$B"
 
