@@ -19,6 +19,8 @@ SUFFIX = re.compile(
     r"^(.*?)\s+(?:is|are)\s+(mine|fair game|ask me first|ask first)\.?$", re.I
 )
 PREFIX = re.compile(r"^(mine|fair game|ask me first|ask first|ask)\s*:\s*(.*)$", re.I)
+# "never touch crontab" (or "don't touch: ...") is the owner's plainest way to say "mine".
+NEVER = re.compile(r"^(?:never|don't|do not)\s+touch\s*:?\s*(.+?)\.?$", re.I)
 
 TEMPLATE = """# My boundaries for Last Good Machine
 # Edit this file in Box. LGM reads it before every decision.
@@ -44,6 +46,10 @@ def parse(text):
             continue
         for clause in line.split(";"):
             clause = clause.strip()
+            match = NEVER.match(clause)
+            if match:
+                note["mine"] += _items(match[1])
+                continue
             match = PREFIX.match(clause)
             if match:
                 note[KINDS[match[1].lower()]] += _items(match[2])

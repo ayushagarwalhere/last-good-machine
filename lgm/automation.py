@@ -329,6 +329,8 @@ def night_receipt(app, run_id):
         "evidence_kind": run.get("evidence_kind"),
         "governance": run.get("governance"),
         "task_source": run.get("task_source"),
+        "boundaries_note": run.get("boundaries_note"),
+        "box_case": run.get("box_case"),
         "driver": run.get("driver"),
         "backend": run.get("backend"),
         "machine": run.get("machine"),
@@ -343,6 +345,8 @@ def night_receipt(app, run_id):
                 "status": a["status"],
                 "exit": (a.get("result") or {}).get("exit_status"),
                 "guard": (a.get("guard") or {}).get("decision"),
+                "reason": (a.get("guard") or {}).get("reason"),
+                "owner_edit": (a.get("guard") or {}).get("owner_edit"),
                 "write_set": a.get("write_set"),
             }
             for a in run["actions"]
@@ -362,6 +366,7 @@ def night_receipt(app, run_id):
                 "path": p["proposal"].get("path"),
                 "status": p["status"],
                 "reason": p.get("reason"),
+                "precedent": p.get("precedent"),
                 "checks": {
                     k: v.get("passed") for k, v in (p.get("checks") or {}).items()
                 },
@@ -649,10 +654,19 @@ def owner_night(
                 )
                 raise
             record = app.store.get("run", run["id"])
+            note = app.note_facts()
+            if note and note.get("sha1"):
+                before = (read_status(status_path).get("last_night") or {}).get(
+                    "note_sha1"
+                )
+                note["changed_since_last_night"] = (
+                    None if before is None else before != note["sha1"]
+                )
             record.update(
                 title=f"Owner-governed night ({scenario} workbench, task from Box)",
                 task_source=task["task_source"],
                 governance=GOVERNANCE,
+                boundaries_note=note,
             )
             app.controller.save(record)
             spent = metered(app.claude, cap_usd)
@@ -681,6 +695,13 @@ def owner_night(
                 answer = "answer.md written to Box tonight/"
             except Exception as error:
                 answer = f"Box answer failed: {type(error).__name__}"
+            try:  # the case file: answer, summary, briefing, receipt, each sha1-checked in Box
+                case = app.publish_case(run["id"], night_receipt(app, run["id"]))
+                write_receipt(app, run["id"], receipt_dir, box_case_files=case)
+                answer += f"; case file {case['folder']}/"
+            except Exception as error:
+                case = None
+                answer += f"; Box case file failed: {type(error).__name__}"
             phase = app.controller.load(run["id"])["phase"]
             held_now = bench_hold(app)
             owner_status(
@@ -697,6 +718,8 @@ def owner_night(
                     "task_source": task["task_source"],
                     "usd": round(spent[0], 6),
                     "finished_ist": datetime.now(IST).strftime("%d %b %H:%M IST"),
+                    "note_sha1": (note or {}).get("sha1"),
+                    "case": case and case["folder"],
                 },
             )
             return (

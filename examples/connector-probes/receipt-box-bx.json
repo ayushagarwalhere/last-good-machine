@@ -1,0 +1,111 @@
+{
+ "what": "Box lane BX probe: once through Fly's Box connector from lgm-controller-main (this branch's lgm in /tmp; the desk's code and state untouched, /tmp removed after). No Sprite created, no night ran, no Claude spend. scripts/box_probe_bx.py.",
+ "recorded": "02 Jan 2027 00:08:49 IST",
+ "honest_notes": [
+  "Each write carried the value already there (the guard file's own tags; the tonight folder's shared_link, none), so even a yes would have changed nothing. Both were refused by Fly's connector route list ('endpoint is not supported by the Box connector'), not by Box's own permissions.",
+  "The ai_ask POST was refused the same way (403). It is recorded here only.",
+  "search_before_repair_crontab is the real check LGM now runs before proposing a repair, run once by hand on the crontab path: Box search found 3 hits, one inside incident-58501d7d46af's case folder; LGM downloaded that incident's record, its sha1 matched Box, and the exact path is in it.",
+  "boundaries_note_facts: Box's own modified_by and modified_at on my-boundaries.txt. This version (02 Jan 00:06 IST) was saved by voice session 2's desk on the laptop through the connector, which saves as the owner's Box account, so Box names the owner. That is why LGM's line says 'Box says ... saved this version', never that a person typed it; LGM on the controller now logs the sha1 of its own note writes and says 'LGM wrote this version' for those.",
+  "Box ids are replaced with <id> on the Sprite before printing; no connection id, token or folder id is in this file."
+ ],
+ "steps": [
+  {
+   "step": "box_ai_ask",
+   "at_ist": "02 Jan 2027 00:08:49 IST",
+   "result": {
+    "call": "ai_ask",
+    "method": "POST",
+    "request": "POST /2.0/ai/ask {mode: multiple_item_qa, 5 incident summary.md files}",
+    "at": "02 Jan 2027 00:08:53 IST",
+    "status": 403,
+    "said": "{\"error\":\"endpoint is not supported by the Box connector\"}",
+    "items": 5
+   },
+   "ok": true
+  },
+  {
+   "step": "write_attempts_unchanged_values",
+   "at_ist": "02 Jan 2027 00:08:53 IST",
+   "result": [
+    {
+     "call": "tag",
+     "method": "PUT",
+     "request": "PUT /2.0/files/<guard-incident-064657f91123.txt> {tags: <unchanged>}",
+     "at": "02 Jan 2027 00:08:54 IST",
+     "status": 403,
+     "said": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+    },
+    {
+     "call": "share",
+     "method": "PUT",
+     "request": "PUT /2.0/folders/<tonight> {shared_link: <unchanged, none>}",
+     "at": "02 Jan 2027 00:08:54 IST",
+     "status": 403,
+     "said": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+    }
+   ],
+   "ok": true
+  },
+  {
+   "step": "search_before_repair_crontab",
+   "at_ist": "02 Jan 2027 00:08:54 IST",
+   "result": {
+    "path": ".config/cron/crontab",
+    "at": "02 Jan 2027 00:08:54 IST",
+    "scope": "LGM's Box folder only",
+    "queries": [
+     ".config/cron/crontab",
+     "crontab"
+    ],
+    "status": "searched",
+    "hits": 3,
+    "sha1_checked": 1,
+    "cases": [
+     "incident-58501d7d46af touched the same path (repaired; guard on)"
+    ],
+    "line": "incident-58501d7d46af touched the same path (repaired; guard on)"
+   },
+   "ok": true
+  },
+  {
+   "step": "boundaries_note_facts",
+   "at_ist": "02 Jan 2027 00:08:56 IST",
+   "result": {
+    "sha1": "4b9efc33f56a843007ce5887738d950c3ec8c17f",
+    "modified_by": "DAKSH K",
+    "modified_at": "02 Jan 00:06 IST",
+    "template": false,
+    "by_lgm": false,
+    "line": "Box says DAKSH K saved this version at 02 Jan 00:06 IST; sha1 4b9efc33f56a checked against Box"
+   },
+   "ok": true
+  }
+ ],
+ "refused": [
+  {
+   "call": "tag",
+   "method": "PUT",
+   "request": "PUT /2.0/files/<guard-incident-064657f91123.txt> {tags: <unchanged>}",
+   "at": "02 Jan 2027 00:08:54 IST",
+   "status": 403,
+   "said": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+  },
+  {
+   "call": "share",
+   "method": "PUT",
+   "request": "PUT /2.0/folders/<tonight> {shared_link: <unchanged, none>}",
+   "at": "02 Jan 2027 00:08:54 IST",
+   "status": 403,
+   "said": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+  }
+ ],
+ "box_ai": {
+  "call": "ai_ask",
+  "method": "POST",
+  "request": "POST /2.0/ai/ask {mode: multiple_item_qa, 5 incident summary.md files}",
+  "at": "02 Jan 2027 00:08:53 IST",
+  "status": 403,
+  "said": "{\"error\":\"endpoint is not supported by the Box connector\"}",
+  "items": 5
+ }
+}

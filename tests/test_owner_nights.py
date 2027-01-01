@@ -74,10 +74,18 @@ class Night(unittest.TestCase):
             claude=FakeModel(),
             tonight_task=self.tonight_task,
             tonight_answer=lambda run_id, stamp: self.answers.append(run_id),
+            note_facts=lambda: None,
+            publish_case=self.publish_case,
         )
+        self.cases = []
         self.spend = self.dir / "owner-nights-spend.json"
         self.spend.write_text(json.dumps({"cap_usd": 0.20, "entries": []}))
         self.status = self.dir / "owner-nights.json"
+
+    def publish_case(self, run_id, receipt):
+        assert receipt["run_id"] == run_id and receipt["governance"]
+        self.cases.append(run_id)
+        return {"folder": f"incidents/{run_id}", "files": []}
 
     def tonight_task(self, claim=False):
         task = self.inbox[0] if self.inbox else None
@@ -117,10 +125,13 @@ class Night(unittest.TestCase):
             TASK["task"], run["title"]
         )  # the title is public; the task is not
         self.assertEqual(self.answers, [run["id"]])
+        self.assertEqual(self.cases, [run["id"]])
         entry = json.loads(self.spend.read_text())["entries"][-1]
         self.assertAlmostEqual(entry["usd"], 1000 * 0.10e-6 + 100 * 0.50e-6)
         receipt = json.loads((self.dir / "nights" / f"{run['id']}.json").read_text())
         self.assertEqual(receipt["evidence_kind"], "owner-governed-night")
+        self.assertEqual(receipt["box_case_files"]["folder"], f"incidents/{run['id']}")
+        self.assertIn("case file incidents/", summary)
         last = self.state()["last_night"]
         self.assertEqual((last["run_id"], last["phase"]), (run["id"], run["phase"]))
         self.assertEqual(code, 0 if run["phase"] == "healthy" else 1)
