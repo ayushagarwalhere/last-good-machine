@@ -60,6 +60,7 @@ const Stitch = (() => {
   }
   // Sew a frame in: its four sides in sequence, a stitch at a time.
   function sewFrame(f, tl, at = 0) {
+    f = f && (frames.get(f.el) || f); // a resize may have redrawn the frame since it was handed out
     if (!f || f.drawn) return tl;
     f.drawn = true;
     const g = motion();
@@ -70,10 +71,12 @@ const Stitch = (() => {
     f.sides.forEach(s => { const d = dur * s.len / total; tl.to(s.mask, {strokeDashoffset: 0, duration: d, ease: `steps(${Math.max(1, Math.ceil(s.len / 14))})`}, t); t += d; });
     return tl;
   }
-  function unsew(f) { if (!f) return; f.drawn = false; f.sides.forEach(s => { s.mask.style.strokeDashoffset = String(s.len); }); }
+  // Show a frame already sewn, with no motion (cards scrolled out of sight sew nothing).
+  function drawFrame(f) { f = f && (frames.get(f.el) || f); if (!f) return; f.drawn = true; f.sides.forEach(s => { s.mask.style.strokeDashoffset = '0'; }); }
+  function unsew(f) { f = f && (frames.get(f.el) || f); if (!f) return; f.drawn = false; f.sides.forEach(s => { s.mask.style.strokeDashoffset = String(s.len); }); }
 
-  // Embroidered lettering: SVG text filled with a satin pattern, a thread-wobble filter, a darker edge
-  // and loose jump threads between words. lines: one array of words per line.
+  // Embroidered lettering: SVG text filled with a satin pattern (replaced by real satin once satinize runs),
+  // a soft thread shadow, a darker edge and loose jump threads between words. lines: one array of words per line.
   function lettering(text, lines, opts = {}) {
     const size = 100, lh = size * 1.02, id = 'em' + (++uid);
     const s = sv('svg', {class: 'emb ' + (opts.cls || ''), 'aria-hidden': 'true', focusable: 'false'});
@@ -120,6 +123,56 @@ const Stitch = (() => {
     L.W = W;
   }
   const ready = () => (document.fonts?.ready || Promise.resolve()).catch(() => {});
+
+  // ---- satin stitch: real strands, not a pattern ----
+  // satin-worker.js lays the strands (distance field + stroke direction) and paints them as thread on an
+  // OffscreenCanvas: a dark groove, the body shaded by its angle to the light, a thin sheen, a rolled rim.
+  // Only the letters' coverage mask is drawn here. The picture replaces the pattern fill, which stays as the
+  // fallback when a browser has no worker or no OffscreenCanvas.
+  let worker, jobId = 0;
+  const jobs = new Map();
+  function satinWorker() {
+    if (worker !== undefined) return worker;
+    try {
+      worker = new Worker('satin-worker.js');
+      worker.onmessage = e => { const j = jobs.get(e.data.id); jobs.delete(e.data.id); if (j) (e.data.error ? j.reject(new Error(e.data.error)) : j.resolve(e.data.href)); };
+      worker.onerror = () => { worker = null; jobs.forEach(j => j.reject(new Error('The satin worker failed'))); jobs.clear(); };
+    } catch { worker = null; }
+    return worker;
+  }
+  const paintFor = job => new Promise((resolve, reject) => {
+    const wk = satinWorker(); if (!wk) { reject(new Error('No worker')); return; }
+    const id = ++jobId; jobs.set(id, {resolve, reject}); wk.postMessage({id, ...job}, [job.alpha.buffer]);
+  });
+  async function satinLine(L, line, K) {
+    const bb = line.t.getBBox(), pad = 14, ox = bb.x - pad, oy = bb.y - pad;
+    const W = Math.ceil((bb.width + 2 * pad) * K), H = Math.ceil((bb.height + 2 * pad) * K);
+    if (!W || !H) return null;
+    const mask = document.createElement('canvas'); mask.width = W; mask.height = H;
+    const m = mask.getContext('2d', {willReadFrequently: true}); m.font = `700 ${L.size * K}px ${getComputedStyle(line.t).fontFamily}`; m.fillStyle = '#000';
+    m.fillText(line.t.textContent, -ox * K, (line.y - oy) * K);
+    const rgba = m.getImageData(0, 0, W, H).data, alpha = new Uint8Array(W * H);
+    for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[i * 4 + 3];
+    // the field needs about 90 px letters, whatever the output size
+    const fd = Math.max(1, Math.round(L.size * K / 90));
+    const href = await paintFor({alpha, W, H, fd, em: L.size * K / fd, step: L.size * K * 0.03, K});
+    return sv('image', {href, x: ox.toFixed(2), y: oy.toFixed(2), width: (W / K).toFixed(2), height: (H / K).toFixed(2), preserveAspectRatio: 'none', class: 'emb-satin'});
+  }
+  const lettered = [];
+  // Sew real satin into a drawn heading once it is on screen at its real size; the pattern fill stays until then.
+  async function satinize(L) {
+    if (L.satin || !L.W) return;
+    const box = L.svg.getBoundingClientRect(), vb = L.svg.viewBox.baseVal;
+    if (!box.height || !vb?.height) return; // hidden variant: done when it shows
+    L.satin = true;
+    const K = Math.min(2.5, Math.max(1, box.height / vb.height * (window.devicePixelRatio || 1)));
+    try {
+      const images = await Promise.all(L.words.map(line => satinLine(L, line, K)));
+      images.forEach(img => img && L.fills.append(img));
+      L.svg.classList.add('satin');
+    } catch { L.satin = false; } // no worker or no canvas: the pattern fill is the embroidery
+  }
+  matchMedia('(max-width: 767px)').addEventListener?.('change', () => lettered.forEach(L => satinize(L)));
   // Replace a heading's text with embroidery. data-lines="Last Good|Machine" adds a mobile variant.
   async function embroider(el) {
     if (el.dataset.embroidered) return el._emb;
@@ -131,7 +184,7 @@ const Stitch = (() => {
     el.replaceChildren(sr, desk.svg, ...(mob ? [mob.svg] : []));
     el.classList.add('embroidered', ...(mob ? ['has-mobile'] : []));
     await ready();
-    [desk, mob].filter(Boolean).forEach(L => layout(L));
+    [desk, mob].filter(Boolean).forEach(L => { layout(L); lettered.push(L); satinize(L); });
     el._emb = {desk, mob, drawn: false};
     if (!motion()) finish(el._emb);
     return el._emb;
@@ -168,5 +221,5 @@ const Stitch = (() => {
     if (g && window.ScrollTrigger) g.to(line.mask, {strokeDashoffset: 0, ease: `steps(${Math.ceil(line.len / 14)})`, scrollTrigger: {trigger: el, start: 'top 95%', end: 'top 45%', scrub: 0.4}});
     return line;
   }
-  return {sv, rng, wobble, frame, frameAll, sewFrame, unsew, embroider, sewLettering, hold, divider, maskedPath, sewTween, motion, reduced};
+  return {sv, rng, wobble, frame, frameAll, sewFrame, drawFrame, unsew, embroider, sewLettering, hold, divider, maskedPath, sewTween, motion, reduced};
 })();

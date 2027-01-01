@@ -369,3 +369,49 @@ def test_lettering_edges_never_paint_the_satin():
     assert ".emb-edge tspan { fill: none; }" in css
     dash = re.search(r"\.emb-edge text \{[^}]*stroke-dasharray: (\d+)", css).group(1)
     assert f"strokeDashoffset: {dash}" in read("stitch.js")
+
+
+def test_satin_strands_run_across_each_stroke():
+    """Satin is sewn edge to edge: a tall bar gets level strands, a wide bar upright ones, none outside."""
+    node = shutil.which("node")
+    if not node:
+        import pytest
+
+        pytest.skip("node is not installed")
+    script = """
+const {satinStrands} = require(process.argv[1]);
+function bar(w, h, x0, y0, x1, y1) {
+  const m = new Uint8Array(w * h);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) m[y * w + x] = 1;
+  return m;
+}
+function probe(inside, w, h) {
+  const s = satinStrands(inside, w, h, 100), out = {n: s.length / 5, across: 0, outside: 0};
+  for (let k = 0; k < s.length; k += 5) {
+    const [x, y, a, half] = s.slice(k, k + 4);
+    out.across += Math.abs(Math.cos(a));
+    for (const t of [-0.8, 0, 0.8]) {
+      const px = (x + Math.cos(a) * half * t) | 0, py = (y + Math.sin(a) * half * t) | 0;
+      // A strand may overlap the edge by a pixel, as real satin does; further out is a miss.
+      let near = false;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) near = near || !!inside[(py + dy) * w + px + dx];
+      if (!near) out.outside++;
+    }
+  }
+  out.across /= out.n;
+  return out;
+}
+console.log(JSON.stringify([probe(bar(120, 200, 45, 10, 75, 190), 120, 200), probe(bar(200, 120, 10, 45, 190, 75), 200, 120)]));
+"""
+    out = subprocess.run(
+        [node, "-e", script, str(WEB / "satin-worker.js")],
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+    )
+    tall, wide = json.loads(out.stdout)
+    assert tall["n"] > 50 and wide["n"] > 50
+    # |cos| near 1 means level strands; near 0 means upright ones.
+    assert tall["across"] > 0.9, tall
+    assert wide["across"] < 0.1, wide
+    assert tall["outside"] == 0 and wide["outside"] == 0, (tall, wide)

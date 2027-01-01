@@ -331,7 +331,7 @@ MIT licensed, see [LICENSE](LICENSE).
 
 ## Credits
 
-- Embroidered desk: satin lettering and running stitches are SVG drawn in code (`lgm/web/stitch.js`); no image files. Animation uses GSAP 3.15.1 and ScrollTrigger (GSAP Standard "No Charge" licence) and Lenis 1.3.32 (MIT), vendored with their licences in `lgm/web/vendor/`. Type: Instrument Sans (SIL Open Font License), subset to Latin.
+- Embroidered desk: no image files. The lettering is satin-stitched in the browser: `lgm/web/satin-worker.js` computes each letter's distance field and stroke direction and lays strands edge to edge, and `lgm/web/stitch.js` shades them by angle and places them in the SVG (the plain satin pattern stays as the fallback). Frames are running stitches drawn in SVG. Animation uses GSAP 3.15.1 and ScrollTrigger (GSAP Standard "No Charge" licence) and Lenis 1.3.32 (MIT), vendored with their licences in `lgm/web/vendor/`. Type: Instrument Sans (SIL Open Font License), subset to Latin.
 - The earlier knit canvas (two round-capped legs per V stitch) followed the Emergent Mind knitting visualization (https://www.emergentmind.com/visualizations/knitting). Our own code; no shader or art copied from any entry.
 - "Lifeline" for a checkpoint thread is standard knitting vocabulary, also used by Nana Purl (`nana-purl/README.md`); we only use the word, not their lifeline visual. Frogging, ladders and pick-up are plain knitting terms.
 - Sweater sounds are synthesized in the browser (off by default); the carol is Jingle Bells (J. Pierpont, 1857, public domain). All art is drawn in code.

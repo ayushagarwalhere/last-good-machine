@@ -253,6 +253,7 @@ class StaticFiles(PublicDesk):
             ("/vendor/GSAP-LICENSE.txt", "text/plain; charset=utf-8"),
             ("/nights.json", "application/json"),
             ("/stitch.js", "text/javascript; charset=utf-8"),
+            ("/satin-worker.js", "text/javascript; charset=utf-8"),
             ("/", "text/html; charset=utf-8"),
         ):
             with self.subTest(path=path):

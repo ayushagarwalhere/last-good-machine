@@ -78,8 +78,8 @@ function fixesOf(r) {
 function outcome(f) {
   if (f.refused) return 'refused: would undo later work';
   const c = f.checks; if (!c) return 'not checked';
-  const lost = [c.a?.passed ? '' : f.n.lost, c.b?.passed ? '' : f.n.it + ' still broken'].filter(Boolean);
-  return lost.length ? lost.join(' · ') : 'both work';
+  // Both checks always named, so a repair that brings the bystander back never reads as a plain failure.
+  return c.a?.passed && c.b?.passed ? 'both work' : `${f.n.a} ${c.a?.passed ? '✓' : '✗'} · ${f.n.it} ${c.b?.passed ? '✓ back' : '✗ still broken'}`;
 }
 const finalChecks = r => r?.application?.status === 'applied' ? r.application.verification.checks : r?.final_checks;
 const culpritPath = r => r?.incident?.guard?.resource || r?.incident?.repair?.path || (r?.proposals || []).find(p => p.status === 'applied')?.proposal?.path || culpritOf(r)?.input?.path || '';
@@ -134,7 +134,7 @@ function walkBeats(r, m) {
   const n = names(r), c = m.culprit, checks = finalChecks(r), labs = m.labs.length;
   const beats = [{key: 'sew', caption: `Cast on: ${r.actions.length} actions from last night, one stitch each. Every write or command saved a checkpoint.`}];
   if (c) beats.push({key: 'snag', caption: `Action ${c.number} snags: “${describe(c)}”. From here the ${n.b} check fails, and a ladder runs down.`});
-  if (labs) beats.push({key: 'forks', caption: `${labs} lab ${labs === 1 ? 'copy' : 'copies'} forked from saved checkpoints, network denied, each tested with both checks.`});
+  if (labs) beats.push({key: 'forks', caption: `Lab copies fork from saved checkpoints, network denied, and each is tested with both checks: ${labs} that night, sewn in as they were used.`});
   if (m.halves.length) beats.push({key: 'bisect', caption: `The bisect halves the suspect stretch ${m.halves.length} ${m.halves.length === 1 ? 'time' : 'times'}, in the order the labs really ran.`});
   if (m.rewinds.length) beats.push({key: 'rewind', caption: `${m.rewinds.length === 1 ? 'A rewind was' : 'Rewinds were'} tested too: ${m.rewinds.map(f => `${f.name}, ${outcome(f)}`).join('; ')}. A rewind would throw away ${n.rewound}.`});
   if (c) beats.push({key: 'pulse', caption: `The culprit: action ${c.number}, confirmed by replaying it on the last good state.`});
@@ -148,8 +148,8 @@ const walk = {tl: null, st: null, beats: [], shown: -1, sewn: 0, model: null};
 function walkGeometry(m) {
   const W = narrow() ? 340 : 780, X0 = 14, X1 = W - 14, count = Math.max(1, m.items.length), gap = (X1 - X0) / count;
   const xs = m.items.map((_, i) => X0 + gap * (i + 0.5)), len = Math.min(gap * 0.7, 34), ROW = 64;
-  const cols = narrow() ? 2 : 4, labW = (W - 24 - (cols - 1) * 12) / cols, labH = 60, LAB0 = ROW + 150;
-  const rows = Math.ceil(m.labs.length / cols), H = LAB0 + rows * (labH + 14) + 44;
+  const cols = narrow() ? 2 : 4, labW = (W - 24 - (cols - 1) * 12) / cols, labH = narrow() ? 54 : 60, LAB0 = ROW + (narrow() ? 110 : 150);
+  const rows = Math.ceil(m.labs.length / cols), H = LAB0 + rows * (labH + (narrow() ? 10 : 14)) + (narrow() ? 16 : 44);
   return {W, H, xs, len, ROW, gap, cols, labW, labH, LAB0};
 }
 // A satin stitch: a short slanted bar. The culprit's curl has the same commands, so one can morph into the other.
@@ -159,8 +159,10 @@ function labWords(b, n) {
   const t = v => v === undefined ? '?' : v ? '✓' : '✗';
   if (b.kind === 'bisect') return ['Bisect lab', b.probes.map(p => `#${p.order} ${t(p.passed)}`).join(' '), b.probes.every(p => p.passed) ? 'good' : 'bad'];
   if (b.kind === 'replay') return [`Replay action ${b.culprit}`, `${n.it} ${b.passed ? 'works' : 'breaks'}`, b.passed ? 'good' : 'bad'];
-  if (b.kind === 'rewind') return [b.name.replace('Rewind to the ', 'Rewind: '), `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, b.checks.a && b.checks.b ? 'good' : 'bad'];
-  return [`Repair, try ${b.attempt}`, `T ${t(b.checks.a)} · B ${t(b.checks.b)}${b.applied && b.passed && b.attempt === b.of ? ' applied' : ''}`, b.checks.a && b.checks.b ? 'good' : 'bad'];
+  const tone = c => c.a && c.b ? 'good' : c.b ? 'mixed' : 'bad';
+  if (b.kind === 'rewind') return [b.name.replace('Rewind to the ', 'Rewind: ').replace(' checkpoint', ''), `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, tone(b.checks)];
+  const kept = b.applied && b.passed && b.attempt === b.of;
+  return [kept ? `Repair ${b.attempt}: applied` : `Repair, try ${b.attempt}`, `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, kept ? 'gold' : tone(b.checks)];
 }
 const fit = (s, px) => { const max = Math.max(6, Math.floor(px / 7.6)); return s.length > max ? s.slice(0, max - 1) + '…' : s; };
 function renderWalk(r) {
@@ -172,15 +174,16 @@ function renderWalk(r) {
   s.append(S('path', {d: `M4 ${g.ROW} H${g.W - 4}`, class: 'w-row'}));
   const bands = m.halves.map(h => { const x1 = g.xs[h.lo] - g.gap * 0.5, x2 = g.xs[h.hi] + g.gap * 0.5; const b = S('rect', {x: x1.toFixed(1), y: g.ROW - 30, width: Math.max(8, x2 - x1).toFixed(1), height: 60, rx: 3, class: 'w-band'}); s.append(b); return b; });
   // fork threads and lab frames
-  const forks = [], labs = [];
+  const forks = [], labs = [], forkLayer = S('g', {class: 'w-forks'}), labLayer = S('g', {class: 'w-labs'});
+  s.append(forkLayer, labLayer);
   m.labs.forEach((b, k) => {
-    const col = k % g.cols, row = Math.floor(k / g.cols), lx = 12 + col * (g.labW + 12), ly = g.LAB0 + row * (g.labH + 14);
+    const col = k % g.cols, row = Math.floor(k / g.cols), lx = 12 + col * (g.labW + 12), ly = g.LAB0 + row * (g.labH + (narrow() ? 10 : 14));
     const si = b.from === 'end' ? m.items.length - 1 : Math.max(0, m.items.findIndex(x => x.checkpoint && x.checkpoint === b.from));
     const sx = g.xs[si] ?? g.xs.at(-1), tx = lx + g.labW / 2;
-    forks.push(Stitch.maskedPath(s, `M${sx.toFixed(1)} ${g.ROW + 8} C${sx.toFixed(1)} ${g.ROW + 70} ${tx.toFixed(1)} ${ly - 60} ${tx.toFixed(1)} ${ly}`, 'w-fork', !Stitch.motion()));
-    const [t1, t2, tone] = labWords(b, n), lab = S('g', {class: 'w-lab ' + tone});
-    lab.append(S('title', {}, `${t1}: ${t2}. ${b.lab}`), S('rect', {x: lx.toFixed(1), y: ly, width: g.labW.toFixed(1), height: g.labH, rx: 3}), S('text', {x: (lx + 10).toFixed(1), y: ly + 24}, fit(t1, g.labW - 16)), S('text', {x: (lx + 10).toFixed(1), y: ly + 46, class: 'w-lab-sub'}, fit(t2, g.labW - 16)));
-    s.append(lab); labs.push(lab);
+    forks.push(Stitch.maskedPath(forkLayer, `M${sx.toFixed(1)} ${g.ROW + 8} C${sx.toFixed(1)} ${g.ROW + 70} ${tx.toFixed(1)} ${ly - 60} ${tx.toFixed(1)} ${ly}`, 'w-fork', !Stitch.motion()));
+    const [t1, t2, tone] = labWords(b, n), lab = S('g', {class: 'w-lab ' + tone}); lab.dataset.kind = b.kind;
+    lab.append(S('title', {}, `${t1}: ${t2}. ${b.lab}`), S('rect', {x: lx.toFixed(1), y: ly, width: g.labW.toFixed(1), height: g.labH, rx: 3}), S('text', {x: (lx + 10).toFixed(1), y: ly + 22}, fit(t1, g.labW - 16)), S('text', {x: (lx + 10).toFixed(1), y: ly + g.labH - 14, class: 'w-lab-sub'}, fit(t2, g.labW - 16)));
+    labLayer.append(lab); labs.push(lab);
   });
   // the stitches: real buttons inside the drawing, with roving focus
   const threads = [], nums = [];
@@ -229,10 +232,10 @@ function walkState(r, beat) {
   const key = walk.beats[beat]?.key, idx = k => walk.beats.findIndex(b => b.key === k), past = k => idx(k) >= 0 && beat >= idx(k);
   text('caption', walk.beats[beat]?.caption || '');
   [...$('steps').children].forEach((li, i) => { li.classList.toggle('done', i < beat); li.classList.toggle('now', i === beat); });
-  const checks = finalChecks(r), n = names(r);
+  const checks = finalChecks(r);
   if (past('end') && checks) { bauble('a', checks.a?.passed, checks.a?.passed ? '✓ passes' : '✗ fails'); bauble('b', checks.b?.passed, checks.b?.passed ? '✓ back' : '✗ broken'); }
-  else if (past('snag')) { bauble('a', undefined, '…'); bauble('b', false, '✗ broken'); }
-  else { bauble('a', undefined, '…'); bauble('b', undefined, n.sample ? '…' : '…'); }
+  else if (past('snag')) { bauble('a', undefined, 'not run yet'); bauble('b', false, '✗ broken'); }
+  else { bauble('a', undefined, 'not run yet'); bauble('b', undefined, 'not run yet'); }
   $('care').classList.toggle('hidden', !past('end') && key !== 'why');
   if (key === 'end' && checks?.a?.passed && checks?.b?.passed) tone('carol');
 }
@@ -250,24 +253,33 @@ function buildWalkTimeline(r, m, p) {
     const th = p.threads[m.culpritIndex];
     tl.to(th, {attr: {d: p.curl}, duration: 0.6, ease: 'power2.inOut'}, t).to(p.ladder, {opacity: 1, duration: 0.15, stagger: 0.15}, t + 0.3); t += 1.1;
   }
-  if (p.forks.length) { mark('forks'); p.forks.forEach((f, i) => Stitch.sewTween(tl, f.mask, t + i * 0.12, 900)); tl.to(p.labs, {opacity: 1, y: 0, duration: 0.35, stagger: 0.12}, t + 0.3); t += 0.6 + p.forks.length * 0.12; }
+  // Each lab is sewn in at the beat that used it: bisect and replay labs first, rewinds with the rewinds, repairs last.
+  const sewLabs = kinds => {
+    const ks = p.labs.map((l, k) => kinds.includes(l.dataset.kind) ? k : -1).filter(k => k >= 0);
+    ks.forEach((k, i) => Stitch.sewTween(tl, p.forks[k].mask, t + i * 0.12, 900));
+    if (ks.length) tl.to(ks.map(k => p.labs[k]), {opacity: 1, y: 0, duration: 0.35, stagger: 0.12}, t + 0.3);
+    return ks.length ? 0.6 + ks.length * 0.12 : 0;
+  };
+  if (p.forks.length) { mark('forks'); t += sewLabs(['bisect', 'replay']); }
   if (p.bands.length) { mark('bisect'); p.bands.forEach((b, i) => { tl.to(b, {opacity: 0.55, duration: 0.25}, t); if (i + 1 < p.bands.length) tl.to(b, {opacity: 0, duration: 0.25}, t + 0.45); t += 0.5; }); t += 0.2; }
-  if (m.rewinds.length) { mark('rewind'); t += 0.8; }
+  if (m.rewinds.length) { mark('rewind'); t += Math.max(0.8, sewLabs(['rewind'])); }
   if (p.pulse) { mark('pulse'); tl.fromTo(p.pulse, {opacity: 0, scale: 1.18, transformOrigin: '50% 30%'}, {opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out'}, t).to(p.pulse, {opacity: 0.35, duration: 0.4}, t + 0.4); t += 0.9; }
+  const repairs = m.rewinds.length ? ['repair'] : ['repair', 'rewind'];
   if (p.gold) {
-    mark('mend');
+    mark('mend'); t += sewLabs(repairs);
     const th = p.threads[m.culpritIndex], len = walkGeometry(m).len;
     tl.to(th, {opacity: 0, duration: 0.3}, t).to(p.ladder, {opacity: 0, duration: 0.3}, t);
     Stitch.sewTween(tl, p.gold.mask, t, 60);
     tl.set(p.needle, {opacity: 1}, t).to(p.needle, {x: `+=${len + 24}`, duration: Math.max(0.15, p.gold.len / 60), ease: 'none'}, t).to(p.needle, {opacity: 0, duration: 0.2}, '>');
     t += p.gold.len / 60 + 0.4;
-  } else if (p.why) { mark('why'); tl.fromTo(p.why, {opacity: 0}, {opacity: 1, duration: 0.4}, t); t += 0.8; }
+  } else if (p.why) { mark('why'); t += sewLabs(repairs); tl.fromTo(p.why, {opacity: 0}, {opacity: 1, duration: 0.4}, t); t += 0.8; }
+  if (!p.gold && !p.why) t += sewLabs(repairs);
   mark('end'); t += 0.6; tl.to({}, {duration: 0.4}, t);
   const starts = beats.map(b => at[b.key] ?? 0);
   const update = () => { const now = tl.time(); let beat = 0; starts.forEach((s, i) => { if (now >= s) beat = i; }); walkState(r, beat); const sewn = p.threads.filter(th => +gs.getProperty(th, 'strokeDashoffset') < 0.5).length; if (sewn > walk.sewn) tone('click'); walk.sewn = sewn; };
   tl.eventCallback('onUpdate', update);
   walk.tl = tl;
-  walk.st = ScrollTrigger.create({trigger: '#walk-stage', start: narrow() ? 'top 64px' : 'top 80px', end: `+=${narrow() ? 1500 : 2000}`, pin: true, scrub: 0.6, animation: tl, anticipatePin: 1});
+  walk.st = ScrollTrigger.create({trigger: '#walk-stage', start: () => `top ${narrow() ? 64 : Math.max(80, Math.round((innerHeight - $('walk-stage').offsetHeight) / 2))}px`, end: `+=${narrow() ? 1500 : 2000}`, pin: true, scrub: 0.6, animation: tl, anticipatePin: 1});
   update();
 }
 // Final state without motion: everything drawn, the curl left undone unless the receipt says applied.
@@ -317,8 +329,9 @@ $('watch-night').onclick = e => { e.preventDefault(); playWalk(); };
 
 function renderTags(r) {
   $('tags').replaceChildren(...fixesOf(r).map(f => {
-    const both = f.checks?.a?.passed && f.checks?.b?.passed, applied = f.p.status === 'applied' && r.application?.status === 'applied';
-    return el('li', f.lgm ? 'tag darn-tag' + (both ? '' : ' bad') + (applied ? ' gold' : '') : 'tag', `${both ? '✓✓' : '✗'} ${f.name}: ${outcome(f)}${applied ? ' · applied' : ''}`);
+    const applied = f.p.status === 'applied' && r.application?.status === 'applied';
+    const broken = f.checks && !f.checks.b?.passed, state = applied ? ' · applied' : f.p.status === 'superseded' ? ' · superseded by a retest' : '';
+    return el('li', f.lgm ? 'tag darn-tag' + (applied ? ' gold' : broken ? ' bad' : '') : 'tag', `${f.name}: ${outcome(f)}${state}`);
   }));
 }
 
@@ -353,11 +366,27 @@ function forkTreeOf(r) {
 }
 // fork-tree-model:end
 const sv = Stitch.sv;
-const ftClock = d => { const t = new Date(d); return d && !isNaN(t) ? t.toLocaleTimeString('en-GB', {timeZone: 'Asia/Kolkata', hour12: false}) + ' IST' : 'time not recorded'; };
+const FT_CLOCK = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false});
+const ftClock = d => { const t = new Date(d); return d && !isNaN(t) ? FT_CLOCK.format(t) + ' IST' : 'time not recorded'; };
 const tick = v => v === undefined ? '?' : v ? '✓' : '✗';
 const tail = p => { const s = String(p || '').split('/'); return s.length > 2 ? '…/' + s.slice(-2).join('/') : String(p || ''); };
 const ROLE_SHORT = {bisect: 'halve', confirm_good: 'confirm good', confirm_bad: 'confirm bad', replay: 'replay'};
 const widthOf = (s, px, bold) => s.length * px * (bold ? 0.6 : 0.54); // first-pass estimate only; renderForkTree re-lays out to the measured width
+// Work below the fold waits until it is near the screen, so the first paint is not held up by it.
+function whenNear(el, fn, margin = '600px') {
+  if (!el || !window.IntersectionObserver) { fn(); return; }
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: `${margin} 0px`});
+  io.observe(el);
+}
+// The fork tree is drawn twice (estimate, then measured), so it is built only once the walk's end is near.
+let treeRun = null, treeNear = false;
+function showForkTree(r) {
+  treeRun = r;
+  if (treeNear) { renderForkTree(r); return; }
+  if (showForkTree.waiting) return;
+  showForkTree.waiting = true;
+  whenNear(document.querySelector('.walk-after'), () => { treeNear = true; renderForkTree(treeRun); window.ScrollTrigger?.refresh(); });
+}
 function renderForkTree(r, fitW = 0) {
   const box = $('forktree');
   $('to-tree').classList.toggle('hidden', !r?.actions?.length);
@@ -458,7 +487,10 @@ function renderForkTree(r, fitW = 0) {
   // Estimated widths only seed the layout: once the text is on screen, redraw once to its measured width.
   const measured = fitW ? 0 : Math.ceil(Math.max(0, ...[...lanes.querySelectorAll('text.ft-title, text.ft-detail')].map(t => t.getComputedTextLength())));
   if (measured > 0) return renderForkTree(r, measured + 6);
-  text('ft-unplaced', m.unplaced.length ? `Also forked and deleted that night, with no step recorded in this receipt: ${m.unplaced.join(', ')}.` : '');
+  // A long list of Sprite names is kept folded: the count is the point, the names are there to check.
+  $('ft-unplaced-box').classList.toggle('hidden', !m.unplaced.length);
+  text('ft-unplaced-sum', `Also forked and deleted that night, with no step in this receipt: ${m.unplaced.length} Sprite${m.unplaced.length === 1 ? '' : 's'}`);
+  text('ft-unplaced', m.unplaced.join(', ') + '.');
   const HEAD = ['Step', 'Forked from', 'Lab Sprite', 'Time', 'Result'];
   const tr = (cells, cls = '') => { const row = el('tr', cls); cells.forEach((v, i) => { const td = el('td', '', String(v)); td.dataset.h = HEAD[i]; row.append(td); }); return row; };
   $('ft-rows').replaceChildren(
@@ -483,11 +515,18 @@ function renderRun() {
   const path = culpritPath(run), v = pub?.box?.guard?.version_number;
   text('care', path ? `Care label: do not ${culpritOf(run)?.input?.kind === 'write_file' ? 'overwrite' : 'remove'} ${path} · ${pub?.box ? 'filed in Box' + (v ? ' v' + v : '') : 'filed in the incident log'}` : 'Care label: no culprit to guard against');
   text('hem', run.id || ''); $('hem').classList.toggle('hidden', !run.id);
-  renderWalk(run); renderProof(); renderAgent(); renderForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
+  renderWalk(run); renderProof(); renderAgent(); showForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
   if (culpritOf(run)?.input?.command && !operator) $('command').value = culpritOf(run).input.command;
   window.ScrollTrigger?.refresh();
 }
 // Hero: the payoff chips, the night badge and its recorded date, all from the featured run.
+// The night number is embroidered like the headings; it is redrawn only when the featured night changes.
+function setBadgeNum(num) {
+  const n = $('badge-num');
+  if (n.dataset.num === num) return;
+  n.dataset.num = num; delete n.dataset.embroidered; n.textContent = num;
+  Stitch.embroider(n).then(E => { if (E && Stitch.motion()) { Stitch.hold(E); Stitch.sewLettering(E, null, 0.2, 0.8); } });
+}
 function renderHero(r, tag) {
   const n = names(r), checks = finalChecks(r), entry = nightOf(r.id), chips = [];
   if (checks) chips.push([checks.a?.passed, `${n.a}: `, checks.a?.passed ? '✓ kept' : '✗ still failing'], [checks.b?.passed, `${n.b}: `, checks.b?.passed ? '✓ back' : '✗ broken']);
@@ -495,9 +534,9 @@ function renderHero(r, tag) {
   if (rewinds.length && rewinds.every(f => f.checks && !f.checks.a?.passed)) chips.push([false, 'A rewind would have thrown away: ', n.rewound]);
   $('chips').replaceChildren(...chips.map(([ok, k, v]) => { const li = el('li', ok ? 'ok' : 'bad', k); li.append(el('b', '', v)); return li; }));
   const sample = tag.includes('SAMPLE');
-  text('badge-num', entry ? '#' + pad2(entry.night) : sample ? 'S' : '#');
+  setBadgeNum(entry ? '#' + pad2(entry.night) : sample ? 'S' : '#');
   text('badge-what', entry ? `${entry.round}\nnight ${entry.night}${entry.repaired_post_hoc ? '\nrepaired after\nthe round' : ''}` : sample ? 'a scripted sample, not a real night' : 'a real Sprite night');
-  $('night-badge').setAttribute('aria-label', `${$('badge-num').textContent} ${$('badge-what').textContent.replace(/\n/g, ', ')}: featured night, go to the night walk`);
+  $('night-badge').setAttribute('aria-label', `${$('badge-num').dataset.num} ${$('badge-what').textContent.replace(/\n/g, ', ')}: featured night, go to the night walk`);
   const started = r.night?.started_ist || entry?.started_ist;
   text('hero-when', sample ? 'Scripted sample, for the drill.' : started ? `recorded ${when(started)} · ${r.id}` : r.id);
 }
@@ -1016,7 +1055,9 @@ $('drill-form').onsubmit = async event => {
 };
 
 // ---------- proof receipts ----------
-const when = d => { const t = new Date(d); return isNaN(t) ? d : t.toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}) + ' IST'; };
+// One formatter each: toLocaleString builds a new one per call, which is slow over 40 nights.
+const WHEN = new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+const when = d => { const t = new Date(d); return isNaN(t) ? d : WHEN.format(t) + ' IST'; };
 async function loadReceipts() {
   const data = await fetch('live-receipts.json').then(r => r.ok ? r.json() : null).catch(() => null);
   const items = Array.isArray(data) ? data : data?.receipts || data?.items || [];
@@ -1149,9 +1190,13 @@ dialog.addEventListener('keydown', e => {
 // ---------- nights carousel ----------
 const FILTERS = {all: () => true, caught: x => x.caught, repaired: x => x.repaired, missed: x => x.missed};
 let filter = 'all';
+// Rounds 1-5 ran each scenario N1-N5 five times, so a night there is named like the round file: "N5 · night 1".
+const SCENARIO_CODE = {'disk-full': 'N1', installer: 'N2', 'shared-deps': 'N3', 'ci-tidy': 'N4', boot: 'N5'};
+const nightName = x => x.round === 'Rounds 1-5' && SCENARIO_CODE[x.scenario] ? `${SCENARIO_CODE[x.scenario]} · night ${x.night}` : `Night ${x.night}`;
 function nightCard(x, i) {
   const li = el('li', 'night-card tilt-' + ((i % 6) + 1) + (x.run === run?.id ? ' featured' : '')); li.dataset.run = x.run;
-  const top = el('div', 'nc-top'); top.append(el('span', 'nc-num', '#' + pad2(x.night)), el('span', 'nc-round', `${x.round}${x.pre_registered ? ' · pre-registered' : ' · post hoc'}\n${x.scenario}`));
+  const top = el('div', 'nc-top');
+  top.append(el('span', 'nc-round', x.pre_registered ? `${x.round} · pre-registered` : /post hoc/i.test(x.round) ? x.round : `${x.round} · post hoc`), el('span', 'nc-num', nightName(x)), el('span', 'nc-scen', x.scenario));
   const tags = el('div', 'nc-outcome');
   const tag = (cls, words) => tags.append(el('span', cls, words));
   if (x.caught) tag('', 'CAUGHT'); if (x.missed) tag('missed', 'MISSED'); if (x.repaired) tag('repaired', x.repaired_post_hoc ? 'REPAIRED AFTER THE ROUND' : 'REPAIRED');
@@ -1171,7 +1216,10 @@ function renderNights(animated = true) {
     row.replaceChildren(...list.map(nightCard));
     if (!list.length) row.append(el('li', 'night-card', 'No night in this group.'));
     const frames = Stitch.frameAll([...row.children], 11);
-    if (gs && animated) { const tl = gs.timeline(); frames.slice(0, 6).forEach((f, i) => { Stitch.unsew(f); Stitch.sewFrame(f, tl, i * 0.12); }); tl.from(row.children, {opacity: 0, y: 12, duration: 0.4, stagger: 0.06}, 0); }
+    // The first six frames are sewn one after another; cards further along the row arrive already sewn.
+    const sew = () => { const tl = gs.timeline(); frames.slice(0, 6).forEach((f, i) => { Stitch.unsew(f); Stitch.sewFrame(f, tl, i * 0.12); }); frames.slice(6).forEach(Stitch.drawFrame); return tl; };
+    if (gs && animated) sew().from(row.children, {opacity: 0, y: 12, duration: 0.4, stagger: 0.06}, 0);
+    else if (gs && window.ScrollTrigger) ScrollTrigger.create({trigger: '#carousel', start: 'top 85%', once: true, onEnter: sew});
     const all = nights?.nights || [];
     text('car-count', `${list.length} of ${all.length} nights`);
     $('carousel').scrollLeft = 0;
@@ -1206,7 +1254,7 @@ function markFeaturedNight() { document.querySelectorAll('#night-row .night-card
 async function loadNights() {
   nights = await fetch('nights.json').then(r => r.ok ? r.json() : null).catch(() => null);
   if (!nights?.nights?.length) { text('nights-sub', 'The nights index did not load. Every night is also in the rounds files on GitHub.'); return; }
-  renderNights(false);
+  whenNear($('nights'), () => { renderNights(false); window.ScrollTrigger?.refresh(); }, '800px');
 }
 
 // ---------- read-only MCP ----------
@@ -1255,7 +1303,7 @@ function setupMotion() {
   gs.registerPlugin(ScrollTrigger);
   if (window.Lenis) { lenis = new Lenis({lerp: 0.1}); lenis.on('scroll', ScrollTrigger.update); gs.ticker.add(t => lenis.raf(t * 1000)); gs.ticker.lagSmoothing(0); }
   // cards settle into their fixed tilt from a slightly larger tilt and a 12 px lift, with a spring
-  const cards = [...document.querySelectorAll('.cc, .film, .track-card')], frames = Stitch.frameAll(cards, 1);
+  const cards = [...document.querySelectorAll('.cc, .film, .track-card, .mcp-wrap')], frames = Stitch.frameAll(cards, 1);
   cards.forEach((c, i) => {
     const f = frames[i]; Stitch.unsew(f);
     const rot = parseFloat(getComputedStyle(c).getPropertyValue('--rot')) || 0;
@@ -1268,7 +1316,7 @@ function setupMotion() {
   });
 }
 function drawStatic() {
-  Stitch.frameAll([...document.querySelectorAll('.cc, .film, .track-card')], 1);
+  Stitch.frameAll([...document.querySelectorAll('.cc, .film, .track-card, .mcp-wrap')], 1);
   document.querySelectorAll('.sec-title, .foot-title').forEach(h => Stitch.embroider(h));
 }
 // Page load, under 1.8 s: ground fades in (CSS), the wordmark is sewn, the hook wipes in (CSS), the badge ring is stitched.
@@ -1402,8 +1450,9 @@ function replayBanner(reason) {
 }
 async function boot() {
   text('hook', HONESTY_HOOK);
+  renderTracks(); // the track cards must exist before their frames are measured
   if (Stitch.motion() && window.ScrollTrigger) setupMotion(); else drawStatic();
-  intro(); drawDividers(); renderTracks();
+  intro(); drawDividers();
   if (LIVE_DESK && location.origin !== LIVE_DESK) { $('live-link').href = LIVE_DESK; $('live-link').classList.remove('hidden'); }
   const nightsLoaded = loadNights();
   let desk = staticMode ? null : await wakeDesk();
