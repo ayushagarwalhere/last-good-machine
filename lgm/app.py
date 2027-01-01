@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import boundaries, fixture, personal
 from .agent import Claude
+from .automation import night_receipt, write_receipt
 from .backends import LocalBackend
 from .common import LGMError, atomic_json, now, valid_id
 from .controller import Controller
@@ -27,7 +28,9 @@ from .integrations import (
     PineconeMemory,
     Retrieval,
     WorkOS,
+    case_summary,
     morning_briefing,
+    scrubbed,
     tonight_answer_text,
     unpatch,
 )
@@ -141,6 +144,7 @@ class Application:
                 self.gateway,
                 self.settings.get("LGM_BOX_CONNECTION_ID", ""),
                 self.settings.get("LGM_BOX_FOLDER_ID", ""),
+                self.box_writes(),
             )
         elif self.settings.get("LGM_BACKEND") == "sprites":
             from .cloud import SpriteBackend
@@ -180,6 +184,7 @@ class Application:
                 self.gateway,
                 self.settings.get("LGM_BOX_CONNECTION_ID", ""),
                 self.settings.get("LGM_BOX_FOLDER_ID", ""),
+                self.box_writes(),
             )
         elif (
             self.gateway
@@ -191,6 +196,7 @@ class Application:
                 self.gateway,
                 self.settings["LGM_BOX_CONNECTION_ID"],
                 self.settings["LGM_BOX_FOLDER_ID"],
+                self.box_writes(),
             )
         self.memory = MemoryManager(self.store, self.authority)
         self.memory.semantic = self.semantic
@@ -198,6 +204,13 @@ class Application:
         self.retrieval = Retrieval(self.authority, self.semantic)
         self.controller.retrieval = self.retrieval
         self.controller.owner_note = self.owner_note
+        self.controller.precedent = self.precedent
+
+    def box_writes(self):
+        """Where LGM logs the sha1 of its own writes to the owner's Box files. The controller's
+        desk and its nights share one path (LGM_BOX_WRITES), so neither credits the other's write
+        to the owner."""
+        return self.settings.get("LGM_BOX_WRITES") or self.root / "box-writes.json"
 
     def seed_sample(self, use_venvs=True, night="sample"):
         machine = self.backend.create()
@@ -274,12 +287,14 @@ class Application:
             raise
 
     def decline(self, run_id, reason, declined_by=None):
-        return self.decided(
+        result = self.decided(
             run_id,
             "declined_by",
             declined_by,
             lambda: self.controller.decline(run_id, reason),
         )
+        self.refresh_case(run_id)
+        return result
 
     def apply(self, run_id, proposal_id, approved_by=None):
         receipt = self.decided(
@@ -292,6 +307,7 @@ class Application:
             self.publish_box(run_id)
         except Exception:
             pass  # the repair is applied either way; the "publish" operation retries the Box folder
+        self.refresh_case(run_id)
         return receipt
 
     def publish_box(self, run_id):
@@ -534,6 +550,12 @@ class Application:
             atomic_json(path, seen + [[task["file_id"], task["etag"]]])
         return task
 
+    def write_task(self, text):
+        """Operator route: write tonight/task.txt through the connector (labelled as such)."""
+        if not isinstance(self.authority, BoxMemory):
+            raise LGMError("The Tonight inbox needs Box memory (LGM_BOX_FOLDER_ID)")
+        return self.authority.write_task(text)
+
     def task_from_box(self, run_id):
         """Hook for round scripts: claim tonight's Box task and label the run with its source."""
         task = self.tonight_task(claim=True)
@@ -664,7 +686,8 @@ class Application:
             if not paths:
                 return result
             if box:
-                note = self.authority.boundaries()
+                facts = self.authority.note()
+                note = boundaries.parse(facts["text"]) if facts else None
             else:
                 text = self.note_text()
                 note = boundaries.parse(text) if text is not None else None
@@ -690,7 +713,102 @@ class Application:
             ),
             "guard_ids": result.get("guard_ids", []),
             "boundaries": mine,
+            # Box's own facts on the note version that decided this; local notes have none.
+            **(
+                {"owner_edit": facts["line"], "note_sha1": facts["sha1"]} if box else {}
+            ),
         }
+
+    def precedent(self, proposal, run_id=None):
+        """Box search over past cases for the path a repair would touch (BoxMemory.precedent),
+        quoted in the proposal. Without Box memory there is nothing to search."""
+        if not isinstance(self.authority, BoxMemory):
+            return None
+        # A search must never stop a repair from being verified.
+        try:
+            return self.authority.precedent(
+                (proposal or {}).get("path"), exclude=run_id
+            )
+        except Exception as error:
+            return {
+                "status": "failed",
+                "line": f"past-incident search failed ({type(error).__name__})",
+            }
+
+    def note_facts(self):
+        """The boundaries note's Box facts for a night's receipt (no text), or None."""
+        if not isinstance(self.authority, BoxMemory):
+            return None
+        try:
+            facts = self.authority.note()
+        except (LGMError, OSError, ValueError) as error:
+            return {
+                "line": f"note unreadable ({type(error).__name__}): nothing loosened"
+            }
+        if not facts:
+            return None
+        return {
+            k: facts[k]
+            for k in (
+                "sha1",
+                "modified_by",
+                "modified_at",
+                "by_lgm",
+                "template",
+                "line",
+            )
+        } | {"rules": boundaries.summary(boundaries.parse(facts["text"]))}
+
+    def publish_case(self, run_id, receipt):
+        """An owner night's case folder in Box: incidents/<date HH-MM> <run>/ with answer.md,
+        summary.md, briefing.mp3 (if one was spoken) and receipt.json. Re-publishing (after the
+        owner's decision) rewrites the same folder, so the case file never goes stale."""
+        if not isinstance(self.authority, BoxMemory):
+            raise LGMError("Case files need Box memory (LGM_BOX_FOLDER_ID)")
+        run = self.store.get("run", run_id)
+        name = run.get("box_case") or (
+            datetime.now(IST).strftime("%Y-%m-%d %H-%M ") + valid_id(run_id)
+        )
+        files = {
+            "answer.md": (
+                tonight_answer_text(
+                    run,
+                    self.brief(run)["text"],
+                    self.settings.get("LGM_DESK_URL", DESK_URL),
+                ).encode(),
+                "text/markdown",
+            ),
+            "summary.md": (case_summary(receipt).encode(), "text/markdown"),
+            "receipt.json": (
+                scrubbed(json.dumps(receipt, indent=2)).encode(),
+                "application/json",
+            ),
+        }
+        incident = (run.get("incident") or {}).get("id")
+        mp3 = incident and self.briefing_path(incident)
+        if mp3 and mp3.is_file():
+            files["briefing.mp3"] = (mp3.read_bytes(), "audio/mpeg")
+        case = self.authority.publish_case(name, files)
+        run = self.store.get("run", run_id)
+        run.update(box_case=name, box_case_files=case)
+        self.controller.save(run)
+        return case
+
+    def refresh_case(self, run_id):
+        """After the owner decides a held owner night: its Box case file says so. Best effort."""
+        run = self.store.get("run", run_id)
+        if not run.get("box_case") or not isinstance(self.authority, BoxMemory):
+            return None
+        # The decision stands either way, so any failure here is reported, never raised.
+        try:
+            case = self.publish_case(run_id, night_receipt(self, run_id))
+            # The desk's copy of the night's receipt (LGM_NIGHT_RECEIPTS) follows the decision too.
+            folder = self.settings.get("LGM_NIGHT_RECEIPTS")
+            if folder and (Path(folder) / f"{valid_id(run_id)}.json").is_file():
+                write_receipt(self, run_id, folder)
+            return case
+        except Exception as error:
+            return {"status": "failed", "error": type(error).__name__}
 
     def log_block(self, command, result, guards):
         if result["decision"] != "block" or not isinstance(self.authority, BoxMemory):

@@ -66,6 +66,8 @@ class Controller:
         self.retrieval = None  # set by Application: semantic guard (review only)
         # set by Application: the owner's boundaries note (can only tighten)
         self.owner_note = None
+        # set by Application: Box search over past cases for the path a repair touches
+        self.precedent = None
 
     def load(self, run_id):
         run = self.store.get("run", run_id)
@@ -862,6 +864,11 @@ class Controller:
                 "created_at": now(),
                 "verification": [],
             }
+            if self.precedent:  # searched before the proposal exists, quoted in it
+                found = self.precedent(proposal, run_id)
+                if found:
+                    candidate["precedent"] = found
+                    self.store.event(run_id, "precedent_searched", found)
             run["proposals"].append(candidate)
             run["phase"] = "awaiting_approval"
             self.save(run)

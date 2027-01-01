@@ -242,3 +242,176 @@ def reply(key, result):
 
 def error(key, code, message):
     return {"jsonrpc": "2.0", "id": key, "error": {"code": code, "message": message}}
+
+
+# ---------------------------------------------------------------- the desk's Box card
+EXAMPLES = NIGHTS.parent
+# Committed, redacted connector receipts: each refused Box call LGM has tried, as recorded.
+REFUSAL_FILES = (
+    "box-refusal/refusal.json",
+    "connector-probes/receipt-box-v2.json",
+    "connector-probes/receipt-box-bx.json",
+)
+OWNER_KIND = "owner-governed-night"
+# The owner's view-only link to LGM's Box folder, made by hand in the Box web app on 2 Jan 2027
+# (the connector cannot share). Public by design: it is in the README too.
+BOX_SHARED_LINK = "https://app.box.com/s/xx1ef8ixcqc99zauqumhlcia3w8w3mpb"
+WRITES = {"PUT", "POST", "DELETE"}
+
+
+def load(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def box_refused():
+    """Every Box call Fly's connector refused (403), one row per call kind, newest first."""
+    rows = {}
+    for name in REFUSAL_FILES:
+        data = load(EXAMPLES / name) or {}
+        stamp = data.get("recorded") or data.get("run_date")
+        for call in (
+            data.get("attempts") or data.get("calls") or data.get("refused") or []
+        ):
+            request = str(call.get("request") or call.get("path") or "")
+            method = call.get("method") or request.split(" ", 1)[0]
+            if call.get("status") != 403 or method not in WRITES:
+                continue  # refused reads (thumbnails, trash search) are not the agent's reach
+            kind = call.get("call") or (
+                "move" if "move" in str(call.get("what")) else "describe"
+            )
+            rows[kind] = {
+                "call": kind,
+                "request": request[:160],
+                "status": 403,
+                "said": str(call.get("said") or call.get("detail_600") or "")[:160],
+                "recorded": str(
+                    call.get("at")
+                    or " ".join(filter(None, (stamp, call.get("at_ist"), "IST")))
+                )[:40],
+                "proof": f"examples/{name}",
+            }
+    return list(rows.values())
+
+
+def owner_receipts(folder):
+    """The controller's owner-governed night receipts (LGM_NIGHT_RECEIPTS), oldest first."""
+    if not folder or not Path(folder).is_dir():
+        return []
+    found = [load(p) for p in sorted(Path(folder).glob("run-*.json"))]
+    return sorted(
+        (
+            r
+            for r in found
+            if isinstance(r, dict) and r.get("evidence_kind") == OWNER_KIND
+        ),
+        key=lambda r: str(r.get("finished_at_ist") or ""),
+    )
+
+
+def sha1_checks(nights):
+    """sha1 checks that passed and failed: owner nights' case files in Box, plus the committed
+    live check of the trusted records (examples/box-live-e, recorded 1 Jan 2027)."""
+    case = [
+        f.get("box_sha1_matches")
+        for r in nights
+        for f in (r.get("box_case_files") or {}).get("files") or []
+    ]
+    live = next(
+        (
+            s.get("result") or []
+            for s in (load(EXAMPLES / "box-live-e" / "receipt.json") or {}).get("steps")
+            or []
+            if s.get("step") == "sha1_on_trusted_files"
+        ),
+        [],
+    )
+    recorded = [row.get("verified") for row in live]
+    return {
+        "passed": case.count(True) + recorded.count(True),
+        "failed": case.count(False) + recorded.count(False),
+        "sources": [
+            {
+                "what": "owner-night case files re-read from Box",
+                "passed": case.count(True),
+                "failed": case.count(False),
+            },
+            {
+                "what": "trusted records, live check recorded 1 Jan 2027",
+                "passed": recorded.count(True),
+                "failed": recorded.count(False),
+                "proof": "examples/box-live-e/receipt.json",
+            },
+        ],
+    }
+
+
+def box_card(receipts_folder):
+    """One glance at Box doing real work, from receipts only (never a live Box call per request):
+    owner nights run, the owner's last actions, the last case file LGM wrote, sha1 checks and
+    the calls the connector refuses. Sample data is never mixed in."""
+    nights = owner_receipts(receipts_folder)
+    last = nights[-1] if nights else None
+    actions, owner_block, searched = [], None, None
+    if last:
+        operator = last.get("task_written_by") == "operator"
+        actions.append(
+            {
+                "what": "the operator wrote the night's task into tonight/task.txt through the Box connector, at the owner's request"
+                if operator
+                else "typed the night's task into tonight/task.txt",
+                "line": last.get("task_source"),
+                "by": "operator" if operator else "owner",
+            }
+        )
+        note = last.get("boundaries_note") or {}
+        if note.get("changed_since_last_night") and not note.get("by_lgm"):
+            actions.append(
+                {"what": "edited my-boundaries.txt", "line": note.get("line")}
+            )
+    for night in nights:
+        for action in night.get("actions") or []:
+            if action.get("owner_edit"):
+                owner_block = {
+                    "run_id": night.get("run_id"),
+                    "action": str(action.get("what"))[:160],
+                    "reason": action.get("reason"),
+                    "owner_edit": action["owner_edit"],
+                }
+        for proposal in night.get("proposals") or []:
+            if (proposal.get("precedent") or {}).get("line"):
+                searched = {
+                    "run_id": night.get("run_id"),
+                    "path": proposal.get("path"),
+                    "line": proposal["precedent"]["line"],
+                    "at": proposal["precedent"].get("at"),
+                }
+    case = (last or {}).get("box_case_files") or {}
+    return {
+        "owner_nights_run": len(nights),
+        "shared_link": BOX_SHARED_LINK,
+        "label": "Owner-governed nights from Box: not a pre-registered round",
+        "last_owner_actions": actions
+        or [
+            {
+                "what": "turned a guard off and on in the Box web app",
+                "line": "moved guard-incident-fd206f07662c.txt into guard-off, then back into guard-on",
+                "recorded": "31 Dec 2026",
+                "proof": "examples/box-guard-switch/README.md",
+            }
+        ],
+        "last_file_written": {
+            "folder": case.get("folder"),
+            "file": (case.get("files") or [{}])[-1].get("name"),
+            "at": last.get("finished_at_ist"),
+            "run_id": last.get("run_id"),
+        }
+        if case.get("folder")
+        else None,
+        "owner_note_block": owner_block,
+        "search_before_repair": searched,
+        "sha1_checks": sha1_checks(nights),
+        "refused": box_refused(),
+    }

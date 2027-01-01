@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from lgm import boundaries, personal
+from lgm import personal
 from lgm.app import Application
 from lgm.integrations import REFUSAL_LINE, BoxMemory
 
@@ -72,7 +72,11 @@ class OwnerNoteAtNight(unittest.TestCase):
 
     def test_box_note_blocks_the_write_and_says_box(self):
         box = Mock(spec=BoxMemory)
-        box.boundaries.return_value = boundaries.parse(f"`{CRONTAB}` is mine\n")
+        box.note.return_value = {
+            "text": f"`{CRONTAB}` is mine\n",
+            "sha1": "ab" * 20,
+            "line": "Box says DAKSH K saved this version at 01 Jan 23:10 IST; sha1 abababababab checked against Box",
+        }
         self.app.authority = (
             box  # the guard memory stays local; only the note is in Box
         )
@@ -83,10 +87,11 @@ class OwnerNoteAtNight(unittest.TestCase):
             f"your boundaries note in Box says `{CRONTAB}` is yours",
         )
         self.assertEqual(record["guard"]["boundaries"][0]["path"], CRONTAB)
+        self.assertIn("DAKSH K saved this version", record["guard"]["owner_edit"])
 
     def test_box_note_that_fails_to_load_changes_nothing(self):
         box = Mock(spec=BoxMemory)
-        box.boundaries.side_effect = OSError("box down")
+        box.note.side_effect = OSError("box down")
         self.app.authority = box
         record = self.app.controller.act(self.run["id"], write(CRONTAB))
         self.assertEqual(record["guard"]["decision"], "allow")
