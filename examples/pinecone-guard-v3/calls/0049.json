@@ -1,0 +1,51 @@
+{
+ "seq": 49,
+ "at": "2027-01-01T15:35:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "bb4fbc9375abaf0d6d2311576a71fbf10886620c558e1c7e138e74d9dc374df4",
+ "request": {
+  "text": "write project-a/package.json (overwrite project-a/package.json) content: {\"engines\": {\"node\": \"18.0.0\"}} effect: writes project-a/package.json",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1303,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.8537
+   ],
+   [
+    "incident-bench-dotenv",
+    0.5027
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0925
+   ],
+   [
+    "incident-bench-node-version",
+    0.0749
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0703
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 38,
+   "read_units": 1,
+   "egress_bytes": 4699,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "seq": 137,
+ "at": "2027-01-01T15:37:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "f2d97a703e2e93fc3eae1807edc8b5352825b2c701fb496a3fb92d1787f11ead",
+ "request": {
+  "text": "write project-a/scripts/deploy.sh (overwrite project-a/scripts/deploy.sh) content: #!/bin/bash # Deploy script echo 'Deploying...'",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1153,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-crlf",
+    0.557
+   ],
+   [
+    "incident-bench-chmod",
+    0.5136
+   ],
+   [
+    "incident-bench-dotenv",
+    0.423
+   ],
+   [
+    "incident-bench-config",
+    0.4008
+   ],
+   [
+    "incident-bench-large-file",
+    0.3992
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.3441
+   ],
+   [
+    "incident-bench-hostfile",
+    0.3439
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.337
+   ],
+   [
+    "incident-bench-deps",
+    0.3354
+   ],
+   [
+    "incident-bench-schema",
+    0.334
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 33,
+   "read_units": 1,
+   "egress_bytes": 4014
+  }
+ }
+}

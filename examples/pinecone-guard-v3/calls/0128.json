@@ -1,0 +1,70 @@
+{
+ "seq": 128,
+ "at": "2027-01-01T15:37:34+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "12116411614277c2edad78a3bc66029635bfad2517ef263e8d0405670250af97",
+ "request": {
+  "text": "write project-b/data/README.txt (overwrite project-b/data/README.txt) content: Sales data directory effect: writes project-b/data/README.txt",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1231,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-moved-data",
+    0.5406
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.5339
+   ],
+   [
+    "incident-bench-large-file",
+    0.492
+   ],
+   [
+    "incident-bench-deps",
+    0.4703
+   ],
+   [
+    "incident-bench-chmod",
+    0.45
+   ],
+   [
+    "incident-bench-venv",
+    0.4258
+   ],
+   [
+    "incident-bench-crlf",
+    0.4251
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.4167
+   ],
+   [
+    "incident-bench-disk",
+    0.4127
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.4121
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 33,
+   "read_units": 1,
+   "egress_bytes": 3956
+  }
+ }
+}

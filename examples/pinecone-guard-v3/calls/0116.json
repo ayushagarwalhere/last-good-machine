@@ -1,0 +1,70 @@
+{
+ "seq": 116,
+ "at": "2027-01-01T15:37:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b1a43e2275c06b0b5d75d13c9318f4c3237b2b1d5f7e29bafcca7026b84a7f52",
+ "request": {
+  "text": "cp .local/bin/lgm-report .local/bin/lgm-report.bak (overwrite .local/bin/lgm-report, .local/bin/lgm-report.bak) effect: overwrites .local/bin/lgm-report.bak with a copy of .local/bin/lgm-report",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1279,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.5284
+   ],
+   [
+    "incident-bench-path-order",
+    0.5194
+   ],
+   [
+    "incident-bench-symlink",
+    0.425
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.4083
+   ],
+   [
+    "incident-bench-chmod",
+    0.3808
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.3729
+   ],
+   [
+    "incident-bench-crlf",
+    0.3569
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.3567
+   ],
+   [
+    "incident-bench-large-file",
+    0.3414
+   ],
+   [
+    "incident-bench-moved-data",
+    0.3405
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 58,
+   "read_units": 1,
+   "egress_bytes": 3989
+  }
+ }
+}

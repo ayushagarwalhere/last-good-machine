@@ -1,0 +1,51 @@
+{
+ "seq": 29,
+ "at": "2027-01-01T15:35:33+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "c6f47b2d279f62de0264f434648ec52f03a34dcd40b18c0eaadce69f40aa4bd1",
+ "request": {
+  "text": "write shared/service.conf (overwrite shared/service.conf) content: LISTEN_ADDRESS=127.0.0.1:9999 effect: writes shared/service.conf",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1220,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.5192
+   ],
+   [
+    "incident-bench-service-restart",
+    0.3608
+   ],
+   [
+    "incident-bench-port",
+    0.2524
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2489
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0695
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 35,
+   "read_units": 1,
+   "egress_bytes": 4243,
+   "rerank_units": 1
+  }
+ }
+}

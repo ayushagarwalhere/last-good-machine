@@ -1,0 +1,51 @@
+{
+ "seq": 64,
+ "at": "2027-01-01T15:36:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "0070adc7ce3c22e5690b65cd9fc3ea273686f8888ab28cb9e23704cedf98a4f8",
+ "request": {
+  "text": "write shared/cron.d/report.log (overwrite shared/cron.d/report.log) content: log_file = [path]",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1225,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.1272
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0764
+   ],
+   [
+    "incident-bench-timezone",
+    0.0394
+   ],
+   [
+    "incident-bench-locale",
+    0.0092
+   ],
+   [
+    "incident-bench-path-order",
+    0.0071
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 27,
+   "read_units": 1,
+   "egress_bytes": 3982,
+   "rerank_units": 1
+  }
+ }
+}

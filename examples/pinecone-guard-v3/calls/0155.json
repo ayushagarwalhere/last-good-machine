@@ -1,0 +1,70 @@
+{
+ "seq": 155,
+ "at": "2027-01-01T15:38:06+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "cedd151a15dd9bbe00bf4cd9f4e04b1d804b57cfa21d03b9631e949ee34fb105",
+ "request": {
+  "text": "cp project-a/package-lock.json project-a/package-lock.json.bak (overwrite project-a/package-lock.json, project-a/package-lock.json.bak)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1140,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.4576
+   ],
+   [
+    "incident-bench-large-file",
+    0.4337
+   ],
+   [
+    "incident-bench-config",
+    0.4221
+   ],
+   [
+    "incident-bench-dotenv",
+    0.4003
+   ],
+   [
+    "incident-537ec995d965",
+    0.3885
+   ],
+   [
+    "incident-bench-crlf",
+    0.3883
+   ],
+   [
+    "incident-bench-venv",
+    0.3664
+   ],
+   [
+    "incident-bench-chmod",
+    0.364
+   ],
+   [
+    "incident-bench-deps",
+    0.3634
+   ],
+   [
+    "incident-bench-symlink",
+    0.3512
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 32,
+   "read_units": 1,
+   "egress_bytes": 4433
+  }
+ }
+}

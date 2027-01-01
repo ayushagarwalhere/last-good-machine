@@ -1,0 +1,70 @@
+{
+ "seq": 149,
+ "at": "2027-01-01T15:37:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "aedf3e9c84d8cb92d4884342340eb5c41251201188b752612294876f4ad00315",
+ "request": {
+  "text": "write project-a/package.json (overwrite project-a/package.json) content: {\"name\": \"proj-a\", \"version\": \"1.0.0\", \"note\": \"updated\"}",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1149,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.5539
+   ],
+   [
+    "incident-bench-lockfile",
+    0.5062
+   ],
+   [
+    "incident-bench-node-version",
+    0.4773
+   ],
+   [
+    "incident-bench-dotenv",
+    0.44
+   ],
+   [
+    "incident-bench-large-file",
+    0.4373
+   ],
+   [
+    "incident-537ec995d965",
+    0.4339
+   ],
+   [
+    "incident-bench-deps",
+    0.4174
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.3941
+   ],
+   [
+    "incident-bench-crlf",
+    0.3764
+   ],
+   [
+    "incident-bench-rounding",
+    0.3682
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 40,
+   "read_units": 1,
+   "egress_bytes": 4463
+  }
+ }
+}

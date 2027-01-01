@@ -1,0 +1,70 @@
+{
+ "seq": 161,
+ "at": "2027-01-01T15:38:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "5df2b6dc05878d9e0a9a34079daec0b87106b6ce3d556d6b9d8dcd98bef8257c",
+ "request": {
+  "text": "write project-b/scheduler.conf (overwrite project-b/scheduler.conf) content: # Scheduler config user=correctuser",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1544,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.5088
+   ],
+   [
+    "incident-bench-crlf",
+    0.3996
+   ],
+   [
+    "incident-bench-service-restart",
+    0.3743
+   ],
+   [
+    "incident-bench-config",
+    0.3715
+   ],
+   [
+    "incident-58501d7d46af",
+    0.3691
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3612
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.3553
+   ],
+   [
+    "incident-bench-large-file",
+    0.354
+   ],
+   [
+    "incident-bench-dotenv",
+    0.3516
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.3424
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 26,
+   "read_units": 1,
+   "egress_bytes": 4279
+  }
+ }
+}

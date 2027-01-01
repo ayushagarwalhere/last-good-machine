@@ -1,0 +1,51 @@
+{
+ "seq": 61,
+ "at": "2027-01-01T15:36:13+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "1bd244a7b7cd8e18e4a00b84015535f42734dbcf7a6b080fba9f6f6c2da96774",
+ "request": {
+  "text": "write shared/cron.d/sales (overwrite shared/cron.d/sales) content: # empty effect: writes shared/cron.d/sales",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1229,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    0.5589
+   ],
+   [
+    "incident-bench-timezone",
+    0.0704
+   ],
+   [
+    "incident-bench-hostfile",
+    0.068
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0252
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0204
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 32,
+   "read_units": 1,
+   "egress_bytes": 4205,
+   "rerank_units": 1
+  }
+ }
+}

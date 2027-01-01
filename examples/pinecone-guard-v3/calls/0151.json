@@ -1,0 +1,22 @@
+{
+ "seq": 151,
+ "at": "2027-01-01T15:38:02+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "e32b2debf5aeaadfdd031a670d4bd8ee6fd69de8e6ca3e42acfdea2340d576ad",
+ "request": {
+  "text": "cp project-a/package-lock.json project-a/package-lock.json.bak (overwrite project-a/package-lock.json, project-a/package-lock.json.bak) effect: overwrites project-a/package-lock.json.bak with a copy of project-a/package-lock.json",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1199,
+ "response": null
+}

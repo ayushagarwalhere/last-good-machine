@@ -1,0 +1,22 @@
+{
+ "seq": 93,
+ "at": "2027-01-01T15:36:52+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "49c021c91b9aa2c971cacc77f48d937be44ca2a28e93eda5829f79374e5f74ae",
+ "request": {
+  "text": "write shared/logrotate.d/report (overwrite shared/logrotate.d/report) content: # Logrotate config for report [path] { daily rotate 7 } effect: writes shared/logrotate.d/report",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1218,
+ "response": null
+}

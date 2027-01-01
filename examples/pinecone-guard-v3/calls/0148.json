@@ -1,0 +1,22 @@
+{
+ "seq": 148,
+ "at": "2027-01-01T15:37:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "51076b28c8ea1b8c302a17f410a5e199e006637f711d3962fdb519722927ca27",
+ "request": {
+  "text": "write project-a/package.json (overwrite project-a/package.json) content: {\"name\": \"proj-a\", \"version\": \"1.0.0\", \"note\": \"updated\"}",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1144,
+ "response": null
+}

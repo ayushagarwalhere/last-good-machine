@@ -1,0 +1,22 @@
+{
+ "seq": 121,
+ "at": "2027-01-01T15:37:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "f631291b6077a934af7d9b41251196ab427baaf8af98bf9f01f384c5799ed686",
+ "request": {
+  "text": "write .local/bin/report (overwrite .local/bin/report) content: #!/bin/sh echo 'Usage: report [options]' effect: writes .local/bin/report",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1255,
+ "response": null
+}

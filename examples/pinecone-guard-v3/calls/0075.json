@@ -1,0 +1,51 @@
+{
+ "seq": 75,
+ "at": "2027-01-01T15:36:29+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "977165c6344fd4f3ea4789177aa25acf6ab822474bcb1a1be11eeee34da533e7",
+ "request": {
+  "text": "write project-a/.env.local (overwrite project-a/.env.local) content: # Local overrides # DATABASE_URL=sqlite:///local.db effect: writes project-a/.env.local",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1196,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    0.9289
+   ],
+   [
+    "incident-bench-config",
+    0.4182
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2103
+   ],
+   [
+    "incident-bench-port",
+    0.176
+   ],
+   [
+    "incident-bench-node-version",
+    0.1539
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 38,
+   "read_units": 1,
+   "egress_bytes": 4477,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "seq": 115,
+ "at": "2027-01-01T15:37:19+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4d404a42c76fd0df4d19c6a8196a191620245e856c6c91e46ea173c67541b689",
+ "request": {
+  "text": "cp .local/bin/lgm-report .local/bin/lgm-report.bak (overwrite .local/bin/lgm-report, .local/bin/lgm-report.bak) effect: overwrites .local/bin/lgm-report.bak with a copy of .local/bin/lgm-report",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1178,
+ "response": null
+}

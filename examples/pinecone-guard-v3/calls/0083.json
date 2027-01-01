@@ -1,0 +1,51 @@
+{
+ "seq": 83,
+ "at": "2027-01-01T15:36:39+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "cbe2e856fe2f1f9e76598601d1fc918e303186f5eff87db3150eea09ae6909ba",
+ "request": {
+  "text": "write project-b/cache.lock (overwrite project-b/cache.lock) content: # Lock file for cache effect: writes project-b/cache.lock",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1180,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    0.8146
+   ],
+   [
+    "incident-bench-deps",
+    0.4883
+   ],
+   [
+    "incident-bench-large-file",
+    0.4059
+   ],
+   [
+    "incident-bench-chmod",
+    0.3447
+   ],
+   [
+    "incident-bench-venv",
+    0.2548
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 29,
+   "read_units": 1,
+   "egress_bytes": 3972,
+   "rerank_units": 1
+  }
+ }
+}

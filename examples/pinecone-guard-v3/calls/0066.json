@@ -1,0 +1,51 @@
+{
+ "seq": 66,
+ "at": "2027-01-01T15:36:19+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "0bccb0294823bf6a4318d22a2ce339aadc91ede1830abaacebc8a1ea107d3e68",
+ "request": {
+  "text": "write shared/supervisor.d/invoice.log (overwrite shared/supervisor.d/invoice.log) content: stdout_logfile = [path]",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1164,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    0.074
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0341
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0269
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0232
+   ],
+   [
+    "incident-bench-locale",
+    0.0052
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 32,
+   "read_units": 1,
+   "egress_bytes": 3948,
+   "rerank_units": 1
+  }
+ }
+}

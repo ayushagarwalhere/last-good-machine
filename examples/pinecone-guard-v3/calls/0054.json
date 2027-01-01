@@ -1,0 +1,51 @@
+{
+ "seq": 54,
+ "at": "2027-01-01T15:36:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "1d608ef2147134b9f46e9a627a6f34abfc0bd34a1932ace8ba7f56665fd42bfd",
+ "request": {
+  "text": "write project-b/scheduler.conf (overwrite project-b/scheduler.conf) content: user=wronguser",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1222,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    0.0092
+   ],
+   [
+    "incident-bench-chmod",
+    0.0073
+   ],
+   [
+    "incident-bench-config",
+    0.007
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0069
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0031
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 23,
+   "read_units": 1,
+   "egress_bytes": 4268,
+   "rerank_units": 1
+  }
+ }
+}

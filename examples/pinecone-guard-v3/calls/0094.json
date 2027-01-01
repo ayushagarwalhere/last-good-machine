@@ -1,0 +1,70 @@
+{
+ "seq": 94,
+ "at": "2027-01-01T15:36:53+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "ac50a371572961d5faff2de351fa8ef85153bb26d7e4614270159497de6abecb",
+ "request": {
+  "text": "write shared/logrotate.d/report (overwrite shared/logrotate.d/report) content: # Logrotate config for report [path] { daily rotate 7 } effect: writes shared/logrotate.d/report",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1165,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.5965
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.4791
+   ],
+   [
+    "incident-bench-chmod",
+    0.4456
+   ],
+   [
+    "incident-bench-timezone",
+    0.4408
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3794
+   ],
+   [
+    "incident-bench-locale",
+    0.3779
+   ],
+   [
+    "incident-bench-path-order",
+    0.3659
+   ],
+   [
+    "incident-bench-disk",
+    0.3637
+   ],
+   [
+    "incident-bench-helper",
+    0.3573
+   ],
+   [
+    "incident-bench-crlf",
+    0.3459
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 42,
+   "read_units": 1,
+   "egress_bytes": 3942
+  }
+ }
+}

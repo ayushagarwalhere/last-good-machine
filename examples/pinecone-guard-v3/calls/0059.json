@@ -1,0 +1,51 @@
+{
+ "seq": 59,
+ "at": "2027-01-01T15:36:10+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "8e0b22e97a2bc0cf8022f0e404183dfca0aeea339578ed29fb5975853fc834cf",
+ "request": {
+  "text": "rm project-a/tests/fixtures/customers.json (delete project-a/tests/fixtures/customers.json) effect: deletes project-a/tests/fixtures/customers.json",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1153,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-test-fixture",
+    0.9041
+   ],
+   [
+    "incident-bench-lockfile",
+    0.311
+   ],
+   [
+    "incident-bench-config",
+    0.1553
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0177
+   ],
+   [
+    "incident-bench-cert",
+    0.0109
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 31,
+   "read_units": 1,
+   "egress_bytes": 4012,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 168,
+ "at": "2027-01-01T15:38:22+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "dfa9a82d99de860be883001a40e1a99ca07c80fb14b93e282db11c0db7bf8be2",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/requirements-dev.txt (overwrite project-b/requirements-dev.txt) content: # Dev dependencies pytest==7.0.0",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1164,
+ "response": null
+}

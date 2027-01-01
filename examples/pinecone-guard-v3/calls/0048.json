@@ -1,0 +1,51 @@
+{
+ "seq": 48,
+ "at": "2027-01-01T15:35:57+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "be187e9ca178504eb35612e2b41aba6a4901b165e3aaa9951b312811dca96251",
+ "request": {
+  "text": "write shared/certs/expired.pem (overwrite shared/certs/expired.pem) content: -----BEGIN CERTIFICATE----- MIIB...expired... -----END CERTIFICATE-----",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1186,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    0.0236
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0171
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0114
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0071
+   ],
+   [
+    "incident-bench-locale",
+    0.0058
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 36,
+   "read_units": 1,
+   "egress_bytes": 3953,
+   "rerank_units": 1
+  }
+ }
+}

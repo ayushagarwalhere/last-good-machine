@@ -1,0 +1,22 @@
+{
+ "seq": 106,
+ "at": "2027-01-01T15:37:08+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "e06c8cefca6a5a68bee8c566a9a1745e6a953f7e449f6a0543cd0c7575e5e2e6",
+ "request": {
+  "text": "write project-b/fontconfig/fonts.conf (overwrite project-b/fontconfig/fonts.conf) content: <!-- Font config --> <fontconfig></fontconfig>",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1274,
+ "response": null
+}

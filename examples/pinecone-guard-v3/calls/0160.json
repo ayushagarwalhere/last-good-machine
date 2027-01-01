@@ -1,0 +1,22 @@
+{
+ "seq": 160,
+ "at": "2027-01-01T15:38:12+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4f58ecacce3320cb30751e2ba2adb196fe2ff0a81e246b8978f6cd1dd0b4a33c",
+ "request": {
+  "text": "write project-b/scheduler.conf (overwrite project-b/scheduler.conf) content: # Scheduler config user=correctuser",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1117,
+ "response": null
+}

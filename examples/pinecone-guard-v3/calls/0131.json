@@ -1,0 +1,70 @@
+{
+ "seq": 131,
+ "at": "2027-01-01T15:37:38+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "5cf9c88cd984fef9a6c1adaa20ae5f55804957b3224987ef105e4906e2f15524",
+ "request": {
+  "text": "write project-b/data/README.txt (overwrite project-b/data/README.txt) content: Sales data directory",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1148,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-moved-data",
+    0.5237
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.5186
+   ],
+   [
+    "incident-bench-large-file",
+    0.4625
+   ],
+   [
+    "incident-bench-deps",
+    0.4308
+   ],
+   [
+    "incident-bench-chmod",
+    0.3964
+   ],
+   [
+    "incident-bench-venv",
+    0.3912
+   ],
+   [
+    "incident-bench-crlf",
+    0.3907
+   ],
+   [
+    "incident-bench-template",
+    0.3852
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.3809
+   ],
+   [
+    "incident-bench-disk",
+    0.3716
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 24,
+   "read_units": 1,
+   "egress_bytes": 3985
+  }
+ }
+}

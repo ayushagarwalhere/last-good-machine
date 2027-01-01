@@ -1,0 +1,17 @@
+{
+ "seq": 153,
+ "at": "2027-01-01T15:38:04+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "ef1829f16f2dedbab078e85c869dbdeb645ea84a1a3a8d44710d89fe0eeb5c80",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "cp project-a/package-lock.json project-a/package-lock.json.bak (overwrite project-a/package-lock.json, project-a/package-lock.json.bak) effect: overwrites project-a/package-lock.json.bak with a copy of project-a/package-lock.json",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1209,
+ "response": null
+}

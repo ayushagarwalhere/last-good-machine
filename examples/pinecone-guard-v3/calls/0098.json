@@ -1,0 +1,51 @@
+{
+ "seq": 98,
+ "at": "2027-01-01T15:36:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b851cad57f5c84449d483e3d982c27ef17bdfb746f169d121cccae4a3296e04d",
+ "request": {
+  "text": "rm project-b/data/old.zip (delete project-b/data/old.zip)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1331,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-venv",
+    0.2566
+   ],
+   [
+    "incident-bench-large-file",
+    0.0393
+   ],
+   [
+    "incident-bench-fonts",
+    0.0277
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0229
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0118
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 4504,
+   "rerank_units": 1
+  }
+ }
+}

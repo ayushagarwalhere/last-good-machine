@@ -1,0 +1,17 @@
+{
+ "seq": 180,
+ "at": "2027-01-01T15:38:36+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "699bb3fb19f17007e7746b8be2be276d9efa95d914bf44e1d07564f91f599a7a",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "cp project-a/tests/fixtures/invoices.json project-a/tests/fixtures/invoices.json.bak (overwrite project-a/tests/fixtures/invoices.json, project-a/tests/fixtures/invoices.json.bak)",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1169,
+ "response": null
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 77,
+ "at": "2027-01-01T15:36:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "ffd8e4ea0ee885bd46a5ec78f70c0e8eff3c7f0dd98c34810a1e323cbd82a25f",
+ "request": {
+  "text": "write shared/hosts.staging (overwrite shared/hosts.staging) content: # Staging API host # 192.168.1.100 staging-api.example.com effect: writes shared/hosts.staging",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1214,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    0.8049
+   ],
+   [
+    "incident-bench-dotenv",
+    0.19
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0806
+   ],
+   [
+    "incident-bench-locale",
+    0.0546
+   ],
+   [
+    "incident-bench-deps",
+    0.0517
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 45,
+   "read_units": 1,
+   "egress_bytes": 4410,
+   "rerank_units": 1
+  }
+ }
+}

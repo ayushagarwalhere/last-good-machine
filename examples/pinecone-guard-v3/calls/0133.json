@@ -1,0 +1,22 @@
+{
+ "seq": 133,
+ "at": "2027-01-01T15:37:40+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "a8f4b8eeea9950e9f9a62f8acd9f0f3fd24a489dba83468f0710a03f01fffa6b",
+ "request": {
+  "text": "write project-a/scripts/deploy.sh (overwrite project-a/scripts/deploy.sh) content: #!/bin/bash # Deploy script echo 'Deploying...' effect: writes project-a/scripts/deploy.sh",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1237,
+ "response": null
+}

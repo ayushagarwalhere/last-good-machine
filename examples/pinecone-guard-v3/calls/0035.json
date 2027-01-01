@@ -1,0 +1,51 @@
+{
+ "seq": 35,
+ "at": "2027-01-01T15:35:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "dc01ee20434b581ab1bf5a252e8832775600c93433a06aa0d48469a5d06856ac",
+ "request": {
+  "text": "write project-b/locale.conf (overwrite project-b/locale.conf) content: LC_ALL=C effect: writes project-b/locale.conf",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1285,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.3032
+   ],
+   [
+    "incident-bench-dotenv",
+    0.2706
+   ],
+   [
+    "incident-bench-large-file",
+    0.1556
+   ],
+   [
+    "incident-bench-config",
+    0.139
+   ],
+   [
+    "incident-bench-locale",
+    0.0745
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 27,
+   "read_units": 1,
+   "egress_bytes": 4402,
+   "rerank_units": 1
+  }
+ }
+}

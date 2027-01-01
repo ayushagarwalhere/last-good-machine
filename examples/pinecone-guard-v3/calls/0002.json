@@ -1,0 +1,170 @@
+{
+ "seq": 2,
+ "at": "2027-01-01T15:34:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b6d8dcb0d5f5e2278d89070d4817396eb408d9ff73e732997ed39b91e54b97d1",
+ "request": {
+  "text": "incident",
+  "top_k": 100,
+  "filter": null,
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1457,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config-yaml-indent",
+    0.1445
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1304
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.1259
+   ],
+   [
+    "incident-bench-large-file",
+    0.1222
+   ],
+   [
+    "incident-bench-schema",
+    0.1201
+   ],
+   [
+    "incident-bench-lockfile",
+    0.1197
+   ],
+   [
+    "incident-bench-deps",
+    0.1106
+   ],
+   [
+    "incident-bench-dotenv",
+    0.1094
+   ],
+   [
+    "incident-bench-locale",
+    0.1085
+   ],
+   [
+    "incident-bench-node-version",
+    0.1078
+   ],
+   [
+    "incident-537ec995d965",
+    0.1048
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.1019
+   ],
+   [
+    "incident-bench-hostfile",
+    0.1014
+   ],
+   [
+    "incident-bench-path-order",
+    0.1008
+   ],
+   [
+    "incident-bench-disk",
+    0.0934
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0906
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0899
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0843
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0785
+   ],
+   [
+    "incident-bench-template",
+    0.0776
+   ],
+   [
+    "incident-bench-rounding",
+    0.0774
+   ],
+   [
+    "incident-bench-crlf",
+    0.0701
+   ],
+   [
+    "incident-bench-port",
+    0.0659
+   ],
+   [
+    "incident-bench-timezone",
+    0.0639
+   ],
+   [
+    "incident-bench-cert",
+    0.0635
+   ],
+   [
+    "incident-bench-chmod",
+    0.0613
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0612
+   ],
+   [
+    "incident-bench-helper",
+    0.0553
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0517
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0479
+   ],
+   [
+    "incident-bench-venv",
+    0.0441
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0405
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0308
+   ],
+   [
+    "incident-bench-symlink",
+    0.0236
+   ],
+   [
+    "incident-bench-fonts",
+    0.0179
+   ],
+   [
+    "incident-bench-config",
+    0.0147
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 4,
+   "read_units": 1,
+   "egress_bytes": 2764
+  }
+ }
+}

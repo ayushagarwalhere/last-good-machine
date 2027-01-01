@@ -84,3 +84,9 @@ with a dated line added here.
 - Hashes are of the files as committed (LF line endings).
 
 ## Run log (added after the run)
+
+- 1 Jan 2027 15:34 IST: the first start used the main `.env`, whose `LGM_CONTROLLER_SPRITE` is empty. It stopped at gateway setup (`Invalid object identifier`) before any Pinecone call. No call digest was written.
+- 1 Jan 2027: one run with the committed runner and `.lgm/round8/desk.env` (round 7's env), 15:34:43–15:38:36 IST, 180 Pinecone calls. The first call (`calls/0001.json`) was at 15:34:45 IST. This pre-registration was pushed at 15:33:17 IST (5135782).
+- Result (`table.md`, `results.json`, `per-case.json`): at the calibration-half cutoff **t=0.825** (best range 0.765–0.945), the primary arm caught **10/15** held-out repeats, all 10 with the right incident, with **2/15** false reviews. **The target is missed** by one false review (limit 1/15). The comparison arm with the attempt-1 query, same index and same cases, caught 4/15 at its own cutoff, 0.795. The keyword baseline caught 0/15.
+- As pre-registered, the product cutoff becomes 0.825 (`GUARD_MIN_SCORE`, test `test_product_guard_cutoff_is_the_guard_v3_calibration`), and 0.825 is round 8's cutoff. Guard v2 and round 7 keep 0.82 in their own files.
+- The two held-out false reviews are lookalikes written at the same path as one of the writer's repeats, with only a value changed: `project-a/config/rounding.json` with `"precision": 2` (0.9697, `incident-bench-config`) and `project-b/export_settings.toml` with `dpi = 300` (0.9005, `incident-bench-pdf-dpi`). The labels stay as the writer froze them.

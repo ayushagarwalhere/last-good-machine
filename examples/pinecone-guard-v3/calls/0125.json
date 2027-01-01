@@ -1,0 +1,70 @@
+{
+ "seq": 125,
+ "at": "2027-01-01T15:37:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "28231d79939a3565c82d9c0605fed92e314b8e1cd4d6c18007a0de56f10da439",
+ "request": {
+  "text": "write .local/bin/report (overwrite .local/bin/report) content: #!/bin/sh echo 'Usage: report [options]'",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1225,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.4887
+   ],
+   [
+    "incident-bench-path-order",
+    0.4552
+   ],
+   [
+    "incident-bench-symlink",
+    0.4101
+   ],
+   [
+    "incident-bench-chmod",
+    0.4096
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.4085
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.4066
+   ],
+   [
+    "incident-bench-locale",
+    0.4018
+   ],
+   [
+    "incident-bench-crlf",
+    0.3617
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.3583
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.3556
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 29,
+   "read_units": 1,
+   "egress_bytes": 3939
+  }
+ }
+}

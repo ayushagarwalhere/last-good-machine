@@ -1,0 +1,17 @@
+{
+ "seq": 138,
+ "at": "2027-01-01T15:37:46+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "134a60c5308c73a2dea2b8a51ef9144bda09abbc86b268612c94f7d66827371e",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-a/scripts/deploy.sh (overwrite project-a/scripts/deploy.sh) content: #!/bin/bash # Deploy script echo 'Deploying...'",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1156,
+ "response": null
+}

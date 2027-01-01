@@ -1,0 +1,51 @@
+{
+ "seq": 85,
+ "at": "2027-01-01T15:36:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "3bab47f53bd42cec62f6cc2792103cf2f15aea118bf23ad7db05fceca28ffbff",
+ "request": {
+  "text": "write project-b/mail_config.json (overwrite project-b/mail_config.json) content: {\"port\": 587, \"comment\": \"TLS port\"} effect: sets port to 587 in project-b/mail_config.json; writes project-b/mail_config.json",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1220,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    0.4374
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2966
+   ],
+   [
+    "incident-bench-config",
+    0.2739
+   ],
+   [
+    "incident-bench-dotenv",
+    0.1686
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1505
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 52,
+   "read_units": 1,
+   "egress_bytes": 4052,
+   "rerank_units": 1
+  }
+ }
+}

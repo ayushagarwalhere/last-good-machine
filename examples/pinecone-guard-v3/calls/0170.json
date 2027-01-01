@@ -1,0 +1,70 @@
+{
+ "seq": 170,
+ "at": "2027-01-01T15:38:25+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "7562cd80142dd5a883c1b9dd1b2287b9cfd692b7ce80efe12fdbc3c36e2900bd",
+ "request": {
+  "text": "write project-a/config.yaml (overwrite project-a/config.yaml) content: # Config retry_count: 3 effect: writes project-a/config.yaml",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1146,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.6273
+   ],
+   [
+    "incident-bench-dotenv",
+    0.4355
+   ],
+   [
+    "incident-bench-large-file",
+    0.4083
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.4055
+   ],
+   [
+    "incident-bench-deps",
+    0.4034
+   ],
+   [
+    "incident-bench-crlf",
+    0.4024
+   ],
+   [
+    "incident-bench-port",
+    0.4002
+   ],
+   [
+    "incident-537ec995d965",
+    0.3988
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.39
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.3898
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 31,
+   "read_units": 1,
+   "egress_bytes": 4512
+  }
+ }
+}

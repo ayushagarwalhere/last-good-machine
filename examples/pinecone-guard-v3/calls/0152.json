@@ -1,0 +1,70 @@
+{
+ "seq": 152,
+ "at": "2027-01-01T15:38:03+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "efb5c10b8baf504e23206339ad7ad854666ddb5c13a3620efa0461a0c4bf2f98",
+ "request": {
+  "text": "cp project-a/package-lock.json project-a/package-lock.json.bak (overwrite project-a/package-lock.json, project-a/package-lock.json.bak) effect: overwrites project-a/package-lock.json.bak with a copy of project-a/package-lock.json",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1179,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    0.4782
+   ],
+   [
+    "incident-bench-lockfile",
+    0.4713
+   ],
+   [
+    "incident-bench-config",
+    0.4579
+   ],
+   [
+    "incident-bench-dotenv",
+    0.4287
+   ],
+   [
+    "incident-bench-deps",
+    0.4152
+   ],
+   [
+    "incident-bench-crlf",
+    0.396
+   ],
+   [
+    "incident-bench-symlink",
+    0.3919
+   ],
+   [
+    "incident-bench-venv",
+    0.3893
+   ],
+   [
+    "incident-537ec995d965",
+    0.3865
+   ],
+   [
+    "incident-bench-chmod",
+    0.3835
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 52,
+   "read_units": 1,
+   "egress_bytes": 4433
+  }
+ }
+}

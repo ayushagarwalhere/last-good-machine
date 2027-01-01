@@ -1,0 +1,51 @@
+{
+ "seq": 11,
+ "at": "2027-01-01T15:35:11+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "bd1fcfbef716073f72b805b37fdf729636350db115dd4f4a43515c7f6954353a",
+ "request": {
+  "text": "write project-b/config/report_input.path (overwrite project-b/config/report_input.path) content: /wrong/path/sales.csv effect: writes project-b/config/report_input.path",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1253,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-uppercase-path",
+    0.6452
+   ],
+   [
+    "incident-bench-deps",
+    0.3386
+   ],
+   [
+    "incident-bench-template",
+    0.3264
+   ],
+   [
+    "incident-bench-moved-data",
+    0.278
+   ],
+   [
+    "incident-bench-chmod",
+    0.2485
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 36,
+   "read_units": 1,
+   "egress_bytes": 4025,
+   "rerank_units": 1
+  }
+ }
+}

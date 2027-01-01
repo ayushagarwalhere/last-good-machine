@@ -293,7 +293,13 @@ def test_index_failure_is_recorded_and_never_breaks_publish(tmp_path):
     assert run["pinecone_index"]["status"] == "failed"
 
 
-def test_product_guard_cutoff_is_the_guard_v2_calibration():
+def test_product_guard_cutoff_is_the_guard_v3_calibration():
+    import json
+    from pathlib import Path
+
     from lgm.integrations import GUARD_MIN_SCORE
 
-    assert GUARD_MIN_SCORE == 0.82 and Retrieval(None).guard_min_score == 0.82
+    v3 = Path(__file__).resolve().parents[1] / "examples/pinecone-guard-v3/results.json"
+    chosen = json.loads(v3.read_text(encoding="utf-8"))["product_cutoff"]
+    assert GUARD_MIN_SCORE == chosen == 0.825
+    assert Retrieval(None).guard_min_score == 0.825

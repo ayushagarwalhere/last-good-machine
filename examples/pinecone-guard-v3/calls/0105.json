@@ -1,0 +1,17 @@
+{
+ "seq": 105,
+ "at": "2027-01-01T15:37:07+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "b60f24f837d6cda4277086da6bf212498401e6ed37b7b8f5029e7913d0ee8995",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/fontconfig/fonts.conf (overwrite project-b/fontconfig/fonts.conf) content: <!-- Font config --> <fontconfig></fontconfig> effect: writes project-b/fontconfig/fonts.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1219,
+ "response": null
+}

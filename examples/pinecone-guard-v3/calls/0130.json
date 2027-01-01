@@ -1,0 +1,22 @@
+{
+ "seq": 130,
+ "at": "2027-01-01T15:37:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "2e565d58d8a6f9183feaf3158046a76d829880a9798364ad05a942d68b46ee82",
+ "request": {
+  "text": "write project-b/data/README.txt (overwrite project-b/data/README.txt) content: Sales data directory",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1253,
+ "response": null
+}

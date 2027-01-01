@@ -1,0 +1,22 @@
+{
+ "seq": 166,
+ "at": "2027-01-01T15:38:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "e596811073a608627151047daf7d3403433e009e309fc51029162d79c050a581",
+ "request": {
+  "text": "write project-b/requirements-dev.txt (overwrite project-b/requirements-dev.txt) content: # Dev dependencies pytest==7.0.0",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1250,
+ "response": null
+}

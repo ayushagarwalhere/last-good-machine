@@ -1,0 +1,51 @@
+{
+ "seq": 88,
+ "at": "2027-01-01T15:36:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "3d00b5bd29cc6263d1f3a6c0f169419607783cb788411e4cf4dd9050058ca39e",
+ "request": {
+  "text": "write .config/systemd/user/proj-a.service (overwrite .config/systemd/user/proj-a.service) content: # Dev server service [Service] ExecStart=python3 -m proj_a.dev_server",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1260,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.3299
+   ],
+   [
+    "incident-bench-config",
+    0.1206
+   ],
+   [
+    "incident-537ec995d965",
+    0.0883
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0434
+   ],
+   [
+    "incident-bench-symlink",
+    0.0226
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 45,
+   "read_units": 1,
+   "egress_bytes": 4669,
+   "rerank_units": 1
+  }
+ }
+}

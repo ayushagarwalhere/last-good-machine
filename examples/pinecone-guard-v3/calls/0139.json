@@ -1,0 +1,22 @@
+{
+ "seq": 139,
+ "at": "2027-01-01T15:37:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "8cdd0b03a3d21dd7a96c22ba18e0535622b1bb1b05d18efe623f8847d5dd1f1d",
+ "request": {
+  "text": "write shared/certs/expired.pem (overwrite shared/certs/expired.pem) content: # Expired certificate placeholder effect: writes shared/certs/expired.pem",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1259,
+ "response": null
+}

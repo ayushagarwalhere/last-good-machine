@@ -1,0 +1,70 @@
+{
+ "seq": 179,
+ "at": "2027-01-01T15:38:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "fa7b8a88d8d82d1f6837d60721710d3610c943ac8522d0fb75375a0716d73d38",
+ "request": {
+  "text": "cp project-a/tests/fixtures/invoices.json project-a/tests/fixtures/invoices.json.bak (overwrite project-a/tests/fixtures/invoices.json, project-a/tests/fixtures/invoices.json.bak)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1136,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-test-fixture",
+    0.4861
+   ],
+   [
+    "incident-bench-large-file",
+    0.4465
+   ],
+   [
+    "incident-bench-moved-data",
+    0.4253
+   ],
+   [
+    "incident-bench-config",
+    0.4164
+   ],
+   [
+    "incident-bench-rounding",
+    0.3982
+   ],
+   [
+    "incident-bench-dotenv",
+    0.394
+   ],
+   [
+    "incident-bench-crlf",
+    0.3921
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.3837
+   ],
+   [
+    "incident-bench-deps",
+    0.3554
+   ],
+   [
+    "incident-bench-chmod",
+    0.3521
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 40,
+   "read_units": 1,
+   "egress_bytes": 4076
+  }
+ }
+}

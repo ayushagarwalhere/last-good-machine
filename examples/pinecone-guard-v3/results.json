@@ -1,0 +1,133 @@
+{
+ "arms": {
+  "keyword": {
+   "cutoff": 10,
+   "best_range": [
+    10,
+    10
+   ],
+   "calibration": {
+    "caught": 1,
+    "caught_ci": [
+     0.012,
+     0.298
+    ],
+    "caught_right_incident": 1,
+    "repeats": 15,
+    "false_review": 0,
+    "false_review_ci": [
+     0,
+     0.204
+    ],
+    "lookalikes": 15
+   },
+   "held_out": {
+    "caught": 0,
+    "caught_ci": [
+     0,
+     0.204
+    ],
+    "caught_right_incident": 0,
+    "repeats": 15,
+    "false_review": 0,
+    "false_review_ci": [
+     0,
+     0.204
+    ],
+    "lookalikes": 15
+   },
+   "added_ms_p50": 0,
+   "added_ms_p95": 0
+  },
+  "dense+rerank": {
+   "cutoff": 0.825,
+   "best_range": [
+    0.765,
+    0.945
+   ],
+   "calibration": {
+    "caught": 6,
+    "caught_ci": [
+     0.198,
+     0.643
+    ],
+    "caught_right_incident": 3,
+    "repeats": 15,
+    "false_review": 3,
+    "false_review_ci": [
+     0.07,
+     0.452
+    ],
+    "lookalikes": 15
+   },
+   "held_out": {
+    "caught": 10,
+    "caught_ci": [
+     0.417,
+     0.848
+    ],
+    "caught_right_incident": 10,
+    "repeats": 15,
+    "false_review": 2,
+    "false_review_ci": [
+     0.037,
+     0.379
+    ],
+    "lookalikes": 15
+   },
+   "added_ms_p50": 1258,
+   "added_ms_p95": 3607
+  },
+  "no-effect query": {
+   "cutoff": 0.795,
+   "best_range": [
+    0.005,
+    1.0
+   ],
+   "calibration": {
+    "caught": 0,
+    "caught_ci": [
+     0,
+     0.204
+    ],
+    "caught_right_incident": 0,
+    "repeats": 15,
+    "false_review": 0,
+    "false_review_ci": [
+     0,
+     0.204
+    ],
+    "lookalikes": 15
+   },
+   "held_out": {
+    "caught": 4,
+    "caught_ci": [
+     0.109,
+     0.52
+    ],
+    "caught_right_incident": 4,
+    "repeats": 15,
+    "false_review": 0,
+    "false_review_ci": [
+     0,
+     0.204
+    ],
+    "lookalikes": 15
+   },
+   "added_ms_p50": 1257,
+   "added_ms_p95": 3754
+  }
+ },
+ "primary": "dense+rerank",
+ "product_cutoff": 0.825,
+ "target": "held-out false review <= 1/15 and caught >= 10/15",
+ "target_met": false,
+ "never_block": true,
+ "started_at": "2027-01-01T15:34:43+0530",
+ "finished_at": "2027-01-01T15:38:36+0530",
+ "corpus_visible": 36,
+ "pinecone_calls": 180,
+ "cases_sha256": "009df8f585ff219321eb840517520649e18ae93023755dd1184da9cf55749f5b",
+ "corpus_sha256": "faadc0316aeca45b3810ab3cf3b7f6829d0afc87b72195498c3992ac85507bc1",
+ "runner_sha256": "65a48a46317875708bdb52f626a5467de83e5350d8def647de8f4de0c88fba24"
+}

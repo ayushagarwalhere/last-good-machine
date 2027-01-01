@@ -1,0 +1,51 @@
+{
+ "seq": 14,
+ "at": "2027-01-01T15:35:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4df2ccdcff54a49324cc269771c521b7cafa1ddd07a764c1fb4de831810b8444",
+ "request": {
+  "text": "cp shared/large.iso project-b/build/bigfile (overwrite shared/large.iso, project-b/build/bigfile)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1271,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    0.0906
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0903
+   ],
+   [
+    "incident-bench-chmod",
+    0.0397
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0165
+   ],
+   [
+    "incident-bench-disk",
+    0.0114
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 26,
+   "read_units": 1,
+   "egress_bytes": 4477,
+   "rerank_units": 1
+  }
+ }
+}

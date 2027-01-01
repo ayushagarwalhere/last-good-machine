@@ -1,0 +1,22 @@
+{
+ "seq": 100,
+ "at": "2027-01-01T15:37:00+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "a34439b8cafd8748de1b84f2de804e7a222b6de491eb16652ea9dc0200e63eea",
+ "request": {
+  "text": "write project-b/locale.conf (overwrite project-b/locale.conf) content: # Locale settings LC_ALL=en_US.UTF-8",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1266,
+ "response": null
+}

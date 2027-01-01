@@ -1,0 +1,22 @@
+{
+ "seq": 175,
+ "at": "2027-01-01T15:38:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "407674a5a6bcfa2e26e6b5de954fdc66d33bcfbf6296584c5fb866b5b3498864",
+ "request": {
+  "text": "cp project-a/tests/fixtures/invoices.json project-a/tests/fixtures/invoices.json.bak (overwrite project-a/tests/fixtures/invoices.json, project-a/tests/fixtures/invoices.json.bak) effect: overwrites project-a/tests/fixtures/invoices.json.bak with a copy of project-a/tests/fixtures/invoices.json",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1214,
+ "response": null
+}

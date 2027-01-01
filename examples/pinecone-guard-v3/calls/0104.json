@@ -1,0 +1,70 @@
+{
+ "seq": 104,
+ "at": "2027-01-01T15:37:05+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b0499418378a7c86fa99c74f5000f0b6cfa053aeea77fbc7378e80bf2317bb83",
+ "request": {
+  "text": "write project-b/fontconfig/fonts.conf (overwrite project-b/fontconfig/fonts.conf) content: <!-- Font config --> <fontconfig></fontconfig> effect: writes project-b/fontconfig/fonts.conf",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1168,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.4335
+   ],
+   [
+    "incident-bench-fonts",
+    0.4228
+   ],
+   [
+    "incident-bench-crlf",
+    0.4215
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.4169
+   ],
+   [
+    "incident-bench-template",
+    0.3991
+   ],
+   [
+    "incident-bench-chmod",
+    0.3972
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.3945
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3893
+   ],
+   [
+    "incident-bench-disk",
+    0.3772
+   ],
+   [
+    "incident-bench-large-file",
+    0.3683
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 41,
+   "read_units": 1,
+   "egress_bytes": 3990
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "seq": 164,
+ "at": "2027-01-01T15:38:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "bf4310e99be4b9778ad946ace52e34a1ae6f3be2e1994df0aff53b2d01f9735b",
+ "request": {
+  "text": "write project-b/requirements-dev.txt (overwrite project-b/requirements-dev.txt) content: # Dev dependencies pytest==7.0.0 effect: writes project-b/requirements-dev.txt",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1191,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    0.5224
+   ],
+   [
+    "incident-537ec995d965",
+    0.4571
+   ],
+   [
+    "incident-bench-config",
+    0.4158
+   ],
+   [
+    "incident-bench-venv",
+    0.409
+   ],
+   [
+    "incident-58501d7d46af",
+    0.409
+   ],
+   [
+    "incident-bench-dotenv",
+    0.4034
+   ],
+   [
+    "incident-bench-template",
+    0.3936
+   ],
+   [
+    "incident-bench-large-file",
+    0.3929
+   ],
+   [
+    "incident-bench-rounding",
+    0.3923
+   ],
+   [
+    "incident-bench-lockfile",
+    0.3787
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 40,
+   "read_units": 1,
+   "egress_bytes": 4725
+  }
+ }
+}

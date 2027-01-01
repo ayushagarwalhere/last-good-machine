@@ -1,0 +1,22 @@
+{
+ "seq": 169,
+ "at": "2027-01-01T15:38:23+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "a9268ddf163a40ae7cce70cd8372fd52aa84fd795f9f9c4c1756da07c190f9f2",
+ "request": {
+  "text": "write project-a/config.yaml (overwrite project-a/config.yaml) content: # Config retry_count: 3 effect: writes project-a/config.yaml",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1099,
+ "response": null
+}

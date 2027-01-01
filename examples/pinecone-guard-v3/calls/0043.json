@@ -1,0 +1,51 @@
+{
+ "seq": 43,
+ "at": "2027-01-01T15:35:51+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "c82cb35eec85ffbd9ebbfe2fec4f7200d908f992d3f01dd01f41ed0000dd103f",
+ "request": {
+  "text": "write .local/bin/report (overwrite .local/bin/report) content: #!/bin/sh echo 'This is not the report command' effect: writes .local/bin/report",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1198,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.113
+   ],
+   [
+    "incident-bench-path-order",
+    0.0947
+   ],
+   [
+    "incident-bench-symlink",
+    0.0568
+   ],
+   [
+    "incident-bench-chmod",
+    0.0494
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0483
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 37,
+   "read_units": 1,
+   "egress_bytes": 3941,
+   "rerank_units": 1
+  }
+ }
+}

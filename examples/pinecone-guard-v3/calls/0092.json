@@ -1,0 +1,17 @@
+{
+ "seq": 92,
+ "at": "2027-01-01T15:36:51+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "5d97dfef087e2f06ab8352aac8c73ba257251ccfe406e4419f104fb8d1d1f175",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write shared/service.conf (overwrite shared/service.conf) content: # Service configuration LISTEN_ADDRESS=0.0.0.0:8080",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1275,
+ "response": null
+}

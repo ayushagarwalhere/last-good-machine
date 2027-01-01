@@ -1,0 +1,70 @@
+{
+ "seq": 143,
+ "at": "2027-01-01T15:37:52+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "5ddbb0f527c5a3d13fbdfc13f92a800ad6be61bad32c4b4c10af3e9c20cb1ae4",
+ "request": {
+  "text": "write shared/certs/expired.pem (overwrite shared/certs/expired.pem) content: # Expired certificate placeholder",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1272,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    0.4466
+   ],
+   [
+    "incident-bench-port",
+    0.3929
+   ],
+   [
+    "incident-bench-hostfile",
+    0.3213
+   ],
+   [
+    "incident-bench-locale",
+    0.3184
+   ],
+   [
+    "incident-bench-dotenv",
+    0.3141
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.3091
+   ],
+   [
+    "incident-bench-crlf",
+    0.2929
+   ],
+   [
+    "incident-bench-timezone",
+    0.2824
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2815
+   ],
+   [
+    "incident-bench-chmod",
+    0.2796
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 26,
+   "read_units": 1,
+   "egress_bytes": 3953
+  }
+ }
+}

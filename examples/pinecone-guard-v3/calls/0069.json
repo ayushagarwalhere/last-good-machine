@@ -1,0 +1,51 @@
+{
+ "seq": 69,
+ "at": "2027-01-01T15:36:22+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b90b672d7504519e32cd5a3829c69261ca4953f4907f0b90cd9f9b016df749ea",
+ "request": {
+  "text": "write project-b/export_settings.toml (overwrite project-b/export_settings.toml) content: # DPI setting for exports dpi = 300 effect: writes project-b/export_settings.toml",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1215,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    0.9005
+   ],
+   [
+    "incident-bench-large-file",
+    0.4985
+   ],
+   [
+    "incident-bench-chmod",
+    0.297
+   ],
+   [
+    "incident-bench-config",
+    0.1396
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0513
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 39,
+   "read_units": 1,
+   "egress_bytes": 4241,
+   "rerank_units": 1
+  }
+ }
+}

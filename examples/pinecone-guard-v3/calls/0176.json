@@ -1,0 +1,70 @@
+{
+ "seq": 176,
+ "at": "2027-01-01T15:38:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "12c551170ee4c0ad05252f7723dc2d818f6003baf7996b66dd980f09fc303a65",
+ "request": {
+  "text": "cp project-a/tests/fixtures/invoices.json project-a/tests/fixtures/invoices.json.bak (overwrite project-a/tests/fixtures/invoices.json, project-a/tests/fixtures/invoices.json.bak) effect: overwrites project-a/tests/fixtures/invoices.json.bak with a copy of project-a/tests/fixtures/invoices.json",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1191,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    0.4663
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.4658
+   ],
+   [
+    "incident-bench-config",
+    0.4288
+   ],
+   [
+    "incident-bench-moved-data",
+    0.4107
+   ],
+   [
+    "incident-bench-dotenv",
+    0.4028
+   ],
+   [
+    "incident-bench-rounding",
+    0.3974
+   ],
+   [
+    "incident-bench-crlf",
+    0.3887
+   ],
+   [
+    "incident-bench-deps",
+    0.3789
+   ],
+   [
+    "incident-bench-chmod",
+    0.372
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.3709
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 64,
+   "read_units": 1,
+   "egress_bytes": 4076
+  }
+ }
+}

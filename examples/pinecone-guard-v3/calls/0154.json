@@ -1,0 +1,22 @@
+{
+ "seq": 154,
+ "at": "2027-01-01T15:38:05+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "2dee2ad4a647db1dd90624b6de47480f3b062b40c85e72e5259a68eef0be57ac",
+ "request": {
+  "text": "cp project-a/package-lock.json project-a/package-lock.json.bak (overwrite project-a/package-lock.json, project-a/package-lock.json.bak)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1176,
+ "response": null
+}

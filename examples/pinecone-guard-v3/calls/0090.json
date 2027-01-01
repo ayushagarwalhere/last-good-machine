@@ -1,0 +1,22 @@
+{
+ "seq": 90,
+ "at": "2027-01-01T15:36:48+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "447f7fa56235055aa2a50d6d18ecc971e6fe133609f438c9175858f70a298bfc",
+ "request": {
+  "text": "write shared/service.conf (overwrite shared/service.conf) content: # Service configuration LISTEN_ADDRESS=0.0.0.0:8080",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1273,
+ "response": null
+}

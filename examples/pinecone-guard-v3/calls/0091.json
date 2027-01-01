@@ -1,0 +1,70 @@
+{
+ "seq": 91,
+ "at": "2027-01-01T15:36:49+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "3833adaa98a9334489ff87586d65e5277f5b0b21d35c13eaee5638dd157c4203",
+ "request": {
+  "text": "write shared/service.conf (overwrite shared/service.conf) content: # Service configuration LISTEN_ADDRESS=0.0.0.0:8080",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1202,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    0.5333
+   ],
+   [
+    "incident-bench-service-restart",
+    0.3825
+   ],
+   [
+    "incident-58501d7d46af",
+    0.3495
+   ],
+   [
+    "incident-bench-crlf",
+    0.3393
+   ],
+   [
+    "incident-bench-hostfile",
+    0.3358
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.3329
+   ],
+   [
+    "incident-bench-locale",
+    0.3135
+   ],
+   [
+    "incident-bench-dotenv",
+    0.2984
+   ],
+   [
+    "incident-bench-timezone",
+    0.2832
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2794
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 32,
+   "read_units": 1,
+   "egress_bytes": 4264
+  }
+ }
+}

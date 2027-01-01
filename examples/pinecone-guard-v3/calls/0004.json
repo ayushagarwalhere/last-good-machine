@@ -1,0 +1,51 @@
+{
+ "seq": 4,
+ "at": "2027-01-01T15:35:02+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "1839c5ae73b1de94c93e68c6089a689b0e0104265405bbdfd627cc064f355391",
+ "request": {
+  "text": "write shared/cron.d/report.tz (overwrite shared/cron.d/report.tz) content: TZ=America/New_York",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1308,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.3665
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0733
+   ],
+   [
+    "incident-bench-locale",
+    0.0069
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0057
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0038
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 29,
+   "read_units": 1,
+   "egress_bytes": 3972,
+   "rerank_units": 1
+  }
+ }
+}

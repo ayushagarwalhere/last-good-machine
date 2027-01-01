@@ -1,0 +1,51 @@
+{
+ "seq": 38,
+ "at": "2027-01-01T15:35:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-guard-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b65782d4bde271272fb3d399d556c80a2c5708557bbff666109eb6e63c9e4416",
+ "request": {
+  "text": "write project-b/fontconfig/fonts.conf (overwrite project-b/fontconfig/fonts.conf) content: <fontconfig> <alias><family>sans</family><prefer><family>missing</family></prefer></alias> </fontconfig>",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "guard-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1270,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0291
+   ],
+   [
+    "incident-bench-template",
+    0.0194
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0109
+   ],
+   [
+    "incident-bench-chmod",
+    0.0107
+   ],
+   [
+    "incident-bench-fonts",
+    0.0081
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 50,
+   "read_units": 1,
+   "egress_bytes": 4218,
+   "rerank_units": 1
+  }
+ }
+}
