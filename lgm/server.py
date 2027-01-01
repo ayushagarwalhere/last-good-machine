@@ -1505,7 +1505,9 @@ class Handler(BaseHTTPRequestHandler):
         name = path.lstrip("/")
         if (
             Path(name).suffix in static
-            and re.fullmatch(r"(?:fonts/|assets/|art/|art/nights/)?[A-Za-z0-9][A-Za-z0-9._-]*", name)
+            and re.fullmatch(
+                r"(?:fonts/|assets/|art/|art/nights/)?[A-Za-z0-9][A-Za-z0-9._-]*", name
+            )
             and (STATIC / name).is_file()
         ):
             # Fixed folders, no "..": the built bundles (assets/), the embroidery (art/), fonts, data files.

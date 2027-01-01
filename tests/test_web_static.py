@@ -8,7 +8,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "lgm" / "web"
 SRC = ROOT / "web" / "src"
-ALLOWED_EXTERNAL = ("https://github.com/", "https://app.box.com/s/")  # the repo, and the owner's view-only case files
+ALLOWED_EXTERNAL = (
+    "https://github.com/",
+    "https://app.box.com/s/",
+)  # the repo, and the owner's view-only case files
 # The desk is built from web/ (React + Vite) into lgm/web. Its behaviour lives in the desk script,
 # its look in the source stylesheets; index.html is the prerendered build.
 SOURCES = {
@@ -51,7 +54,9 @@ def test_fonts_carry_their_licences():
     assert "A. V. Hershey" in read("fonts/HERSHEY-ACKNOWLEDGEMENT.txt")
     html = read("index.html")
     # one module bundle, built from web/ with relative URLs
-    assert re.search(r'<script type="module" crossorigin src="\./assets/index-[\w-]+\.js">', html)
+    assert re.search(
+        r'<script type="module" crossorigin src="\./assets/index-[\w-]+\.js">', html
+    )
 
 
 def test_every_product_part_has_a_try_a_receipt_and_a_limit():
@@ -61,13 +66,34 @@ def test_every_product_part_has_a_try_a_receipt_and_a_limit():
         r"\{key: '(\w+)', n: '\d\d', name: '([^']+)', credit: '([^']+)'[^}]*panel: '([\w-]+)'",
         app,
     )
-    assert [p[0] for p in parts] == ["sprites", "pinecone", "box", "workos", "deepgram", "claude"]
-    assert [p[2] for p in parts] == ["Fly Sprites", "Pinecone", "Box", "WorkOS", "Deepgram", "Claude"]
-    product = html[html.index('id="product"') : html.index("</section>", html.index('id="product"'))]
+    assert [p[0] for p in parts] == [
+        "sprites",
+        "pinecone",
+        "box",
+        "workos",
+        "deepgram",
+        "claude",
+    ]
+    assert [p[2] for p in parts] == [
+        "Fly Sprites",
+        "Pinecone",
+        "Box",
+        "WorkOS",
+        "Deepgram",
+        "Claude",
+    ]
+    product = html[
+        html.index('id="product"') : html.index(
+            "</section>", html.index('id="product"')
+        )
+    ]
     for key, name, credit, panel in parts:
         # the page's headline and the sheet's title are the same words, and the credit is small print
         assert f'data-track="{key}"' in product and name in product, name
-        assert f"Powered by <!-- -->{credit}" in product or f"Powered by {credit}" in product, credit
+        assert (
+            f"Powered by <!-- -->{credit}" in product
+            or f"Powered by {credit}" in product
+        ), credit
         start = html.index(f'id="{panel}"')
         block = html[start : html.index("</section>", start)]
         assert "Honest limit." in block and "<h3>Try it</h3>" in block, name
@@ -422,12 +448,21 @@ def test_guard_review_is_never_shown_as_allowed():
 def test_every_stitched_picture_ships_with_its_mask():
     """The page's art index, the embroidery images and their needle-path masks agree."""
     index = json.loads((SRC / "art" / "index.json").read_text(encoding="utf-8"))
-    assert {"hero-pc", "hero-sp", "loader-pc", "loader-sp", "foot-pc", "foot-sp"} <= set(index)
+    assert {
+        "hero-pc",
+        "hero-sp",
+        "loader-pc",
+        "loader-sp",
+        "foot-pc",
+        "foot-sp",
+    } <= set(index)
     for art, meta in index.items():
         assert (WEB / "art" / f"{art}.webp").is_file(), art
         mask = json.loads((WEB / "art" / f"{art}.json").read_text(encoding="utf-8"))
         assert (mask["w"], mask["h"]) == (meta["w"], meta["h"]), art
-        assert mask["paths"] and all(p["w"] > 0 and p["d"].startswith("M") for p in mask["paths"]), art
+        assert mask["paths"] and all(
+            p["w"] > 0 and p["d"].startswith("M") for p in mask["paths"]
+        ), art
     # the loader sews one statement line per group, then the wordmark: 7-8 groups in all
     assert 7 <= json.loads(read("art/loader-pc.json"))["groups"] <= 8
 

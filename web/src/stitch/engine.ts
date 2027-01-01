@@ -46,7 +46,7 @@ export function unsew(paths: SVGGeometryElement[]) {
     // Pushed back by the brush width too: a round cap would otherwise show a dot where each path starts.
     const L = lengthOf(p),
       w = Number(p.getAttribute('stroke-width')) || 0;
-    p.style.strokeDasharray = `${L} ${L + w}`;
+    p.style.strokeDasharray = `${L} ${L + 2 * w + 2}`; // the gap outlasts the path, so its far end shows no cap either
     p.style.strokeDashoffset = String(L + w);
   }
 }
@@ -111,7 +111,8 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
   });
   paths.forEach((p, i) => {
     const L = lengthOf(p),
-      per = L / Math.max(1, swingsIn(p.getAttribute('d') || ''));
+      // one needle tick per mask swing: the art's own swing advance (p) when it gives one, else per segment
+      per = Number(p.dataset.p) || L / Math.max(1, swingsIn(p.getAttribute('d') || ''));
     const v = groupSpeed.get(groups[i]) ?? speed;
     tl.to(p, {
       strokeDashoffset: 0,

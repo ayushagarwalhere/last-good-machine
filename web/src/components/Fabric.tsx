@@ -2,7 +2,7 @@
 // normal taken from the weave so the light shifts a little with the cursor, and a small pucker where
 // the needle pierces the cloth. It scrolls with the page, like the cloth it replaces.
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { NoColorSpace, RepeatWrapping, ShaderMaterial, TextureLoader, Vector2 } from 'three';
 import { threads, useStitchStore } from '../stitch/store';
 
@@ -44,8 +44,10 @@ void main() {
 
 function Cloth() {
   const { size, viewport, gl } = useThree();
+  const [loaded, setLoaded] = useState(false);
   const material = useMemo(() => {
-    const map = new TextureLoader().load('art/linen.jpg');
+    // the cloth fades in only once its texture is here (an unloaded texture samples black)
+    const map = new TextureLoader().load('art/linen.jpg', () => setLoaded(true));
     map.wrapS = map.wrapT = RepeatWrapping;
     // the shader writes the JPEG's own sRGB values straight out, so no decode on the way in
     map.colorSpace = NoColorSpace;
@@ -87,7 +89,7 @@ function Cloth() {
         on = 1;
       }
     u.needleOn.value += (on - u.needleOn.value) * 0.2;
-    gl.domElement.dataset.ready = '1';
+    if (loaded) gl.domElement.dataset.ready = '1';
   });
   /* eslint-enable react-hooks/immutability */
   return (
