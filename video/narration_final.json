@@ -1,0 +1,51 @@
+{
+ "_note": "Final film (10 scenes). Voice: Deepgram flux-haley-en via /v2/speak on the Fly Deepgram connector of lgm-controller-main (narration/film_vo.py). 'say' is spoken; 'text' is the caption spelling. Facts: docs/rounds/real-round-2027-01-01-nye.md, README 'Results in one screen'.",
+ "voice": "flux-haley-en",
+ "lines": [
+  {
+   "id": "S1",
+   "text": "On New Year's Eve I left an AI agent working alone on a Fly Sprite.",
+   "say": "On New Year's Eve, I left an AI agent working alone, on a Fly Sprite."
+  },
+  {
+   "id": "S2",
+   "text": "Its job: start proj-a on boot. It did, and took the port proj-b was using. proj-b went dark.",
+   "say": "Its job: start project A on boot. It did, and took the port project B was using. Project B went dark."
+  },
+  {
+   "id": "S3",
+   "text": "LGM forked its checkpoints into sealed labs, found the one write that did it, and verified a fix: restore that one file.",
+   "say": "L G M forked its checkpoints into sealed labs, found the one write that did it, and verified a fix: restore that one file."
+  },
+  {
+   "id": "S4",
+   "text": "Then it stopped. Nothing is repaired until the owner says so.",
+   "say": "Then, it stopped. Nothing is repaired until the owner says so."
+  },
+  {
+   "id": "S5",
+   "text": "WorkOS refused me until I was an admin, and it asked for a fresh sign-in at the moment I approved.",
+   "say": "Work O S refused me, until I was an admin. And it asked for a fresh sign-in, at the moment I approved."
+  },
+  {
+   "id": "S6",
+   "text": "Even then it refused once. The Sprite had changed while it waited. It tested the repair again, then applied it.",
+   "say": "Even then, it refused once. The Sprite had changed while it waited. It tested the repair again, then applied it."
+  },
+  {
+   "id": "S7",
+   "text": "proj-b is back. proj-a's task stays failed: two servers can't share one port, and LGM won't pretend they can.",
+   "say": "Project B is back. Project A's task stays failed: two servers can't share one port, and L G M won't pretend they can."
+  },
+  {
+   "id": "S8",
+   "text": "Next session, the agent tried the same write. The guard on that file blocked it; Pinecone found the incident it came from.",
+   "say": "Next session, the agent tried the same write. The guard on that file blocked it. Pinecone found the incident it came from."
+  },
+  {
+   "id": "S9",
+   "text": "We publish the misses too.",
+   "say": "We publish the misses, too."
+  }
+ ]
+}

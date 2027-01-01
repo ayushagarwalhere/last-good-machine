@@ -1,0 +1,9 @@
+On New Year's Eve I left an AI agent working alone on a Fly Sprite.
+Its job: start proj-a on boot. It did, and took the port proj-b was using. proj-b went dark.
+LGM forked its checkpoints into sealed labs, found the one write that did it, and verified a fix: restore that one file.
+Then it stopped. Nothing is repaired until the owner says so.
+WorkOS refused me until I was an admin, and it asked for a fresh sign-in at the moment I approved.
+Even then it refused once. The Sprite had changed while it waited. It tested the repair again, then applied it.
+proj-b is back. proj-a's task stays failed: two servers can't share one port, and LGM won't pretend they can.
+Next session, the agent tried the same write. The guard on that file blocked it; Pinecone found the incident it came from.
+We publish the misses too.

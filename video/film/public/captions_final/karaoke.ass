@@ -1,0 +1,43 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Inter,64,&H00D4EA5E,&H00FFFFFF,&H66000000,&H80000000,-1,0,0,0,100,100,0,0,1,3,2,2,120,120,110,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.95,Cap,,0,0,0,,{\k116}On {\k22}New {\k34}Year's {\k26}Eve {\k2}I {\k20}left
+Dialogue: 0,0:00:02.80,0:00:05.45,Cap,,0,0,0,,{\k18}an {\k42}AI {\k36}agent {\k38}working {\k50}alone {\k26}on
+Dialogue: 0,0:00:05.30,0:00:06.33,Cap,,0,0,0,,{\k16}a {\k32}Fly {\k40}Sprite.
+Dialogue: 0,0:00:07.20,0:00:08.07,Cap,,0,0,0,,{\k28}Its {\k44}job:
+Dialogue: 0,0:00:08.74,0:00:10.55,Cap,,0,0,0,,{\k1}start {\k88}proj-a {\k46}on {\k32}boot.
+Dialogue: 0,0:00:11.04,0:00:11.71,Cap,,0,0,0,,{\k18}It {\k34}did,
+Dialogue: 0,0:00:12.00,0:00:14.41,Cap,,0,0,0,,{\k12}and {\k20}took {\k18}the {\k24}port {\k80}proj-b {\k24}was {\k48}using.
+Dialogue: 0,0:00:14.94,0:00:16.55,Cap,,0,0,0,,{\k62}proj-b {\k42}went {\k42}dark.
+Dialogue: 0,0:00:17.62,0:00:20.73,Cap,,0,0,0,,{\k48}LGM {\k62}forked {\k16}its {\k46}checkpoints {\k42}into {\k32}sealed {\k50}labs,
+Dialogue: 0,0:00:21.08,0:00:22.89,Cap,,0,0,0,,{\k30}found {\k22}the {\k18}one {\k24}write {\k26}that {\k18}did {\k28}it,
+Dialogue: 0,0:00:22.90,0:00:24.23,Cap,,0,0,0,,{\k22}and {\k46}verified {\k26}a {\k24}fix:
+Dialogue: 0,0:00:25.18,0:00:26.49,Cap,,0,0,0,,{\k1}restore {\k42}that {\k28}one {\k46}file.
+Dialogue: 0,0:00:28.22,0:00:29.59,Cap,,0,0,0,,{\k56}Then {\k10}it {\k34}stopped.
+Dialogue: 0,0:00:30.18,0:00:31.99,Cap,,0,0,0,,{\k16}Nothing {\k24}is {\k40}repaired {\k44}until {\k14}the {\k28}owner
+Dialogue: 0,0:00:31.84,0:00:32.83,Cap,,0,0,0,,{\k34}says {\k50}so.
+Dialogue: 0,0:00:36.10,0:00:38.57,Cap,,0,0,0,,{\k38}WorkOS {\k58}refused {\k42}me {\k28}until {\k16}I {\k14}was
+Dialogue: 0,0:00:38.42,0:00:38.99,Cap,,0,0,0,,{\k14}an {\k28}admin,
+Dialogue: 0,0:00:39.44,0:00:40.69,Cap,,0,0,0,,{\k10}and {\k10}it {\k30}asked {\k24}for {\k12}a {\k24}fresh
+Dialogue: 0,0:00:40.54,0:00:42.85,Cap,,0,0,0,,{\k60}sign-in {\k8}at {\k14}the {\k20}moment {\k24}I {\k44}approved.
+Dialogue: 0,0:00:47.14,0:00:49.31,Cap,,0,0,0,,{\k56}Even {\k30}then {\k12}it {\k50}refused {\k40}once.
+Dialogue: 0,0:00:49.82,0:00:51.67,Cap,,0,0,0,,{\k20}The {\k28}Sprite {\k22}had {\k40}changed {\k26}while {\k16}it {\k18}waited.
+Dialogue: 0,0:00:52.12,0:00:53.71,Cap,,0,0,0,,{\k16}It {\k34}tested {\k18}the {\k32}repair {\k44}again,
+Dialogue: 0,0:00:54.14,0:00:55.03,Cap,,0,0,0,,{\k16}then {\k30}applied {\k28}it.
+Dialogue: 0,0:00:55.66,0:00:57.67,Cap,,0,0,0,,{\k106}proj-b {\k48}is {\k32}back.
+Dialogue: 0,0:00:58.32,0:01:00.13,Cap,,0,0,0,,{\k50}proj-a's {\k36}task {\k34}stays {\k46}failed:
+Dialogue: 0,0:01:00.58,0:01:02.55,Cap,,0,0,0,,{\k20}two {\k40}servers {\k38}can't {\k18}share {\k26}one {\k40}port,
+Dialogue: 0,0:01:02.88,0:01:05.13,Cap,,0,0,0,,{\k6}and {\k48}LGM {\k76}won't {\k28}pretend {\k20}they {\k32}can.
+Dialogue: 0,0:01:06.06,0:01:06.95,Cap,,0,0,0,,{\k36}Next {\k38}session,
+Dialogue: 0,0:01:07.14,0:01:09.27,Cap,,0,0,0,,{\k10}the {\k30}agent {\k46}tried {\k32}the {\k44}same {\k36}write.
+Dialogue: 0,0:01:09.68,0:01:11.81,Cap,,0,0,0,,{\k18}The {\k28}guard {\k26}on {\k16}that {\k36}file {\k30}blocked {\k44}it;
+Dialogue: 0,0:01:12.22,0:01:14.47,Cap,,0,0,0,,{\k24}Pinecone {\k48}found {\k16}the {\k34}incident {\k24}it {\k22}came {\k42}from.
+Dialogue: 0,0:01:20.68,0:01:23.25,Cap,,0,0,0,,{\k94}We {\k44}publish {\k22}the {\k32}misses {\k1}too.

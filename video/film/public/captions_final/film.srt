@@ -1,0 +1,128 @@
+1
+00:00:00,000 --> 00:00:02,950
+On New Year's Eve I left
+
+2
+00:00:02,800 --> 00:00:05,450
+an AI agent working alone on
+
+3
+00:00:05,300 --> 00:00:06,330
+a Fly Sprite.
+
+4
+00:00:07,200 --> 00:00:08,070
+Its job:
+
+5
+00:00:08,740 --> 00:00:10,550
+start proj-a on boot.
+
+6
+00:00:11,040 --> 00:00:11,710
+It did,
+
+7
+00:00:12,000 --> 00:00:14,410
+and took the port proj-b was using.
+
+8
+00:00:14,940 --> 00:00:16,550
+proj-b went dark.
+
+9
+00:00:17,620 --> 00:00:20,730
+LGM forked its checkpoints into sealed labs,
+
+10
+00:00:21,080 --> 00:00:22,890
+found the one write that did it,
+
+11
+00:00:22,900 --> 00:00:24,230
+and verified a fix:
+
+12
+00:00:25,180 --> 00:00:26,490
+restore that one file.
+
+13
+00:00:28,220 --> 00:00:29,590
+Then it stopped.
+
+14
+00:00:30,180 --> 00:00:31,990
+Nothing is repaired until the owner
+
+15
+00:00:31,840 --> 00:00:32,830
+says so.
+
+16
+00:00:36,100 --> 00:00:38,570
+WorkOS refused me until I was
+
+17
+00:00:38,420 --> 00:00:38,990
+an admin,
+
+18
+00:00:39,440 --> 00:00:40,690
+and it asked for a fresh
+
+19
+00:00:40,540 --> 00:00:42,850
+sign-in at the moment I approved.
+
+20
+00:00:47,140 --> 00:00:49,310
+Even then it refused once.
+
+21
+00:00:49,820 --> 00:00:51,670
+The Sprite had changed while it waited.
+
+22
+00:00:52,120 --> 00:00:53,710
+It tested the repair again,
+
+23
+00:00:54,140 --> 00:00:55,030
+then applied it.
+
+24
+00:00:55,660 --> 00:00:57,670
+proj-b is back.
+
+25
+00:00:58,320 --> 00:01:00,130
+proj-a's task stays failed:
+
+26
+00:01:00,580 --> 00:01:02,550
+two servers can't share one port,
+
+27
+00:01:02,880 --> 00:01:05,130
+and LGM won't pretend they can.
+
+28
+00:01:06,060 --> 00:01:06,950
+Next session,
+
+29
+00:01:07,140 --> 00:01:09,270
+the agent tried the same write.
+
+30
+00:01:09,680 --> 00:01:11,810
+The guard on that file blocked it;
+
+31
+00:01:12,220 --> 00:01:14,470
+Pinecone found the incident it came from.
+
+32
+00:01:20,680 --> 00:01:23,250
+We publish the misses too.
+

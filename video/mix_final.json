@@ -1,0 +1,8 @@
+{
+  "duration": 92.399,
+  "vo": "narration/final/vo_full.wav",
+  "music": [{"file": "audio/music_final_ducked.wav", "start": 0, "in": 0, "gain_db": 6, "fade_in": 0.5, "fade_out": 2.5, "end": 92.399}],
+  "sfx": [{"file": "audio/sfx_final.wav", "at": 0, "gain_db": 0}],
+  "duck": {"threshold": 0.5, "ratio": 1, "attack": 25, "release": 450},
+  "target_lufs": -14
+}

@@ -1,0 +1,77 @@
+{
+ "duration": 92.399,
+ "sections": [
+  {
+   "t": 0.0,
+   "name": "moment",
+   "energy": 1,
+   "mode": "minor",
+   "notes": "solo piano, sparse, no riser"
+  },
+  {
+   "t": 6.921,
+   "name": "pain",
+   "energy": 2,
+   "mode": "minor",
+   "notes": ""
+  },
+  {
+   "t": 17.078,
+   "name": "bisect",
+   "energy": 3,
+   "mode": "minor",
+   "notes": "bass enters"
+  },
+  {
+   "t": 28.078,
+   "name": "hold",
+   "energy": 2,
+   "mode": "minor",
+   "notes": ""
+  },
+  {
+   "t": 35.078,
+   "name": "owner",
+   "energy": 3,
+   "mode": "minor",
+   "notes": ""
+  },
+  {
+   "t": 47.078,
+   "name": "refusal",
+   "energy": 3,
+   "mode": "minor",
+   "notes": ""
+  },
+  {
+   "t": 55.678,
+   "name": "darn",
+   "energy": 4,
+   "mode": "major",
+   "notes": "turns major"
+  },
+  {
+   "t": 65.704,
+   "name": "blocked",
+   "energy": 3,
+   "mode": "major",
+   "notes": ""
+  },
+  {
+   "t": 74.899,
+   "name": "scoreboard",
+   "energy": 4,
+   "mode": "major",
+   "notes": "lift"
+  },
+  {
+   "t": 86.399,
+   "name": "end",
+   "energy": 2,
+   "mode": "major",
+   "notes": "swell, last note"
+  }
+ ],
+ "silence": [],
+ "hits": []
+}
