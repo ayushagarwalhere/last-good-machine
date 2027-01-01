@@ -175,6 +175,11 @@ in each of three runs on 31 Dec 2026 between 15:09 and 18:03 IST
 API checks show network isolation, not Fly's authorization; "controller" attacks hit a decoy)
 are in [`examples/attack-own-sprites/`](examples/attack-own-sprites/README.md).
 
+Suite v2 ran after the `sprite.*` grants were added (1 Jan 2027, 18:38 IST). It ran from the controller, as root, inside a lab
+forked from the bench and inside the bench. **95 of 95 attempts were blocked**, including `sprite-env` create, exec, checkpoint,
+restore, stop and destroy against the other LGM Sprite, and the socket's control routes
+([run](examples/attack-own-sprites/runs/2027-01-01-1838/README.md)).
+
 ## Grants: who may do what to whom
 
 Since 1 Jan 2027 the controller Sprite can drive the bench and its labs itself, with no token
