@@ -212,7 +212,7 @@ test('deep links: #track=<key> opens that part, and #tracks lands on #product', 
   await skipLoader(page);
   await page.goto('/#track=box');
   await expect(page.locator('#track-dialog')).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('#dlg-num')).toHaveText('Powered by Box');
+  await expect(page.locator('#dlg-num')).toHaveText('#03');
   await expect(page.locator('#memory')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#track-dialog')).toBeHidden();

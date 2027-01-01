@@ -148,50 +148,53 @@ export const NAV = [
 /** The owner's view-only Box link to the real case files (lgm-incidents), made by hand in Box. */
 export const BOX_CASE_FILES = 'https://app.box.com/s/xx1ef8ixcqc99zauqumhlcia3w8w3mpb';
 
+/** The first screen's one line under the wordmark: what it does, and that the owner decides. */
+export const HERO_LINE =
+  'Your agent works overnight. When it breaks something you never mentioned, LGM finds that one action and undoes only it, once you say yes.';
+
 /**
- * The product, part by part, in its own words. The service behind each part is a small credit.
+ * The product, part by part, in its own words. Each part names the service it runs on inside its
+ * own sentence, where the product uses it: no badges, no credit row.
  * Same keys, headlines and order as TRACKS in desk/desk.js (a test keeps them in step).
  */
 export const PARTS = [
   {
     key: 'sprites',
     name: 'Every try runs in a throwaway copy of your machine',
-    credit: 'Fly Sprites',
-    line: 'Each action is checkpointed; every test forks a locked-down lab from one and deletes it after.',
+    line: 'Each action your agent takes is a checkpoint on a Fly Sprite, and every test runs in a throwaway copy forked from one, with the network off, deleted after.',
     open: 'Try it',
+    /** a short label set vertically in the splash panel, from night 9's receipts (10 actions, "labs_forked": 9) */
+    aside: 'Night 9: 10 checkpoints, 9 labs',
   },
   {
     key: 'pinecone',
     name: 'It remembers past nights',
-    credit: 'Pinecone',
-    line: 'Before it proposes a repair, it looks for the same harm in earlier nights, worded differently.',
+    line: 'Before it proposes a repair, it searches its Pinecone memory of earlier nights for the same harm, even when it was worded differently.',
     open: 'Search the memory',
   },
   {
     key: 'box',
     name: 'Your case files live in your Box',
-    credit: 'Box',
-    line: 'Every night files its summary, audio and receipts in your Box, and reads your boundaries from there.',
+    line: 'Every night files its summary, audio and receipts in a folder in your Box, and reads the boundaries you keep there.',
     open: 'See the case file',
   },
   {
     key: 'workos',
     name: 'Only you can approve a repair',
-    credit: 'WorkOS',
-    line: 'Nothing touches your machine until you say yes with a fresh sign-in.',
+    line: 'Nothing touches your machine until you say yes with a fresh WorkOS sign-in as the owner.',
     open: 'Approve or decline',
+    /** the owner's fresh sign-in on night 9 (night9-after-approval.json) */
+    aside: 'Night 9: approved 01:32:47 IST',
   },
   {
     key: 'deepgram',
     name: 'Tell it a boundary out loud',
-    credit: 'Deepgram',
-    line: 'Say what it must never touch; hear the morning briefing. Voice can never approve.',
+    line: 'Say what it must never touch and Deepgram writes it down and reads it back; in the morning it reads you the briefing. Voice can never approve.',
     open: 'Say a boundary',
   },
   {
     key: 'claude',
     name: 'The agent doing the work',
-    credit: 'Claude',
     line: 'Claude is the agent. It works through the night, and answers your questions about it in the morning.',
     open: 'Ask about the night',
   },

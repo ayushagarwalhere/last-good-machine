@@ -1450,7 +1450,7 @@ async function showTrack(i, slide = false) {
   i = (i + TRACKS.length) % TRACKS.length;
   const t = TRACKS[i], panel = $(t.panel), prev = current; current = i;
   TRACKS.forEach(x => { $(x.panel).hidden = x !== t; });
-  text('dlg-num', 'Powered by ' + t.credit); text('dlg-title', t.name);
+  text('dlg-num', '#' + t.n); text('dlg-title', t.name);
   [...$('dlg-dots').querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
   const dot = $('dlg-dots').querySelectorAll('button')[i]; if (dot) $('dot-thread').style.transform = `translateX(${dot.offsetLeft}px)`;
   history.replaceState(null, '', '#track=' + t.key);

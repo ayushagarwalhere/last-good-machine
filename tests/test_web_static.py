@@ -106,13 +106,19 @@ def test_every_product_part_has_a_try_a_receipt_and_a_limit():
             "</section>", html.index('id="product"')
         )
     ]
+    # each service is named where the product uses it, inside the part's own sentence: no badges
+    assert "Powered by" not in product
+    lines = dict(
+        re.findall(
+            r'<li class="how-part how-(\w+)[^"]*">[\s\S]*?<p class="how-line">([^<]+)</p>',
+            product,
+        )
+    )
     for key, name, credit, panel in parts:
-        # the page's headline and the sheet's title are the same words, and the credit is small print
+        # the page's headline and the sheet's title are the same words
         assert f'data-track="{key}"' in product and name in product, name
-        assert (
-            f"Powered by <!-- -->{credit}" in product
-            or f"Powered by {credit}" in product
-        ), credit
+        # "Fly Sprites" is "a Fly Sprite" in a sentence
+        assert credit.rstrip("s") in lines[key], (key, lines.get(key))
         start = html.index(f'id="{panel}"')
         block = html[start : html.index("</section>", start)]
         assert "Honest limit." in block and "<h3>Try it</h3>" in block, name
