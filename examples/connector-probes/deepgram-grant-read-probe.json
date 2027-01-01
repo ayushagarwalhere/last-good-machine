@@ -1,0 +1,25 @@
+{
+  "what": "Can the controller's Fly Deepgram connector mint a short-lived streaming grant, or reach Text Intelligence?",
+  "measured_at": "2027-01-02 03:27 IST",
+  "path": "laptop -> Sprites exec on lgm-controller-main -> lgm/connector_worker.py -> in-Sprite Deepgram connector gateway -> Deepgram",
+  "control": "POST /v1/listen and POST /v1/speak through the same connector return 200 (docs/connectors.md)",
+  "calls": [
+    {
+      "request": "POST /v1/auth/grant",
+      "body": {
+        "ttl_seconds": 30
+      },
+      "status": 403,
+      "said": "endpoint is not supported by the Deepgram connector",
+      "ms": 2760
+    },
+    {
+      "request": "POST /v1/read?summarize=v2&topics=true&intents=true&language=en",
+      "body": "a 4-sentence night journal summary",
+      "status": 403,
+      "said": "endpoint is not supported by the Deepgram connector",
+      "ms": 1132
+    }
+  ],
+  "meaning": "Fly's Deepgram connector allows only its listed endpoints; both were refused by the connector itself, before Deepgram. No grant exists, so the browser cannot open Deepgram's streaming socket without the raw key, which must never leave the gateway. Voice stays batch (/v1/listen), and the briefing stays LGM's own text spoken by Deepgram."
+}
