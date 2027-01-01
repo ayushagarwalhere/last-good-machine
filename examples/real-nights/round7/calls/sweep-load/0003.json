@@ -1,0 +1,11 @@
+{
+ "seq": 3,
+ "at": "2027-01-01T13:56:35+05:30",
+ "provider": "pinecone",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/round7-sweep/documents/fetch",
+ "request_sha256": "ba18773e6d1547cb8142c5751744cb1f5e6de5df3f97f86fa627d29e06f87166",
+ "status": 200,
+ "response_sha256": "6e2726b4b02e63483e1436364f6ea20392d8770495373ea9bf84dffb1b3ec883",
+ "ms": 1225
+}
