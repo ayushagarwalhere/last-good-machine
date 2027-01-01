@@ -102,3 +102,22 @@ For lane F's list: the new desk has no tabs. The Briefing tab is now track sheet
 #05 Deepgram; `#tab-briefing` and `#briefing` still open it, and `#record-boundary` ("Say a
 boundary"), the Mine button with its `request_id`, and "Approve with a fresh WorkOS sign-in"
 are unchanged.
+
+## Status (lane U, 2 Jan 2027): the linen desk
+
+The desk source now lives in `web/` (React + Vite) and builds into `lgm/web/` with
+`cd web && npm ci && npm run art && npm run build`. The desk logic is `web/src/desk/desk.js`
+(`startDesk()`), run once after hydration; every hook above keeps its id.
+
+- The product parts replace the numbered track sheets. They sit in `#product` ("How it works"),
+  one `li.part` per service in product words, with a small "Powered by" credit. Each part's
+  button (`button.part-open[data-track=<key>]`) still opens the same sheet, so
+  `#track=<key>` deep links keep working, and the old `#tracks` hash scrolls to `#product`.
+- The WorkOS sheet keeps "Try to approve" (a plain link to `approve_url`), the six-column trail
+  and "Approve with a fresh WorkOS sign-in". The Deepgram sheet keeps `#tab-briefing`,
+  `#record-boundary` ("Say a boundary") and Mine with its `request_id`.
+- The Box part shows `#box-card` from `GET /api/public/box` (see `docs/box-card.md`). It stays
+  hidden on 404 and never shows sample values. The Pinecone part keeps a hidden
+  `#memory-card` slot for "Ask the memory".
+- `#build` (the read-only MCP drawer), Try it / operator token / jobs and the drill replays now
+  sit in the desk tools section above the footer.

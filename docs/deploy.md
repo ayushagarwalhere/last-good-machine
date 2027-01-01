@@ -463,7 +463,9 @@ What it does, every run:
 ### Redeploy after code changes
 
 Run the script again. Code is replaced, the token and journal are kept, and the
-service restarts. Use `--reseed` only when the sample state itself must change.
+service restarts.
+If the desk UI changed, rebuild it first (`cd web && npm ci && npm run art && npm run build`):
+the Sprite serves the committed static files in `lgm/web/` and never runs Node. Use `--reseed` only when the sample state itself must change.
 
 ### Access
 
