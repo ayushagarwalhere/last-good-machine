@@ -1,0 +1,17 @@
+{
+ "at": "2027-01-01T15:45:07+05:30",
+ "index": "lgm-hybrid",
+ "namespace": "round8-sweep",
+ "ids": [
+  "incident-537ec995d965",
+  "incident-58501d7d46af"
+ ],
+ "chunk_text_sha256": {
+  "incident-537ec995d965": "fcc9299957fbf544d03d2c7b04f51b35516ec831f67e42a9f615c89c22bc3666",
+  "incident-58501d7d46af": "758a87ad7d8d7cc0dd0eaaae15c99777a7084cfa5a4146a0e2c8479a8544a84f"
+ },
+ "visible": [
+  true,
+  true
+ ]
+}
