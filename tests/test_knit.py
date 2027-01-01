@@ -101,6 +101,49 @@ class Pattern(unittest.TestCase):
         self.assertIn("url(#k-gold)", knit.svg(night))
         self.assertGreater(count(pixels(knit.png(night))[2], GOLD), 0)
 
+    def test_a_post_hoc_repair_never_renders_the_bare_repaired(self):
+        approval = {
+            "post_hoc": True,
+            "approvals": [
+                {"at_ist": "2027-01-01T01:06", "result": "refused"},
+                {
+                    "at_ist": "2027-01-01T01:32:47+05:30",
+                    "result": "approved and applied",
+                },
+            ],
+        }
+        cases = [
+            (
+                dict(fixture(), night={"after_approval": approval}),
+                [],
+                "approved 1 Jan 2027",
+            ),
+            (
+                fixture(),
+                ["repaired post hoc"],
+                "approved after the night",
+            ),  # no date recorded
+        ]
+        for run, flags, when in cases:
+            night = knit.pattern(run, "recorded 31 Dec 2026", flags)
+            self.assertTrue(night["repaired_post_hoc"])
+            self.assertEqual(night["flags"], [])
+            lines = knit.facts(night)
+            self.assertIn("REPAIRED POST HOC", lines)
+            self.assertIn(when.upper(), lines)
+            self.assertIn("RECORDED 31 DEC 2026", lines)
+            for line in lines:
+                self.assertNotRegex(line, r"(^|: )REPAIRED$")
+            self.assertIn(f"REPAIRED POST HOC · {when}", knit.describe(night))
+            self.assertNotIn("DARNED IN GOLD: REPAIRED", knit.svg(night))
+            # gold is still knitted: the receipt says the repair was applied
+            self.assertGreater(count(pixels(knit.png(night))[2], GOLD), 0)
+        # not applied: a post-hoc approval that was never applied is not repaired at all
+        run = dict(fixture(applied=False), night={"after_approval": approval})
+        night = knit.pattern(run, "recorded 31 Dec 2026")
+        self.assertFalse(night["repaired_post_hoc"])
+        self.assertIn("NOT REPAIRED: HOLE OPEN", knit.lettering(night))
+
     def test_not_repaired_night_has_no_gold_and_an_open_hole(self):
         for run in (
             fixture(applied=False),
@@ -227,10 +270,24 @@ class Endpoints(PublicDesk):
             svg = body.decode().lower()
             for word in words:
                 self.assertIn(word, svg, run_id)
-        # Night 9's repair was approved after the round: its sweater says so.
+        # Night 9's repair was approved after the round: its sweater says so, with the date.
         night = self.server.sweater("run-918f0c7731cb")
-        self.assertEqual(night["flags"], ["repaired post hoc"])
-        self.assertTrue(night["repaired"])
+        self.assertTrue(night["repaired"] and night["repaired_post_hoc"])
+        self.assertEqual(night["approved"], "1 Jan 2027")
+        self.assertEqual(night["provenance"], "recorded 31 Dec 2026")
+        self.assertEqual(
+            knit.lettering(night)[1:],
+            ["RECORDED 31 DEC 2026", "REPAIRED POST HOC", "APPROVED 1 JAN 2027"],
+        )
+
+    def test_post_hoc_repair_is_labelled_on_the_chart_card_and_share_page(self):
+        words = "REPAIRED POST HOC · approved 1 Jan 2027"
+        code, _, body = self.get("/api/public/nights/run-918f0c7731cb/knit.svg")
+        self.assertIn(words, body.decode())
+        page = self.get("/nights/run-918f0c7731cb")[2].decode()
+        self.assertRegex(page, r'property="og:image:alt" content="[^"]*' + words)
+        self.assertRegex(page, r'property="og:description" content="[^"]*' + words)
+        self.assertNotIn("DARNED IN GOLD: REPAIRED", page + body.decode())
 
     def test_unknown_or_malformed_run_is_404(self):
         for path in (

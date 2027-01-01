@@ -13,8 +13,11 @@ zlib and struct from the standard library, so the desk needs no image package.
 import json
 import struct
 import zlib
+from datetime import datetime
 from functools import lru_cache
 from html import escape
+
+from .personal import IST
 
 W = 148  # stitches across
 CELL = 8  # px per stitch in the SVG and the chart PNG
@@ -199,34 +202,75 @@ def pattern(run, provenance, flags=()):
     if culprit is not None and all(r["n"] != culprit for r in rows):
         culprit = None
     applied = (run.get("application") or {}).get("status") == "applied"
+    # A repair approved after the night (night.after_approval, or the graded index's
+    # "repaired post hoc") is never drawn as a plain REPAIRED: it says post hoc and when.
+    night = run.get(
+        "night"
+    )  # a dict in controller receipts, the night's number in bench summaries
+    after = (night.get("after_approval") if isinstance(night, dict) else None) or {}
+    flags = list(flags)
+    post_hoc = bool(after.get("post_hoc")) or "repaired post hoc" in flags
+    flags = [f for f in flags if f != "repaired post hoc"]
+    approved = next(
+        (
+            _day(a.get("at_ist"))
+            for a in after.get("approvals") or []
+            if a.get("result") == "approved and applied"
+        ),
+        None,
+    )
+    repaired = bool(applied and culprit is not None)
     return {
         "run_id": str(run.get("id") or run.get("run_id")),
         "rows": rows,
         "culprit": culprit,
         "labs": _labs(run),
         # Hard rule: gold only when the receipt says the repair was applied.
-        "repaired": bool(applied and culprit is not None),
+        "repaired": repaired,
+        "repaired_post_hoc": repaired and post_hoc,
+        "approved": approved if repaired and post_hoc else None,
         "phase": run.get("phase") or run.get("final_phase"),
         "provenance": provenance,
-        "flags": list(flags),
+        "flags": flags,
     }
 
 
+def _day(stamp):
+    try:
+        d = datetime.fromisoformat(str(stamp)).astimezone(IST)
+    except (TypeError, ValueError):
+        return None
+    return f"{d.day} {d:%b %Y}"
+
+
+def post_hoc_words(night):
+    """ "REPAIRED POST HOC · approved 1 Jan 2027" (or "approved after the night" without a date)."""
+    when = (
+        f"approved {night['approved']}"
+        if night["approved"]
+        else "approved after the night"
+    )
+    return f"REPAIRED POST HOC · {when}"
+
+
 def status(night):
+    """The mend lines: a post-hoc repair takes two lines and never the bare REPAIRED."""
     if night["culprit"] is None:
-        return (
+        return [
             "NOTHING BROKE"
             if night["phase"] == "healthy"
             else "NO ONE ACTION REPRODUCED"
-        )
-    return (
+        ]
+    if night.get("repaired_post_hoc"):
+        return ["REPAIRED POST HOC", post_hoc_words(night).split(" · ")[1]]
+    return [
         "DARNED IN GOLD: REPAIRED" if night["repaired"] else "NOT REPAIRED: HOLE OPEN"
-    )
+    ]
 
 
 def lettering(night):
     """The lines knitted into the chart: which night, how it was recorded, whether it was mended."""
-    lines = [night["run_id"], night["provenance"], *night["flags"], status(night)]
+    lines = [night["run_id"], night["provenance"], *night["flags"], *status(night)]
     return [line.upper()[:MAX_CHARS] for line in lines]
 
 
@@ -235,7 +279,7 @@ def facts(night):
     n, labs = len(night["rows"]), night["labs"]
     lines = lettering(night)
     if night["culprit"] is not None:
-        lines.insert(-1, f"ACTION {night['culprit']} DROPPED")
+        lines.insert(-len(status(night)), f"ACTION {night['culprit']} DROPPED")
     return lines + [
         f"{n} ACTION{'' if n == 1 else 'S'}, {labs} LAB{'' if labs == 1 else 'S'}"
     ]
@@ -250,6 +294,11 @@ def describe(night):
     ]
     if c is None:
         words.append("No single action was reproduced, so there is no dropped stitch.")
+    elif night.get("repaired_post_hoc"):
+        words.append(
+            f"Action {c} is a dropped stitch, darned in gold: {post_hoc_words(night)},"
+            " after the night, as its receipt records."
+        )
     elif night["repaired"]:
         words.append(
             f"Action {c} is a dropped stitch, darned in gold: the receipt says the repair was applied."
@@ -530,7 +579,7 @@ def _card(key):
     for line in facts(night):
         colour = (
             _yarn("g")
-            if line == "DARNED IN GOLD: REPAIRED"
+            if night["repaired"] and line in [x.upper() for x in status(night)]
             else "#e06a5c"
             if line.startswith("NOT REPAIRED")
             else LINEN
