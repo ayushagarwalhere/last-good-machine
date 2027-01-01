@@ -292,7 +292,9 @@ cd /home/sprite/lgm && python3 -m lgm --state /home/sprite/lgm-night-state \
 
 It writes one line to `night.log` and one JSON receipt per night under `/home/sprite/.lgm/nights/`
 (actions, checks, every lab with its inherited policy, egress probe and Fly egress audit read from
-inside the lab just before it is destroyed, proposals, timings). `LGM_NIGHT` picks the scenario
+inside the lab just before it is destroyed, proposals, timings). The desk serves the newest ten,
+without actions or agent text, at `GET /api/public/nights` (`LGM_NIGHT_RECEIPTS`, set by the
+deploy script). `LGM_NIGHT` picks the scenario
 (a fixture night or a real night such as `shared-config-parser`). `LGM_NIGHT_REPAIR=hold`
 (default) leaves a lab-verified repair waiting for the owner's approval; `apply` applies it
 unattended, recorded as decided by the agent. A held night keeps the bench until the owner

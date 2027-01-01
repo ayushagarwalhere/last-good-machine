@@ -238,6 +238,9 @@ class IncidentServer(ThreadingHTTPServer):
             reverse=True,
         )
         self.featured_id = settings.get("LGM_FEATURED_RUN") or None
+        # Receipts `lgm night --unattended` writes on the controller (lgm/automation.py).
+        nights = settings.get("LGM_NIGHT_RECEIPTS")
+        self.night_receipts = Path(nights) if nights else None
         self.receipt = self.load_receipt(featured_receipt)
         self.receipt_path = Path(featured_receipt) if self.receipt else None
         # Committed, redacted receipts (examples/featured-night): counted in the ledger and
@@ -807,6 +810,43 @@ class IncidentServer(ThreadingHTTPServer):
             # Committed rounds, connector receipts and WorkOS events, each "recorded <date>".
             "recorded": self.recorded,
         }
+
+    def night_feed(self, limit=10):
+        """Unattended nights, newest first: phase, checks, proposals and every lab (its
+        inherited policy, egress probe and audit, fork/ready/destroy times). No file contents."""
+        if not self.night_receipts or not self.night_receipts.is_dir():
+            return {"nights": []}
+        files = sorted(
+            self.night_receipts.glob("run-*.json"),
+            key=lambda f: f.stat().st_mtime,
+            reverse=True,
+        )[:limit]
+        keep = (
+            "run_id",
+            "title",
+            "driver",
+            "phase",
+            "created_at",
+            "finished_at_ist",
+            "final_checks",
+            "proposals",
+            "timings",
+        )
+        nights = []
+        for path in files:
+            try:
+                receipt = json.loads(path.read_text(encoding="utf-8"))
+                investigation = receipt.get("investigation") or {}
+                nights.append(
+                    {k: receipt.get(k) for k in keep}
+                    | {
+                        "investigation_status": investigation.get("status"),
+                        "labs": investigation.get("labs") or [],
+                    }
+                )
+            except (OSError, ValueError, AttributeError):
+                continue  # a half-written or foreign file never breaks the feed
+        return self.public({"nights": nights})
 
     def patdown(self):
         """The cached pat-down from `lgm cloud pat-down`; never runs a search per request."""
@@ -1480,6 +1520,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, self.server.audit_view())
         if path == "/mcp":
             return self.send(405, {"error": "POST JSON-RPC to /mcp"})
+        if path == "/api/public/nights":
+            return self.send(200, self.server.night_feed())
         if path == "/api/public/health":
             return self.send(200, self.server.public(self.server.health_summary()))
         if path == "/api/public/patdown":

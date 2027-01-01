@@ -65,6 +65,7 @@ on_sprite "umask 077; T=\$(grep '^LGM_UI_TOKEN=' $ENVFILE 2>/dev/null | cut -d= 
 [ \${#T} -ge 32 ] || T=\$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))'); \
 printf 'LGM_BACKEND=%s\nLGM_CONTROLLER_LOCAL=1\nLGM_PUBLIC_ORIGIN=%s\nLGM_PUBLIC_HOSTS=%s\nLGM_DRILL_OFF=%s\nLGM_DRILL_SPRITES=%s\nLGM_UI_TOKEN=%s\n' '$BACKEND' '$URL' '$HOSTS' '$DRILL_OFF' '$DRILL_SPRITES' \"\$T\" > $ENVFILE; \
 for kv in $IDS; do printf '%s\n' \"\$kv\" >> $ENVFILE; done; \
+printf 'LGM_NIGHT_RECEIPTS=/home/sprite/.lgm/nights\n' >> $ENVFILE; \
 [ -z '$FEATURED' ] || printf 'LGM_FEATURED_RUN=%s\n' '$FEATURED' >> $ENVFILE"
 
 # Nights run on this Sprite with their own env and state (lgm/automation.py): the sprite-env
