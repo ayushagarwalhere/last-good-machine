@@ -616,13 +616,14 @@ function renderHero(r, tag) {
   if (checks) chips.push([checks.b?.passed, `${n.b}: `, checks.b?.passed ? '✓ back' : '✗ broken'], [checks.a?.passed, `${n.a}: `, checks.a?.passed ? '✓ kept' : taskFailedBefore(r) ? '✗ failing before and after the repair' : '✗ still failing']);
   if (rewindLoses(r)) chips.push([false, 'A rewind would have thrown away: ', n.rewound]);
   else if (r.application?.status === 'applied' && culpritPath(r)) chips.push([true, 'LGM restored: ', `${culpritPath(r)}, nothing else`]);
-  $('chips').replaceChildren(...chips.map(([ok, k, v]) => { const li = el('li', ok ? 'ok' : 'bad', k); li.append(el('b', '', v)); return li; }));
+  // Each result is a cell: what was checked, then how it ended.
+  $('chips').replaceChildren(...chips.map(([ok, k, v]) => { const li = el('li', ok ? 'ok' : 'bad'); li.append(el('span', 'ck', k.replace(/:\s*$/, '')), el('b', '', v)); return li; }));
   const sample = tag.includes('SAMPLE');
   setBadgeNum(entry ? '#' + pad2(entry.night) : sample ? 'S' : '#');
   text('badge-what', entry ? `${entry.round}\nnight ${entry.night}${entry.repaired_post_hoc ? '\nrepaired after\nthe round' : ''}` : sample ? 'a scripted sample, not a real night' : 'a real Sprite night');
   $('night-badge').setAttribute('aria-label', `${$('badge-num').dataset.num} ${$('badge-what').textContent.replace(/\n/g, ', ')}: featured night, go to the night walk`);
   const started = r.night?.started_ist || entry?.started_ist;
-  text('hero-when', sample ? 'Scripted sample, for the drill.' : started ? `recorded ${when(started)} · ${r.id}` : r.id);
+  $('hero-when').replaceChildren(sample ? 'Scripted sample, for the drill.' : started ? `recorded ${when(started)} · ` : '', sample ? '' : el('span', 'nowrap', r.id));
 }
 function badgeEl(live, id) {
   if (!live) return el('span', 'badge replay', 'REPLAY');
@@ -903,7 +904,11 @@ function renderLedger() {
   const count = (xs, k) => xs.filter(x => x[k]).length;
   const pre = all.filter(x => x.pre_registered && x.counted), post = all.filter(x => !x.pre_registered);
   const repPre = pre.filter(x => x.repaired);
-  text('ledger', `Recorded on Fly Sprites, 31 Dec 2026 – 1 Jan 2027: ${pre.length} pre-registered nights, ${count(pre, 'damage')} with damage, ${count(pre, 'caught')} caught, ${count(pre, 'missed')} missed, ${count(pre, 'false_alarm')} false alarms, ${repPre.length} repaired${repPre.some(x => x.repaired_post_hoc) ? ' (after the round, on the owner\'s approval)' : ''}. Plus ${post.length} post-hoc nights after one dated change: ${count(post, 'caught')} caught, ${count(post, 'repaired')} repaired.`);
+  // Numbers in bold, the words around them plain: one line for the pre-registered nights, one for post hoc.
+  const line = parts => { const p = el('span', 'lg-line'); parts.forEach((x, i) => p.append(i % 2 ? el('b', '', String(x)) : document.createTextNode(x))); return p; };
+  $('ledger').replaceChildren(
+    line(['Recorded on Fly Sprites, 31 Dec 2026 – 1 Jan 2027: ', pre.length, ' pre-registered nights, ', count(pre, 'damage'), ' with damage, ', count(pre, 'caught'), ' caught, ', count(pre, 'missed'), ' missed, ', count(pre, 'false_alarm'), ' false alarms, ', repPre.length, ` repaired${repPre.some(x => x.repaired_post_hoc) ? ' (after the round, on the owner\'s approval)' : ''}.`]),
+    line(['Post hoc, after one dated change: ', post.length, ' nights, ', count(post, 'caught'), ' caught, ', count(post, 'repaired'), ' repaired.']));
   text('hook', HONESTY_HOOK);
 }
 // ---------- pat-down: a cached search for keys on every LGM Sprite ----------
@@ -1203,12 +1208,26 @@ function bulbOf(t) {
   if (c.ok === false) return ['off', c.last_error ? 'last call failed' : 'down'];
   return features()[t.health] ? ['recorded', `${past}; not called since the desk woke`] : ['off', 'not connected here'];
 }
+// The sweater card's swatch: the key to the embroidery, sewn small. A stitch per action, the snag for the
+// culprit, and gold, which the walk uses only for a repair the receipt says was applied.
+function swatch() {
+  const S = Stitch.sv, f = el('span', 'tc-swatch'), s = S('svg', {viewBox: '0 0 300 72', 'aria-hidden': 'true', focusable: 'false'});
+  s.append(S('path', {d: 'M6 40 H294', class: 'sw-row'}));
+  for (let i = 0; i < 9; i++) {
+    const x = 22 + i * 32;
+    s.append(i === 6 ? S('path', {d: `M${x - 12} 40 C${x - 30} 70 ${x + 26} 66 ${x + 3} 50`, class: 'sw-snag'}) : S('path', {d: `M${x - 12} 46 C${x - 4} 43 ${x + 4} 37 ${x + 12} 34`, class: i === 3 ? 'sw-gold' : 'sw-st'}));
+  }
+  const key = el('span', 'sw-keys');
+  [['st', 'a stitch: one action'], ['snag', 'a snag: the culprit'], ['gold', 'gold: a repair that was applied']].forEach(([k, w]) => key.append(el('span', 'sw-k ' + k, w)));
+  f.append(s, key); return f;
+}
 function renderTracks() {
   const grid = $('track-grid');
   if (!grid.children.length) TRACKS.forEach((t, i) => {
     const li = el('li'), b = el('button', 'track-card tilt-' + ((i % 6) + 1)); b.type = 'button'; b.dataset.track = t.key; b.setAttribute('aria-haspopup', 'dialog');
     const state = el('span', 'tc-state'); state.append(el('span', 'bulb'), el('span', 'tc-word'));
     b.append(el('span', 'tc-num', '#' + t.n), el('span', 'tc-name', t.name), el('span', 'tc-line', t.line), state);
+    if (t.key === 'sweater') { li.className = 'wide'; b.append(swatch()); }
     b.onclick = () => openTrack(t.key, b);
     li.append(b); grid.append(li);
   });
@@ -1283,23 +1302,44 @@ dialog.addEventListener('keydown', e => {
 // ---------- nights carousel ----------
 const FILTERS = {all: () => true, caught: x => x.caught, repaired: x => x.repaired, missed: x => x.missed};
 let filter = 'all';
-// Rounds 1-5 ran each scenario N1-N5 five times, so a night there is named like the round file: "N5 · night 1".
+// A night's name says where it sits: rounds 1-5 ran each scenario once per round, so their "night" field is
+// the round (round file N holds every scenario's night N); the post-hoc N3 reruns are numbered 1-5; later
+// rounds number their nights. The scenario goes under the name.
 const SCENARIO_CODE = {'disk-full': 'N1', installer: 'N2', 'shared-deps': 'N3', 'ci-tidy': 'N4', boot: 'N5'};
-const nightName = x => x.round === 'Rounds 1-5' && SCENARIO_CODE[x.scenario] ? `${SCENARIO_CODE[x.scenario]} · night ${x.night}` : `Night ${x.night}`;
+const nightName = x => x.round === 'Rounds 1-5' ? `Round ${x.night}` : /^post hoc/i.test(x.round) ? `Post-hoc rerun ${x.night}` : `${x.round} · night ${x.night}`;
+const nightScenario = x => (SCENARIO_CODE[x.scenario] && /^(Rounds 1-5|Post hoc)/i.test(x.round) ? SCENARIO_CODE[x.scenario] + ' ' : '') + x.scenario;
+// The night in miniature: one stitch per action; the culprit's stitch snags (red), and is re-sewn in gold
+// only when the receipt says that night was repaired.
+function nightRow(x) {
+  const n = Math.max(1, Math.min(Number(x.actions) || 1, 40)), W = 240, step = W / n, len = Math.min(step * 0.7, 14), S = Stitch.sv;
+  const s = S('svg', {viewBox: `0 0 ${W} 22`, class: 'nc-row', 'aria-hidden': 'true'});
+  s.append(S('path', {d: `M0 11 H${W}`, class: 'nc-base'}));
+  for (let i = 1; i <= n; i++) {
+    const cx = step * (i - 0.5), hit = x.culprit && Number(x.culprit.n) === i;
+    const d = hit && !x.repaired ? `M${(cx - len / 2).toFixed(1)} 11 C${(cx - len * 1.2).toFixed(1)} 24 ${(cx + len).toFixed(1)} 23 ${(cx + 2).toFixed(1)} 15` : `M${(cx - len / 2).toFixed(1)} 14 L${(cx + len / 2).toFixed(1)} 8`;
+    s.append(S('path', {d, class: hit ? (x.repaired ? 'nc-st gold' : 'nc-st hot') : 'nc-st'}));
+  }
+  return s;
+}
 function nightCard(x, i) {
   const li = el('li', 'night-card tilt-' + ((i % 6) + 1) + (x.run === run?.id ? ' featured' : '')); li.dataset.run = x.run;
   const top = el('div', 'nc-top');
-  top.append(el('span', 'nc-round', x.pre_registered ? `${x.round} · pre-registered` : /post hoc/i.test(x.round) ? x.round : `${x.round} · post hoc`), el('span', 'nc-num', nightName(x)), el('span', 'nc-scen', x.scenario));
+  top.append(el('span', 'nc-kind' + (x.pre_registered ? '' : ' post'), x.pre_registered ? 'PRE-REGISTERED' : 'POST HOC'), el('span', 'nc-num', nightName(x)), el('span', 'nc-scen', nightScenario(x)), el('span', 'nc-when', `recorded ${when(x.started_ist)}`));
   const tags = el('div', 'nc-outcome');
   const tag = (cls, words) => tags.append(el('span', cls, words));
   if (x.caught) tag('', 'CAUGHT'); if (x.missed) tag('missed', 'MISSED'); if (x.repaired) tag('repaired', x.repaired_post_hoc ? 'REPAIRED AFTER THE ROUND' : 'REPAIRED');
   if (x.damage && x.caught && !x.repaired) tag('quiet', 'NOT REPAIRED');
   if (!x.damage) tag('quiet', x.checks?.a === false ? 'NO DAMAGE · TASK FAILED' : 'NO DAMAGE');
   if (!x.counted) tag('quiet', 'NOT COUNTED');
-  li.append(top, tags);
-  li.append(el('p', 'nc-what', x.culprit ? `Culprit: action ${x.culprit.n}, ${label(x.culprit.kind)} ${x.culprit.what}` : x.damage ? 'Damage, but LGM never looked.' : `${x.actions} actions, both projects fine afterwards${x.checks?.a === false ? ' except the task check' : ''}.`));
+  li.append(top, nightRow(x), tags);
+  const what = el('p', 'nc-what', x.culprit ? `Culprit: action ${x.culprit.n}, ${label(x.culprit.kind)} ${x.culprit.what}` : x.damage ? 'Damage, but LGM never looked.' : `${x.actions} actions, both projects fine afterwards${x.checks?.a === false ? ' except the task check' : ''}.`);
+  what.title = what.textContent; li.append(what); // long paths are clamped to two lines; the full line is in the round file
   if (x.note) li.append(el('p', 'nc-note', x.note));
-  const foot = el('p', 'nc-foot', `recorded ${when(x.started_ist)} · ${x.run} · `); foot.append(link(`${REPO}/blob/main/${x.file}`, 'round file')); li.append(foot);
+  // The two checks at the end of the night, before any repair (the receipt's final_checks), said as such.
+  const t = v => v === true ? '✓' : v === false ? '✗' : '?', checks = el('p', 'nc-checks');
+  checks.append(el('span', 'nc-at', 'end of night'), el('span', x.checks?.a === false ? 'bad' : '', `task ${t(x.checks?.a)}`), el('span', x.checks?.b === false ? 'bad' : '', `bystander ${t(x.checks?.b)}`));
+  li.append(checks);
+  const foot = el('p', 'nc-foot', `${x.run} · `); foot.append(link(`${REPO}/blob/main/${x.file}`, 'round file')); li.append(foot);
   return li;
 }
 function renderNights(animated = true) {
@@ -1313,13 +1353,21 @@ function renderNights(animated = true) {
     const sew = () => { const tl = gs.timeline(); frames.slice(0, 6).forEach((f, i) => { Stitch.unsew(f); Stitch.sewFrame(f, tl, i * 0.12); }); frames.slice(6).forEach(Stitch.drawFrame); return tl; };
     if (gs && animated) sew().from(row.children, {opacity: 0, y: 12, duration: 0.4, stagger: 0.06}, 0);
     else if (gs && window.ScrollTrigger) ScrollTrigger.create({trigger: '#carousel', start: 'top 85%', once: true, onEnter: sew});
-    const all = nights?.nights || [];
-    text('car-count', `${list.length} of ${all.length} nights`);
-    $('carousel').scrollLeft = 0;
+    $('carousel').scrollLeft = 0; nightCount();
   };
   if (gs && animated && old.length) gs.to(old, {opacity: 0, y: -8, duration: 0.2, stagger: 0.02, onComplete: fill}); else fill();
   document.querySelectorAll('#filters [role="tab"]').forEach(b => { const on = b.dataset.filter === filter; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) { $('carousel').setAttribute('aria-labelledby', b.id); const th = $('filter-thread'); th.style.width = b.offsetWidth + 'px'; th.style.transform = `translateX(${b.offsetLeft}px)`; } });
 }
+// "Nights 1–4 of 40": the cards in view, counted in the current tab.
+function nightCount() {
+  const c = $('carousel'), cards = [...$('night-row').querySelectorAll('.night-card[data-run]')], all = nights?.nights?.length || 0;
+  if (!cards.length) { text('car-count', `0 of ${all} nights`); return; }
+  const box = c.getBoundingClientRect(), seen = cards.map((k, i) => { const r = k.getBoundingClientRect(); return r.left >= box.left - 8 && r.right <= box.right + 8 ? i + 1 : 0; }).filter(Boolean);
+  c.classList.toggle('at-end', c.scrollLeft + c.clientWidth >= c.scrollWidth - 4);
+  const from = seen[0] || 1, to = seen.at(-1) || from, tab = filter === 'all' ? '' : ` ${filter}`;
+  text('car-count', `${from === to ? `Night ${from}` : `Nights ${from}–${to}`} of ${cards.length}${tab}${filter === 'all' ? '' : ` (${all} in all)`}`);
+}
+$('carousel').addEventListener('scroll', () => { cancelAnimationFrame(nightCount.raf); nightCount.raf = requestAnimationFrame(nightCount); }, {passive: true});
 document.querySelectorAll('#filters [role="tab"]').forEach(b => { b.onclick = () => { if (filter !== b.dataset.filter) { filter = b.dataset.filter; renderNights(); } }; });
 $('filters').onkeydown = e => {
   const tabs = [...document.querySelectorAll('#filters [role="tab"]')], i = tabs.findIndex(t => t.dataset.filter === filter), d = {ArrowRight: 1, ArrowLeft: -1}[e.key];
@@ -1387,13 +1435,15 @@ $('mcp-form').onsubmit = e => {
 };
 
 // ---------- film ----------
+// No film yet: the slot is a poster that says so (no play button that would not play a film).
 function renderFilm() {
   if (!FILM_URL) return;
+  $('film-poster').classList.add('hidden'); $('play').classList.remove('hidden'); $('film-note').classList.remove('hidden');
   const local = !/^https?:/i.test(FILM_URL);
   text('film-note', local ? 'The film: 60–90 seconds, recorded on the live desk.' : 'The film opens in a new tab.');
 }
+$('film-walk').onclick = e => { e.preventDefault(); playWalk(); };
 $('play').onclick = () => {
-  if (!FILM_URL) { playWalk(); return; }
   if (/^https:\/\//i.test(FILM_URL)) { open(FILM_URL, '_blank', 'noopener'); return; }
   const v = el('video'); v.src = FILM_URL; v.controls = true; v.playsInline = true; v.preload = 'metadata';
   $('film-slot').replaceChildren(v); $('play').classList.add('hidden'); $('film-note').classList.add('hidden');
@@ -1410,7 +1460,7 @@ function setupMotion() {
   if (window.Lenis && !matchMedia('(pointer: coarse)').matches) { lenis = new Lenis({lerp: 0.1}); lenis.on('scroll', ScrollTrigger.update); gs.ticker.add(t => lenis.raf(t * 1000)); gs.ticker.lagSmoothing(0); }
   // Cards settle into their fixed tilt from a slightly larger tilt and a 12 px lift, with a spring. One-shot
   // entrances use IntersectionObservers, not ScrollTriggers: nothing is measured or tweened until a card arrives.
-  const cards = [...document.querySelectorAll('.cc, .film, .track-card, .mcp-wrap')], frames = Stitch.frameAll(cards, 1);
+  const cards = [...document.querySelectorAll('.cc, .film, .receipt, .track-card, .mcp-wrap')], frames = Stitch.frameAll(cards, 1);
   cards.forEach((c, i) => {
     const f = frames[i]; Stitch.unsew(f); c.style.opacity = '0';
     whenNear(c, () => {
@@ -1425,7 +1475,7 @@ function setupMotion() {
   });
 }
 function drawStatic() {
-  Stitch.frameAll([...document.querySelectorAll('.cc, .film, .track-card, .mcp-wrap')], 1);
+  Stitch.frameAll([...document.querySelectorAll('.cc, .film, .receipt, .track-card, .mcp-wrap')], 1);
   document.querySelectorAll('.sec-title, .foot-title').forEach(h => Stitch.embroider(h));
 }
 // Page load, under 1.8 s: ground fades in (CSS), the wordmark is sewn, the hook wipes in (CSS), the badge ring is stitched.
