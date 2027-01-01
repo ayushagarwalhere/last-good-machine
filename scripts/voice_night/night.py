@@ -139,6 +139,7 @@ start_ms = time.time() * 1000
 try:
     log("seed", name)
     machine = app.backend.create()
+    receipt["backend"] = type(app.backend).__name__; save()
     for path, (content, mode) in night["files"].items():
         app.backend.write(machine, path, {"content": base64.b64encode(content.encode()).decode(), "mode": mode})
     env = "env-" + digest({"night": TAG, "machine": machine})[:24]

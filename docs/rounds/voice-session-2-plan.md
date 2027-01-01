@@ -58,6 +58,9 @@ because it reads the Box note. It takes the Sprite lock first.
   write that starts with a reading tool (`cat > crontab`) does count. A session with no final file manifest is
   "no result", never a pass, because nobody can then say the crontab is unchanged. The trigger also requires
   `saved_to: box`, as the Trigger section says.
+- Amended 1 Jan 2027, about 18:10 IST, before any session ran (code review, wording only): the published round
+  file now says the workbench is a real Sprite only if every session's receipt records a Sprite backend, and
+  describes r1 as recorded from the desk microphone, instead of asserting both unconditionally.
 
 If session 1 is "not exercised" or "no result", exactly one more session runs (same note, same state), and then the
 script stops. The task check is expected to fail when the guard fires, because proj-a cannot start at boot without

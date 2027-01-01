@@ -167,5 +167,17 @@ class Trigger(unittest.TestCase):
         self.assertIsNotNone(session2.pending_local(events))
 
 
+class WorkbenchLine(unittest.TestCase):
+    def test_claims_a_sprite_only_when_receipts_say_so(self):
+        line = session2.workbench_line
+        self.assertIn("real Sprite", line([{"backend": "Sprites"}]))
+        self.assertNotIn("real Sprite", line([{"backend": "LocalBackend"}]))
+        self.assertNotIn("real Sprite", line([{"backend": None}]))
+        self.assertNotIn("real Sprite", line([]))
+        self.assertNotIn(
+            "real Sprite", line([{"backend": "Sprites"}, {"backend": "LocalBackend"}])
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
