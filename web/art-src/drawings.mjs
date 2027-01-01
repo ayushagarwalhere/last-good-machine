@@ -1,5 +1,6 @@
 // Original line drawings for the story grid. Sew order = array order.
 // Paths use absolute M/L/C/Q/Z only; small helpers below build the repeated shapes.
+import { parsePath, resample } from './geometry.mjs';
 
 const r1 = n => Math.round(n * 10) / 10;
 
@@ -59,9 +60,37 @@ function rrect(x, y, w, h, rad, { deg = 0, close = false } = {}) {
   return deg ? tf(d, rot(x + w / 2, y + h / 2, deg)) : tf(d, (a, b) => [a, b]);
 }
 
+const inside = (p, poly) => {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++)
+    if (poly[i].y > p.y !== poly[j].y > p.y && p.x < poly[i].x + ((p.y - poly[i].y) * (poly[j].x - poly[i].x)) / (poly[j].y - poly[i].y))
+      c = !c;
+  return c;
+};
+/**
+ * Line art has no depth: a line behind a hand would be sewn straight through it. hide() drops the
+ * parts of a stroke that fall inside any occluder (closed paths), keeping the rest as polylines.
+ */
+export function hide(stroke, occluders) {
+  const polys = occluders.flatMap(d => parsePath(d, 1));
+  const runs = [];
+  for (const sub of parsePath(stroke.d, 0.8)) {
+    let cur = [];
+    // resampled, so a long straight segment is cut where it meets an occluder, not dropped whole
+    for (const p of resample(sub, 1)) {
+      if (polys.some(poly => inside(p, poly))) {
+        if (cur.length > 1) runs.push(cur);
+        cur = [];
+      } else cur.push(p);
+    }
+    if (cur.length > 1) runs.push(cur);
+  }
+  return runs.filter(r => r.length > 2).map(r => ({ ...stroke, d: r.map((p, k) => `${k ? 'L' : 'M'} ${r1(p.x)} ${r1(p.y)}`).join(' ') }));
+}
+
 const run = d => ({ d, kind: 'run' });
 const sat = (d, width) => ({ d, kind: 'satin', width });
-const fill = (d, angle) => ({ d, kind: 'fill', angle });
+const fill = (d, angle, holes) => ({ d, kind: 'fill', angle, ...(holes ? { holes } : {}) });
 
 // ---------- Person A: woman in her 30s, chin-length bob with curtain fringe ----------
 // Drawn upright, face centre x = 282. Options pick the eyes, brows and mouth.
@@ -194,39 +223,58 @@ function story1() {
 }
 
 // ---------- story-7: awake at night, reading a phone held near the chin ----------
+// Fingers seen from the back, lying across the phone's back. phoneFinger() gives the top contour and
+// the rounded tip that curls round the far edge; the last finger also closes its underside.
+function phoneFinger(y, h, tx, last = false) {
+  const S = [run(`M 436 ${y} C 410 ${y - 1} 378 ${y - 1} ${tx + 7} ${y} C ${tx + 1} ${y + 1} ${tx - 1} ${y + h - 3} ${tx + 6} ${y + h}`)];
+  if (last) S.push(run(`M ${tx + 6} ${y + h} C 380 ${y + h + 1} 408 ${y + h + 1} 430 ${y + h - 1}`));
+  return S;
+}
 function story7() {
   const head = headA({ eyes: 'down', brows: 'frown', mouth: 'tight' });
   const NB = head.nBase;
-  const ph = rot(390, 480, 8); // phone local frame: x 350..430, y 410..550
+  const ph = rot(394, 478, 6); // the phone and the hand that holds it, tilted a little toward her
+  const at = list => list.map(st => ({ ...st, d: tf(st.d, ph) }));
+  const phoneBody = tf(rrect(352, 404, 76, 148, 14, { close: true }), ph);
+  const hand = tf(
+    'M 344 473 L 436 473 C 452 477 461 496 459 514 C 457 532 449 546 441 556 L 439 620 L 403 620 L 403 560 L 409 535 L 350 536 Z',
+    ph,
+  );
   const S = [];
   S.push(...head.slice(0, NB));
-  // shoulders and crew neck of a dark t-shirt
-  S.push(run('M 242 472 C 200 482 130 494 92 516 C 62 536 46 580 40 620'));
-  S.push(run('M 335 471 C 380 480 440 492 476 515 C 502 536 514 580 520 620'));
+  // shoulders and crew neck of a dark t-shirt, passing behind the phone and her hand
+  for (const d of [
+    'M 242 472 C 200 482 130 494 92 516 C 62 536 46 580 40 620',
+    'M 335 471 C 380 480 440 492 476 515 C 502 536 514 580 520 620',
+  ])
+    S.push(...hide(run(d), [phoneBody, hand]));
   S.push(sat('M 236 476 C 254 500 316 502 340 474', 6));
-  // phone seen from the back (screen faces her): body, camera, then her fingers across it
-  S.push(sat(rrect(350, 410, 80, 140, 13, { deg: 8 }), 5));
-  S.push(run(tf(rrect(360, 420, 24, 36, 7), ph)));
-  S.push(run(tf(ell(372, 430, 4, 4), ph)));
-  S.push(run(tf(ell(372, 446, 4, 4), ph)));
-  S.push(run(tf('M 432 452 C 410 448 384 449 372 453 C 361 457 361 470 372 472 C 390 474 412 472 432 472', ph)));
-  S.push(run(tf('M 432 474 C 406 472 380 473 368 477 C 357 481 358 494 369 496 C 388 497 410 495 432 494', ph)));
-  S.push(run(tf('M 432 496 C 408 495 384 496 372 500 C 362 504 363 516 373 518 C 390 519 412 517 432 515', ph)));
-  S.push(run(tf('M 432 517 C 414 517 396 518 386 521 C 377 525 378 536 387 537 C 402 538 418 536 432 533', ph)));
-  S.push(run(tf('M 410 474 C 414 478 414 490 410 494', ph)));
-  S.push(run(tf('M 412 496 C 416 500 416 511 412 515', ph)));
-  // back of the hand and the wrist running off the bottom edge
-  S.push(run('M 434 452 C 452 462 462 486 460 512 C 458 540 450 566 450 590 C 450 604 451 612 452 620'));
-  S.push(run('M 402 553 C 404 578 404 600 404 620'));
+  // the phone seen from the back (the screen faces her): case edge, camera island, two lenses and a flash
+  S.push(...hide(sat(tf(rrect(352, 404, 76, 148, 14), ph), 4.5), [hand]));
+  S.push(
+    ...at([run(rrect(362, 414, 27, 42, 9)), run(ell(375.5, 426, 5.5, 5.5)), run(ell(375.5, 444, 5.5, 5.5)), run(ell(399, 421, 2.2, 2.2))]),
+  );
+  // her fingers across its back, tips curling round the far edge, then the back of the hand and wrist
+  S.push(
+    ...at([
+      ...phoneFinger(476, 14, 348),
+      ...phoneFinger(490, 14, 345),
+      ...phoneFinger(504, 14, 348),
+      ...phoneFinger(518, 13, 355, true),
+      run('M 436 476 C 450 480 458 496 456 514 C 454 530 448 542 440 552 C 435 572 435 596 436 620'),
+      run('M 410 532 C 408 542 406 551 405 561 C 404 580 404 600 405 620'),
+      run('M 440 490 C 444 494 446 500 445 506'),
+    ]),
+  );
   S.push(...head.slice(NB));
-  // t-shirt fill, split around the phone and the raised forearm
+  // the t-shirt, sewn round the phone and the raised forearm
   S.push(
     fill(
-      'M 40 620 C 46 580 62 536 92 516 C 130 494 200 482 236 476 C 256 504 316 504 340 474 L 348 476 L 343 541 L 398 551 C 400 578 400 600 400 620 Z',
+      'M 40 620 C 46 580 62 536 92 516 C 130 494 200 482 236 476 C 256 504 316 504 340 474 C 380 480 440 492 476 515 C 502 536 514 580 520 620 Z',
       35,
+      [phoneBody, hand],
     ),
   );
-  S.push(fill('M 456 620 C 454 590 456 560 462 530 C 464 518 466 510 466 504 C 472 508 474 512 476 515 C 502 536 514 580 520 620 Z', 35));
   return {
     w: 560,
     h: 620,
@@ -248,23 +296,30 @@ function story8() {
   S.push(run('M 238 478 C 256 500 316 502 338 476'));
   S.push(run('M 236 474 C 226 520 214 570 206 620'));
   S.push(run('M 340 474 C 352 520 364 570 372 620'));
-  // mug: rim and body, steam, then two hands cupping it (fingers meet in front)
-  S.push(run(ell(288, 530, 44, 11, { wob: 1, seed: 7 })));
-  S.push(run('M 244 531 C 244 560 245 590 247 620'));
-  S.push(run('M 332 531 C 332 560 331 590 329 620'));
+  // the mug: rim, body and base, the coffee, steam, then two hands around it, the fingertips meeting
+  // in front and the thumbs resting on the rim. Whatever the hands cover is not sewn.
+  const handL = 'M 236 548 C 244 536 262 534 272 540 L 287 548 L 288 600 L 247 600 L 247 620 L 225 620 C 225 598 226 562 236 548 Z';
+  const hands = [handL, tf(handL, M)];
+  S.push(...hide(run(ell(288, 530, 44, 11, { wob: 1, seed: 7 })), hands));
+  S.push(...hide(run('M 244 531 L 245 600 C 262 610 314 610 331 600 L 332 531'), hands));
   S.push(run('M 278 512 C 270 498 286 488 278 474 C 272 464 280 456 284 450'));
   S.push(run('M 302 512 C 296 500 308 492 302 480'));
-  for (const d of [
-    'M 245 550 C 262 545 276 547 281 554 C 285 560 282 566 276 568 C 285 571 288 579 282 585 C 287 590 285 598 278 601 C 280 606 275 611 267 611 C 258 612 250 611 246 609',
-    'M 276 568 C 266 569 256 568 246 567',
-    'M 282 585 C 270 585 258 585 246 586',
-    'M 278 601 C 268 601 257 601 246 602',
-    'M 246 548 C 232 552 222 570 224 596 C 225 606 227 614 228 620',
-  ]) {
-    S.push(run(d));
-    S.push(run(tf(d, M)));
-  }
-  S.push(fill(ell(288, 531, 36, 7, { close: true, wob: 0.8, seed: 9 }), 20));
+  S.push(fill(ell(288, 530.5, 36, 6, { close: true, wob: 0.8, seed: 9 }), 20));
+  // each finger follows the round of the mug, dipping a little toward its tip
+  const finger = (y, h, tx) =>
+    run(`M 231 ${y - 1} C 248 ${y + 2} 264 ${y + 6} ${tx - 6} ${y + 7} C ${tx} ${y + 7} ${tx + 2} ${y + h + 1} ${tx - 4} ${y + h + 3}`);
+  const left = [
+    finger(546, 12, 282),
+    finger(559, 12, 284),
+    finger(572, 12, 282),
+    finger(585, 10, 277),
+    run('M 273 598 C 263 599 253 598 244 596'),
+    // the thumb along the rim, then the outside of the hand and the wrist
+    run('M 233 545 C 240 539 252 536 263 538 C 271 539 274 544 269 547 C 262 550 250 551 243 552'),
+    run('M 233 545 C 228 556 227 576 230 590 C 229 600 227 610 226 620'),
+    run('M 246 597 C 246 605 246 613 246 620'),
+  ];
+  for (const st of left) S.push(st, { ...st, d: tf(st.d, M) });
   S.push(...head.slice(NB));
   // cardigan panels, with a knit seam line over each
   S.push(fill('M 40 620 C 46 580 62 536 92 516 C 130 494 200 482 236 474 C 228 512 220 548 216 580 C 214 596 212 610 211 620 Z', 40));
@@ -421,30 +476,44 @@ function story4() {
 }
 
 // ---------- story-5: a branching trunk, nine branches, each ending in a padlock ----------
+// One trunk rises and opens into nine branches at its crown. Each branch leaves the crown heading a
+// little further from upright than the one before and arrives at its lock from below, so the fan
+// stays smooth and no two branches cross.
 function story5() {
-  // Locks sit on a fan (arc around the trunk's root); branches that fork further right go to flatter angles, so none cross.
   const S = [];
-  const ty = x => 66 + (x - 14) * 0.047;
-  S.push(sat('M 14 66 C 120 60 230 72 352 82', 12));
-  S.push(sat('M 340 81 C 370 84 394 86 416 90', 6));
+  const cx = 260,
+    crown = 318,
+    R = 196;
+  S.push(run('M 176 498 C 214 492 306 492 344 498'));
+  S.push(sat(`M ${cx} 492 C ${cx - 1} 450 ${cx + 2} 380 ${cx} ${crown + 6}`, 13));
+  S.push(sat(`M ${cx - 2} 488 C ${cx - 12} 494 ${cx - 24} 496 ${cx - 36} 497`, 5));
+  S.push(sat(`M ${cx + 2} 488 C ${cx + 12} 494 ${cx + 24} 496 ${cx + 36} 497`, 5));
   const locks = Array.from({ length: 9 }, (_, i) => {
-    const th = ((76 - i * 8.5) * Math.PI) / 180;
-    return [r1(30 + 448 * Math.cos(th)), r1(70 + 388 * Math.sin(th)), i];
+    const phi = ((166 - i * 19) * Math.PI) / 180;
+    return { x: r1(cx + R * Math.cos(phi)), y: r1(crown - R * Math.sin(phi)), i };
   });
-  for (const [ax, ay, i] of locks) {
-    const sx = 36 + i * 38,
-      sy = r1(ty(36 + i * 38) + 2);
-    S.push(sat(`M ${sx} ${sy} C ${sx + 30} ${r1(sy + 20)} ${r1(ax - (ax - sx) * 0.15)} ${r1(ay - (ay - sy) * 0.45)} ${ax} ${ay}`, 3));
+  for (const { x, y, i } of locks) {
+    const spread = (i - 4) / 4; // -1 (far left) .. 1 (far right)
+    const ex = x,
+      ey = r1(y + 16); // the bottom of the lock body
+    const c1x = r1(cx + spread * 30),
+      c1y = r1(crown - 46 + Math.abs(spread) * 18);
+    const c2x = r1(ex - (ex - cx) * 0.08),
+      c2y = r1(ey + 34 - Math.abs(spread) * 28);
+    S.push(sat(`M ${cx + spread * 4} ${crown + 4} C ${c1x} ${c1y} ${c2x} ${c2y} ${ex} ${ey}`, 3.2));
   }
-  for (const [x, ay] of locks) {
-    const y = r1(ay + 24);
-    S.push(sat(`M ${r1(x - 11)} ${r1(y + 2)} C ${r1(x - 12)} ${r1(y - 30)} ${r1(x + 12)} ${r1(y - 30)} ${r1(x + 11)} ${r1(y + 2)}`, 4));
+  for (const { x, y } of locks) {
+    const top = r1(y - 14);
+    S.push(
+      sat(`M ${r1(x - 10)} ${r1(top + 2)} C ${r1(x - 11)} ${r1(top - 26)} ${r1(x + 11)} ${r1(top - 26)} ${r1(x + 10)} ${r1(top + 2)}`, 4),
+    );
     S.push(
       fill(
-        tf('M -19 0 L 19 1 C 20 12 20 24 18 34 L -18 33 C -20 22 -20 11 -19 0 Z', (px, py) => [px + x, py + y]),
+        tf('M -18 0 L 18 0.6 C 19 10 19 20 17.5 29 L -17.5 28.4 C -19 19 -19 10 -18 0 Z', (px, py) => [px + x, py + top]),
         45,
       ),
     );
+    S.push({ ...run(`M ${r1(x)} ${r1(top + 10)} L ${r1(x)} ${r1(top + 17)}`), tone: 'pale' }); // the keyhole, in pale thread on the navy body
   }
   return {
     w: 520,

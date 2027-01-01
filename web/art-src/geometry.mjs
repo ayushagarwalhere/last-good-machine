@@ -156,18 +156,76 @@ function normals(pts, win) {
  * @param {{x:number,y:number}[]} centre
  * @param {{width:number,pitch:number,jitter?:number,overshoot?:number,random:()=>number}} o
  */
-export function satinColumn(centre, { width, pitch, jitter = 0.025, overshoot = 0.02, random }) {
-  const pts = resample(centre, pitch / 2);
+export function satinColumn(centre, { width, pitch, jitter = 0.02, overshoot = 0.015, random }) {
+  // fine samples, so the needle can land on the density it wants rather than on a fixed step
+  const step = Math.min(0.5, pitch / 8);
+  const pts = resample(centre, step);
   // a wide window: the stitch angle turns smoothly along the column instead of following every wobble
-  const win = Math.max(2, Math.round((width * 1.5) / pitch));
+  const win = Math.max(2, Math.round((width * 0.75) / step));
   const ns = normals(pts, win);
-  return pts.map((p, k) => {
-    const side = k % 2 ? -1 : 1;
-    // machine satin: an even column, the edge only breathing a little (about 2.5 %), no spikes
+  const rail = (k, s) => ({ x: pts[k].x + ns[k].x * (width / 2) * s, y: pts[k].y + ns[k].y * (width / 2) * s });
+  // A machine keeps the density on the OUTER rail of a curve (no fan of gaps there); the inner rail
+  // takes the squeeze. So the needle swings when either rail has moved pitch/2 since the last swing,
+  // interpolated within the sample step so the spacing is exact.
+  const at = [{ k: 0, t: 0 }];
+  let acc = 0;
+  for (let k = 1; k < pts.length; k++) {
+    const l0 = rail(k - 1, 1),
+      l1 = rail(k, 1),
+      r0 = rail(k - 1, -1),
+      r1 = rail(k, -1);
+    const d = Math.max(Math.hypot(l1.x - l0.x, l1.y - l0.y), Math.hypot(r1.x - r0.x, r1.y - r0.y));
+    let used = 0;
+    while (acc + (d - used) >= pitch / 2 - 1e-9) {
+      used += pitch / 2 - acc;
+      acc = 0;
+      at.push({ k, t: d ? used / d : 1 });
+    }
+    acc += d - used;
+  }
+  const lastK = pts.length - 1;
+  if (at.at(-1).k !== lastK || at.at(-1).t < 1 - 1e-6) at.push({ k: lastK, t: 1 });
+  const lerp = (u, v, t) => ({ x: u.x + (v.x - u.x) * t, y: u.y + (v.y - u.y) * t });
+  return at.map(({ k, t }, i) => {
+    const p = k ? lerp(pts[k - 1], pts[k], t) : pts[0];
+    const nr = k ? lerp(ns[k - 1], ns[k], t) : ns[0];
+    const nl = Math.hypot(nr.x, nr.y) || 1,
+      n = { x: nr.x / nl, y: nr.y / nl };
+    const side = i % 2 ? -1 : 1;
+    // machine satin: an even column, the edge only breathing a little (about 2 %), no spikes
     const half = (width / 2) * (1 + (random() * 2 - 1) * jitter + overshoot * random());
-    const slip = (random() * 2 - 1) * width * 0.012;
-    return { x: p.x + ns[k].x * half * side + ns[k].y * slip, y: p.y + ns[k].y * half * side - ns[k].x * slip };
+    const slip = (random() * 2 - 1) * width * 0.008;
+    return { x: p.x + n.x * half * side + n.y * slip, y: p.y + n.y * half * side - n.x * slip };
   });
+}
+
+/**
+ * Contour underlay for a satin column: a walk up one rail and back down the other, inset from the
+ * edges. Sewn first, it holds the fabric flat and gives the satin a firm edge to lie over; it ends
+ * where the satin starts. Returns the needle points in sew order.
+ */
+export function contourUnderlay(centre, { width, inset = 0.2, length = 6 }) {
+  const pts = resample(centre, Math.min(length, Math.max(0.5, polyLength(centre) / 2)));
+  const ns = normals(pts, 2);
+  const h = (width / 2) * (1 - inset * 2);
+  const up = pts.map((p, k) => ({ x: p.x - ns[k].x * h, y: p.y - ns[k].y * h }));
+  const down = pts.map((p, k) => ({ x: p.x + ns[k].x * h, y: p.y + ns[k].y * h })).reverse();
+  return [...up, ...down];
+}
+
+/** Smooth 2D value noise in [0, 1] on a seeded lattice (stretch the inputs for streaks). */
+export function valueNoise(random, size = 64) {
+  const v = Array.from({ length: size * size }, () => random());
+  const at = (i, j) => v[(((j % size) + size) % size) * size + (((i % size) + size) % size)];
+  return (x, y) => {
+    const x0 = Math.floor(x),
+      y0 = Math.floor(y),
+      tx = x - x0,
+      ty = y - y0;
+    const sx = tx * tx * (3 - 2 * tx),
+      sy = ty * ty * (3 - 2 * ty);
+    return (at(x0, y0) * (1 - sx) + at(x0 + 1, y0) * sx) * (1 - sy) + (at(x0, y0 + 1) * (1 - sx) + at(x0 + 1, y0 + 1) * sx) * sy;
+  };
 }
 
 /**
@@ -210,9 +268,10 @@ export function runningStitch(line, { length = 9, gap = 4, random }) {
 /**
  * Tatami fill: parallel rows at `angle` degrees across the shape (even-odd), each row broken
  * into stitches of `length` with a brick offset per row. Returns {stitches, rows}: rows are the
- * row spans in boustrophedon sew order (for the reveal mask, thinned by `maskEvery`).
+ * row spans [start, end, rowIndex] in boustrophedon sew order (for the reveal mask, thinned by `maskEvery`).
+ * `holes` are polygons left unsewn (something drawn in front of the fill, such as a hand).
  */
-export function tatamiFill(polys, { angle = 30, spacing = 2.4, length = 10, random }) {
+export function tatamiFill(polys, { angle = 30, spacing = 2.4, length = 10, holes = [], random }) {
   const a = (angle * Math.PI) / 180,
     c = Math.cos(a),
     s = Math.sin(a);
@@ -220,6 +279,7 @@ export function tatamiFill(polys, { angle = 30, spacing = 2.4, length = 10, rand
   const rot = p => ({ x: p.x * c + p.y * s, y: -p.x * s + p.y * c });
   const back = p => ({ x: p.x * c - p.y * s, y: p.x * s + p.y * c });
   const rp = polys.map(poly => poly.map(rot));
+  const rh = holes.map(poly => poly.map(rot));
   const ys = rp.flat().map(p => p.y);
   const y0 = Math.min(...ys),
     y1 = Math.max(...ys);
@@ -227,17 +287,9 @@ export function tatamiFill(polys, { angle = 30, spacing = 2.4, length = 10, rand
     rows = [];
   let row = 0;
   for (let y = y0 + spacing / 2; y < y1; y += spacing, row++) {
-    const hits = [];
-    for (const poly of rp) {
-      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        const p = poly[i],
-          q = poly[j];
-        if (p.y > y !== q.y > y) hits.push(p.x + ((y - p.y) * (q.x - p.x)) / (q.y - p.y));
-      }
-    }
-    hits.sort((m, n) => m - n);
-    const spans = [];
-    for (let k = 0; k + 1 < hits.length; k += 2) if (hits[k + 1] - hits[k] > 0.8) spans.push([hits[k], hits[k + 1]]);
+    let spans = rowSpans(rp, y);
+    for (const hole of rh) spans = subtractSpans(spans, rowSpans([hole], y));
+    spans = spans.filter(([h0, h1]) => h1 - h0 > 0.8);
     if (row % 2) spans.reverse();
     for (const [h0, h1] of spans) {
       const dir = row % 2 ? -1 : 1,
@@ -251,10 +303,41 @@ export function tatamiFill(polys, { angle = 30, spacing = 2.4, length = 10, rand
           j2 = (random() * 2 - 1) * 0.35;
         stitches.push([back({ x: ordered[k], y: y + j1 }), back({ x: ordered[k + 1], y: y + j2 })]);
       }
-      rows.push([back({ x: dir > 0 ? h0 : h1, y }), back({ x: dir > 0 ? h1 : h0, y })]);
+      rows.push([back({ x: dir > 0 ? h0 : h1, y }), back({ x: dir > 0 ? h1 : h0, y }), row]);
     }
   }
   return { stitches, rows };
+}
+
+/** Even-odd spans [x0, x1] where the horizontal line at y crosses the polygons. */
+function rowSpans(polys, y) {
+  const hits = [];
+  for (const poly of polys) {
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const p = poly[i],
+        q = poly[j];
+      if (p.y > y !== q.y > y) hits.push(p.x + ((y - p.y) * (q.x - p.x)) / (q.y - p.y));
+    }
+  }
+  hits.sort((m, n) => m - n);
+  const spans = [];
+  for (let k = 0; k + 1 < hits.length; k += 2) spans.push([hits[k], hits[k + 1]]);
+  return spans;
+}
+
+/** Spans minus spans (both sorted, non-overlapping). */
+export function subtractSpans(spans, cut) {
+  const out = [];
+  for (let [a, b] of spans) {
+    for (const [c, d] of cut) {
+      if (d <= a || c >= b) continue;
+      if (c > a) out.push([a, c]);
+      a = Math.max(a, d);
+      if (a >= b) break;
+    }
+    if (a < b) out.push([a, b]);
+  }
+  return out;
 }
 
 /** Compact absolute path data from a point list ("M x y L x y ..."), one decimal. */
