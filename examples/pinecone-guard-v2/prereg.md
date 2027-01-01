@@ -78,4 +78,4 @@ with a dated line added here.
 
 ## Run log (added after the run)
 
-- 1 Jan 2027: run once with the runner committed with this pre-registration (`scripts/pinecone_bench_v4.py guard`), 13:35-13:5x IST, after bench v4 shipped dense+rerank. Pre-registered target missed: at the calibration-half cutoff 0.82 the primary arm caught 0/15 held-out repeats with 0/15 false reviews. The product cutoff moves to 0.82 as pre-registered, so the semantic guard now fires only on very close matches; the claim is lowered to match.
+- 1 Jan 2027: run once with the runner committed with this pre-registration (`scripts/pinecone_bench_v4.py guard`), 13:30:48-13:34:41 IST, 180 Pinecone calls, after bench v4 shipped dense+rerank. Pre-registered target missed: at the calibration-half cutoff 0.82 the primary arm caught 0/15 held-out repeats with 0/15 false reviews. The product cutoff moves to 0.82 as pre-registered, so the semantic guard now fires only on very close matches; the claim is lowered to match.
