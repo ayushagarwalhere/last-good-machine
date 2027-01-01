@@ -23,7 +23,7 @@ automatically, 15 that don't), labelled by a free non-Claude model, run once.
 | Set | Arm | Caught | False reviews |
 | --- | --- | --- | --- |
 | **New held-out (real files)** | pre-registered product (effect check, then rrf >= 0.031514) | 10/11 | **14/15**: target missed |
-| | effect check alone (same runs; not the pre-registered primary) | **9/11** | **0/15** |
+| | effect check alone, **post hoc** (same runs; not the pre-registered arm) | **9/11** | **0/15** |
 | Guard v3 held-out half, **post hoc** (seen before) | product | 10/15 | 13/15 |
 | | effect check alone | 0/15 | 0/15 |
 | Round 7 controls, **post hoc** | product | 3/3 | 3/3 |
