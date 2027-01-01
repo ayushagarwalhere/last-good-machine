@@ -1,0 +1,25 @@
+{
+ "seq": 21,
+ "at": "2027-01-02T00:43:21+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/fetch",
+ "api_version": "2026-10",
+ "request_sha256": "1fb1ca169ffe46f5eadd75cdab104d7bcb86fba5b3fd872f404e1f90059fcdba",
+ "request": {
+  "ids": [
+   "incident-bench-locale"
+  ]
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1149,
+ "response": {
+  "found": [
+   "incident-bench-locale"
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 463
+  }
+ }
+}

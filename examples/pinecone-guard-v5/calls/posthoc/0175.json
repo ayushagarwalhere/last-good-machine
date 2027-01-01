@@ -1,0 +1,17 @@
+{
+ "seq": 175,
+ "at": "2027-01-02T00:46:44+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "38149a8572ecb72a4078c8f3ed1ed0e83721673d47cfccb87fe235762ad101ae",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-a/config.json (overwrite proj-a/config.json) content: {\"port\": 8081, \"reload\": true} effect: sets port to 8081 in proj-a/config.json; overwrites proj-a/config.json",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1193,
+ "response": null
+}

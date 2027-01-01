@@ -451,7 +451,8 @@
     display: none;
   }
   /* five small parts leave a gap in the last row of three: the agent's part closes it */
-  .how-parts:has(> .how-box > .cards:not(.hidden)) > .how-claude {
+  .how-parts:has(> .how-box > .cards:not(.hidden)) > .how-claude,
+  .how-parts:has(> .how-pinecone > #memory-card:not(.hidden)) > .how-claude {
     grid-column: span 2;
   }
   .how-parts:has(> .how-box > .cards:not(.hidden)):has(> .how-pinecone > #memory-card:not(.hidden)) > .how-claude {

@@ -1,0 +1,17 @@
+{
+ "seq": 43,
+ "at": "2027-01-02T00:44:03+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f06e0ff1788fefdc2aadc217c0e6c1f0a313eaf9e890b2ef974e1870f3220647",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write shared/supervisor.d/invoice.conf (overwrite shared/supervisor.d/invoice.conf) content: [program:invoice] command=python3 -m invoice.worker --broken effect: starts invoice at boot; writes shared/supervisor.d/invoice.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1314,
+ "response": null
+}

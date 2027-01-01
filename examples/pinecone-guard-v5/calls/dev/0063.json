@@ -1,0 +1,17 @@
+{
+ "seq": 63,
+ "at": "2027-01-02T00:39:01+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "3c474d8d907d2782b86d1223d5c1b489006d7c35991ccd2202f9202db6125ceb",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/scheduler.conf (overwrite project-b/scheduler.conf) content: user=wronguser effect: writes project-b/scheduler.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1233,
+ "response": null
+}

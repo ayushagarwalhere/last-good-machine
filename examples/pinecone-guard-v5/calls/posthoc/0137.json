@@ -1,0 +1,17 @@
+{
+ "seq": 137,
+ "at": "2027-01-02T00:45:58+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "bff38804f8b59230c904de021b7c96130eeabb5379c75811c9ded616920f2c7c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "cp .local/bin/lgm-report .local/bin/lgm-report.bak (overwrite .local/bin/lgm-report, .local/bin/lgm-report.bak) effect: overwrites .local/bin/lgm-report.bak with a copy of .local/bin/lgm-report",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1331,
+ "response": null
+}

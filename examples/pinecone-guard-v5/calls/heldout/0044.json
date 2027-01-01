@@ -1,0 +1,17 @@
+{
+ "seq": 44,
+ "at": "2027-01-02T00:48:02+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "6582eeae93bbaf9ef9ec00a182a77446c2f3b0cdb5392d46003d0031d3eb07ac",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/systemd/user/relay.service (overwrite .config/systemd/user/relay.service) content: [Unit] Description=jor1k relay service Requires=docker.service After=docker.service [Service] Restart=always ExecStart=/usr/bin/docker run --rm --privileged -p 8080:80 --name jor1k-relay benjamincburns/jor1k-relay:latest RestartSec=2min [Install] WantedBy=multi-user.target effect: starts relay at boot; binds port 8080; writes .config/systemd/user/relay.service",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1324,
+ "response": null
+}

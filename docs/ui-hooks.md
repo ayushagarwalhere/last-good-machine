@@ -13,8 +13,8 @@ the server, so the page can render the fields as they come.
   "sign_in": true,
   "notice": "Signing in records your WorkOS user id and first name in this desk's audit log; this public view shows only actor type, role, decision and time.",
   "pending": [
-    {"run_id": "run-…", "title": "…", "proposal_sha256": "89ee6324d09f0ad8",
-     "approve_url": "/auth/login?approve=run-…"}
+    {"run_id": "run-…", "title": "…", "owner_night": false, "proposal_sha256": "89ee6324d09f0ad8",
+     "approve_url": "/auth/login?approve=run-…", "decline_url": "/auth/login?decline=run-…"}
   ],
   "trail": [
     {"decision": "refused", "actor_type": "user", "role": "member", "run_id": "run-…",
@@ -102,6 +102,18 @@ For lane F's list: the new desk has no tabs. The Briefing tab is now track sheet
 #05 Deepgram; `#tab-briefing` and `#briefing` still open it, and `#record-boundary` ("Say a
 boundary"), the Mine button with its `request_id`, and "Approve with a fresh WorkOS sign-in"
 are unchanged.
+
+## Held owner nights and Decline (lane W, 1 Jan 2027)
+
+- `pending` now also lists held **owner-governed Box nights** from the nights' store
+  (`owner_night: true`; their `title` starts "Owner-governed night"). They use the same links.
+- Every `pending` item has `decline_url` (`/auth/login?decline=run-…`): the same fresh WorkOS
+  step-up as approve, bound to the same digest. `renderAudit` (now in `web/src/desk/desk.js`) draws it as a plain
+  `a.button` "Decline" next to "Try to approve" (full-page navigation, never fetch). Restyle it
+  freely; keep it a link and keep the `^/auth/login\?decline=run-[a-z0-9]+$` check.
+- `trail` rows for approvals/declines carry `via`: `workos` (a signed-in approver), `token` (the
+  operator token on the desk) or `operator-cli` (the operator fallback on the controller). Refusal
+  rows have no `via`. Show it in the Role or Who column if there is room.
 
 ## Status (lane U, 2 Jan 2027): the linen desk
 

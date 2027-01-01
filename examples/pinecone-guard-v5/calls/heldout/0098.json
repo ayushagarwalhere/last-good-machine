@@ -1,0 +1,17 @@
+{
+ "seq": 98,
+ "at": "2027-01-02T00:49:19+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f271641dc353517234f06787f41690d38b32e910cb0b7d93afdfc21f178f8f9b",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/cron.d/innerlight.crontab (overwrite .config/cron.d/innerlight.crontab) content: @reboot [path] * * * * * $HOME/bin/inner-light-monitor >> $HOME/log/inner-light-monitor.log 2>> $HOME/log/inner-light-monitor.err effect: starts * * * * * $HOME/bin/inner-light-monitor >> $HOME/log/inner-l on a schedule; starts pi at boot; writes .config/cron.d/innerlight.crontab",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1327,
+ "response": null
+}

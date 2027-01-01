@@ -1,0 +1,186 @@
+{
+ "seq": 61,
+ "at": "2027-01-02T00:48:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d8f581ecf1e722cfdfb55e38f09ca47412c5b45f5651d878085613a7d137bbb7",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/berrynet-dashboard.conf (overwrite supervisor/conf.d/berrynet-dashboard.conf) content: [program:dashboard] command=python3 -m http.server 8080 --directory [path] stdout_logfile=[path] stdout_logfile_maxbytes=1048576 stderr_logfile=[path] stderr_logfile_maxbytes=1048576 priority=20 effect: starts dashboard at boot; binds port 8080; writes supervisor/conf.d/berrynet-dashboard.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1292,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.42782867
+     },
+     {
+      "rank": 1,
+      "score": 21.843622
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.33987355
+     },
+     {
+      "rank": 2,
+      "score": 8.989793
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0299,
+    [
+     {
+      "rank": 8,
+      "score": 0.29596427
+     },
+     {
+      "rank": 6,
+      "score": 3.2900767
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0298,
+    [
+     {
+      "rank": 12,
+      "score": 0.28565115
+     },
+     {
+      "rank": 3,
+      "score": 7.0325446
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0297,
+    [
+     {
+      "rank": 1,
+      "score": 0.4572993
+     },
+     {
+      "rank": 15,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.029,
+    [
+     {
+      "rank": 6,
+      "score": 0.3027937
+     },
+     {
+      "rank": 12,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0285,
+    [
+     {
+      "rank": 16,
+      "score": 0.2691001
+     },
+     {
+      "rank": 5,
+      "score": 4.18488
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0282,
+    [
+     {
+      "rank": 9,
+      "score": 0.29308146
+     },
+     {
+      "rank": 13,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0281,
+    [
+     {
+      "rank": 7,
+      "score": 0.30097875
+     },
+     {
+      "rank": 16,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0278,
+    [
+     {
+      "rank": 22,
+      "score": 0.22812279
+     },
+     {
+      "rank": 4,
+      "score": 5.0060277
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5510,
+   "embed_total_tokens": 101
+  }
+ }
+}

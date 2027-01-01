@@ -238,7 +238,7 @@ export function Product() {
             {p.key === 'box' && (
               <div className="cards hidden" id="cards">
                 <article className="card-slot hidden" id="box-card" aria-labelledby="box-card-title">
-                  <h4 id="box-card-title">What your Box holds</h4>
+                  <h4 id="box-card-title">Your case files live in your Box</h4>
                   <div id="box-card-body"></div>
                 </article>
               </div>

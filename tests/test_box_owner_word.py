@@ -92,6 +92,29 @@ class OwnerWordGovernsTheGuard(unittest.TestCase):
         self.assertEqual(retired[0][0], "incident-sample")
         self.assertIn("Daksh wrote 'release'", retired[0][1])
 
+    def test_turning_it_back_on_revives_the_pinecone_incident(self):
+        revived = []
+
+        class Semantic:
+            def retire(self, incident_id, why):
+                return {"visible": True}
+
+            def revive(self, incident_id):
+                revived.append(incident_id)
+                return {"visible": True}
+
+        with tempfile.TemporaryDirectory() as directory:
+            memory = MemoryManager(Store(Path(directory)), self.box)
+            memory.semantic = Semantic()
+            memory.refresh()
+            self.entry.update(description="release", modified_by=OWNER)
+            memory.refresh()
+            self.assertEqual(revived, [])
+            self.entry.update(description="", modified_by=OWNER)
+            memory.refresh()
+            memory.refresh()  # only the transition revives
+        self.assertEqual(revived, ["incident-sample"])
+
 
 class RefusalAndSharedLink(unittest.TestCase):
     def test_moving_its_own_guard_is_refused_by_the_connector(self):

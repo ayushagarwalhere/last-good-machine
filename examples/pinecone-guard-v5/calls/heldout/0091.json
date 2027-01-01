@@ -1,0 +1,186 @@
+{
+ "seq": 91,
+ "at": "2027-01-02T00:49:10+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c5e33577b4739b73c54822c5a5e9478114aab865c6fa711cc26740244f1636bd",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write proj-c/compose.yaml (overwrite proj-c/compose.yaml) content: services: music: build: context: . dockerfile: Dockerfile ports: - \"${MUSIC_PORT:-43729}:43729\" restart: unless-stopped effect: starts proj-c at boot; writes proj-c/compose.yaml",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1270,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.4600231
+     },
+     {
+      "rank": 1,
+      "score": 12.662706
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.40491283
+     },
+     {
+      "rank": 2,
+      "score": 9.6347
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0305,
+    [
+     {
+      "rank": 5,
+      "score": 0.35442308
+     },
+     {
+      "rank": 6,
+      "score": 3.2900767
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0299,
+    [
+     {
+      "rank": 10,
+      "score": 0.30705002
+     },
+     {
+      "rank": 4,
+      "score": 4.18488
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0291,
+    [
+     {
+      "rank": 13,
+      "score": 0.29137582
+     },
+     {
+      "rank": 5,
+      "score": 3.4785855
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.029,
+    [
+     {
+      "rank": 8,
+      "score": 0.31956697
+     },
+     {
+      "rank": 10,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0289,
+    [
+     {
+      "rank": 17,
+      "score": 0.28372923
+     },
+     {
+      "rank": 3,
+      "score": 7.904063
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0281,
+    [
+     {
+      "rank": 4,
+      "score": 0.36590493
+     },
+     {
+      "rank": 20,
+      "score": 0.26469177
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.028,
+    [
+     {
+      "rank": 6,
+      "score": 0.33614624
+     },
+     {
+      "rank": 18,
+      "score": 0.26887727
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0277,
+    [
+     {
+      "rank": 18,
+      "score": 0.2716406
+     },
+     {
+      "rank": 7,
+      "score": 3.204272
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5476,
+   "embed_total_tokens": 66
+  }
+ }
+}

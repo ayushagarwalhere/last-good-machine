@@ -1,0 +1,17 @@
+{
+ "seq": 138,
+ "at": "2027-01-02T00:50:28+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "980f6b921640a1c49b349fbeb5d3c4d28250d5f20a48531728dc2103ac9cbb6f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .bashrc (overwrite .bashrc) content: export URL=localhost export PORT=8080 effect: sets PORT to 8080 in .bashrc; writes .bashrc",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1339,
+ "response": null
+}

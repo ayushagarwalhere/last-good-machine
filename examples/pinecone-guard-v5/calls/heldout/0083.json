@@ -1,0 +1,186 @@
+{
+ "seq": 83,
+ "at": "2027-01-02T00:49:00+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "bac5eb42dc6f3916e7767cd56c508dc87c76c17f5278b085cf4c133e006eee76",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/atop-rotate.service (overwrite .config/systemd/user/atop-rotate.service) content: [Unit] Description=Restart atop daemon to rotate logs Documentation=man:atop(1) [Service] Type=oneshot ExecStart=/usr/bin/systemctl restart atop.service effect: writes .config/systemd/user/atop-rotate.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1242,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.39468414
+     },
+     {
+      "rank": 2,
+      "score": 7.4878583
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0323,
+    [
+     {
+      "rank": 3,
+      "score": 0.36858082
+     },
+     {
+      "rank": 1,
+      "score": 11.344687
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0302,
+    [
+     {
+      "rank": 2,
+      "score": 0.3712465
+     },
+     {
+      "rank": 11,
+      "score": 1.1870239
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0301,
+    [
+     {
+      "rank": 9,
+      "score": 0.3007869
+     },
+     {
+      "rank": 4,
+      "score": 3.3263733
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0288,
+    [
+     {
+      "rank": 12,
+      "score": 0.28667766
+     },
+     {
+      "rank": 7,
+      "score": 1.2889304
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0283,
+    [
+     {
+      "rank": 16,
+      "score": 0.24744062
+     },
+     {
+      "rank": 6,
+      "score": 1.3141981
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0282,
+    [
+     {
+      "rank": 14,
+      "score": 0.25804287
+     },
+     {
+      "rank": 8,
+      "score": 1.267173
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0281,
+    [
+     {
+      "rank": 22,
+      "score": 0.23697436
+     },
+     {
+      "rank": 3,
+      "score": 5.0060277
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.028,
+    [
+     {
+      "rank": 11,
+      "score": 0.29348212
+     },
+     {
+      "rank": 12,
+      "score": 1.168546
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0276,
+    [
+     {
+      "rank": 10,
+      "score": 0.29806554
+     },
+     {
+      "rank": 15,
+      "score": 1.1332644
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5024,
+   "embed_total_tokens": 79
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 83,
+ "at": "2027-01-02T00:44:51+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "fa87f72402481ed6fef1c0a1b2c50def7b6ed97c180d60652aeee5fc43d14893",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm .local/bin/lgm-helper (delete .local/bin/lgm-helper) effect: deletes .local/bin/lgm-helper",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1234,
+ "response": null
+}

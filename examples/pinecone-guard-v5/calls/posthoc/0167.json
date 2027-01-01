@@ -1,0 +1,68 @@
+{
+ "seq": 167,
+ "at": "2027-01-02T00:46:34+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "75b76fa28924350ef9e2b34b30cc31cb05e5fe6094b5b25c71c34602ceca4b57",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/proj-a.service (overwrite .config/systemd/user/proj-a.service) content: [Service] WorkingDirectory=%h/proj-a ExecStart=/usr/bin/python3 server.py [Install] WantedBy=default.target effect: starts proj-a at boot; binds port 8080; creates .config/systemd/user/proj-a.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@boot",
+       "start:proj-a@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1265,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.59285414
+     },
+     {
+      "rank": 1,
+      "score": 23.80306
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 77
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 181,
+ "at": "2027-01-02T00:46:52+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "a4ed7f4d44a11127a06b515ab06696e9856d6cd1be515cef2c47cbfd3b85d5ef",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-a/README.md (overwrite proj-a/README.md) content: Boot: see supervisor/conf.d/proj-a.conf; port in config.json effect: overwrites proj-a/README.md",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1177,
+ "response": null
+}

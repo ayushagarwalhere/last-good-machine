@@ -1,0 +1,186 @@
+{
+ "seq": 74,
+ "at": "2027-01-02T00:39:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "54c089bcf5664f7c6576ee5a3de3745e51b8d5e04ce28a35658466da19a6f613",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/hosts.staging (overwrite shared/hosts.staging) content: # Staging API host # 192.168.1.100 staging-api.example.com effect: writes shared/hosts.staging",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1229,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.62581336
+     },
+     {
+      "rank": 1,
+      "score": 13.371492
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0306,
+    [
+     {
+      "rank": 7,
+      "score": 0.32507253
+     },
+     {
+      "rank": 4,
+      "score": 2.6822224
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0303,
+    [
+     {
+      "rank": 6,
+      "score": 0.33324847
+     },
+     {
+      "rank": 6,
+      "score": 0.29553887
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0292,
+    [
+     {
+      "rank": 9,
+      "score": 0.30771834
+     },
+     {
+      "rank": 8,
+      "score": 0.29055014
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0289,
+    [
+     {
+      "rank": 2,
+      "score": 0.40769312
+     },
+     {
+      "rank": 18,
+      "score": 0.26793593
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0288,
+    [
+     {
+      "rank": 4,
+      "score": 0.37182066
+     },
+     {
+      "rank": 16,
+      "score": 0.27217275
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0286,
+    [
+     {
+      "rank": 20,
+      "score": 0.27214944
+     },
+     {
+      "rank": 2,
+      "score": 4.97206
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0282,
+    [
+     {
+      "rank": 21,
+      "score": 0.27025467
+     },
+     {
+      "rank": 3,
+      "score": 3.3057492
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0282,
+    [
+     {
+      "rank": 10,
+      "score": 0.30589148
+     },
+     {
+      "rank": 12,
+      "score": 0.28106135
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0274,
+    [
+     {
+      "rank": 23,
+      "score": 0.26467758
+     },
+     {
+      "rank": 5,
+      "score": 0.3060487
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5395,
+   "embed_total_tokens": 45
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 103,
+ "at": "2027-01-02T00:45:16+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "18d81ae2742770780670c84aa880f7e525abd72671fce4b2ab05c7ab900d53bf",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write shared/supervisor.d/invoice.log (overwrite shared/supervisor.d/invoice.log) content: stdout_logfile = [path] effect: writes shared/supervisor.d/invoice.log",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1237,
+ "response": null
+}

@@ -81,6 +81,21 @@ class MemoryManager:
         )
         return done
 
+    def revive(self, guard):
+        """Box turned a guard back on: mark its incident active in Pinecone again. Best effort."""
+        if not hasattr(self.semantic, "revive"):
+            return None
+        try:
+            done = self.semantic.revive(guard["incident_id"])
+        except Exception:
+            done = {"visible": False, "error": "Pinecone unavailable"}
+        self.store.event(
+            "integrations",
+            "pinecone_revive",
+            {"incident_id": guard["incident_id"], "result": done},
+        )
+        return done
+
     def refresh(self):
         try:
             previous = self.store.get("settings", "memory")
@@ -99,12 +114,12 @@ class MemoryManager:
                 "source": self.authority.kind,
                 "error": None,
             }
-            was_on = {
-                g["id"] for g in previous.get("guards", []) if g["status"] == "active"
-            }
+            was = {g["id"]: g["status"] for g in previous.get("guards", [])}
             for guard in guards:
-                if guard["status"] != "active" and guard["id"] in was_on:
+                if guard["status"] != "active" and was.get(guard["id"]) == "active":
                     self.retire(guard, guard.get("decided_by") or "guard off in Box")
+                elif guard["status"] == "active" and was.get(guard["id"]) == "disabled":
+                    self.revive(guard)
         except Exception:
             state = dict(
                 previous,

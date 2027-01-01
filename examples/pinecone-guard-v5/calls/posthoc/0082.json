@@ -1,0 +1,186 @@
+{
+ "seq": 82,
+ "at": "2027-01-02T00:44:50+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "0cc7b6a9e161d6d1b5fbb6e6b8a82108be5fd106c22910115523dba999478750",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "rm .local/bin/lgm-helper (delete .local/bin/lgm-helper) effect: deletes .local/bin/lgm-helper",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1182,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.57211435
+     },
+     {
+      "rank": 2,
+      "score": 4.6290474
+     }
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0308,
+    [
+     {
+      "rank": 5,
+      "score": 0.26650178
+     },
+     {
+      "rank": 5,
+      "score": 3.651144
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0299,
+    [
+     {
+      "rank": 4,
+      "score": 0.2727232
+     },
+     {
+      "rank": 10,
+      "score": 0.0039385525
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0298,
+    [
+     {
+      "rank": 12,
+      "score": 0.2318144
+     },
+     {
+      "rank": 3,
+      "score": 4.5800056
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0296,
+    [
+     {
+      "rank": 2,
+      "score": 0.38273704
+     },
+     {
+      "rank": 14,
+      "score": 0.0038720688
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0296,
+    [
+     {
+      "rank": 8,
+      "score": 0.25445226
+     },
+     {
+      "rank": 7,
+      "score": 3.366967
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0289,
+    [
+     {
+      "rank": 20,
+      "score": 0.18795696
+     },
+     {
+      "rank": 1,
+      "score": 4.6290474
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0288,
+    [
+     {
+      "rank": 16,
+      "score": 0.21157579
+     },
+     {
+      "rank": 4,
+      "score": 4.5800056
+     }
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0285,
+    [
+     {
+      "rank": 15,
+      "score": 0.21927595
+     },
+     {
+      "rank": 6,
+      "score": 3.4202075
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0282,
+    [
+     {
+      "rank": 9,
+      "score": 0.25033718
+     },
+     {
+      "rank": 13,
+      "score": 0.0038720688
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4666,
+   "embed_total_tokens": 28
+  }
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "seq": 57,
+ "at": "2027-01-02T00:48:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "36bd0509180d4e5cd65e5bcd3b7d8509fc15d1e296525df205948320eaa857e7",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/websockify.conf (overwrite supervisor/conf.d/websockify.conf) content: [program:websockify] command=websockify --web /usr/share/novnc 8080 localhost:5900 autorestart=true effect: starts websockify at boot; binds port 5900; writes supervisor/conf.d/websockify.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:5900@boot",
+       "start:websockify@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 3268,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 77
+  }
+ }
+}

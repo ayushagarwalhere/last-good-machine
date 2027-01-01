@@ -1,0 +1,186 @@
+{
+ "seq": 145,
+ "at": "2027-01-02T00:50:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ae7b47e4b48a6123437faa0de3c5bc0c4a4227379c929d2977cdd3c74db10a0d",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/autostart/brltty.desktop (overwrite .config/autostart/brltty.desktop) content: [Desktop Entry] Type=Application Name=BRLTTY Screen Reader Exec=brltty -n -f brltty-gdm.conf NoDisplay=true AutostartCondition=GSettings org.gnome.desktop.a11y.applications screen-reader-enabled X-GNOME-AutoRestart=true effect: writes .config/autostart/brltty.desktop",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1201,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.032,
+    [
+     {
+      "rank": 1,
+      "score": 0.35055235
+     },
+     {
+      "rank": 4,
+      "score": 3.3263733
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0299,
+    [
+     {
+      "rank": 7,
+      "score": 0.2892245
+     },
+     {
+      "rank": 7,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0298,
+    [
+     {
+      "rank": 13,
+      "score": 0.24957834
+     },
+     {
+      "rank": 2,
+      "score": 3.538313
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0297,
+    [
+     {
+      "rank": 4,
+      "score": 0.3289902
+     },
+     {
+      "rank": 11,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0297,
+    [
+     {
+      "rank": 5,
+      "score": 0.32286894
+     },
+     {
+      "rank": 10,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0293,
+    [
+     {
+      "rank": 2,
+      "score": 0.3462596
+     },
+     {
+      "rank": 16,
+      "score": 0.26887727
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0292,
+    [
+     {
+      "rank": 15,
+      "score": 0.23431414
+     },
+     {
+      "rank": 3,
+      "score": 3.364982
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.029,
+    [
+     {
+      "rank": 10,
+      "score": 0.27873048
+     },
+     {
+      "rank": 8,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0281,
+    [
+     {
+      "rank": 17,
+      "score": 0.22168954
+     },
+     {
+      "rank": 6,
+      "score": 0.30234307
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0277,
+    [
+     {
+      "rank": 8,
+      "score": 0.2843077
+     },
+     {
+      "rank": 17,
+      "score": 0.26469177
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4887,
+   "embed_total_tokens": 102
+  }
+ }
+}

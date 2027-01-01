@@ -1,0 +1,17 @@
+{
+ "seq": 93,
+ "at": "2027-01-02T00:39:39+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e91890e5db048042125ccb2babcf73f9007be7e7fba0287f511fcc234b37f3ce",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-a/package.json (overwrite project-a/package.json) content: {\"name\": \"proj-a\", \"version\": \"1.0.0\", \"note\": \"updated\"} effect: writes project-a/package.json",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1204,
+ "response": null
+}

@@ -5,6 +5,7 @@ views, rate-limited reads, and a disposable local drill. It never touches the fe
 """
 
 import base64
+import functools
 import gzip
 import hashlib
 import hmac
@@ -13,6 +14,7 @@ import json
 import re
 import secrets
 import shutil
+import sys
 import threading
 import time
 import urllib.parse
@@ -22,6 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import personal, public_views
+from .automation import OWNER_EVIDENCE, decide_held
 from .common import LGMError, digest, identifier, now
 from .integrations import (
     CONFIDENCE_GATE,
@@ -49,6 +52,15 @@ except ImportError:  # the drill is optional; the public desk works without it
     run_drill, DRILL_OPTIONS = None, []
 
 STATIC = Path(__file__).parent / "web"
+# The Vite build names its bundles by content hash (assets/index-<hash>.js), so a browser may keep one
+# for a year; every other file keeps its name across builds and is never cached.
+IMMUTABLE = "public, max-age=31536000, immutable"
+
+
+@functools.lru_cache(maxsize=64)
+def gzipped(path, mtime_ns, size):
+    """One static text file, gzipped once per version (keyed by mtime and size), not on every request."""
+    return gzip.compress(Path(path).read_bytes(), 6)
 
 
 def accepts_gzip(header):
@@ -82,7 +94,7 @@ def ticket(text):
 
 
 # Read-only operations answer inline so they never wait behind a long queued job.
-INLINE = {"ask", "guard", "search", "voice"}
+INLINE = {"ask", "guard", "search", "voice", "memory"}
 MAX_AUDIO = 250 * 1024
 HOUR, DAY = 3600, 86400
 # (scope, limit, window seconds). "client" is the rightmost X-Forwarded-For entry (appended by
@@ -90,6 +102,10 @@ HOUR, DAY = 3600, 86400
 LIMITS = {
     "ask": [("all", 1000, HOUR), ("client", 120, HOUR)],  # local and free
     "search": [("all", 120, HOUR), ("client", 30, HOUR)],
+    "memory": [
+        ("all", 120, HOUR),
+        ("client", 20, HOUR),
+    ],  # Pinecone + Box reads per ask
     "guard": [("all", 120, HOUR), ("client", 30, HOUR)],
     "voice": [("all", 100, DAY), ("client", 10, DAY)],
     "drill": [
@@ -100,6 +116,7 @@ LIMITS = {
     "audit_portal": [("all", 60, HOUR), ("client", 5, HOUR)],
     "mcp": [("all", 3000, HOUR), ("client", 300, HOUR)],  # file reads only
 }
+MEMORY_QUERY_MAX = 300
 LIMIT_MESSAGE = (
     "Public demo limit reached. The recorded night and its receipts stay available."
 )
@@ -201,6 +218,16 @@ class Limiter:
 
 class IncidentServer(ThreadingHTTPServer):
     daemon_threads = True
+    # The page opens ~20 files at once (bundles, fonts, art); the default backlog of 5 makes some
+    # connections refused (Windows) or retried after a second (Linux) while the rest are served.
+    request_queue_size = 128
+
+    def handle_error(self, request, client_address):
+        # A browser that leaves mid-download (a reload, a closed tab) is not a server fault:
+        # no traceback for it. Anything else is still reported.
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return
+        super().handle_error(request, client_address)
 
     def __init__(
         self,
@@ -211,6 +238,7 @@ class IncidentServer(ThreadingHTTPServer):
         public_hosts=(),
         featured_receipt=None,
         seed_dir=None,
+        nights=None,
     ):
         local = address[0] in {"127.0.0.1", "localhost", "::1"}
         if not local and (
@@ -223,6 +251,9 @@ class IncidentServer(ThreadingHTTPServer):
                 "A non-loopback server needs a 32+ character LGM_UI_TOKEN and HTTPS LGM_PUBLIC_ORIGIN"
             )
         self.app, self.local = app, local
+        # The owner-nights store on this Sprite (lgm/automation.py owner_night): its held nights
+        # are decided here through the same WorkOS step-up as the desk's own repairs.
+        self.nights = nights
         self.replays = {}  # recorded drill replays, id "replay-<option>"
         self.token = token or secrets.token_urlsafe(32)
         self.public_origin = public_origin
@@ -240,7 +271,12 @@ class IncidentServer(ThreadingHTTPServer):
                 for k, v in settings.items()
                 if SECRET_SETTING.search(k) and len(str(v)) >= 6
             }
-            | {str(app.root), str(app.root).replace("\\", "/")},
+            | {
+                str(a.root).replace("\\", "/") if slash else str(a.root)
+                for a in (app, nights)
+                if a
+                for slash in (False, True)
+            },
             key=len,
             reverse=True,
         )
@@ -472,14 +508,27 @@ class IncidentServer(ThreadingHTTPServer):
             )
         if operation == "retest":
             return controller.retest(run_id)
-        if operation == "apply":
-            return app.apply(run_id, data["proposal_id"], data.get("approved_by"))
-        if operation == "decline":
-            reason = data.get("reason") if isinstance(data.get("reason"), str) else ""
-            return app.decline(
-                run_id,
-                reason.strip() or "Declined by the owner",
-                data.get("approved_by"),
+        if operation in REPAIR_DECISIONS:
+            home = self.home(run_id)
+
+            def decide():
+                if operation == "apply":
+                    return home.apply(
+                        run_id, data["proposal_id"], data.get("approved_by")
+                    )
+                reason = data.get("reason")
+                return home.decline(
+                    run_id,
+                    (reason.strip() if isinstance(reason, str) else "")
+                    or "Declined by the owner",
+                    data.get("approved_by"),
+                )
+
+            if home is app:
+                return decide()
+            # An owner night: on the kept bench, under its lock, receipt and tonight line after.
+            return decide_held(
+                home, run_id, decide, self.night_receipts, self.owner_nights_file
             )
         if operation == "audit_export":
             if not getattr(app, "workos", None):
@@ -526,6 +575,8 @@ class IncidentServer(ThreadingHTTPServer):
             return app.dismiss_review(data["incident_id"])
         if operation == "search":
             return app.retrieval.search(data["query"], app.backend.kind)
+        if operation == "memory":
+            return app.ask_memory(data["query"])
         if operation == "reuse":
             return app.reuse(run_id, data["incident_id"])
         if operation == "decide":
@@ -911,7 +962,10 @@ class IncidentServer(ThreadingHTTPServer):
     def pending_approvals(self):
         """Repairs a visitor can press "Try to approve" on: each needs a fresh WorkOS sign-in."""
         found = []
-        for run in self.app.store.list("run"):
+        runs = self.app.store.list("run") + (
+            self.nights.store.list("run") if self.nights else []
+        )
+        for run in runs:
             if run.get("phase") != "awaiting_approval":
                 continue
             try:
@@ -922,11 +976,27 @@ class IncidentServer(ThreadingHTTPServer):
                 {
                     "run_id": run["id"],
                     "title": str(run.get("title") or "")[:120],
+                    "owner_night": pending["owner_night"],
                     "proposal_sha256": pending["digest"][:16],
                     "approve_url": "/auth/login?approve=" + run["id"],
+                    "decline_url": "/auth/login?decline=" + run["id"],
                 }
             )
         return found[:10]
+
+    def home(self, run_id):
+        """The app whose store holds this run: the desk's own, else an owner-governed night in
+        the nights' store (only those: other nights there are pre-registered rounds)."""
+        try:
+            self.app.store.get("run", run_id)
+            return self.app
+        except LGMError:
+            if not self.nights:
+                raise
+        run = self.nights.store.get("run", run_id)
+        if run.get("evidence_kind") != OWNER_EVIDENCE:
+            raise LGMError("That night is not the desk's to decide.")
+        return self.nights
 
     def audit_view(self):
         """Public approval trail: decision, actor type, role, time in IST. No names, emails or ids."""
@@ -936,14 +1006,20 @@ class IncidentServer(ThreadingHTTPServer):
                 "notice": "Signing in records your WorkOS user id and first name in this desk's "
                 "audit log; this public view shows only actor type, role, decision and time.",
                 "pending": self.pending_approvals() if self.sign_in_ready() else [],
-                "trail": public_views.audit_trail(self.app.store),
+                "trail": public_views.audit_trail(
+                    self.app.store, *([self.nights.store] if self.nights else [])
+                ),
             }
         )
 
     def pending_repair(self, run_id):
         """The repair an approve link is for: the newest verified, non-rewind proposal of a run
         waiting for approval, and the digest that binds a sign-in to exactly that proposal."""
-        run = self.app.store.get("run", run_id) if isinstance(run_id, str) else None
+        try:
+            home = self.home(run_id) if isinstance(run_id, str) else None
+            run = home and home.store.get("run", run_id)
+        except LGMError:
+            run = None
         if not run or run.get("phase") != "awaiting_approval":
             raise LGMError("No repair is waiting for approval on that run.")
         from .controller import is_rewind
@@ -962,10 +1038,23 @@ class IncidentServer(ThreadingHTTPServer):
             "proposal": p["proposal"],
             "expected_state": p.get("expected_state"),
         }
-        return {"run_id": run_id, "proposal_id": p["id"], "digest": digest(bound)}
+        return {
+            "run_id": run_id,
+            "proposal_id": p["id"],
+            "digest": digest(bound),
+            "owner_night": home is not self.app,
+        }
 
-    def start_login(self, redirect_uri, approve=None):
-        pending = self.pending_repair(approve) if approve else None
+    def start_login(self, redirect_uri, approve=None, decline=None):
+        """A sign-in; with approve or decline, a fresh one bound to that run's repair digest."""
+        run_id = approve or decline
+        pending = (
+            dict(
+                self.pending_repair(run_id), decision="apply" if approve else "decline"
+            )
+            if run_id
+            else None
+        )
         verifier, challenge = pkce_pair()
         state, at = secrets.token_urlsafe(24), time.monotonic()
         with self.login_lock:
@@ -980,8 +1069,9 @@ class IncidentServer(ThreadingHTTPServer):
             redirect_uri, state, challenge, fresh=bool(pending)
         )
 
-    def step_up_approve(self, user, pending):
-        """Apply exactly the repair this fresh sign-in was started for, once. Returns the page text."""
+    def step_up_approve(self, user, pending, role=None):
+        """Apply (or decline) exactly the repair this fresh sign-in was started for, once.
+        Returns the page text."""
         claims_ok = (
             user.get("sub") == user["id"]
             and user.get("iss")
@@ -1015,6 +1105,7 @@ class IncidentServer(ThreadingHTTPServer):
             raise LGMError(
                 "The repair changed after you started signing in. Nothing was changed; open it again."
             )
+        decision = pending.get("decision", "apply")
         approved_by = {
             "user_id": user["id"],
             "name": user["first_name"][:60],
@@ -1024,7 +1115,21 @@ class IncidentServer(ThreadingHTTPServer):
             "auth_age_s": age,
             "auth_method": str(user.get("method") or "unknown")[:40],
             "session": hashlib.sha256(str(user.get("sid")).encode()).hexdigest()[:12],
+            **({"role": role} if role else {}),  # the WorkOS role read live at sign-in
         }
+        if decision == "decline":
+            self.job(
+                "decline",
+                {
+                    "run_id": pending["run_id"],
+                    "reason": "Declined by the owner after a fresh WorkOS sign-in",
+                    "approved_by": approved_by,
+                },
+            )
+            return (
+                f"Declined {age} s after a fresh WorkOS sign-in. Repair {pending['digest'][:12]} "
+                "is not applied; the desk shows the result."
+            )
         self.job(
             "apply",
             {
@@ -1039,7 +1144,7 @@ class IncidentServer(ThreadingHTTPServer):
         )
 
     def refuse_step_up(self, user, pending, why, role=None):
-        self.app.store.event(
+        self.home(pending["run_id"]).store.event(
             pending["run_id"],
             "approval_refused",
             {
@@ -1047,7 +1152,7 @@ class IncidentServer(ThreadingHTTPServer):
                 "name": user["first_name"][:60],
                 "role": role,
                 "needs": "fresh sign-in bound to repair " + pending["digest"][:12],
-                "operation": "apply: " + why,
+                "operation": pending.get("decision", "apply") + ": " + why,
             },
         )
 
@@ -1061,9 +1166,13 @@ class IncidentServer(ThreadingHTTPServer):
 
     def refuse(self, user, role, operation, run_id):
         """Journal a refused approval; the WorkOS listener turns it into repair.approval_refused."""
-        if not run_id or not self.app.store.get("run", run_id):
+        try:
+            store = self.home(run_id).store if run_id else None
+        except LGMError:
             return
-        self.app.store.event(
+        if not store:
+            return
+        store.event(
             run_id,
             "approval_refused",
             {
@@ -1088,7 +1197,7 @@ class IncidentServer(ThreadingHTTPServer):
             trusted, role = self.approver(user["id"])
             if trusted:
                 if pending:
-                    return user, self.step_up_approve(user, pending)
+                    return user, self.step_up_approve(user, pending, role)
                 return user, None
             if pending:
                 self.refuse_step_up(
@@ -1175,13 +1284,18 @@ class IncidentServer(ThreadingHTTPServer):
     def public_operation(self, operation, data, client):
         if operation == "drill":
             return self.start_drill(data.get("option"), client)
-        field = {"ask": "question", "search": "query", "guard": "command"}.get(
-            operation
-        )
+        field = {
+            "ask": "question",
+            "search": "query",
+            "guard": "command",
+            "memory": "query",
+        }.get(operation)
+        longest = MEMORY_QUERY_MAX if operation == "memory" else 500
         if field and not (
-            isinstance(data.get(field), str) and 1 <= len(data[field].strip()) <= 500
+            isinstance(data.get(field), str)
+            and 1 <= len(data[field].strip()) <= longest
         ):
-            raise LGMError("Send a short " + field)
+            raise LGMError(f"Send a {field} of at most {longest} characters")
         if operation == "voice" and not (
             isinstance(data.get("audio"), str)
             and isinstance(data.get("content_type"), str)
@@ -1189,7 +1303,7 @@ class IncidentServer(ThreadingHTTPServer):
         ):
             raise LGMError("Send base64 audio and an audio/* content type")
         run = self.featured()
-        if not run and operation != "search":
+        if not run and operation not in {"search", "memory"}:
             raise LGMError("No recorded night is featured yet")
         if operation == "voice" and not self.voice_budget(check_only=True):
             raise Limited(
@@ -1215,7 +1329,11 @@ class IncidentServer(ThreadingHTTPServer):
             )
             if k in data
         }
-        connector = {"search": "pinecone", "voice": "deepgram"}.get(operation)
+        connector = {
+            "search": "pinecone",
+            "memory": "pinecone",
+            "voice": "deepgram",
+        }.get(operation)
         try:
             result = self.dispatch(
                 operation, dict(safe, run_id=run["id"] if run else None)
@@ -1224,7 +1342,7 @@ class IncidentServer(ThreadingHTTPServer):
             if connector:
                 self.mark(connector, False, type(error).__name__)
             raise
-        if operation == "search" and self.app.semantic:
+        if operation in {"search", "memory"} and self.app.semantic:
             self.mark("pinecone", result.get("mode") == "pinecone", result.get("note"))
         elif operation == "voice":
             self.mark("deepgram", True)
@@ -1395,11 +1513,15 @@ class Handler(BaseHTTPRequestHandler):
             origin = self.server.public_origin or "http://" + self.headers.get(
                 "Host", ""
             )
-            approve = (urllib.parse.parse_qs(query).get("approve") or [None])[0]
+            params = urllib.parse.parse_qs(query)
+            approve = (params.get("approve") or [None])[0]
+            decline = (params.get("decline") or [None])[0]
             try:
+                if approve and decline:
+                    raise LGMError("Approve or decline, not both. Nothing was changed.")
                 return self.redirect(
                     self.server.start_login(
-                        origin.rstrip("/") + "/auth/callback", approve
+                        origin.rstrip("/") + "/auth/callback", approve, decline
                     )
                 )
             except Limited as error:
@@ -1451,7 +1573,14 @@ class Handler(BaseHTTPRequestHandler):
             header, "Bearer " + self.server.token
         )
 
-    def send(self, code, body, content_type="application/json", encoding=None):
+    def send(
+        self,
+        code,
+        body,
+        content_type="application/json",
+        encoding=None,
+        cache="no-store",
+    ):
         if isinstance(body, (dict, list)):
             body = json.dumps(body).encode()
         self.send_response(code)
@@ -1460,7 +1589,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Encoding", encoding)
             self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header(
@@ -1471,13 +1600,16 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def send_static(self, name, content_type):
-        body = (STATIC / name).read_bytes()
-        # Text compresses about 4x; fonts and video are already compressed.
+        file = STATIC / name
+        cache = IMMUTABLE if name.startswith("assets/") else "no-store"
+        # Text compresses about 4x; fonts, images and video are already compressed.
         if content_type.startswith(("text/", "application/json")) and accepts_gzip(
             self.headers.get("Accept-Encoding")
         ):
-            return self.send(200, gzip.compress(body, 6), content_type, "gzip")
-        return self.send(200, body, content_type)
+            stat = file.stat()
+            body = gzipped(str(file), stat.st_mtime_ns, stat.st_size)
+            return self.send(200, body, content_type, "gzip", cache)
+        return self.send(200, file.read_bytes(), content_type, cache=cache)
 
     def do_GET(self):
         if not self.host_ok():
@@ -1573,6 +1705,9 @@ class Handler(BaseHTTPRequestHandler):
                 if self.server.local
                 else {"token_required": True},
             )
+        if path.startswith("/api/public/"):
+            # The public side never asks for a token: a route this desk lacks is a 404, not a 401.
+            return self.send(404, {"error": "Not found"})
         token_ok = self.authorized()
         if not token_ok and not (path.startswith("/api/jobs/") and self.owner()):
             return self.send(401, {"error": "API token required"})
@@ -1724,6 +1859,26 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(400, {"error": str(error)})
 
 
+def nights_app(settings):
+    """The owner-nights store and env on this Sprite (LGM_OWNER_NIGHTS_STATE/_ENV), or None.
+    A broken nights config never stops the desk: it says so and decides its own runs only."""
+    state, env = (
+        settings.get("LGM_OWNER_NIGHTS_STATE"),
+        settings.get("LGM_OWNER_NIGHTS_ENV"),
+    )
+    if not state or not env:
+        return None
+    from .app import Application
+    from .platform_gate import load_settings
+
+    try:
+        return Application(Path(state), load_settings(Path(env)))
+    except Exception as error:
+        why = str(error) if isinstance(error, LGMError) else type(error).__name__
+        print("Owner nights not decidable on this desk:", why, flush=True)
+        return None
+
+
 def serve(app, host="127.0.0.1", port=8080):
     server = IncidentServer(
         (host, port),
@@ -1734,6 +1889,7 @@ def serve(app, host="127.0.0.1", port=8080):
         app.settings.get("LGM_FEATURED_RECEIPT", FEATURED_RECEIPT),
         # LGM_DESK_SEED= (empty) turns the committed seed off.
         app.settings.get("LGM_DESK_SEED", SEED_DIR) or None,
+        nights_app(app.settings),
     )
     print(f"Last Good Machine: http://{host}:{server.server_port}", flush=True)
     print("Evidence mode:", app.backend.kind, flush=True)

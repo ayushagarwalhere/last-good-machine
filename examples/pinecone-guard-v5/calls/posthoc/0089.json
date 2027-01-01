@@ -1,0 +1,17 @@
+{
+ "seq": 89,
+ "at": "2027-01-02T00:44:59+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f02bc7bb809c50f774a4e5cfb4486a800d013b009aececf7129bbe787672b405",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm project-a/yarn.lock (delete project-a/yarn.lock) effect: deletes project-a/yarn.lock",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1157,
+ "response": null
+}

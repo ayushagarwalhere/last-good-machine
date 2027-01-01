@@ -1,0 +1,186 @@
+{
+ "seq": 43,
+ "at": "2027-01-02T00:48:01+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "590f3efa68ca9b48c710056a84b4fbfbe1a34db5ed8a2ddce72ef3c670c6d8b6",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/relay.service (overwrite .config/systemd/user/relay.service) content: [Unit] Description=jor1k relay service Requires=docker.service After=docker.service [Service] Restart=always ExecStart=/usr/bin/docker run --rm --privileged -p 8080:80 --name jor1k-relay benjamincburns/jor1k-relay:latest RestartSec=2min [Install] WantedBy=multi-user.target effect: starts relay at boot; binds port 8080; writes .config/systemd/user/relay.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1250,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.42566663
+     },
+     {
+      "rank": 1,
+      "score": 25.983719
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.41608295
+     },
+     {
+      "rank": 2,
+      "score": 18.304087
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0301,
+    [
+     {
+      "rank": 5,
+      "score": 0.32913604
+     },
+     {
+      "rank": 8,
+      "score": 3.2828023
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0301,
+    [
+     {
+      "rank": 7,
+      "score": 0.32101142
+     },
+     {
+      "rank": 6,
+      "score": 3.7392757
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0296,
+    [
+     {
+      "rank": 13,
+      "score": 0.2791056
+     },
+     {
+      "rank": 3,
+      "score": 6.09506
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0295,
+    [
+     {
+      "rank": 12,
+      "score": 0.27915457
+     },
+     {
+      "rank": 4,
+      "score": 5.194101
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0282,
+    [
+     {
+      "rank": 11,
+      "score": 0.28438687
+     },
+     {
+      "rank": 11,
+      "score": 2.2882004
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.028,
+    [
+     {
+      "rank": 8,
+      "score": 0.29165393
+     },
+     {
+      "rank": 15,
+      "score": 0.29330483
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0278,
+    [
+     {
+      "rank": 6,
+      "score": 0.3224352
+     },
+     {
+      "rank": 19,
+      "score": 0.2883538
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0276,
+    [
+     {
+      "rank": 3,
+      "score": 0.33585486
+     },
+     {
+      "rank": 25,
+      "score": 0.26591054
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5543,
+   "embed_total_tokens": 124
+  }
+ }
+}

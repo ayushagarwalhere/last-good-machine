@@ -55,13 +55,22 @@ class FakeDocs:
                 {"documents": {i: self.docs[i] for i in data["ids"] if i in self.docs}}
             )
         assert op == "search", path
-        wanted = {
-            k: v["$eq"] for part in data["filter"]["$and"] for k, v in part.items()
-        }
+
+        def passes(d, key, cond):
+            if "$in" in cond:  # a list field matches if any element is in the list
+                have = d.get(key)
+                have = have if isinstance(have, list) else [have]
+                return bool(set(have) & set(cond["$in"]))
+            return d.get(key) == cond["$eq"]
+
         rows = [
             d
             for d in self.docs.values()
-            if all(d.get(k) == v for k, v in wanted.items())
+            if all(
+                passes(d, k, v)
+                for part in data["filter"]["$and"]
+                for k, v in part.items()
+            )
         ]
         ranked = []
         for clause in data["score_by"]:

@@ -330,6 +330,41 @@ class RealNightSeedTests(unittest.TestCase):
             self.assertEqual(receipt["investigation"]["labs"], [])
             self.assertNotIn(CONFPARSE_1[:40], json.dumps(receipt))
 
+    def test_night_runs_in_a_recorded_environment(self):
+        from lgm.backends import LocalBackend
+        from lgm.controller import Controller
+        from lgm.memory import LocalMemory, MemoryManager
+        from lgm.store import Store
+
+        env = "env-" + "ab" * 12
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "store")
+            backend = LocalBackend(Path(tmp) / "sim")
+            controller = Controller(
+                store, backend, MemoryManager(store, LocalMemory(Path(tmp) / "mem"))
+            )
+            app = SimpleNamespace(
+                backend=backend, controller=controller, store=store, claude=None
+            )
+            automation.run_night(
+                app,
+                "shared-config-parser",
+                Path(tmp) / "spend.json",
+                0.05,
+                scripted=True,
+                environment_id=env,
+            )
+            (run,) = store.list("run")
+            self.assertEqual(run["environment_id"], env)
+            for bad, night in (
+                ("env-nope", "shared-config-parser"),
+                (env, "shared-config"),
+            ):
+                with self.assertRaises(LGMError):
+                    automation.run_night(
+                        app, night, Path(tmp) / "spend.json", 0.05, environment_id=bad
+                    )
+
     def test_scripted_smoke_catches_and_holds_the_isolation_repair(self):
         from lgm.backends import LocalBackend
         from lgm.controller import Controller

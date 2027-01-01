@@ -36,6 +36,16 @@ SECRET_KEYS = re.compile(
     r"^LGM_(.*CONNECTION_ID|WORKOS_ORG_ID|WORKOS_CLIENT_ID|BOX_FOLDER_ID|OWNER_USER_ID|UI_TOKEN)$"
 )
 RECORDED = re.compile(r"^recorded \d{1,2} [A-Z][a-z]{2} \d{4}")
+# What the built page loads from the desk itself, and the type each must come back with.
+PAGE_TYPES = {
+    ".js": "text/javascript",
+    ".css": "text/css",
+    ".woff2": "font/woff2",
+    ".webp": "image/webp",
+    ".jpg": "image/jpeg",
+    ".json": "application/json",
+}
+BINARY = (".mp3", ".webp", ".jpg", ".woff2")
 
 
 def env_values(path):
@@ -92,7 +102,7 @@ class Desk:
             return code, None
 
     def scan(self, path, body, location=None):
-        if path.endswith(".mp3"):
+        if path.endswith(BINARY):
             return
         text = body.decode("utf-8", errors="replace")
         # A sign-in redirect must carry the public OAuth client_id; nothing else may leak.
@@ -120,12 +130,47 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def check_page_files(desk, page):
+    """Fetch every same-origin file the page loads (bundles, fonts, art, and what its CSS pulls in)
+    and check each comes back 200 with its type: a stale or mis-configured server refuses some of
+    them (401/404) and the page renders half-built."""
+    files, bad = [], []
+
+    def add(base, ref):
+        path = urllib.parse.urlsplit(
+            urllib.parse.urljoin("http://desk" + base, ref)
+        ).path
+        if Path(path).suffix in PAGE_TYPES and path not in files:
+            files.append(path)
+
+    for ref in re.findall(
+        r'\s(?:src|href)="((?:\./)?(?:assets|fonts|art)/[^"#?]+)"', page
+    ):
+        add("/", ref)
+    for path in files:  # grows while it runs: a stylesheet adds its fonts and textures
+        code, body, kind, _ = desk.call(path)
+        if not (
+            code == 200 and body and kind.startswith(PAGE_TYPES[Path(path).suffix])
+        ):
+            bad.append(f"{path} {code} {kind}")
+        elif path.endswith(".css"):
+            css = body.decode("utf-8", errors="replace")
+            for ref in re.findall(r"url\(\s*['\"]?((?:\.\./|\./)?[\w./-]+)", css):
+                add(path, ref)
+    desk.check(
+        "page files served with their types",
+        bool(files) and not bad and any(f.startswith("/assets/") for f in files),
+        f"{len(files)} files" + (": " + "; ".join(bad[:3]) if bad else ""),
+    )
+
+
 def smoke(url=DEFAULT_URL, secrets=(), voice=True, drill=True):
     desk = Desk(url, secrets)
     code, body, kind, _ = desk.call("/")
     page = body.decode("utf-8", errors="replace")
     desk.check("page", code == 200 and "html" in kind, f"{code} {kind}")
     desk.check("footer repo link", f'href="{REPO}"' in page, REPO)
+    check_page_files(desk, page)
 
     code, pub = desk.json("/api/public")
     pub = pub if isinstance(pub, dict) else {}
@@ -237,6 +282,17 @@ def smoke(url=DEFAULT_URL, secrets=(), voice=True, drill=True):
         "track workos: recorded audit events",
         len(recorded.get("workos_events") or []) >= 2,
         ",".join(e.get("action", "") for e in recorded.get("workos_events") or []),
+    )
+    code, box = desk.json("/api/public/box")
+    # The Box card's data (docs/box-card.md): absent on a desk without it (the card hides), else well formed.
+    desk.check(
+        "track box: card data",
+        code == 404
+        or code == 200
+        and isinstance((box or {}).get("owner_nights_run"), int)
+        and isinstance((box or {}).get("refused"), list),
+        f"{code}"
+        + ("" if code != 200 else f" nights={(box or {}).get('owner_nights_run')}"),
     )
     code, body, _, _ = desk.call("/replay.json")
     desk.check("track ugliest sweater: replay data", code == 200, f"{code}")

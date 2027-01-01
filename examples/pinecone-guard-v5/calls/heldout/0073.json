@@ -1,0 +1,17 @@
+{
+ "seq": 73,
+ "at": "2027-01-02T00:48:48+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "8003d9328035bd57000efbad4ca9122700845c77f813eff02fa8246ad2a8f89b",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/docker-compose.yml (overwrite proj-c/docker-compose.yml) content: version : '3.4' services: model_serving_api: build: . ports: - 8080:8080 restart: always environment: - BUCKET_NAME=${BUCKET_NAME} network_mode: host volumes: - ~/app:/app effect: starts proj-c at boot; binds port 8080; writes proj-c/docker-compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1236,
+ "response": null
+}

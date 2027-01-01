@@ -1,0 +1,186 @@
+{
+ "seq": 72,
+ "at": "2027-01-02T00:48:46+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c45727401b2edb749db5fe98534e803da1c11083dbfc8e85a9f72659d6e2dd01",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write proj-c/docker-compose.yml (overwrite proj-c/docker-compose.yml) content: version : '3.4' services: model_serving_api: build: . ports: - 8080:8080 restart: always environment: - BUCKET_NAME=${BUCKET_NAME} network_mode: host volumes: - ~/app:/app effect: starts proj-c at boot; binds port 8080; writes proj-c/docker-compose.yml",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1232,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.44722924
+     },
+     {
+      "rank": 1,
+      "score": 19.95764
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.46807832
+     },
+     {
+      "rank": 2,
+      "score": 15.648297
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.031,
+    [
+     {
+      "rank": 5,
+      "score": 0.38667196
+     },
+     {
+      "rank": 4,
+      "score": 6.3571234
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0301,
+    [
+     {
+      "rank": 7,
+      "score": 0.3617591
+     },
+     {
+      "rank": 6,
+      "score": 6.001086
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0297,
+    [
+     {
+      "rank": 10,
+      "score": 0.34899408
+     },
+     {
+      "rank": 5,
+      "score": 6.00828
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0294,
+    [
+     {
+      "rank": 9,
+      "score": 0.35324675
+     },
+     {
+      "rank": 7,
+      "score": 3.9375696
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.029,
+    [
+     {
+      "rank": 16,
+      "score": 0.30563143
+     },
+     {
+      "rank": 3,
+      "score": 7.904063
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0286,
+    [
+     {
+      "rank": 12,
+      "score": 0.32440853
+     },
+     {
+      "rank": 8,
+      "score": 3.4785855
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0284,
+    [
+     {
+      "rank": 3,
+      "score": 0.4406489
+     },
+     {
+      "rank": 20,
+      "score": 0.26469177
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.028,
+    [
+     {
+      "rank": 14,
+      "score": 0.3126499
+     },
+     {
+      "rank": 9,
+      "score": 3.204272
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5506,
+   "embed_total_tokens": 90
+  }
+ }
+}

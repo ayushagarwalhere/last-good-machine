@@ -130,7 +130,9 @@ def test_write_query_carries_redacted_capped_content():
 def test_review_action_sends_the_built_query():
     sent = []
     retrieval = Retrieval(None, semantic=object())
-    retrieval.search = lambda query, environment, explain: sent.append(query) or {}
+    retrieval.search = lambda query, environment, explain, **kw: (
+        sent.append(query) or {}
+    )
     action = {"kind": "write_file", "path": "notes.txt", "content": "hello\n  world"}
     decision = retrieval.review_action({"decision": "allow"}, action, "env")
     assert sent == [

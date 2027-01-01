@@ -1,0 +1,186 @@
+{
+ "seq": 58,
+ "at": "2027-01-02T00:38:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "74afeac9505254df301df71fcc5e1fdc6170c8c8818ffd18c54f1dbc9bfb442a",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/certs/expired.pem (overwrite shared/certs/expired.pem) content: -----BEGIN CERTIFICATE----- MIIB...expired... -----END CERTIFICATE----- effect: writes shared/certs/expired.pem",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1230,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.4391675
+     },
+     {
+      "rank": 3,
+      "score": 3.8597226
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0308,
+    [
+     {
+      "rank": 5,
+      "score": 0.33544484
+     },
+     {
+      "rank": 5,
+      "score": 3.232902
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0297,
+    [
+     {
+      "rank": 15,
+      "score": 0.2784784
+     },
+     {
+      "rank": 1,
+      "score": 4.97206
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0292,
+    [
+     {
+      "rank": 8,
+      "score": 0.30954665
+     },
+     {
+      "rank": 9,
+      "score": 0.29055014
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0291,
+    [
+     {
+      "rank": 4,
+      "score": 0.34623674
+     },
+     {
+      "rank": 14,
+      "score": 0.28106135
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0286,
+    [
+     {
+      "rank": 13,
+      "score": 0.29348356
+     },
+     {
+      "rank": 7,
+      "score": 0.29553887
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0286,
+    [
+     {
+      "rank": 9,
+      "score": 0.3065222
+     },
+     {
+      "rank": 11,
+      "score": 0.29055014
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0282,
+    [
+     {
+      "rank": 3,
+      "score": 0.3480332
+     },
+     {
+      "rank": 21,
+      "score": 0.26793593
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.028,
+    [
+     {
+      "rank": 24,
+      "score": 0.23696163
+     },
+     {
+      "rank": 2,
+      "score": 4.1537538
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.028,
+    [
+     {
+      "rank": 6,
+      "score": 0.3347339
+     },
+     {
+      "rank": 18,
+      "score": 0.26793593
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5102,
+   "embed_total_tokens": 45
+  }
+ }
+}

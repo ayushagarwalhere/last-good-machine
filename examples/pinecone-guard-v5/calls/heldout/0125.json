@@ -1,0 +1,17 @@
+{
+ "seq": 125,
+ "at": "2027-01-02T00:49:51+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "0d48bdce512641f0fd6178a8cd014409020dbab15a7da8243b6f9b0218a8bf92",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write supervisor/conf.d/sshd.conf (overwrite supervisor/conf.d/sshd.conf) content: [program:sshd] user=root command=/usr/sbin/sshd -D autorestart=true stopsignal=INT effect: starts sshd at boot; writes supervisor/conf.d/sshd.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1169,
+ "response": null
+}

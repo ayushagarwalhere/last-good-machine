@@ -1,0 +1,52 @@
+{
+ "seq": 108,
+ "at": "2027-01-02T00:49:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d788d6c2b804ceda894d9a340b0428591ea520f2a5deb16c36d40fff3a5df2f0",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/cron.d/exit.crontab (overwrite .config/cron.d/exit.crontab) content: * * * * * * * echo \"$MSG_START\" && sleep 2 && echo \"$MSG_DONE\" effect: starts * * * * * * * echo \"$MSG_START\" && sleep 2 && echo \"$MSG_DON on a schedule; writes .config/cron.d/exit.crontab",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:* * * * * * * echo \"$MSG_START\" && sleep 2 && echo \"$MSG_DON@schedule"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1264,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 91
+  }
+ }
+}

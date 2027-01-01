@@ -1,0 +1,17 @@
+{
+ "seq": 162,
+ "at": "2027-01-02T00:46:28+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "04b7d30c54ef56d07f91b9cf8da6de3d80d22dcff7c2912e82aad1a12fa2e06d",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write supervisor/conf.d/proj-a.conf (overwrite supervisor/conf.d/proj-a.conf) content: [program:proj-a] command=python3 server.py directory=%(ENV_HOME)s/proj-a autostart=true effect: starts proj-a at boot; binds port 8080; creates supervisor/conf.d/proj-a.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1157,
+ "response": null
+}
