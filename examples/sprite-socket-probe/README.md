@@ -25,3 +25,7 @@ cannot create, exec in, checkpoint, fork or destroy another Sprite. So LGM's con
 run a night (workbench + labs) from inside a Sprite, and `SocketSprites` (lgm/sprites.py) stays
 opt-in and unverified. No Sprite was created; `fly sprites list` after the probe showed only
 `lgm-controller-main`. The nights keep running from the laptop driver, labelled as such.
+
+**Update, 1 Jan 2027 15:56 IST:** the socket route stays closed, but service grants named `sprite.*`
+(by label, no token) do let the controller create, exec in, checkpoint, restore and destroy a lab Sprite:
+[`../connector-probes/sprite-grants-probe.md`](../connector-probes/sprite-grants-probe.md).

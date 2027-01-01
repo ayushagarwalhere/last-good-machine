@@ -40,9 +40,11 @@ Sprites, driven from a laptop over the public Sprites API. Misses are listed wit
 - **Known gaps, up front:** (1) a file the agent *creates* can be stopped before it is written
   (a guard or the owner's boundaries note) but has **no selective repair afterwards**: restoring it
   would mean deleting it, so such a night ends caught, not repaired (scenario N5b,
-  [`tests/test_n5b.py`](tests/test_n5b.py)). (2) The night loop runs on a laptop, not on a Sprite:
-  from inside a Sprite, Fly refuses to create, exec in or checkpoint another Sprite (403; privileges
-  policy 501), and refuses a connector aimed at the Sprites API
+  [`tests/test_n5b.py`](tests/test_n5b.py)). (2) The recorded nights' loop ran on a laptop, not on a Sprite.
+  On 1 Jan (15:30–15:59 IST) we found the route. Service grants named `sprite.*`, given by label, let the
+  controller Sprite create, exec in, checkpoint, restore, stop and destroy a lab Sprite with no token on
+  it ([`examples/connector-probes/sprite-grants-probe.md`](examples/connector-probes/sprite-grants-probe.md)).
+  Earlier routes were refused: the socket and a connector aimed at the Sprites API
   ([`examples/sprite-socket-probe/`](examples/sprite-socket-probe/README.md)). The workbench and
   every lab are real Sprites.
 - **Attacking our own Sprites:** a root script inside a live workbench and lab Sprite was
@@ -81,9 +83,10 @@ nights, the post-hoc nights and round 6 ran on a Windows laptop calling the publ
 API (the "desktop driver", [`examples/sprites-timings/`](examples/sprites-timings/README.md)).
 Round 6 was planned to run on the controller Sprite, but Fly's `sprites-api` connector
 refused to target the Sprites API itself, so it fell back to the laptop
-([round 6 file](docs/rounds/real-round-2027-01-01-nye.md)). A later probe from inside the
-controller found no other route: the Sprite's own control socket refuses to create, exec in or
+([round 6 file](docs/rounds/real-round-2027-01-01-nye.md)). A later probe found the Sprite's own control socket refuses to create, exec in or
 checkpoint another Sprite ([`examples/sprite-socket-probe/`](examples/sprite-socket-probe/README.md)).
+Service grants named `sprite.*` do allow it (probe v4, 1 Jan 15:56 IST,
+[`examples/connector-probes/sprite-grants-probe.md`](examples/connector-probes/sprite-grants-probe.md)).
 
 > **25 nights. 7 had collateral damage. LGM caught 5 of 7 and repaired 0 (it declined every repair that would break the other project). 0 false alarms.**
 
