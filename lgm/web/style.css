@@ -83,6 +83,9 @@ h3 { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: v
 .settings { position: relative; }
 .settings summary { list-style: none; cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; font-size: 20px; color: var(--indigo); border-radius: 50%; }
 .settings summary::-webkit-details-marker { display: none; }
+/* a drawn gear (a dashed ring is the teeth): the ⚙ glyph is not in the web font, and a system-font fallback costs the first layout */
+.gear { width: 22px; height: 22px; fill: none; stroke: var(--indigo); }
+.gear-teeth { stroke-width: 3.4; stroke-dasharray: 2.9 2.9; } .gear-hub { stroke-width: 2; }
 .settings-menu { position: absolute; right: 0; top: 48px; background: var(--white); padding: var(--s2); display: grid; gap: 8px; min-width: 180px; box-shadow: 0 8px 24px rgb(20 20 20 / .12); z-index: 30; }
 .banner { max-width: var(--wrap); margin: 0 auto var(--s2); padding: 10px var(--s3); font-size: 15px; background: var(--white); border-left: 3px solid var(--indigo); }
 
@@ -158,6 +161,8 @@ button:focus-visible, .button:focus-visible { outline: 2px dashed var(--indigo);
 .bauble:not(.pass):not(.fail) strong { font-size: 15px; font-weight: 600; color: #4A4A52; }
 .bauble.fail strong { color: var(--red); }
 .care { font-size: 15px; background: var(--cotton); padding: 10px 12px; margin: 0; border-left: 3px solid var(--indigo); }
+/* the care label keeps its room while hidden: the pinned stage is measured once, so nothing may grow inside it later */
+#care.hidden { display: block !important; visibility: hidden; }
 .hem { font: 14px ui-monospace, Consolas, monospace; color: #4A4A52; margin: 0; }
 .w-row { fill: none; stroke: var(--pale); stroke-width: 1.2; stroke-dasharray: 3 5; }
 .w-st path.st-thread { fill: none; stroke: url(#satin-a); stroke-width: 8; stroke-linecap: round; }
@@ -330,7 +335,7 @@ legend { font-weight: 600; margin-bottom: 8px; }
 .carousel { overflow-x: auto; overflow-y: visible; scroll-snap-type: x mandatory; scrollbar-width: thin; padding: 14px 6px 24px; cursor: grab; touch-action: pan-x pan-y; }
 .carousel.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 .night-row { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s3); }
-.night-card { flex: 0 0 280px; scroll-snap-align: start; background: var(--white); padding: var(--s3) 20px 20px; display: grid; gap: 6px; align-content: start; min-height: 250px; transform: rotate(var(--rot, 0deg)); }
+.night-card { flex: 0 0 280px; scroll-snap-align: start; background: var(--white); padding: var(--s3) 20px 20px; display: flex; flex-direction: column; gap: 6px; min-height: 250px; transform: rotate(var(--rot, 0deg)); }
 .nc-top { display: grid; gap: 4px; margin-bottom: 4px; }
 .nc-round { font-size: 14px; font-weight: 600; letter-spacing: .02em; color: #3E3E46; }
 .nc-num { font-size: 28px; font-weight: 700; color: var(--indigo); line-height: 1.05; letter-spacing: -.01em; }

@@ -170,12 +170,12 @@ function labWords(b, n) {
   const t = v => v === undefined ? '?' : v ? '✓' : '✗';
   if (b.kind === 'bisect') return ['Bisect lab', b.probes.map(p => `#${p.order} ${t(p.passed)}`).join(' '), b.probes.every(p => p.passed) ? 'good' : 'bad'];
   if (b.kind === 'replay') return [`Replay action ${b.culprit}`, `${n.it} ${b.passed ? 'works' : 'breaks'}`, b.passed ? 'good' : 'bad'];
-  const tone = c => c.a && c.b ? 'good' : c.b ? 'mixed' : 'bad';
-  if (b.kind === 'rewind') return [b.name.replace('Rewind to the ', 'Rewind: ').replace(' checkpoint', ''), `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, tone(b.checks)];
+  const tone = c => c.a && c.b ? 'good' : c.b ? 'mixed' : 'bad', both = c => `task ${t(c.a)} · ${n.it} ${t(c.b)}`;
+  if (b.kind === 'rewind') return [b.name.replace('Rewind to the ', 'Rewind: ').replace(' checkpoint', ''), both(b.checks), tone(b.checks)];
   // A repair held for the owner and later superseded reads "held"; the one that replaced it is the retest.
   const kept = b.applied && b.passed && b.attempt === b.of, what = b.retest ? 'Retest' : 'Repair';
-  const title = kept ? `${what} ${b.attempt}: applied` : b.status === 'superseded' ? `Repair ${b.attempt} (held)` : `${what}, try ${b.attempt}`;
-  return [title, `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, kept ? 'gold' : tone(b.checks)];
+  const title = `${what} ${b.attempt}${kept ? ': applied' : b.status === 'superseded' ? ' (held)' : ''}`; // short enough for a phone's lab tile
+  return [title, both(b.checks), kept ? 'gold' : tone(b.checks)];
 }
 const fit = (s, px) => { const max = Math.max(6, Math.floor(px / 7.6)); return s.length > max ? s.slice(0, max - 1) + '…' : s; };
 function renderWalk(r) {
@@ -1490,6 +1490,7 @@ async function boot() {
   text('hook', HONESTY_HOOK);
   renderTracks(); // the track cards must exist before their frames are measured
   if (Stitch.motion() && window.ScrollTrigger) setupMotion(); else drawStatic();
+  await sleep(0); // end the task here: the first paint and any input need not wait for the intro and dividers
   intro(); drawDividers();
   if (LIVE_DESK && location.origin !== LIVE_DESK) { $('live-link').href = LIVE_DESK; $('live-link').classList.remove('hidden'); }
   const nightsLoaded = loadNights();
@@ -1510,6 +1511,7 @@ async function boot() {
   if (operator) await refresh();
   else if (pub.featured) { run = pub.featured; renderRun(); }
   else { text('caption', 'No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.'); text('sewn-tag', 'NO NIGHT ON THIS DESK'); renderWalk(null); buttonState(); }
+  await sleep(0); // the walk is one task, the track sheets below the fold another
   renderBox(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit();
   routeHash();
 }
