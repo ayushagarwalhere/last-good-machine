@@ -1,0 +1,29 @@
+{
+ "index": "lgm-hybrid",
+ "namespace": "lgm",
+ "records": [
+  {
+   "id": "incident-537ec995d965",
+   "text_sha256": "fcc9299957fbf544d03d2c7b04f51b35516ec831f67e42a9f615c89c22bc3666",
+   "environment": "sprites-experimental",
+   "status": "active",
+   "effect_keys": [
+    "pkg:minireq"
+   ],
+   "visible": true,
+   "at": "2027-01-02T02:39:19+05:30"
+  },
+  {
+   "id": "incident-58501d7d46af",
+   "text_sha256": "758a87ad7d8d7cc0dd0eaaae15c99777a7084cfa5a4146a0e2c8479a8544a84f",
+   "environment": "sprites-experimental",
+   "status": "active",
+   "effect_keys": [
+    "port:8080@boot",
+    "start:proj-a@boot"
+   ],
+   "visible": true,
+   "at": "2027-01-02T02:39:27+05:30"
+  }
+ ]
+}

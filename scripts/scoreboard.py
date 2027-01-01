@@ -138,6 +138,7 @@ def rows():
     approved = {after["run_id"]} if after["phase"] == "repaired" else set()
     r7 = load((EX / "real-nights/round7").glob("boot-supervisor-builtin-[0-9].json"))
     r9 = load((EX / "real-nights/round9").glob("run-*.json"))
+    mv5 = load((EX / "real-nights/memory-v5").glob("receipt-run-*.json"))
     smokes = load((EX / "controller-nights").glob("smoke-*.json"))
     voice = json.loads(
         (EX / "deepgram-voice-night/receipts.json").read_text(encoding="utf-8")
@@ -149,6 +150,7 @@ def rows():
         ("Round 7 (N5b), 1 Jan", "pre-registered", "laptop", laptop_row(r7)),
         ("Voice session 1, 1 Jan", "pre-registered", "laptop", voice_row(voice)),
         ("Round 9 (N6), 1 Jan", "pre-registered", "controller Sprite", controller_row(r9, "shared-config-parser")),
+        ("Memory night v5 (N5b), 2 Jan", "pre-registered", "controller Sprite", controller_row(mv5, "boot-supervisor")),
         ("Controller smokes, 1 Jan", "scripted, no model", "controller Sprite", controller_row(smokes, "shared-config-parser")),
     ]  # fmt: skip
 
