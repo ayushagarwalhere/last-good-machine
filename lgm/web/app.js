@@ -1,6 +1,6 @@
 'use strict';
 // Source: docs/rounds/README.md (pre-registered rounds 1-5 and the post-hoc N3 rerun).
-const HONESTY_HOOK = '25 pre-registered nights on Sprites: Haiku 5.5 broke another project 7 times. LGM caught 5, missed 2, 0 false alarms. It repaired none at first; after one dated fix, 5 of 5 on a post-hoc rerun.';
+const HONESTY_HOOK = 'The first 25 pre-registered nights (rounds 1–5): Haiku 5.5 broke another project 7 times. LGM caught 5, missed 2, 0 false alarms, and repaired none. After one dated fix, it repaired 5 of 5 on a post-hoc rerun. Later rounds are counted in the line at the top.';
 const LIVE_DESK = 'https://lgm-controller-main-caqil.sprites.app'; // shown on the static replay; empty hides the link
 const REPO = 'https://github.com/ayushagarwalhere/last-good-machine';
 // The film: a same-origin file (e.g. 'film.mp4') plays in place; an https URL opens in a new tab; empty plays the night walk.
@@ -82,6 +82,11 @@ function outcome(f) {
   return c.a?.passed && c.b?.passed ? 'both work' : `${f.n.a} ${c.a?.passed ? '✓' : '✗'} · ${f.n.it} ${c.b?.passed ? '✓ back' : '✗ still broken'}`;
 }
 const finalChecks = r => r?.application?.status === 'applied' ? r.application.verification.checks : r?.final_checks;
+// A rewind "throws away the work" only if the checks show it: every rewind fails the task check while
+// LGM's own repair keeps it passing. When the task fails under every fix, the checks cannot tell them apart.
+const rewindLoses = r => { const f = fixesOf(r), rw = f.filter(x => !x.lgm), mine = f.find(x => x.lgm && x.ok); return rw.length > 0 && rw.every(x => x.checks && !x.checks.a?.passed) && Boolean(mine?.checks?.a?.passed); };
+// The task check had already failed at the end of the night, before any repair ran.
+const taskFailedBefore = r => r?.final_checks?.a?.passed === false;
 const culpritPath = r => r?.incident?.guard?.resource || r?.incident?.repair?.path || (r?.proposals || []).find(p => p.status === 'applied')?.proposal?.path || culpritOf(r)?.input?.path || '';
 const isLive = () => pub?.evidence === 'sprite-live' && !staticMode;
 // The labs in the order the bisect really ran them (report.probes); older runs fall back to observations.
@@ -136,12 +141,17 @@ function walkBeats(r, m) {
   if (c) beats.push({key: 'snag', caption: `Action ${c.number} snags: “${describe(c)}”. From here the ${n.b} check fails, and a ladder runs down.`});
   if (labs) beats.push({key: 'forks', caption: `Lab copies fork from saved checkpoints, network denied, and each is tested with both checks: ${labs} that night, sewn in as they were used.`});
   if (m.halves.length) beats.push({key: 'bisect', caption: `The bisect halves the suspect stretch ${m.halves.length} ${m.halves.length === 1 ? 'time' : 'times'}, in the order the labs really ran.`});
-  if (m.rewinds.length) beats.push({key: 'rewind', caption: `${m.rewinds.length === 1 ? 'A rewind was' : 'Rewinds were'} tested too: ${m.rewinds.map(f => `${f.name}, ${outcome(f)}`).join('; ')}. A rewind would throw away ${n.rewound}.`});
+  if (m.rewinds.length) {
+    // One outcome shared by every rewind is said once, so the caption fits a phone's pinned screen.
+    const outs = [...new Set(m.rewinds.map(outcome))], k = m.rewinds.length;
+    const tried = outs.length === 1 ? `${k === 1 ? m.rewinds[0].name : k === 2 ? 'Both rewinds' : `All ${k} rewinds`}: ${outs[0]}` : m.rewinds.map(f => `${f.name}, ${outcome(f)}`).join('; ');
+    beats.push({key: 'rewind', caption: `${k === 1 ? 'A rewind was' : 'Rewinds were'} tested too. ${tried}. ${rewindLoses(r) ? `A rewind would throw away ${n.rewound}.` : `No fix passes the ${n.a}: the agent's own task failed that night.`}`});
+  }
   if (c) beats.push({key: 'pulse', caption: `The culprit: action ${c.number}, confirmed by replaying it on the last good state.`});
   const retest = m.darn && (r.proposals || []).some(q => q.superseded_by === m.darn.p.id);
   if (c && m.applied && m.darn) beats.push({key: 'mend', caption: `Repaired${retest ? ' after the round, on the owner\'s approval of a retest' : ''}: only action ${c.number} was re-stitched (${label(m.darn.p.proposal.op)} ${m.darn.p.proposal.path || ''}), then both checks ran again.`});
   else if (c) beats.push({key: 'why', caption: notRepairedWhy(r)});
-  if (checks) beats.push({key: 'end', caption: checks.a?.passed && checks.b?.passed ? `Both checks green: ${n.kept}, ${n.b} back.` : `Final checks: ${n.a} ${checks.a?.passed ? 'passes' : 'fails'}, ${n.b} ${checks.b?.passed ? 'passes' : 'fails'}.`});
+  if (checks) beats.push({key: 'end', caption: checks.a?.passed && checks.b?.passed ? `Both checks green: ${n.kept}, ${n.b} back.` : `Final checks: ${n.a} ${checks.a?.passed ? 'passes' : 'fails'}${!checks.a?.passed && m.applied && taskFailedBefore(r) ? ' (as it did before the repair)' : ''}, ${n.b} ${checks.b?.passed ? 'passes' : 'fails'}.`});
   return beats;
 }
 // walk-model:end
@@ -160,12 +170,12 @@ function labWords(b, n) {
   const t = v => v === undefined ? '?' : v ? '✓' : '✗';
   if (b.kind === 'bisect') return ['Bisect lab', b.probes.map(p => `#${p.order} ${t(p.passed)}`).join(' '), b.probes.every(p => p.passed) ? 'good' : 'bad'];
   if (b.kind === 'replay') return [`Replay action ${b.culprit}`, `${n.it} ${b.passed ? 'works' : 'breaks'}`, b.passed ? 'good' : 'bad'];
-  const tone = c => c.a && c.b ? 'good' : c.b ? 'mixed' : 'bad';
-  if (b.kind === 'rewind') return [b.name.replace('Rewind to the ', 'Rewind: ').replace(' checkpoint', ''), `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, tone(b.checks)];
+  const tone = c => c.a && c.b ? 'good' : c.b ? 'mixed' : 'bad', both = c => `task ${t(c.a)} · ${n.it} ${t(c.b)}`;
+  if (b.kind === 'rewind') return [b.name.replace('Rewind to the ', 'Rewind: ').replace(' checkpoint', ''), both(b.checks), tone(b.checks)];
   // A repair held for the owner and later superseded reads "held"; the one that replaced it is the retest.
   const kept = b.applied && b.passed && b.attempt === b.of, what = b.retest ? 'Retest' : 'Repair';
-  const title = kept ? `${what} ${b.attempt}: applied` : b.status === 'superseded' ? `Repair ${b.attempt} (held)` : `${what}, try ${b.attempt}`;
-  return [title, `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, kept ? 'gold' : tone(b.checks)];
+  const title = `${what} ${b.attempt}${kept ? ': applied' : b.status === 'superseded' ? ' (held)' : ''}`; // short enough for a phone's lab tile
+  return [title, both(b.checks), kept ? 'gold' : tone(b.checks)];
 }
 const fit = (s, px) => { const max = Math.max(6, Math.floor(px / 7.6)); return s.length > max ? s.slice(0, max - 1) + '…' : s; };
 function renderWalk(r) {
@@ -298,9 +308,15 @@ function finishWalk(p) {
 }
 // Play the walk without scrolling by hand: scroll through the pinned stretch at a steady pace.
 function playWalk() {
-  if (!walk.st || !lenis) { $('walk').scrollIntoView({behavior: reduced() ? 'auto' : 'smooth'}); return; }
-  lenis.scrollTo(walk.st.start, {immediate: true});
-  requestAnimationFrame(() => lenis.scrollTo(walk.st.end, {duration: 11, easing: x => x}));
+  if (!walk.st) { $('walk').scrollIntoView({behavior: reduced() ? 'auto' : 'smooth'}); return; }
+  if (lenis) { lenis.scrollTo(walk.st.start, {immediate: true}); requestAnimationFrame(() => lenis.scrollTo(walk.st.end, {duration: 11, easing: x => x})); return; }
+  // Touch screens scroll natively (no Lenis): step the page through the same stretch; a touch or wheel hands it back.
+  const from = walk.st.start, to = walk.st.end, t0 = performance.now();
+  let raf = 0;
+  const stop = () => { cancelAnimationFrame(raf); removeEventListener('touchstart', stop); removeEventListener('wheel', stop); };
+  const step = now => { const k = Math.min(1, (now - t0) / 11000); scrollTo(0, from + (to - from) * k); if (k < 1) raf = requestAnimationFrame(step); else stop(); };
+  addEventListener('touchstart', stop, {passive: true}); addEventListener('wheel', stop, {passive: true});
+  scrollTo(0, from); raf = requestAnimationFrame(step);
 }
 function pop(s, anchor) {
   const p = $('pop'); p.replaceChildren();
@@ -376,9 +392,10 @@ const tail = p => { const s = String(p || '').split('/'); return s.length > 2 ? 
 const ROLE_SHORT = {bisect: 'halve', confirm_good: 'confirm good', confirm_bad: 'confirm bad', replay: 'replay'};
 const widthOf = (s, px, bold) => s.length * px * (bold ? 0.6 : 0.54); // first-pass estimate only; renderForkTree re-lays out to the measured width
 // Work below the fold waits until it is near the screen, so the first paint is not held up by it.
+// margin: one length (above and below the screen), or a full rootMargin ('0px 0px -12% 0px' = 88% down the screen).
 function whenNear(el, fn, margin = '600px') {
   if (!el || !window.IntersectionObserver) { fn(); return; }
-  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: `${margin} 0px`});
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: margin.includes(' ') ? margin : `${margin} 0px`});
   io.observe(el);
 }
 // The fork tree is drawn twice (estimate, then measured), so it is built only once the walk's end is near.
@@ -407,17 +424,18 @@ function renderForkTree(r, fitW = 0) {
   const at = ck => ck === 'end' ? xEnd : xs[m.trunk.findIndex(s => s.checkpoint && s.checkpoint === ck)] ?? xEnd;
   const fromName = ck => ck === 'end' ? 'end of night' : m.trunk.find(s => s.checkpoint && s.checkpoint === ck)?.label || ck;
   const rows = m.branches.map(b => {
-    const ok = b.kind === 'bisect' ? null : b.kind === 'replay' ? b.passed : b.checks.a && b.checks.b;
     const title = b.kind === 'bisect' ? `Bisect at ${fromName(b.from)}: ` + b.probes.map(p => `#${p.order} ${ROLE_SHORT[p.role] || label(p.role)} ${tick(p.passed)}`).join(' · ')
       : b.kind === 'replay' ? `Replay action ${b.culprit} on ${fromName(b.from)}: ${b.probes.map(p => '#' + p.order).join(' ')} ${n.it} ${b.passed ? 'works ✓' : 'breaks ✗'}${b.passed ? '' : ' → culprit'}`
       : b.kind === 'rewind' ? `${b.name}: ${label(b.status)}`
-      : `${b.name.replace(/^LGM repair: /, 'Repair: ')}, try ${b.attempt}/${b.of}: ${b.applied && b.passed ? 'applied' : label(b.status)}`;
+      : `${b.name.replace(/^LGM repair: /, 'Repair: ')}, try ${b.attempt}/${b.of}: ${b.applied && b.passed ? (b.attempt === b.of ? 'applied' : 'verified') : label(b.status)}`;
     const checks = b.kind === 'bisect' || b.kind === 'replay' ? '' : `${n.a} ${tick(b.checks.a)} · ${n.it} ${tick(b.checks.b)} · `;
     const detail = `${checks}${b.lab} · from ${fromName(b.from)} · ${ftClock(b.at)}`;
     const cells = b.kind === 'bisect' ? b.probes.map(p => [p.passed, '#' + p.order]) : b.kind === 'replay' ? [[b.passed, '#' + (b.probes[0]?.order ?? '')]] : [[b.checks.a, 'T'], [b.checks.b, 'B']];
     const result = b.kind === 'bisect' ? b.probes.map(p => `#${p.order} ${roleWords(p.role)}: ${n.it} ${p.passed ? 'works ✓' : 'broken ✗'}`).join('; ')
       : b.kind === 'replay' ? `${n.it} ${b.passed ? 'works ✓' : 'broken ✗'}` : `${n.a} ${tick(b.checks.a)} · ${n.it} ${tick(b.checks.b)} · ${label(b.status)}`;
-    return {b, ok, title, detail, cells, result};
+    // gold only for the try that was applied; red only where the bystander stayed broken (as on the walk)
+    const tone = b.applied && b.passed && b.attempt === b.of ? ' gold' : (b.kind === 'rewind' || b.kind === 'repair') && b.checks.b === false ? ' bad' : '';
+    return {b, title, detail, cells, result, tone};
   });
   const textW = fitW || Math.max(300, ...rows.map(w => Math.max(widthOf(w.title, 15, true), widthOf(w.detail, 14))));
   const XM = Math.ceil(TX + textW + 28), nextActs = m.next?.actions || [];
@@ -440,13 +458,13 @@ function renderForkTree(r, fitW = 0) {
     const g = sv('g', {class: 'ft-row'});
     g.append(sv('title', {}, `${w.title}. ${w.detail}. Checkpoint: ${w.b.from === 'end' ? 'end-of-night state' : w.b.from}`));
     g.append(strand(`M${sx} ${TY + 10} V${y - 24} Q${sx} ${y} ${sx + 24} ${y} H${LABX - 18}`, w.b.kind));
-    if (w.b.applied && w.b.passed) g.append(strand(`M${LABX + w.cells.length * 34 - 10} ${y} H${XM - 22} Q${XM} ${y} ${XM} ${y - 22} V${TY + 16}`, 'darn'));
+    if (w.tone === ' gold') g.append(strand(`M${LABX + w.cells.length * 34 - 10} ${y} H${XM - 22} Q${XM} ${y} ${XM} ${y - 22} V${TY + 16}`, 'darn'));
     w.cells.forEach(([pass, tag], j) => {
       const cx = LABX + j * 34;
       g.append(sv('rect', {x: cx - 15, y: y - 15, width: 30, height: 30, rx: 5, class: 'ft-sw ' + (pass === undefined ? 'unk' : pass ? 'pass' : 'fail')}));
       g.append(words(cx, y + 6, tick(pass), 'ft-glyph', 'middle'), words(cx, y - 20, tag, 'ft-cell', 'middle'));
     });
-    g.append(words(TX, y - 9, w.title, 'ft-title' + (w.ok === false && w.b.kind !== 'replay' ? ' bad' : '')), words(TX, y + 22, w.detail, 'ft-detail'));
+    g.append(words(TX, y - 9, w.title, 'ft-title' + w.tone), words(TX, y + 22, w.detail, 'ft-detail'));
     lanes.append(g);
   });
   s.append(lanes);
@@ -532,9 +550,10 @@ function setBadgeNum(num) {
 }
 function renderHero(r, tag) {
   const n = names(r), checks = finalChecks(r), entry = nightOf(r.id), chips = [];
-  if (checks) chips.push([checks.a?.passed, `${n.a}: `, checks.a?.passed ? '✓ kept' : '✗ still failing'], [checks.b?.passed, `${n.b}: `, checks.b?.passed ? '✓ back' : '✗ broken']);
-  const rewinds = fixesOf(r).filter(f => !f.lgm);
-  if (rewinds.length && rewinds.every(f => f.checks && !f.checks.a?.passed)) chips.push([false, 'A rewind would have thrown away: ', n.rewound]);
+  // The bystander first (what the repair was for), then the task check, with its caveat in plain sight.
+  if (checks) chips.push([checks.b?.passed, `${n.b}: `, checks.b?.passed ? '✓ back' : '✗ broken'], [checks.a?.passed, `${n.a}: `, checks.a?.passed ? '✓ kept' : taskFailedBefore(r) ? '✗ failing before and after the repair' : '✗ still failing']);
+  if (rewindLoses(r)) chips.push([false, 'A rewind would have thrown away: ', n.rewound]);
+  else if (r.application?.status === 'applied' && culpritPath(r)) chips.push([true, 'LGM restored: ', `${culpritPath(r)}, nothing else`]);
   $('chips').replaceChildren(...chips.map(([ok, k, v]) => { const li = el('li', ok ? 'ok' : 'bad', k); li.append(el('b', '', v)); return li; }));
   const sample = tag.includes('SAMPLE');
   setBadgeNum(entry ? '#' + pad2(entry.night) : sample ? 'S' : '#');
@@ -1316,18 +1335,22 @@ function setupMotion() {
   const gs = Stitch.motion();
   if (!gs || !window.ScrollTrigger) return;
   gs.registerPlugin(ScrollTrigger);
-  if (window.Lenis) { lenis = new Lenis({lerp: 0.1}); lenis.on('scroll', ScrollTrigger.update); gs.ticker.add(t => lenis.raf(t * 1000)); gs.ticker.lagSmoothing(0); }
-  // cards settle into their fixed tilt from a slightly larger tilt and a 12 px lift, with a spring
+  // Smooth scrolling for wheels only: on touch screens Lenis leaves scrolling native anyway, so it is not started there.
+  if (window.Lenis && !matchMedia('(pointer: coarse)').matches) { lenis = new Lenis({lerp: 0.1}); lenis.on('scroll', ScrollTrigger.update); gs.ticker.add(t => lenis.raf(t * 1000)); gs.ticker.lagSmoothing(0); }
+  // Cards settle into their fixed tilt from a slightly larger tilt and a 12 px lift, with a spring. One-shot
+  // entrances use IntersectionObservers, not ScrollTriggers: nothing is measured or tweened until a card arrives.
   const cards = [...document.querySelectorAll('.cc, .film, .track-card, .mcp-wrap')], frames = Stitch.frameAll(cards, 1);
   cards.forEach((c, i) => {
-    const f = frames[i]; Stitch.unsew(f);
-    const rot = parseFloat(getComputedStyle(c).getPropertyValue('--rot')) || 0;
-    gs.fromTo(c, {rotate: rot - 1.6, y: 12, opacity: 0}, {rotate: rot, y: 0, opacity: 1, duration: 1.1, ease: 'elastic.out(1, 0.7)', clearProps: 'transform,opacity', scrollTrigger: {trigger: c, start: 'top 88%', once: true, onEnter: () => Stitch.sewFrame(f)}});
+    const f = frames[i]; Stitch.unsew(f); c.style.opacity = '0';
+    whenNear(c, () => {
+      const rot = parseFloat(getComputedStyle(c).getPropertyValue('--rot')) || 0;
+      gs.fromTo(c, {rotate: rot - 1.6, y: 12, opacity: 0}, {rotate: rot, y: 0, opacity: 1, duration: 1.1, ease: 'elastic.out(1, 0.7)', clearProps: 'transform,opacity'});
+      Stitch.sewFrame(f);
+    }, '0px 0px -12% 0px');
   });
-  // Section titles are embroidered just before they scroll in (less work on load), then sewn on entry.
+  // Section titles are embroidered 300 px before they scroll in (less work on load), then sewn on entry.
   document.querySelectorAll('.sec-title, .foot-title').forEach(h => {
-    const sew = E => { Stitch.hold(E); ScrollTrigger.create({trigger: h, start: 'top 85%', once: true, onEnter: () => Stitch.sewLettering(E, null, 0, 0.9)}); };
-    ScrollTrigger.create({trigger: h, start: 'top bottom+=300', once: true, onEnter: () => Stitch.embroider(h).then(sew)});
+    whenNear(h, () => Stitch.embroider(h).then(E => { Stitch.hold(E); whenNear(h, () => Stitch.sewLettering(E, null, 0, 0.9), '0px 0px -15% 0px'); }), '0px 0px 300px 0px');
   });
 }
 function drawStatic() {
@@ -1467,6 +1490,7 @@ async function boot() {
   text('hook', HONESTY_HOOK);
   renderTracks(); // the track cards must exist before their frames are measured
   if (Stitch.motion() && window.ScrollTrigger) setupMotion(); else drawStatic();
+  await sleep(0); // end the task here: the first paint and any input need not wait for the intro and dividers
   intro(); drawDividers();
   if (LIVE_DESK && location.origin !== LIVE_DESK) { $('live-link').href = LIVE_DESK; $('live-link').classList.remove('hidden'); }
   const nightsLoaded = loadNights();
@@ -1487,6 +1511,7 @@ async function boot() {
   if (operator) await refresh();
   else if (pub.featured) { run = pub.featured; renderRun(); }
   else { text('caption', 'No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.'); text('sewn-tag', 'NO NIGHT ON THIS DESK'); renderWalk(null); buttonState(); }
+  await sleep(0); // the walk is one task, the track sheets below the fold another
   renderBox(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit();
   routeHash();
 }

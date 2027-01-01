@@ -152,3 +152,101 @@ Found and fixed on the way (desktop 67 → 97–100):
   labs all at once, red frames).
 - `critique/tour-1440.mp4`, `tour-1024.mp4`, `tour-390.mp4`: 45 s each, real speed: load, concept,
   film, the pinned walk scrubbed through, a track sheet and its arrow, the four night tabs, footer.
+
+## Independent critique (lane ui2, 1 Jan 2027, IST)
+
+A second reviewer who did not build the desk scored it blind first (main at `3a9fdbe`, before reading
+this file), then fixed the weakest items. Same setup as above: `python -m lgm serve` on a copy of the
+round 6 state with an empty env file (no connector can be reached, so nothing is written to Box),
+`/?public`, headless Chromium 1260 through Playwright at 1440, 1024 and 390 px. Scores are the lowest
+of the three widths, same seven axes.
+
+### Blind scores (main, before lane ui2)
+
+| Section | C | M | T | S | H | O | A | Worst defect found |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hero | 7 | 8 | 8 | 7 | 6 | 6 | 8 | The chip "A rewind would have thrown away: the work the task asked for" is not supported by the receipt: night 9's rewinds **and** LGM's applied repair all fail the task check (the agent's own task failed that night), so the checks cannot show a rewind losing more. "task check: ✗ still failing" sat next to a "repaired" badge with no reason given. A stray dashed divider in the nav read as a glitch |
+| Concept | 8 | 7 | 8 | 8 | 8 | 9 | 8 | |
+| Film | 5 | 6 | 8 | 8 | 5 | 10 | 8 | An empty 16:9 slot; honest, but the largest box on the first two screens says nothing |
+| Night walk | 6 | 7 | 7 | 6 | 6 | 6 | 7 | The same rewind overclaim in the rewind caption. Lab tiles in jargon ("T ✗ · B ✓"); repair tries named two ways ("Repair 1 (held)", "Retest, try 1", "Retest 2: applied"). At 390 px the care label appeared at the last beat and grew the pinned stage after it was measured, so after unpinning it covered the fix tags |
+| Honesty line under the walk | 8 | – | 8 | 8 | 6 | 6 | 9 | "25 pre-registered nights … caught 5" on the same page as the hero's "34 pre-registered nights … 8 caught", with no scope: reads as two different totals |
+| Fork tree | 8 | 8 | 8 | 7 | 7 | 7 | 8 | Every lab title red, the applied repair included; both tries of the applied proposal said "applied" and both drew the gold thread |
+| Track cards | 8 | 8 | 8 | 7 | 8 | 9 | 9 | Seven cards in a four-column grid leave a hole at 1440 px |
+| Nights | 7 | 8 | 7 | 6 | 7 | 9 | 8 | Cards stretch to the tallest, so the "recorded … round file" line floats at different heights |
+| Footer | 8 | 8 | 8 | 8 | 8 | 9 | 9 | |
+
+The 60-second judge test: the hook and the three concept cards say what LGM does; the night 9 catch
+(action 9, the crontab write) and the WorkOS step-up approval line are both reachable within a minute
+of scrolling, but the approval sits under the walk, after a 2000 px pinned stretch. The satin wordmark
+is convincing at 1440 px; the section titles hold up. The weak points a jury would hit are the film
+slot and the overclaim above.
+
+Compared with the builder's k7 round, the builder scored every section 9–10 on honesty; the rewind
+chip and caption were the one real honesty defect, and neither round caught it.
+
+### What was fixed
+
+- **Honesty.** New `rewindLoses(r)`: a rewind "throws away the work" only when every rewind fails the
+  task check while LGM's own repair keeps it passing. Night 9 fails that test, so the hero now shows
+  "bystander proj-b: ✓ back", "task check: ✗ failing before and after the repair" and "LGM restored:
+  .config/cron/crontab, nothing else"; the rewind caption says no fix passes the task check because the
+  agent's own task failed that night; the final caption adds "(as it did before the repair)". Tested
+  both ways in `test_rewind_is_not_called_worse_when_every_fix_fails_the_task`. The line under the
+  walk now names its scope ("The first 25 pre-registered nights (rounds 1–5) …").
+- **Confusing for a first-time judge.** Lab tiles read "task ✗ · proj-b ✓". Repair tries read Repair 1
+  (held), Repair 2 (held), Retest 1, Retest 2: applied (short enough not to be cut on a 390 px tile).
+  Fork-tree titles: gold only for the try that was applied (and only it draws the gold thread), red
+  only where the bystander stayed broken. The care label keeps its room while hidden, so the pinned
+  stage no longer grows. Nav divider removed. Night cards end on one baseline.
+- **Main-thread work.** 24 one-shot ScrollTriggers (card entrances, title embroidery and sewing) became
+  IntersectionObservers: nothing is measured or tweened until it arrives. Lenis is not started on
+  coarse pointers (it left touch scrolling native anyway); "Watch last night" steps the native scroll
+  there and hands it back on a touch. Boot yields after the motion setup and after the walk. The ⚙
+  glyph (not in Instrument Sans) became a drawn gear: its system-font fallback cost the first layout
+  about a third (265 → 180 ms at 4× CPU, three runs each).
+
+### Measured after the fixes
+
+Lighthouse 13.9.1, default flags, this laptop, served locally; **A** = main `3a9fdbe`, **B** = lane ui2,
+runs interleaved A, B, A, B … in the same hour with the same load on the machine:
+
+| | Runs | Performance | TBT | LCP | CLS | App's own long tasks (simulated) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mobile, A | 5 | 72, 63, 72, 67, 66 | 0.9–3.4 s | 3.1–3.2 s | 0 | app.js 207–250 ms, stitch.js 185–234 ms |
+| Mobile, B | 5 | 65, 64, 86, 73, 65 | 0.3–2.8 s | 3.1–3.2 s | 0 | app.js 114–142 ms, stitch.js 205–237 ms |
+| Desktop, A | 2 | 95, 97 | 140–170 ms | 0.8 s | 0.006 | app.js 66 ms |
+| Desktop, B | 3 | 92, 80, 98 | 120–430 ms | 0.7–0.8 s | 0.006–0.008 | none over 50 ms from app.js |
+
+Accessibility, best practices and SEO: 100 on every run.
+
+**The mobile target (80+ with default flags) is not met.** The page's own attributed work went down
+(app.js's boot task about 100 ms shorter, the ScrollTrigger task mostly gone), but the score is set by
+one "Unattributable" task that ranged from 0.3 s to 3.0 s on both builds. A trace with extra
+categories shows what it is: `LayerTreeHost::~LayerTreeHost` → `ProxyMain::Stop` on the main thread,
+waiting 180–260 ms (observed; Lighthouse's simulation scales it about 4×) for the compositor's
+`RasterImplementation::Finish`, that is for headless Chromium's software GPU (Dawn/SwiftShader) to
+drain. It appears with app.js blocked too (vendor scripts only: 680–1160 ms), and not with all
+scripts blocked. A lighter background (the weave and grain baked into one tile) and promoting the
+animated hero to its own layers did not change GPU busy time measurably, so neither was kept. It was
+not measured on a phone with a real GPU.
+
+Other checks on B (Playwright, full scroll of the page): horizontal overflow 0 at 1440, 1024 and
+390 px; CLS 0.0045 / 0.0199 / 0 (A: 0.0012 / 0.0098 / 0.0948); no console errors or warnings at any
+width, with or without reduced motion; with `prefers-reduced-motion: reduce` the walk is not pinned and
+the gold re-stitch is drawn (one, for the applied repair); every control in the first 40 tab stops
+shows a focus ring (the stitches use their ring, not an outline). No new colours were added; the gear
+uses `--indigo` (6.6:1).
+
+### After lane ui2
+
+| Section | C | M | T | S | H | O | A | Still below 9, and why |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hero | 8 | 8 | 8 | 8 | 8 | 9 | 8 | Three chips plus a dense ledger paragraph before the fold at 390 px; the badge sits below the buttons |
+| Concept | 8 | 7 | 8 | 8 | 8 | 9 | 8 | Unchanged |
+| Film | 5 | 6 | 8 | 8 | 5 | 10 | 8 | Waits on the film itself |
+| Night walk | 8 | 8 | 8 | 7 | 7 | 9 | 8 | Fork threads still cross on the way to the tiles; the stage is mostly empty for the first three beats; the approval line comes only after the pinned stretch |
+| Honesty line | 8 | – | 8 | 8 | 8 | 9 | 9 | |
+| Fork tree | 8 | 8 | 8 | 7 | 8 | 9 | 8 | Dense by nature; swipes sideways at 390 px |
+| Track cards | 8 | 8 | 8 | 7 | 8 | 9 | 9 | The hole in the 4 + 3 grid |
+| Nights | 8 | 8 | 7 | 7 | 7 | 9 | 8 | "N1 · night 1", "N2 · night 1" … in the ALL tab reads as a list of first nights |
+| Footer | 8 | 8 | 8 | 8 | 8 | 9 | 9 | |

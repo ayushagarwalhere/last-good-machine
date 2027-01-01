@@ -15,6 +15,15 @@ night is the live desk's: `run-918f0c7731cb`, pre-registered round 6 night 9, re
 `docs/media/hero.gif` is cut from the same night-walk recording (5 fps, 640 px, cropped to the
 stage); `docs/media/hero.png` is the first screen at 1440 × 900.
 
+**Re-recorded by lane ui2 (1 Jan 2027, about 21:25 IST):** `04-night-walk.mp4`, `docs/media/hero.gif` and
+`docs/media/hero.png`, same setup (1280 × 800, real speed, the walk scrolled with the mouse wheel), after
+the copy fixes in [`critique.md`](critique.md): the hero no longer says a rewind would have thrown away
+the task's work (the receipt does not show that), the lab tiles say "task ✗ · proj-b ✓", and the repair
+tries are named Repair 1 (held), Repair 2 (held), Retest 1, Retest 2: applied. `01-page-load.mp4` was **not**
+re-recorded (the headless recorder missed the sewing on this laptop): from its second second on it
+shows the earlier hero chips, including "A rewind would have thrown away: the work the task asked for",
+which lane ui2 removed. `05-track-cards.mp4` shows only the track cards and sheets, which did not change.
+
 The critique loop (scores, defects, fixes, Lighthouse) is in [`critique.md`](critique.md), with
 contact sheets of every section and a 45-second tour clip at 1440, 1024 and 390 px in
 [`critique/`](critique/).
