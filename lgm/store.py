@@ -91,6 +91,25 @@ class Store:
             for seq, kind, body, created in rows
         ]
 
+    def recent_events(self, kinds, limit):
+        """The newest events of these kinds across all runs, newest first."""
+        marks = ",".join("?" * len(kinds))
+        with self.connect() as db:
+            rows = db.execute(
+                f"SELECT seq,run_id,kind,body,created FROM events WHERE kind IN ({marks}) ORDER BY seq DESC LIMIT ?",
+                (*kinds, limit),
+            ).fetchall()
+        return [
+            {
+                "id": f"event-{seq}",
+                "run_id": run_id,
+                "kind": kind,
+                "body": json.loads(body),
+                "created_at": created,
+            }
+            for seq, run_id, kind, body, created in rows
+        ]
+
     @contextmanager
     def lock(self, name):
         owner = identifier("lease")
