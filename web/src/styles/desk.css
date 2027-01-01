@@ -59,7 +59,7 @@ button:focus-visible,
   outline: 2px dashed var(--indigo);
   outline-offset: 4px;
 }
-.small {
+button.small {
   padding: 8px 12px;
   min-height: 36px;
   font-size: 14px;

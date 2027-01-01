@@ -123,6 +123,9 @@
   max-width: calc(360 * var(--u));
   min-width: 240px;
 }
+.emb-nav li {
+  display: flex; /* no inline baseline gap: the rows sit as tight as the stitched type */
+}
 .emb-nav li.big {
   flex: 0 0 100%;
 }
@@ -166,44 +169,24 @@
   gap: var(--s2);
   margin-top: 2px;
 }
-.top-right .settings summary {
-  padding: 4px 0;
-  font-size: 14px;
-}
-.settings summary {
-  list-style: none;
-  cursor: pointer;
-  font: 600 14px/1 var(--font);
-  color: var(--thread);
-  padding: 8px 0;
-}
-.settings summary::-webkit-details-marker {
-  display: none;
-}
-.settings-menu {
-  position: absolute;
-  right: 0;
-  top: 36px;
-  background: var(--white);
-  padding: var(--s2);
-  display: grid;
-  gap: 8px;
-  min-width: 180px;
-  box-shadow: 0 8px 24px rgb(20 20 20 / 0.12);
-  z-index: 30;
-}
-.settings {
-  position: relative;
-}
 .banner {
-  position: relative;
-  z-index: 21;
-  max-width: var(--wrap);
-  margin: 0 auto;
+  /* the read-only notice rides along the bottom edge, so it never covers the header's nav */
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   padding: 10px var(--s3);
   font-size: 15px;
-  background: var(--white);
+  line-height: 1.45;
+  background: var(--linen);
   border-left: 3px solid var(--thread);
+  box-shadow: 0 6px 20px rgb(20 30 45 / 0.16);
+}
+.banner.hidden {
+  display: none;
 }
 
 /* ---------- loader ---------- */
@@ -585,58 +568,13 @@
     height: 12px;
     min-height: 0;
   }
-  .panel {
-    grid-template-rows: none;
-  }
-  .p-who {
-    margin-top: 4px;
-  }
   .hero-desk .hero-grid {
     grid-template-columns: 1fr;
     gap: var(--s3);
   }
-  .story-one,
-  .story-grid,
-  .numbers,
   .foot-top,
   .journal {
     grid-template-columns: 1fr;
-  }
-  .story-grid {
-    grid-template-areas: 'p2' 'p3' 'num' 'p4' 'p5' 'stack' 'p8' 'src';
-    grid-template-rows: none;
-  }
-  .story-one .vtitle {
-    display: none;
-  }
-  .panel {
-    grid-template-columns: 1fr;
-    padding: 16px 14px 0;
-  }
-  .panel::after {
-    display: none !important;
-  }
-  .p-quote {
-    grid-column: 1;
-    grid-row: auto;
-    margin-top: 10px;
-  }
-  .p-quote p,
-  .panel.small .p-quote p {
-    writing-mode: horizontal-tb;
-    max-height: none;
-    min-height: 0;
-    font-size: 16px;
-  }
-  .p-art,
-  .p-art.big,
-  .panel.small .p-art {
-    grid-column: 1;
-    grid-row: auto;
-    width: 100%;
-  }
-  .panel-num {
-    padding: 24px 14px;
   }
   .movie-art {
     width: 100%;
