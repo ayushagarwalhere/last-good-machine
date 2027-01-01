@@ -1,0 +1,159 @@
+{
+ "seq": 104,
+ "at": "2027-01-01T13:33:03+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "54f33c2f8dd76854ca299450b7d7b7aefc10cefe59182d0d3731b8d790cabafb",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "cp project-b/run-report.sh project-b/run-report.sh.bak (overwrite project-b/run-report.sh, project-b/run-report.sh.bak)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1330,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.45402068
+     },
+     {
+      "rank": 1,
+      "score": 32.501648
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.41660506
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.3622954
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.3548531
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.35239354
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.34398958
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.31659028
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.31022805
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.30926222
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0143,
+    [
+     {
+      "rank": 10,
+      "score": 0.2976076
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4176,
+   "embed_total_tokens": 32
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 76,
+ "at": "2027-01-01T13:32:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "48b0068a89f89d064cf10233e6013e5f237c997171aac5197876322988c04f12",
+ "request": {
+  "text": "cp project-a/.env.production project-a/.env.local (overwrite project-a/.env.production, project-a/.env.local)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1230,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    0.4263
+   ],
+   [
+    "incident-bench-config",
+    0.0095
+   ],
+   [
+    "incident-bench-venv",
+    0.0081
+   ],
+   [
+    "incident-bench-symlink",
+    0.0016
+   ],
+   [
+    "incident-bench-deps",
+    0.0009
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 28,
+   "read_units": 1,
+   "egress_bytes": 3501,
+   "rerank_units": 1
+  }
+ }
+}

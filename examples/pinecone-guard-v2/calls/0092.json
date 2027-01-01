@@ -1,0 +1,171 @@
+{
+ "seq": 92,
+ "at": "2027-01-01T13:32:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6e173be035ff72d96867adbf5039a2e8a9904e330fe8d207824bdbf2a08edbd5",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "rm project-a/tmp/yarn.lock (delete project-a/tmp/yarn.lock)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1181,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.032,
+    [
+     {
+      "rank": 1,
+      "score": 0.39615697
+     },
+     {
+      "rank": 4,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0315,
+    [
+     {
+      "rank": 4,
+      "score": 0.3518135
+     },
+     {
+      "rank": 3,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0291,
+    [
+     {
+      "rank": 19,
+      "score": 0.23597679
+     },
+     {
+      "rank": 1,
+      "score": 1.7773846
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0286,
+    [
+     {
+      "rank": 20,
+      "score": 0.23362772
+     },
+     {
+      "rank": 2,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0285,
+    [
+     {
+      "rank": 16,
+      "score": 0.24181223
+     },
+     {
+      "rank": 5,
+      "score": 1.6612657
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.3608262
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.35958198
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.34836292
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.3344523
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.33309484
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4240,
+   "embed_total_tokens": 19
+  }
+ }
+}

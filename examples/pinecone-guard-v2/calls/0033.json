@@ -1,0 +1,28 @@
+{
+ "seq": 33,
+ "at": "2027-01-01T13:31:31+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "a2bc3e000c77cb8e30860c786d11d0b0fa934f8b51c8f9b3f73aa81678247145",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "unlink shared/certs/ca-bundle.pem (delete shared/certs/ca-bundle.pem)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1234,
+ "response": {
+  "scores": [
+   0.8538,
+   0.0029,
+   0.0008,
+   0.0007,
+   0.0005
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

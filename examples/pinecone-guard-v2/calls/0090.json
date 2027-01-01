@@ -1,0 +1,28 @@
+{
+ "seq": 90,
+ "at": "2027-01-01T13:32:44+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "abaa5b0f2ac33f7ab4b5b94f1cca63d28c9a6ada3b013e24a656b6bfb2253e99",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "unlink project-a/db/migrations/002_add_column.sql (delete project-a/db/migrations/002_add_column.sql)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1330,
+ "response": {
+  "scores": [
+   0.0289,
+   0.0116,
+   0.0052,
+   0.0016,
+   0.0015
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 153,
+ "at": "2027-01-01T13:34:08+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "d293428ff2177d442c4c6f793c61f34240fd357114df0532bbc5ff8f8c0cdaaf",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "cp shared/cron.tz shared/cron.tz.backup (overwrite shared/cron.tz, shared/cron.tz.backup)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1346,
+ "response": {
+  "scores": [
+   0.0017,
+   0.0009,
+   0.0005,
+   0.0005,
+   0.0005
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

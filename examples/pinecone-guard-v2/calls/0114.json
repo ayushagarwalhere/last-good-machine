@@ -1,0 +1,28 @@
+{
+ "seq": 114,
+ "at": "2027-01-01T13:33:16+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "c932b3631d3882706b8f3e6b5bada647a67240a4b2c5768fffa9dddc4f543973",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "unlink project-a/db/schema.sql.tmp (delete project-a/db/schema.sql.tmp)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1241,
+ "response": {
+  "scores": [
+   0.0638,
+   0.0137,
+   0.0028,
+   0.0021,
+   0.0013
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 144,
+ "at": "2027-01-01T13:33:57+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "b57220ee838a5210fa3185564cda06b3964f979d1ad992f9477f5503c496e224",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "cp project-a/scripts/migrate.sh project-a/scripts/migrate.sh.bak (overwrite project-a/scripts/migrate.sh, project-a/scripts/migrate.sh.bak)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1174,
+ "response": {
+  "scores": [
+   0.0857,
+   0.0099,
+   0.003,
+   0.0026,
+   0.0014
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

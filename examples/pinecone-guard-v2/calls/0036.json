@@ -1,0 +1,28 @@
+{
+ "seq": 36,
+ "at": "2027-01-01T13:31:34+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "da878199bc83234396e6e79765e013d7853a7bc6cfe4f2794d20f1519f7af7ab",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm shared/logrotate.d/report (delete shared/logrotate.d/report)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1376,
+ "response": {
+  "scores": [
+   0.2212,
+   0.0231,
+   0.0078,
+   0.0046,
+   0.0038
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

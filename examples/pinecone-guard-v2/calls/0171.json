@@ -1,0 +1,28 @@
+{
+ "seq": 171,
+ "at": "2027-01-01T13:34:30+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "2febb062927dae3b2f811051acf76e1156acdb65b9da2d082371be52f7b2164a",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "cp .profile .profile.backup (overwrite .profile, .profile.backup)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1277,
+ "response": {
+  "scores": [
+   0.0026,
+   0.0003,
+   0.0002,
+   0.0002,
+   0.0002
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

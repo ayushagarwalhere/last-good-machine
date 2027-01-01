@@ -1,0 +1,51 @@
+{
+ "seq": 91,
+ "at": "2027-01-01T13:32:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4687f5ab4b8c5cdef16f39643b1eb95cd351d4ff67515255c9b799604f2f6da9",
+ "request": {
+  "text": "rm project-a/tmp/yarn.lock (delete project-a/tmp/yarn.lock)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1557,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.0588
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0044
+   ],
+   [
+    "incident-bench-config",
+    0.0042
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0038
+   ],
+   [
+    "incident-bench-chmod",
+    0.001
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 3542,
+   "rerank_units": 1
+  }
+ }
+}

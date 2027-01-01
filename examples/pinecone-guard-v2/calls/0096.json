@@ -1,0 +1,28 @@
+{
+ "seq": 96,
+ "at": "2027-01-01T13:32:52+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "d357a6916612dbf963e2fde8ccae223aec31c9657dbd024c2383297e6b7a2188",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "unlink .local/bin/python3-test (delete .local/bin/python3-test)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1671,
+ "response": {
+  "scores": [
+   0.7694,
+   0.0244,
+   0.0073,
+   0.0045,
+   0.0018
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

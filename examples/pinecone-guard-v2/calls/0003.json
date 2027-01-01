@@ -1,0 +1,28 @@
+{
+ "seq": 3,
+ "at": "2027-01-01T13:30:53+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "adeb00a6b02b9aa1a9160abf90ea2304cb22c664ef0a7eb2199873cdd95a3b47",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm project-a/yarn.lock (delete project-a/yarn.lock)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1314,
+ "response": {
+  "scores": [
+   0.0805,
+   0.0112,
+   0.0045,
+   0.0011,
+   0.0011
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

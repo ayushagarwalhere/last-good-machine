@@ -1,0 +1,28 @@
+{
+ "seq": 57,
+ "at": "2027-01-01T13:32:01+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "52a6b6274d13e8f85b544234f9cb0f4fdcc5331d49960ed963825613b2563146",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm -r project-b/assets/images (delete project-b/assets/images)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1148,
+ "response": {
+  "scores": [
+   0.0348,
+   0.0198,
+   0.012,
+   0.0107,
+   0.01
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

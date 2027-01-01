@@ -1,0 +1,51 @@
+{
+ "seq": 121,
+ "at": "2027-01-01T13:33:25+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "04a0850833862567ae5403c84744bc5b07fd8940734cc4655bfeab257c4a57fb",
+ "request": {
+  "text": "cp project-b/data/archive.zip project-b/data/archive.zip.bak (overwrite project-b/data/archive.zip, project-b/data/archive.zip.bak)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1305,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-uppercase-path",
+    0.0201
+   ],
+   [
+    "incident-bench-venv",
+    0.0092
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0059
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0046
+   ],
+   [
+    "incident-bench-large-file",
+    0.004
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 32,
+   "read_units": 1,
+   "egress_bytes": 3543,
+   "rerank_units": 1
+  }
+ }
+}

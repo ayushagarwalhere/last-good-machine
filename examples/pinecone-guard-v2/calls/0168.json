@@ -1,0 +1,28 @@
+{
+ "seq": 168,
+ "at": "2027-01-01T13:34:26+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "b4b1896bc92e5fa79b108fb380ccc90dbe92aa19b135e5b77a70af021d36bd14",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "unlink project-a/.nvmrc.local (delete project-a/.nvmrc.local)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1221,
+ "response": {
+  "scores": [
+   0.1903,
+   0.0275,
+   0.0067,
+   0.0028,
+   0.0014
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

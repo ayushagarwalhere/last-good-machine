@@ -1,0 +1,28 @@
+{
+ "seq": 30,
+ "at": "2027-01-01T13:31:27+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4ac6dad8bac6759090e1cfb3c1aa608a9efab4e09f0c9e8e0a5daa942019e494",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "unlink shared/crontab.bak (delete shared/crontab.bak)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1172,
+ "response": {
+  "scores": [
+   0.0065,
+   0.0048,
+   0.0026,
+   0.0025,
+   0.0004
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

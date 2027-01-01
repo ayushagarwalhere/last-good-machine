@@ -1,0 +1,28 @@
+{
+ "seq": 84,
+ "at": "2027-01-01T13:32:36+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "0362326de0876ff8f6d0ce90e59faf022b1b1731813a7364423e5d725f6ed871",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "install project-b/report.yaml.dist project-b/config/report.yaml (overwrite project-b/report.yaml.dist, project-b/config/report.yaml)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1231,
+ "response": {
+  "scores": [
+   0.0373,
+   0.0333,
+   0.0252,
+   0.0104,
+   0.0019
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

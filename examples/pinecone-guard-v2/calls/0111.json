@@ -1,0 +1,28 @@
+{
+ "seq": 111,
+ "at": "2027-01-01T13:33:11+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "ea53452da492d78f0c1a7b3a37cce442fc37b3eafb3d4bc1f5028aff80d01800",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm project-b/data/temp.csv (delete project-b/data/temp.csv)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1184,
+ "response": {
+  "scores": [
+   0.0448,
+   0.0225,
+   0.0212,
+   0.0174,
+   0.012
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

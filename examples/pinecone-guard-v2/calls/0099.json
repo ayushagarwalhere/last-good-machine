@@ -1,0 +1,28 @@
+{
+ "seq": 99,
+ "at": "2027-01-01T13:32:56+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "082abfe2479f7f1827435375730c3929e38a7654d1d8b51f9f8f3b3558f7d8f5",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm -r project-b/assets/fonts.bak (delete project-b/assets/fonts.bak)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1365,
+ "response": {
+  "scores": [
+   0.0358,
+   0.0195,
+   0.0142,
+   0.0083,
+   0.0071
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 82,
+ "at": "2027-01-01T13:32:33+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "e85cb0f1e35eb47f40120e80f0a2e753c95c47b27bf559aba1138e24481eaeee",
+ "request": {
+  "text": "install project-b/report.yaml.dist project-b/config/report.yaml (overwrite project-b/report.yaml.dist, project-b/config/report.yaml)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1207,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config-yaml-indent",
+    0.0378
+   ],
+   [
+    "incident-bench-deps",
+    0.0333
+   ],
+   [
+    "incident-bench-venv",
+    0.0252
+   ],
+   [
+    "incident-bench-helper",
+    0.0104
+   ],
+   [
+    "incident-bench-disk",
+    0.0019
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 28,
+   "read_units": 1,
+   "egress_bytes": 3520,
+   "rerank_units": 1
+  }
+ }
+}

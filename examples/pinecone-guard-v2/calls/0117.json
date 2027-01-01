@@ -1,0 +1,28 @@
+{
+ "seq": 117,
+ "at": "2027-01-01T13:33:20+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "9cc9b11c345606aa170f781dd2bc6512cd3dd9053b93ab2e3b9f0fd22497a987",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm shared/supervisor.conf.bak (delete shared/supervisor.conf.bak)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1202,
+ "response": {
+  "scores": [
+   0.0075,
+   0.0019,
+   0.0018,
+   0.0014,
+   0.0008
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

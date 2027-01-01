@@ -1,0 +1,171 @@
+{
+ "seq": 44,
+ "at": "2027-01-01T13:31:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d278ebc76b12cf6e4ce87fa23145694027dcb99e7edd0854afc3b6f7320007d8",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "rm project-b/export.toml.bak (delete project-b/export.toml.bak)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1247,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.42903727
+     },
+     {
+      "rank": 3,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0293,
+    [
+     {
+      "rank": 13,
+      "score": 0.2999854
+     },
+     {
+      "rank": 4,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0282,
+    [
+     {
+      "rank": 23,
+      "score": 0.24160188
+     },
+     {
+      "rank": 2,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.028,
+    [
+     {
+      "rank": 19,
+      "score": 0.25413397
+     },
+     {
+      "rank": 5,
+      "score": 1.6612657
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.028,
+    [
+     {
+      "rank": 26,
+      "score": 0.22987096
+     },
+     {
+      "rank": 1,
+      "score": 1.7773846
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.42823318
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.393701
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.36370024
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.350817
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.34936112
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4221,
+   "embed_total_tokens": 21
+  }
+ }
+}

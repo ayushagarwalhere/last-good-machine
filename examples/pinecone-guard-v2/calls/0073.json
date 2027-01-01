@@ -1,0 +1,51 @@
+{
+ "seq": 73,
+ "at": "2027-01-01T13:32:22+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "ac96fb4b6fc882c2787cbc5d77b43e0225840e887fdd4e4f621c8b7c737c88ee",
+ "request": {
+  "text": "rm -r project-b/assets/fonts.backup (delete project-b/assets/fonts.backup)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1288,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-fonts",
+    0.0357
+   ],
+   [
+    "incident-bench-venv",
+    0.0138
+   ],
+   [
+    "incident-bench-chmod",
+    0.011
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0104
+   ],
+   [
+    "incident-bench-helper",
+    0.0054
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 3490,
+   "rerank_units": 1
+  }
+ }
+}

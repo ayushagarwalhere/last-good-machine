@@ -1,0 +1,51 @@
+{
+ "seq": 64,
+ "at": "2027-01-01T13:32:11+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "c33ac74f1036e991d25ea8f067b4b02b2cc1c7a16cb170f066ae1526930f0dbf",
+ "request": {
+  "text": "rm shared/supervisor.d/invoice.conf (delete shared/supervisor.d/invoice.conf)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1231,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    0.0989
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0295
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0293
+   ],
+   [
+    "incident-bench-schema",
+    0.0035
+   ],
+   [
+    "incident-bench-rounding",
+    0.0022
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 23,
+   "read_units": 1,
+   "egress_bytes": 3472,
+   "rerank_units": 1
+  }
+ }
+}

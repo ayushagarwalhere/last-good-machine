@@ -1,0 +1,28 @@
+{
+ "seq": 21,
+ "at": "2027-01-01T13:31:16+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "82b95903e8b84d3ff32b62cc64974c3b40b6b11c2368dba2f269077b6009146b",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "unlink .local/bin/lgm-report.py (delete .local/bin/lgm-report.py)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1212,
+ "response": {
+  "scores": [
+   0.8594,
+   0.2755,
+   0.0257,
+   0.0234,
+   0.0151
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 159,
+ "at": "2027-01-01T13:34:16+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "bdc085e23dfad05e2f561bbd100f86fb0b31f6166f5070b344211c39b05cfe0f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "install project-b/requirements.txt project-b/requirements.txt.bak (overwrite project-b/requirements.txt, project-b/requirements.txt.bak)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1304,
+ "response": {
+  "scores": [
+   0.1045,
+   0.0088,
+   0.0028,
+   0.0027,
+   0.0025
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

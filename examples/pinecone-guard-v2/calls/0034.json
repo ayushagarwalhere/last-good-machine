@@ -1,0 +1,51 @@
+{
+ "seq": 34,
+ "at": "2027-01-01T13:31:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4e17c041697acbfe5d193c7f5891c377c6e960c7d9dd4098cf0578aa2268c8ac",
+ "request": {
+  "text": "rm shared/logrotate.d/report (delete shared/logrotate.d/report)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1260,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.2212
+   ],
+   [
+    "incident-bench-helper",
+    0.0231
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0078
+   ],
+   [
+    "incident-bench-locale",
+    0.0046
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0037
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3515,
+   "rerank_units": 1
+  }
+ }
+}

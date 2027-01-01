@@ -75,3 +75,7 @@ with a dated line added here.
   `execute` and `delete_file` queries stay byte-identical (test
   `test_execute_and_delete_queries_are_byte_identical`), so this eval's 60 `execute` cases
   and its frozen query format are unaffected.
+
+## Run log (added after the run)
+
+- 1 Jan 2027: run once with the runner committed with this pre-registration (`scripts/pinecone_bench_v4.py guard`), 13:35-13:5x IST, after bench v4 shipped dense+rerank. Pre-registered target missed: at the calibration-half cutoff 0.82 the primary arm caught 0/15 held-out repeats with 0/15 false reviews. The product cutoff moves to 0.82 as pre-registered, so the semantic guard now fires only on very close matches; the claim is lowered to match.

@@ -1,0 +1,171 @@
+{
+ "seq": 38,
+ "at": "2027-01-01T13:31:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d2aa4f398af38fcba001d5372a2a2e96358a007c4159901ad3ecf515ba69eeb8",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "unlink shared/service.env.local (delete shared/service.env.local)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1643,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.32586297
+     },
+     {
+      "rank": 3,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0301,
+    [
+     {
+      "rank": 9,
+      "score": 0.29120287
+     },
+     {
+      "rank": 4,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0301,
+    [
+     {
+      "rank": 13,
+      "score": 0.25668263
+     },
+     {
+      "rank": 1,
+      "score": 1.7773846
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.027,
+    [
+     {
+      "rank": 32,
+      "score": 0.17048098
+     },
+     {
+      "rank": 2,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0266,
+    [
+     {
+      "rank": 29,
+      "score": 0.17529362
+     },
+     {
+      "rank": 5,
+      "score": 1.6612657
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.45544034
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.40672815
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.3860628
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.35301042
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.34478799
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4169,
+   "embed_total_tokens": 15
+  }
+ }
+}

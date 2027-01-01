@@ -1,0 +1,51 @@
+{
+ "seq": 172,
+ "at": "2027-01-01T13:34:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "dcc8801b5b6524329f26a8143122aeafc2d973313a5bff71be5f5f6931c8be41",
+ "request": {
+  "text": "rm project-a/tmp/pnpm-lock.yaml (delete project-a/tmp/pnpm-lock.yaml)",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1154,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.1236
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0069
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0066
+   ],
+   [
+    "incident-bench-chmod",
+    0.0015
+   ],
+   [
+    "incident-bench-venv",
+    0.0013
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 21,
+   "read_units": 1,
+   "egress_bytes": 3503,
+   "rerank_units": 1
+  }
+ }
+}

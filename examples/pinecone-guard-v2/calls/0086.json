@@ -1,0 +1,171 @@
+{
+ "seq": 86,
+ "at": "2027-01-01T13:32:39+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c3c791571c5efa0d04e6a06714a27d1ed5c649be55c9b5fde848f02d1ba7bbe4",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "rm project-b/data/sales.csv.backup (delete project-b/data/sales.csv.backup)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1180,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.032,
+    [
+     {
+      "rank": 2,
+      "score": 0.3775047
+     },
+     {
+      "rank": 3,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0309,
+    [
+     {
+      "rank": 9,
+      "score": 0.30450332
+     },
+     {
+      "rank": 1,
+      "score": 1.7773846
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0289,
+    [
+     {
+      "rank": 14,
+      "score": 0.2655893
+     },
+     {
+      "rank": 5,
+      "score": 1.6612657
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0284,
+    [
+     {
+      "rank": 18,
+      "score": 0.25139594
+     },
+     {
+      "rank": 4,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0276,
+    [
+     {
+      "rank": 27,
+      "score": 0.18804666
+     },
+     {
+      "rank": 2,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.60431415
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.35264376
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.34907264
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.34424317
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.33691537
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4227,
+   "embed_total_tokens": 21
+  }
+ }
+}

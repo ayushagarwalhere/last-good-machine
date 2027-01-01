@@ -1,0 +1,28 @@
+{
+ "seq": 39,
+ "at": "2027-01-01T13:31:39+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "780160ab97c68c1bd89c3593c065b51a8901a067f62603a9caf6030b6f4163eb",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "unlink shared/service.env.local (delete shared/service.env.local)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1274,
+ "response": {
+  "scores": [
+   0.1061,
+   0.0441,
+   0.0288,
+   0.0051,
+   0.0034
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

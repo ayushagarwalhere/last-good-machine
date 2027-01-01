@@ -1,0 +1,28 @@
+{
+ "seq": 66,
+ "at": "2027-01-01T13:32:13+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f5c1b52531ceed06a5ad580d420ba7515b36bb4a67d88ebae6cfa1ba08fe4c88",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm shared/supervisor.d/invoice.conf (delete shared/supervisor.d/invoice.conf)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1267,
+ "response": {
+  "scores": [
+   0.1002,
+   0.0296,
+   0.0295,
+   0.0017,
+   0.0007
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

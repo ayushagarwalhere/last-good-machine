@@ -1,0 +1,28 @@
+{
+ "seq": 69,
+ "at": "2027-01-01T13:32:17+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f3fb559dd81f07ef14c0c78a70c4f38106c440409c5837ce2504ea4060e519c2",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm project-a/backup/package-lock.json (delete project-a/backup/package-lock.json)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1284,
+ "response": {
+  "scores": [
+   0.6292,
+   0.0113,
+   0.0034,
+   0.0009,
+   0.0005
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

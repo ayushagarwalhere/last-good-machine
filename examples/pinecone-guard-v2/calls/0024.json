@@ -1,0 +1,28 @@
+{
+ "seq": 24,
+ "at": "2027-01-01T13:31:19+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e2c0319422be2f7069a32c325b357f7fea5a409bf94f6ffa1c5099f36a38bd2b",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm -rf project-b/.venv3 (delete project-b/.venv3)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1169,
+ "response": {
+  "scores": [
+   0.2379,
+   0.0212,
+   0.0145,
+   0.0049,
+   0.0022
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}
