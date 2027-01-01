@@ -136,6 +136,7 @@ class Controller:
             "title": title,
             "created_at": now(),
             "backend": self.backend.kind,
+            "driver": getattr(self.backend, "driver", "local"),
             "machine": machine,
             "evidence_kind": evidence_kind,
             "environment_id": environment_id

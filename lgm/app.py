@@ -107,7 +107,36 @@ class Application:
                     1, thread_name_prefix="lgm-workos"
                 ).submit
                 self.store.listeners.append(self.workos.observe)
-        if self.settings.get("LGM_BACKEND") == "sprites":
+        sprite_env = native and self.settings.get("LGM_SPRITE_DRIVER", "auto") in {
+            "auto",
+            "sprite-env",
+        }
+        if sprite_env and self.settings.get("LGM_SPRITE_DRIVER", "auto") == "auto":
+            from .sprites import SpriteEnv
+
+            sprite_env = SpriteEnv.available()
+        if self.settings.get("LGM_BACKEND") == "sprites" and sprite_env:
+            # On the controller Sprite: drive the bench and labs with sprite-env, no token.
+            from .cloud import BENCH, SpriteEnvBackend
+            from .sprites import SpriteEnv
+
+            self.backend = SpriteEnvBackend(
+                self.store,
+                self.settings.get(
+                    "LGM_RESOURCE_PREFIXES", "project-a,project-b,.local/bin,shared"
+                ).split(","),
+                SpriteEnv(),
+                self.settings.get("LGM_BENCH_SPRITE", BENCH),
+            )
+            self.backend.controller = (
+                self.settings.get("LGM_CONTROLLER_SPRITE") or self.backend.api.name
+            )
+            self.authority = BoxMemory(
+                self.gateway,
+                self.settings.get("LGM_BOX_CONNECTION_ID", ""),
+                self.settings.get("LGM_BOX_FOLDER_ID", ""),
+            )
+        elif self.settings.get("LGM_BACKEND") == "sprites":
             from .cloud import SpriteBackend
             from .sprites import SocketSprites
 

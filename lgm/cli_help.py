@@ -156,13 +156,21 @@ HELP = {
         "count key-shaped strings on each LGM Sprite; caches counts for the site",
         ["lgm cloud pat-down", "lgm cloud pat-down --sprite lgm --sprite lab"],
     ),
+    "lgm cloud bench-init": (
+        "on the controller: lock down the kept bench Sprite and take its base checkpoint",
+        ["lgm cloud bench-init --env-file /home/sprite/lgm-night.env"],
+    ),
     "lgm cloud automation": (
         "nightly Sprites automation on the controller",
         ["lgm cloud automation status", "lgm cloud automation install --dry-run"],
     ),
     "lgm night": (
         "one full night, end to end, no prompts",
-        ["lgm night --unattended", "lgm night --unattended --night shared-config"],
+        [
+            "lgm night --unattended",
+            "lgm night --unattended --night shared-config-parser",
+            "lgm night --unattended --scripted --night shared-config-parser",
+        ],
     ),
 }
 

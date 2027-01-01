@@ -216,6 +216,10 @@ def build_parser():
     )
     sweep.add_argument("--older-than", type=float, default=10, help="minutes")
     sweep.add_argument("--delete", action="store_true")
+    cloud_actions.add_parser(
+        "bench-init",
+        help="on the controller: take the kept bench's clean base checkpoint (once)",
+    )
     patdown = cloud_actions.add_parser(
         "pat-down",
         help="count key-shaped strings on each LGM Sprite; caches counts for the site",
@@ -233,11 +237,24 @@ def build_parser():
     automation.add_argument(
         "--dry-run", action="store_true", help="print the request, send nothing"
     )
+    automation.add_argument(
+        "--cron", default="30 1 * * *", help="five-field cron, Asia/Kolkata (install)"
+    )
     night = commands.add_parser("night", help="one full night, end to end, no prompts")
     night.add_argument("--unattended", action="store_true", required=True)
     night.add_argument("--night", help="default: LGM_NIGHT or shared-config")
     night.add_argument("--log", type=Path, default=Path(".lgm/night.log"))
     night.add_argument("--spend", type=Path, default=Path(".lgm/spend.json"))
+    night.add_argument(
+        "--scripted",
+        action="store_true",
+        help="no model: the night's registered scripted actions (a live smoke, never counted)",
+    )
+    night.add_argument(
+        "--receipts",
+        type=Path,
+        help="directory for one JSON receipt per night (default: next to --log)",
+    )
     return document(parser)
 
 
@@ -346,7 +363,7 @@ def main():
             emit(
                 desk_status(api, sprite)
                 if live_status
-                else manage(api, args.op, sprite, args.dry_run)
+                else manage(api, args.op, sprite, args.dry_run, args.cron)
             )
             return 0
         from .app import Application
@@ -361,6 +378,9 @@ def main():
                     name,
                     args.spend,
                     float(settings.get("LGM_NIGHT_ESTIMATE_USD", "0.20")),
+                    settings.get("LGM_NIGHT_REPAIR", "hold"),
+                    args.receipts or args.log.parent / "nights",
+                    args.scripted,
                 )
             except (
                 Exception
@@ -528,8 +548,18 @@ def main():
             else:
                 if app.backend.kind != "sprites-experimental":
                     raise LGMError("Cloud deletion requires cloud mode")
+                own = getattr(app.backend, "sweep_own_labs", None)
+                if args.action == "bench-init":
+                    if own is None:
+                        raise LGMError("bench-init runs on the controller Sprite")
+                    emit({"bench": app.backend.bench, "base": app.backend.bench_init()})
+                    return 0
                 if args.action == "sweep-labs":
-                    emit(sweep_labs(app.backend, args.older_than, args.delete))
+                    emit(
+                        own(args.delete)
+                        if own
+                        else sweep_labs(app.backend, args.older_than, args.delete)
+                    )
                     return 0
                 resource = app.store.get("cloud-resource", args.name)
                 app.backend.delete_owned(resource["name"], resource.get("source"))
