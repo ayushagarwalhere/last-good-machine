@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import personal
+from . import personal, public_views
 from .common import LGMError, digest, identifier, now
 from .integrations import (
     CONFIDENCE_GATE,
@@ -49,6 +49,10 @@ except ImportError:  # the drill is optional; the public desk works without it
 
 STATIC = Path(__file__).parent / "web"
 # The real Sprite night the public desk features (examples/featured-night/README.md).
+# The real 403 recorded live on the guard file, shown until this desk makes its own.
+BOX_REFUSAL_RECEIPT = (
+    Path(__file__).resolve().parents[1] / "examples" / "box-refusal" / "refusal.json"
+)
 FEATURED_RECEIPT = (
     Path(__file__).resolve().parents[1]
     / "examples"
@@ -81,6 +85,7 @@ LIMITS = {
     ],  # peer IP is unreliable behind the Sprite proxy,
     "login": [("all", 120, HOUR), ("client", 20, HOUR)],
     "audit_portal": [("all", 60, HOUR), ("client", 5, HOUR)],
+    "mcp": [("all", 3000, HOUR), ("client", 300, HOUR)],  # file reads only
 }
 LIMIT_MESSAGE = (
     "Public demo limit reached. The recorded night and its receipts stay available."
@@ -237,6 +242,7 @@ class IncidentServer(ThreadingHTTPServer):
         # Box public view costs ~6 Sprite execs: refreshed in the background, never per request.
         self.box_view, self.box_view_at, self.box_refreshing = None, None, False
         self.box_view_file = app.root / "public-box-view.json"
+        self.box_refusal_file = app.root / "box-refusal.json"
         self.health_file = app.root / "public-health.json"
         self.health_lock = threading.Lock()
         self.health = self.load_json(self.health_file) or {}
@@ -450,7 +456,15 @@ class IncidentServer(ThreadingHTTPServer):
         if operation == "box_refusal":
             if not hasattr(app.authority, "refusal"):
                 raise LGMError("Connect Box first")
-            return app.authority.refusal(data["incident_id"])
+            card = app.authority.refusal(data["incident_id"])
+            # Kept for the desk's Box card: the last real refusal, with its time.
+            self.box_refusal_file.write_text(json.dumps(card), encoding="utf-8")
+            self.box_view_at = None
+            return card
+        if operation == "box_search":
+            if not hasattr(app.authority, "search"):
+                raise LGMError("Connect Box first")
+            return app.authority.search(data.get("query"))
         if operation == "guard":
             # The receipt's run is not in this desk's store; check against the desk's own guards.
             return app.try_guard(
@@ -621,11 +635,22 @@ class IncidentServer(ThreadingHTTPServer):
         runs = [r for r in self.app.store.list("run") if "drill" not in r]
         return max(runs, key=lambda r: r.get("created_at", ""), default=None)
 
+    def refusal_card(self):
+        """This desk's last Box refusal, else the committed live one (it says when it was recorded)."""
+        card = self.load_json(self.box_refusal_file) or self.load_json(
+            BOX_REFUSAL_RECEIPT
+        )
+        return self.public(card) if isinstance(card, dict) else None
+
     def box_summary(self, run):
         if run is not None and run is self.receipt:
             # Only the Box folder this night itself wrote, never the desk's cached view of another incident.
             box = (run.get("night") or {}).get("box")
-            return dict(box, note=BOX_NOTE, recorded=True) if box else None
+            return (
+                dict(box, note=BOX_NOTE, recorded=True, refusal=self.refusal_card())
+                if box
+                else None
+            )
         incident = (run or {}).get("incident") or {}
         if not incident.get("id") or not hasattr(self.app.authority, "public_view"):
             return None
@@ -641,7 +666,10 @@ class IncidentServer(ThreadingHTTPServer):
                 try:
                     view = self.app.authority.public_view(incident["id"])
                     self.box_view = dict(
-                        self.public(view), note=BOX_NOTE, refreshed_at=now()
+                        self.public(view),
+                        note=BOX_NOTE,
+                        refreshed_at=now(),
+                        refusal=self.refusal_card(),
                     )
                     self.box_view_file.write_text(
                         json.dumps(self.box_view), encoding="utf-8"
@@ -753,6 +781,38 @@ class IncidentServer(ThreadingHTTPServer):
     def sign_in_ready(self):
         workos = getattr(self.app, "workos", None)
         return bool(workos and workos.client_id)
+
+    def pending_approvals(self):
+        """Repairs a visitor can press "Try to approve" on: each needs a fresh WorkOS sign-in."""
+        found = []
+        for run in self.app.store.list("run"):
+            if run.get("phase") != "awaiting_approval":
+                continue
+            try:
+                pending = self.pending_repair(run["id"])
+            except LGMError:
+                continue
+            found.append(
+                {
+                    "run_id": run["id"],
+                    "title": str(run.get("title") or "")[:120],
+                    "proposal_sha256": pending["digest"][:16],
+                    "approve_url": "/auth/login?approve=" + run["id"],
+                }
+            )
+        return found[:10]
+
+    def audit_view(self):
+        """Public approval trail: decision, actor type, role, time in IST. No names, emails or ids."""
+        return self.public(
+            {
+                "sign_in": self.sign_in_ready(),
+                "notice": "Signing in records your WorkOS user id and first name in this desk's "
+                "audit log; this public view shows only actor type, role, decision and time.",
+                "pending": self.pending_approvals() if self.sign_in_ready() else [],
+                "trail": public_views.audit_trail(self.app.store),
+            }
+        )
 
     def pending_repair(self, run_id):
         """The repair an approve link is for: the newest verified, non-rewind proposal of a run
@@ -1322,6 +1382,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, self.server.public_summary())
             except LGMError as error:
                 return self.send(404, {"error": str(error)})
+        if path == "/api/public/audit":
+            return self.send(200, self.server.audit_view())
+        if path == "/mcp":
+            return self.send(405, {"error": "POST JSON-RPC to /mcp"})
         if path == "/api/public/health":
             return self.send(200, self.server.public(self.server.health_summary()))
         if path == "/api/public/patdown":
@@ -1403,6 +1467,21 @@ class Handler(BaseHTTPRequestHandler):
                 500, {"error": "That didn't work. Please try again in a minute."}
             )
 
+    def mcp_post(self):
+        """Read-only MCP (JSON-RPC over HTTP): public receipts and health, never operator actions."""
+        if not self.host_ok() or not self.same_origin():
+            return self.send(403, {"error": "Same-origin request required"})
+        if not self.server.limiter.allow("mcp", self.client()):
+            return self.send(429, public_views.error(None, -32000, LIMIT_MESSAGE))
+        try:
+            request = json.loads(self.raw) if 0 < len(self.raw) <= 100000 else None
+        except ValueError:
+            return self.send(400, public_views.error(None, -32700, "Parse error"))
+        result = public_views.mcp(self.server, request)
+        if result is None:
+            return self.send(202, b"", "application/json")
+        return self.send(200, result)
+
     def do_POST(self):
         # Read the body before any refusal so the client is not reset mid-send.
         try:
@@ -1413,6 +1492,8 @@ class Handler(BaseHTTPRequestHandler):
         if not 0 <= length <= 1000000:
             self.close_connection = True
         path = urllib.parse.urlsplit(self.path).path
+        if path == "/mcp":
+            return self.mcp_post()
         if path.startswith("/api/public/"):
             return self.public_post(path.removeprefix("/api/public/"))
         if not self.host_ok():

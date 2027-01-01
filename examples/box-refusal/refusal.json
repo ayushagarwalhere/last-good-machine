@@ -1,0 +1,35 @@
+{
+ "request": "PUT /2.0/files/<guard-incident-58501d7d46af.txt> {description: <unchanged>}",
+ "what": "write the guard file's description (where the owner writes 'release')",
+ "at": "01 Jan 2027 16:10:01 IST",
+ "status": 403,
+ "refused": true,
+ "said": "{\"error\":\"endpoint is not supported by the Box connector\"}",
+ "attempts": [
+  {
+   "request": "PUT /2.0/files/<guard-incident-58501d7d46af.txt> {description: <unchanged>}",
+   "what": "write the guard file's description (where the owner writes 'release')",
+   "at": "01 Jan 2027 16:10:01 IST",
+   "status": 403,
+   "refused": true,
+   "said": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+  },
+  {
+   "request": "PUT /2.0/files/<guard-incident-58501d7d46af.txt> {parent: guard-on}",
+   "what": "move the guard file",
+   "at": "01 Jan 2027 16:10:01 IST",
+   "status": 403,
+   "refused": true,
+   "said": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+  }
+ ],
+ "guard_file": {
+  "name": "guard-incident-58501d7d46af.txt",
+  "modified_by": "DAKSH K",
+  "modified_at": "01 Jan 01:33 IST",
+  "unchanged": true
+ },
+ "meaning": "Fly's Box connector refused every write: the agent cannot touch its own guard. Only a person in the Box app can.",
+ "incident": "incident-58501d7d46af",
+ "recorded": "01 Jan 2027 16:10 IST, live through Fly's Box connector (examples/box-live-e/receipt.json)"
+}

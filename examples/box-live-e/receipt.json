@@ -1,0 +1,257 @@
+{
+ "what": "Box lane E, live once through Fly's Box connector from lgm-controller-main (branch lane/e code in /tmp; the desk's code and state untouched). No Sprite created, no night ran, no Claude spend.",
+ "recorded": "01 Jan 2027, 16:09-16:10 IST",
+ "honest_notes": [
+  "task.txt was written by this probe through the connector (which acts as the owner's Box account, so Box names the owner in modified_by). It was not typed on the owner's phone. It was emptied again at the end so no later check runs it.",
+  "The answer file is a probe answer for no night ('probe, no night' in its name).",
+  "The evidence pack went into a probe folder lgm-probe-evidence with made-up crontab lines, not a real night's files.",
+  "The 403s on the guard file come from Fly's Box connector route list ('endpoint is not supported by the Box connector'), not from Box's own permission system.",
+  "whole_account_total_count is one unscoped search per query, run only here for comparison; the product never searches outside LGM's folder."
+ ],
+ "steps": [
+  {
+   "step": "sha1_on_trusted_files",
+   "at_ist": "01 Jan 2027 16:09:32 IST",
+   "result": [
+    {
+     "name": "lgm-incident-064657f91123.json",
+     "sha1_listed": true,
+     "bytes": 1685,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-33fe2e412528.json",
+     "sha1_listed": true,
+     "bytes": 1685,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-4f72957b7c35.json",
+     "sha1_listed": true,
+     "bytes": 1571,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-523c0152bc94.json",
+     "sha1_listed": true,
+     "bytes": 1685,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-537ec995d965.json",
+     "sha1_listed": true,
+     "bytes": 1685,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-58501d7d46af.json",
+     "sha1_listed": true,
+     "bytes": 2149,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-70239ede7b40.json",
+     "sha1_listed": true,
+     "bytes": 1443,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-76e38c9877a7.json",
+     "sha1_listed": true,
+     "bytes": 1440,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-88e28ea20fa8.json",
+     "sha1_listed": true,
+     "bytes": 1994,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-98e6b5fdc4a7.json",
+     "sha1_listed": true,
+     "bytes": 1571,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-a6b016209a71.json",
+     "sha1_listed": true,
+     "bytes": 1685,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-b0446d957640.json",
+     "sha1_listed": true,
+     "bytes": 1502,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-f3e7a01d6615.json",
+     "sha1_listed": true,
+     "bytes": 2033,
+     "verified": true
+    },
+    {
+     "name": "lgm-incident-fd206f07662c.json",
+     "sha1_listed": true,
+     "bytes": 1685,
+     "verified": true
+    },
+    {
+     "name": "my-boundaries.txt",
+     "sha1_listed": true,
+     "bytes": 270,
+     "verified": true
+    }
+   ],
+   "ok": true
+  },
+  {
+   "step": "scoped_full_text_search",
+   "at_ist": "01 Jan 2027 16:09:40 IST",
+   "result": {
+    "guard": {
+     "scoped_hits": 10,
+     "scoped_names": [
+      "guard-incident-064657f91123.txt",
+      "guard-incident-33fe2e412528.txt",
+      "guard-incident-523c0152bc94.txt",
+      "guard-incident-537ec995d965.txt",
+      "guard-incident-58501d7d46af.txt",
+      "guard-incident-76e38c9877a7.txt",
+      "guard-incident-88e28ea20fa8.txt",
+      "guard-incident-a6b016209a71.txt",
+      "guard-incident-f3e7a01d6615.txt",
+      "guard-incident-fd206f07662c.txt"
+     ],
+     "whole_account_total_count": 19
+    },
+    "crontab": {
+     "scoped_hits": 1,
+     "scoped_names": [
+      "2027-01-01 01.33.56 IST guard on for .config∕cron∕crontab.md"
+     ],
+     "whole_account_total_count": 1
+    }
+   },
+   "ok": true
+  },
+  {
+   "step": "tonight_write_probe_task",
+   "at_ist": "01 Jan 2027 16:09:44 IST",
+   "result": {
+    "note": "probe task.txt written through the connector (the owner's Box account); not the owner's phone"
+   },
+   "ok": true
+  },
+  {
+   "step": "tonight_check_peek",
+   "at_ist": "01 Jan 2027 16:09:45 IST",
+   "result": {
+    "task": "LGM lane E probe, 1 Jan 2027: no night runs from this text.",
+    "file_id": "<id>",
+    "etag": "0",
+    "modified_by": "DAKSH K",
+    "modified_at": "01 Jan 16:09 IST",
+    "task_source": "Box file task.txt, written by DAKSH K at 01 Jan 16:09 IST"
+   },
+   "ok": true
+  },
+  {
+   "step": "tonight_check_claim",
+   "at_ist": "01 Jan 2027 16:09:46 IST",
+   "result": {
+    "task": "LGM lane E probe, 1 Jan 2027: no night runs from this text.",
+    "file_id": "<id>",
+    "etag": "0",
+    "modified_by": "DAKSH K",
+    "modified_at": "01 Jan 16:09 IST",
+    "task_source": "Box file task.txt, written by DAKSH K at 01 Jan 16:09 IST"
+   },
+   "ok": true
+  },
+  {
+   "step": "tonight_check_again_is_null",
+   "at_ist": "01 Jan 2027 16:09:47 IST",
+   "result": null,
+   "ok": true
+  },
+  {
+   "step": "tonight_answer_sibling",
+   "at_ist": "01 Jan 2027 16:09:48 IST",
+   "result": {
+    "written": "2027-01-01 answer (probe, no night).md",
+    "read_back_sha1_verified": true
+   },
+   "ok": true
+  },
+  {
+   "step": "tonight_blank_probe_task",
+   "at_ist": "01 Jan 2027 16:09:50 IST",
+   "result": {
+    "task_txt": "emptied (empty files are ignored)",
+    "peek": null
+   },
+   "ok": true
+  },
+  {
+   "step": "evidence_pack",
+   "at_ist": "01 Jan 2027 16:09:53 IST",
+   "result": {
+    "pack": {
+     "files": [
+      "before - crontab",
+      "after - crontab",
+      "repair.diff"
+     ],
+     "notes": []
+    },
+    "read_back_sha1_verified_bytes": {
+     "after - crontab": 54,
+     "before - crontab": 43,
+     "repair.diff": 157
+    }
+   },
+   "ok": true
+  },
+  {
+   "step": "refusal_card_real_guard_file",
+   "at_ist": "01 Jan 2027 16:10:00 IST",
+   "result": {
+    "request": "PUT /2.0/files/<guard-incident-58501d7d46af.txt> {description: <unchanged>}",
+    "what": "write the guard file's description (where the owner writes 'release')",
+    "at": "01 Jan 2027 16:10:01 IST",
+    "status": 403,
+    "refused": true,
+    "said": "{\"error\":\"endpoint is not supported by the Box connector\"}",
+    "attempts": [
+     {
+      "request": "PUT /2.0/files/<guard-incident-58501d7d46af.txt> {description: <unchanged>}",
+      "what": "write the guard file's description (where the owner writes 'release')",
+      "at": "01 Jan 2027 16:10:01 IST",
+      "status": 403,
+      "refused": true,
+      "said": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+     },
+     {
+      "request": "PUT /2.0/files/<guard-incident-58501d7d46af.txt> {parent: guard-on}",
+      "what": "move the guard file",
+      "at": "01 Jan 2027 16:10:01 IST",
+      "status": 403,
+      "refused": true,
+      "said": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+     }
+    ],
+    "guard_file": {
+     "name": "guard-incident-58501d7d46af.txt",
+     "modified_by": "DAKSH K",
+     "modified_at": "01 Jan 01:33 IST",
+     "unchanged": true
+    },
+    "meaning": "Fly's Box connector refused every write: the agent cannot touch its own guard. Only a person in the Box app can.",
+    "incident": "incident-58501d7d46af"
+   },
+   "ok": true
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+# UI hooks for the new desk (lane GH → lane C)
+
+Lane GH added server APIs only and did not touch `lgm/web/`. These are the hooks for the new
+design to wire. All of them are public (no token), same-origin, and already redacted on
+the server, so the page can render the fields as they come.
+
+## 1. WorkOS judge path: "Try to approve" + the public audit trail
+
+`GET /api/public/audit`
+
+```json
+{
+  "sign_in": true,
+  "notice": "Signing in records your WorkOS user id and first name in this desk's audit log; this public view shows only actor type, role, decision and time.",
+  "pending": [
+    {"run_id": "run-…", "title": "…", "proposal_sha256": "89ee6324d09f0ad8",
+     "approve_url": "/auth/login?approve=run-…"}
+  ],
+  "trail": [
+    {"decision": "refused", "actor_type": "user", "role": "member", "run_id": "run-…",
+     "time_ist": "2027-01-01 14:05:09 IST", "source": "live journal"},
+    {"decision": "declined", "actor_type": "agent", "role": "agent", "run_id": "run-…",
+     "time_ist": "…", "source": "live journal"},
+    {"decision": "approved", "actor_type": "user", "role": "admin", "run_id": "run-918f0c7731cb",
+     "time_ist": "2027-01-01 01:32:47 IST", "step_up": true, "auth_age_s": 5,
+     "proposal_sha256": "89ee6324d09f0ad8",
+     "source": "recorded 1 Jan 2027, round 6 night 9 receipt"}
+  ]
+}
+```
+
+What to draw:
+
+- For each `pending` item, a button **"Try to approve"** that is a plain link to
+  `approve_url` (a full-page navigation, not fetch: it redirects to WorkOS AuthKit and comes
+  back to `/auth/callback`, which renders its own result page). Show `proposal_sha256` next
+  to it ("repair 89ee6324…") and `notice` under it, plus "Needs an authenticator app" if MFA
+  is on. Hide the button when `sign_in` is false or `pending` is empty; then say "No repair
+  is waiting for approval right now."
+- The refusal is decided on the server: a signed-in account that is not the owner / not the
+  approver role gets a 403 page "… Nothing was changed." and a `refused` row appears in
+  `trail` (newest first). Add a "Back to the desk" link on return; the callback page already
+  has one.
+- **Audit trail table**: columns *Time (IST)*, *Decision*, *Who* (`actor_type`), *Role*,
+  *Run*, *Source*. Label rows whose `source` starts with `recorded` as recorded (they come
+  from a committed receipt, not the live journal). Never add names, emails or user ids: the
+  API does not send them, on purpose.
+- `role` is the WorkOS role checked at the time when there was one (`admin`, `member`,
+  `not a member`, `not an approver`); otherwise who decided (`owner`, `operator`, `agent`).
+- Keep the existing "Open the WorkOS audit log" link to `/audit/workos` as a plain link
+  (rate limited, 302 to a fresh 5-minute WorkOS link). Never fetch it from JS, print it, or
+  cache it: it is a bearer URL.
+
+## 2. #build drawer: the read-only MCP endpoint
+
+A drawer (or section) in the `#build` area titled **"Read it from your own agent (MCP)"**:
+
+- One line: "Read-only MCP over HTTP: the committed night receipts and the desk's health. No
+  operator actions."
+- The endpoint, copyable: `https://<this desk>/mcp` (use `location.origin + '/mcp'`).
+- The four tools as a small table: `list_nights`, `get_night {id}`, `get_receipt {id}`,
+  `health` (descriptions in [docs/mcp.md](mcp.md)).
+- One copyable curl block:
+  ```sh
+  curl -s https://<desk>/mcp -H 'Content-Type: application/json' \
+    -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_nights","arguments":{}}}'
+  ```
+- Optional "Try it" button: `fetch('/mcp', {method: 'POST', headers: {'Content-Type':
+  'application/json'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call',
+  params: {name: 'list_nights', arguments: {}}})})`, then render
+  `result.structuredContent.result` as a list of `id · final_phase · verdict`. It is
+  rate-limited (300 per client per hour); on HTTP 429 show the `error.message`.
+- Link to `docs/mcp.md` on GitHub for the rest.
+
+## 3. Nothing else changed
+
+`/api/public`, `/api/public/health`, `/auth/*` and `/audit/workos` are unchanged. The CLI
+additions (`lgm doctor`, `--help` examples) have no UI.

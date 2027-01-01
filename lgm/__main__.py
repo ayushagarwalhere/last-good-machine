@@ -6,7 +6,9 @@ from datetime import datetime
 from pathlib import Path
 
 from . import fixture
+from .cli_help import document
 from .common import LGMError, atomic_json, identifier, now
+from .integrations import BoxMemory
 from .platform_gate import cleanup_receipt, load_settings, run_gate
 from .sprites import PlatformError, Sprites
 
@@ -83,11 +85,12 @@ def pat_down(api, names, out):
     return report
 
 
-def arguments():
+def build_parser():
     parser = argparse.ArgumentParser(prog="lgm")
     parser.add_argument("--state", type=Path, default=Path(".lgm/app"))
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("doctor")
     platform = commands.add_parser("platform", help="verify the real Sprite/Box gate")
     actions = platform.add_subparsers(dest="action", required=True)
     verify = actions.add_parser("verify")
@@ -178,6 +181,11 @@ def arguments():
     tonight_answer.add_argument("--date", help="YYYY-MM-DD, default today in IST")
     search = commands.add_parser("search")
     search.add_argument("query")
+    search.add_argument(
+        "--box",
+        action="store_true",
+        help="Box full-text search, limited to LGM's folder",
+    )
     benchmark = commands.add_parser("benchmark")
     benchmark.add_argument("cases", type=Path)
     question = commands.add_parser("ask")
@@ -230,13 +238,21 @@ def arguments():
     night.add_argument("--night", help="default: LGM_NIGHT or shared-config")
     night.add_argument("--log", type=Path, default=Path(".lgm/night.log"))
     night.add_argument("--spend", type=Path, default=Path(".lgm/spend.json"))
-    return parser.parse_args()
+    return document(parser)
+
+
+def arguments():
+    return build_parser().parse_args()
 
 
 def main():
     args = arguments()
     try:
         settings = load_settings(args.env_file)
+        if args.command == "doctor":
+            from .doctor import diagnose, report
+
+            return report(diagnose(args.state, settings))
         if args.command == "platform":
             receipt, code = (
                 cleanup_receipt(args.receipt, settings)
@@ -467,6 +483,10 @@ def main():
             else:
                 app.memory.disable(args.incident_id)
                 emit({"disabled": args.incident_id, "refresh_required": True})
+        elif command == "search" and args.box:
+            if not isinstance(app.authority, BoxMemory):
+                raise LGMError("Box search needs Box memory (LGM_BOX_FOLDER_ID)")
+            emit(app.authority.search(args.query))
         elif command == "search":
             emit(app.retrieval.search(args.query, app.backend.kind))
         elif command == "benchmark":
