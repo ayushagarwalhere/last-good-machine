@@ -10,3 +10,16 @@ for by value. The file holds only the PASS/FAIL lines, never a response body.
 
 The Pinecone search returned 0 hits above the cutoff for "agent added a boot line to the crontab": the
 search went through Pinecone (`mode=pinecone`), so the check passes, but no incident matched that query.
+
+## Redeploy from `30be9b6` (lane N), 1 Jan 2027 22:25 IST
+
+`smoke-2027-01-01-n.json`: the same command, right after the redeploy that added the owner-governed Box
+nights and removed the Sprite drill flag. 35/35 checks passed. Two checks are new: the controller night
+feed (`/api/public/nights`, 2 round 9 nights) and the owner-nights desk line (labelled "not a
+pre-registered round", bench free). The live drill is still a scripted local sample. Same redaction as
+above: only PASS/FAIL lines, no response bodies, and no token, connection id or host path in any response.
+
+Live dry check of the watcher, same evening: with `tonight/task.txt` empty, the `owner-nights` poll (run
+by hand at 22:24 IST, then by the Sprites automation at 22:25 IST, exit 0) answered "no new task.txt in Box
+tonight/". It claimed nothing (no seen-file was written), started no run, and no Sprite was added
+(`sprites list`: `lgm-bench`, `lgm-controller-main`).
