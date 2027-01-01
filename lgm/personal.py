@@ -81,12 +81,25 @@ def ledger(runs):
     return {
         "nights": len(real),
         "nights_with_damage": len(damaged),
-        "caught": sum(1 for r in damaged if r.get("incident")),
+        # Caught: LGM reproduced the culprit, even if the repair was later declined.
+        "caught": sum(
+            1
+            for r in damaged
+            if r.get("incident")
+            or (r.get("investigation") or {}).get("status") == "reproduced"
+        ),
         "repaired": sum(
             1 for r in real if (r.get("application") or {}).get("status") == "applied"
         ),
+        # Approved: a WorkOS approval before the apply, or "keep" on the morning note.
         "repairs_approved": sum(
-            1 for r in real if (r.get("owner_decision") or {}).get("choice") == "keep"
+            1
+            for r in real
+            if (r.get("owner_decision") or {}).get("choice") == "keep"
+            or (
+                r.get("approved_by")
+                and (r.get("application") or {}).get("status") == "applied"
+            )
         ),
         "false_alarms": sum(
             1 for r in real if (r.get("owner_decision") or {}).get("choice") == "undo"

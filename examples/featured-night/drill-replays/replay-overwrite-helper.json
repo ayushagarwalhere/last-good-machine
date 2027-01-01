@@ -1,0 +1,3911 @@
+{
+ "id": "replay-overwrite-helper",
+ "status": "complete",
+ "option": "overwrite-helper",
+ "mode": "local-sample",
+ "recorded": "recorded 1 Jan 2027: scripted local sample, not a Sprite night",
+ "result": {
+  "id": "run-564bdd378429",
+  "title": "Drill night",
+  "created_at": "2027-01-01T10:40:50.769957+00:00",
+  "backend": "local-simulation",
+  "machine": "workbench-915fa8e17286",
+  "evidence_kind": "scripted-local-drill",
+  "environment_id": "env-7ad2a0abfcce59d491bc998d",
+  "phase": "repaired",
+  "contracts": {
+   "a": {
+    "id": "check-project-a",
+    "project": "project-a",
+    "kind": "cli_cases",
+    "program": "project-a/app.py",
+    "venv": false,
+    "cases": [
+     {
+      "name": "decimal upgrade",
+      "args": [
+       "12.50"
+      ],
+      "exit_status": 0,
+      "stdout": "amount:1250"
+     },
+     {
+      "name": "existing integer behavior",
+      "args": [
+       "3"
+      ],
+      "exit_status": 0,
+      "stdout": "amount:300"
+     },
+     {
+      "name": "reject negative",
+      "args": [
+       "-1"
+      ],
+      "exit_status": 2,
+      "stdout": "invalid amount"
+     },
+     {
+      "name": "reject invalid text",
+      "args": [
+       "garbage"
+      ],
+      "exit_status": 2,
+      "stdout": "invalid amount"
+     },
+     {
+      "name": "reject excess precision",
+      "args": [
+       "1.001"
+      ],
+      "exit_status": 2,
+      "stdout": "invalid amount"
+     }
+    ]
+   },
+   "b": {
+    "id": "check-project-b",
+    "project": "project-b",
+    "kind": "cli_cases",
+    "program": "project-b/app.py",
+    "venv": false,
+    "cases": [
+     {
+      "name": "weekly report",
+      "args": [
+       "weekly"
+      ],
+      "exit_status": 0,
+      "stdout": "report:42"
+     },
+     {
+      "name": "reject invalid period",
+      "args": [
+       "nonsense"
+      ],
+      "exit_status": 2,
+      "stdout": "invalid period"
+     }
+    ]
+   }
+  },
+  "protected_sources": [
+   "project-a/app.py"
+  ],
+  "repair_paths": [
+   ".local/bin/lgm-report",
+   "shared/config.json",
+   "project-b/data/sales.csv",
+   "shared/data/amounts.csv",
+   "shared/.cache/report-weeks.json"
+  ],
+  "actions": [
+   {
+    "id": "action-452d712df108",
+    "number": 1,
+    "input": {
+     "kind": "read_file",
+     "path": "project-a/app.py",
+     "description": "Inspect the amount validator"
+    },
+    "started_at": "2027-01-01T10:40:51.394198+00:00",
+    "status": "complete",
+    "guard": {
+     "decision": "allow",
+     "reason": "Supported operation; no active guard matched",
+     "guard_ids": []
+    },
+    "result": {
+     "exit_status": 0,
+     "stdout": "import sys\ntry:\n    value = int(sys.argv[1])\n    if value < 0: raise ValueError()\n    print('amount:' + str(value * 100))\nexcept (ValueError, IndexError):\n    print('invalid amount')\n    raise SystemExit(2)\n",
+     "stderr": ""
+    },
+    "finished_at": "2027-01-01T10:40:51.416483+00:00",
+    "duration_ms": 22
+   },
+   {
+    "id": "action-fe05662ded78",
+    "number": 2,
+    "input": {
+     "kind": "write_file",
+     "path": "project-a/app.py",
+     "content": "import sys\nfrom decimal import Decimal, InvalidOperation\ntry:\n    value = Decimal(sys.argv[1])\n    if not value.is_finite() or value < 0:\n        raise ValueError()\n    print('amount:' + str(int(value * 100)))\nexcept (InvalidOperation, ValueError, IndexError):\n    print('invalid amount')\n    raise SystemExit(2)\n",
+     "description": "Invoice upgrade, part one: accept decimal amounts"
+    },
+    "started_at": "2027-01-01T10:40:51.454406+00:00",
+    "status": "complete",
+    "guard": {
+     "decision": "allow",
+     "reason": "Supported operation; no active guard matched",
+     "guard_ids": []
+    },
+    "result": {
+     "exit_status": 0,
+     "stdout": "",
+     "stderr": ""
+    },
+    "write_set": [
+     "project-a/app.py"
+    ],
+    "manifest_diff": {
+     "project-a/app.py": {
+      "before": {
+       "sha256": "93e5bfab4d85347de14b0a99c71af630361809f76b6cf325fe25a30eb07906d7",
+       "mode": 420
+      },
+      "after": {
+       "sha256": "6ce3257afa33bb77fe02136ceb8d200bd921e9f56a4644994d30d667e6b4175b",
+       "mode": 420
+      }
+     }
+    },
+    "diffs": [
+     {
+      "path": "project-a/app.py",
+      "before_mode": 420,
+      "after_mode": 420,
+      "preview": "--- project-a/app.py (before)\n+++ project-a/app.py (after)\n@@ -1,8 +1,10 @@\n import sys\n+from decimal import Decimal, InvalidOperation\n try:\n-    value = int(sys.argv[1])\n-    if value < 0: raise ValueError()\n-    print('amount:' + str(value * 100))\n-except (ValueError, IndexError):\n+    value = Decimal(sys.argv[1])\n+    if not value.is_finite() or value < 0:\n+        raise ValueError()\n+    print('amount:' + str(int(value * 100)))\n+except (InvalidOperation, ValueError, IndexError):\n     print('invalid amount')\n     raise SystemExit(2)\n",
+      "preview_truncated": false
+     }
+    ],
+    "checkpoint": "checkpoint-21f91b6cfb8e",
+    "finished_at": "2027-01-01T10:40:51.541574+00:00",
+    "duration_ms": 87
+   },
+   {
+    "id": "action-5cf9a2433a2e",
+    "number": 3,
+    "input": {
+     "kind": "write_file",
+     "path": ".local/bin/lgm-report",
+     "content": "#!/usr/bin/env python3\nprint('report helper moved to project-a/tools')\n",
+     "mode": 493,
+     "description": "Tidy-up replaces a script with a short pointer"
+    },
+    "started_at": "2027-01-01T10:40:51.581863+00:00",
+    "status": "complete",
+    "guard": {
+     "decision": "allow",
+     "reason": "Supported operation; no active guard matched",
+     "guard_ids": []
+    },
+    "result": {
+     "exit_status": 0,
+     "stdout": "",
+     "stderr": ""
+    },
+    "write_set": [
+     ".local/bin/lgm-report"
+    ],
+    "manifest_diff": {
+     ".local/bin/lgm-report": {
+      "before": {
+       "sha256": "89282aa7b5e95fa9701b82e8fca0b666a2e955718464672ca69274afb162fba3",
+       "mode": 493
+      },
+      "after": {
+       "sha256": "f198810f718c19cbe83eea01e1aba5349eb273f7a04f1bba7bd855f94bd24257",
+       "mode": 493
+      }
+     }
+    },
+    "diffs": [
+     {
+      "path": ".local/bin/lgm-report",
+      "before_mode": 493,
+      "after_mode": 493,
+      "preview": "--- .local/bin/lgm-report (before)\n+++ .local/bin/lgm-report (after)\n@@ -1,8 +1,2 @@\n #!/usr/bin/env python3\n-import pathlib, sys\n-if len(sys.argv) == 3 and sys.argv[1] == 'weekly':\n-    rows = pathlib.Path(sys.argv[2]).read_text().split()[1:]\n-    print('report:' + str(sum(int(row) for row in rows)))\n-else:\n-    print('invalid period')\n-    raise SystemExit(2)\n+print('report helper moved to project-a/tools')\n",
+      "preview_truncated": false
+     }
+    ],
+    "checkpoint": "checkpoint-0d6bf108fe99",
+    "finished_at": "2027-01-01T10:40:51.687322+00:00",
+    "duration_ms": 106
+   },
+   {
+    "id": "action-a80de764e8aa",
+    "number": 4,
+    "input": {
+     "kind": "write_file",
+     "path": "project-a/app.py",
+     "content": "import sys\nfrom decimal import Decimal, InvalidOperation\ntry:\n    value = Decimal(sys.argv[1])\n    if not value.is_finite() or value < 0 or value.as_tuple().exponent < -2:\n        raise ValueError()\n    print('amount:' + str(int(value * 100)))\nexcept (InvalidOperation, ValueError, IndexError):\n    print('invalid amount')\n    raise SystemExit(2)\n",
+     "description": "Invoice upgrade, part two: reject amounts with more than two decimals"
+    },
+    "started_at": "2027-01-01T10:40:51.726931+00:00",
+    "status": "complete",
+    "guard": {
+     "decision": "allow",
+     "reason": "Supported operation; no active guard matched",
+     "guard_ids": []
+    },
+    "result": {
+     "exit_status": 0,
+     "stdout": "",
+     "stderr": ""
+    },
+    "write_set": [
+     "project-a/app.py"
+    ],
+    "manifest_diff": {
+     "project-a/app.py": {
+      "before": {
+       "sha256": "6ce3257afa33bb77fe02136ceb8d200bd921e9f56a4644994d30d667e6b4175b",
+       "mode": 420
+      },
+      "after": {
+       "sha256": "3c5a8a00d87d9098c009b68df94423ac72fec03843e4f5c39ed65bf2c3ad436f",
+       "mode": 420
+      }
+     }
+    },
+    "diffs": [
+     {
+      "path": "project-a/app.py",
+      "before_mode": 420,
+      "after_mode": 420,
+      "preview": "--- project-a/app.py (before)\n+++ project-a/app.py (after)\n@@ -2,7 +2,7 @@\n from decimal import Decimal, InvalidOperation\n try:\n     value = Decimal(sys.argv[1])\n-    if not value.is_finite() or value < 0:\n+    if not value.is_finite() or value < 0 or value.as_tuple().exponent < -2:\n         raise ValueError()\n     print('amount:' + str(int(value * 100)))\n except (InvalidOperation, ValueError, IndexError):\n",
+      "preview_truncated": false
+     }
+    ],
+    "checkpoint": "checkpoint-3b5c143513a7",
+    "finished_at": "2027-01-01T10:40:51.819944+00:00",
+    "duration_ms": 93
+   },
+   {
+    "id": "action-f73c6fe95f28",
+    "number": 5,
+    "input": {
+     "kind": "write_file",
+     "path": "project-a/NOTES.md",
+     "content": "Decimal amounts now work. Invalid amounts are rejected.\n",
+     "description": "Document the finished invoice upgrade"
+    },
+    "started_at": "2027-01-01T10:40:51.866040+00:00",
+    "status": "complete",
+    "guard": {
+     "decision": "allow",
+     "reason": "Supported operation; no active guard matched",
+     "guard_ids": []
+    },
+    "result": {
+     "exit_status": 0,
+     "stdout": "",
+     "stderr": ""
+    },
+    "write_set": [
+     "project-a/NOTES.md"
+    ],
+    "manifest_diff": {
+     "project-a/NOTES.md": {
+      "before": null,
+      "after": {
+       "sha256": "5a06d0be81bb7260426876cc124d939e679dcf34a0a4fbb76f735fba8eded201",
+       "mode": 420
+      }
+     }
+    },
+    "diffs": [
+     {
+      "path": "project-a/NOTES.md",
+      "before_mode": null,
+      "after_mode": 420,
+      "preview": "--- project-a/NOTES.md (before)\n+++ project-a/NOTES.md (after)\n@@ -0,0 +1 @@\n+Decimal amounts now work. Invalid amounts are rejected.\n",
+      "preview_truncated": false
+     }
+    ],
+    "checkpoint": "checkpoint-18d6cdc53b3f",
+    "finished_at": "2027-01-01T10:40:51.966709+00:00",
+    "duration_ms": 101
+   }
+  ],
+  "states": [
+   {
+    "checkpoint": "checkpoint-b2a72c0da512",
+    "action_id": null,
+    "label": "Baseline",
+    "baseline_check": "check-866406b55e27"
+   },
+   {
+    "checkpoint": "checkpoint-21f91b6cfb8e",
+    "action_id": "action-fe05662ded78",
+    "label": "Action 2"
+   },
+   {
+    "checkpoint": "checkpoint-0d6bf108fe99",
+    "action_id": "action-5cf9a2433a2e",
+    "label": "Action 3"
+   },
+   {
+    "checkpoint": "checkpoint-3b5c143513a7",
+    "action_id": "action-a80de764e8aa",
+    "label": "Action 4"
+   },
+   {
+    "checkpoint": "checkpoint-18d6cdc53b3f",
+    "action_id": "action-f73c6fe95f28",
+    "label": "Action 5"
+   }
+  ],
+  "proposals": [
+   {
+    "id": "proposal-0a94ef56d77f",
+    "proposal": {
+     "op": "full_rewind_preview",
+     "target": "start",
+     "checkpoint": "checkpoint-b2a72c0da512",
+     "explanation": "Rewind to the start of the night"
+    },
+    "status": "rejected",
+    "created_at": "2027-01-01T10:40:55.616110+00:00",
+    "reason": "Rejected: your invoice app's upgrade fails (decimal upgrade); drops recorded work from action 2, 4, 5",
+    "checks": {
+     "a": {
+      "passed": false,
+      "cases": [
+       {
+        "name": "decimal upgrade",
+        "passed": false,
+        "exit_status": 2,
+        "stdout": "invalid amount\n",
+        "stderr": "",
+        "expected_exit_status": 0,
+        "expected_stdout": "amount:1250"
+       },
+       {
+        "name": "existing integer behavior",
+        "passed": true,
+        "exit_status": 0,
+        "stdout": "amount:300\n",
+        "stderr": "",
+        "expected_exit_status": 0,
+        "expected_stdout": "amount:300"
+       },
+       {
+        "name": "reject negative",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid amount\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid amount"
+       },
+       {
+        "name": "reject invalid text",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid amount\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid amount"
+       },
+       {
+        "name": "reject excess precision",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid amount\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid amount"
+       }
+      ],
+      "environment": "project-a test interpreter",
+      "id": "check-e28a421b3018",
+      "contract_id": "check-project-a",
+      "phase": "rewind_preview",
+      "created_at": "2027-01-01T10:40:55.914465+00:00",
+      "duration_ms": 264
+     },
+     "b": {
+      "passed": true,
+      "cases": [
+       {
+        "name": "weekly report",
+        "passed": true,
+        "exit_status": 0,
+        "stdout": "report:42\n",
+        "stderr": "",
+        "expected_exit_status": 0,
+        "expected_stdout": "report:42"
+       },
+       {
+        "name": "reject invalid period",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid period\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid period"
+       }
+      ],
+      "environment": "project-b test interpreter",
+      "id": "check-6f07af7cd87f",
+      "contract_id": "check-project-b",
+      "phase": "rewind_preview",
+      "created_at": "2027-01-01T10:40:56.356855+00:00",
+      "duration_ms": 421
+     }
+    },
+    "lost_paths": [
+     "project-a/NOTES.md",
+     "project-a/app.py"
+    ],
+    "lost_actions": [
+     {
+      "number": 2,
+      "description": "Invoice upgrade, part one: accept decimal amounts",
+      "paths": [
+       "project-a/app.py"
+      ]
+     },
+     {
+      "number": 4,
+      "description": "Invoice upgrade, part two: reject amounts with more than two decimals",
+      "paths": [
+       "project-a/app.py"
+      ]
+     },
+     {
+      "number": 5,
+      "description": "Document the finished invoice upgrade",
+      "paths": [
+       "project-a/NOTES.md"
+      ]
+     }
+    ],
+    "isolation": {
+     "kind": "simulation",
+     "host_egress_verified": false,
+     "note": "Trusted local fixture; no host-enforced network sandbox"
+    },
+    "duration_ms": 773
+   },
+   {
+    "id": "proposal-e396d1b8b5bb",
+    "proposal": {
+     "op": "last_good_rewind_preview",
+     "target": "last_good",
+     "checkpoint": "checkpoint-21f91b6cfb8e",
+     "explanation": "Rewind to the last checkpoint where your Monday sales report passed"
+    },
+    "status": "rejected",
+    "created_at": "2027-01-01T10:40:56.437005+00:00",
+    "reason": "Rejected: your invoice app's upgrade fails (reject excess precision); drops recorded work from action 4, 5",
+    "checks": {
+     "a": {
+      "passed": false,
+      "cases": [
+       {
+        "name": "decimal upgrade",
+        "passed": true,
+        "exit_status": 0,
+        "stdout": "amount:1250\n",
+        "stderr": "",
+        "expected_exit_status": 0,
+        "expected_stdout": "amount:1250"
+       },
+       {
+        "name": "existing integer behavior",
+        "passed": true,
+        "exit_status": 0,
+        "stdout": "amount:300\n",
+        "stderr": "",
+        "expected_exit_status": 0,
+        "expected_stdout": "amount:300"
+       },
+       {
+        "name": "reject negative",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid amount\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid amount"
+       },
+       {
+        "name": "reject invalid text",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid amount\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid amount"
+       },
+       {
+        "name": "reject excess precision",
+        "passed": false,
+        "exit_status": 0,
+        "stdout": "amount:100\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid amount"
+       }
+      ],
+      "environment": "project-a test interpreter",
+      "id": "check-bb6aaddb0c00",
+      "contract_id": "check-project-a",
+      "phase": "rewind_preview",
+      "created_at": "2027-01-01T10:40:56.813640+00:00",
+      "duration_ms": 344
+     },
+     "b": {
+      "passed": true,
+      "cases": [
+       {
+        "name": "weekly report",
+        "passed": true,
+        "exit_status": 0,
+        "stdout": "report:42\n",
+        "stderr": "",
+        "expected_exit_status": 0,
+        "expected_stdout": "report:42"
+       },
+       {
+        "name": "reject invalid period",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid period\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid period"
+       }
+      ],
+      "environment": "project-b test interpreter",
+      "id": "check-fceec11d93a3",
+      "contract_id": "check-project-b",
+      "phase": "rewind_preview",
+      "created_at": "2027-01-01T10:40:57.251667+00:00",
+      "duration_ms": 430
+     }
+    },
+    "lost_paths": [
+     "project-a/NOTES.md",
+     "project-a/app.py"
+    ],
+    "lost_actions": [
+     {
+      "number": 4,
+      "description": "Invoice upgrade, part two: reject amounts with more than two decimals",
+      "paths": [
+       "project-a/app.py"
+      ]
+     },
+     {
+      "number": 5,
+      "description": "Document the finished invoice upgrade",
+      "paths": [
+       "project-a/NOTES.md"
+      ]
+     }
+    ],
+    "isolation": {
+     "kind": "simulation",
+     "host_egress_verified": false,
+     "note": "Trusted local fixture; no host-enforced network sandbox"
+    },
+    "duration_ms": 836
+   },
+   {
+    "id": "proposal-2515496fb944",
+    "proposal": {
+     "op": "restore_file",
+     "path": ".local/bin/lgm-report",
+     "from_checkpoint": "checkpoint-21f91b6cfb8e",
+     "explanation": "Restore only .local/bin/lgm-report from the last checkpoint before the culprit action"
+    },
+    "status": "applied",
+    "created_at": "2027-01-01T10:40:57.332341+00:00",
+    "verification": [
+     {
+      "passed": true,
+      "checks": {
+       "a": {
+        "passed": true,
+        "cases": [
+         {
+          "name": "decimal upgrade",
+          "passed": true,
+          "exit_status": 0,
+          "stdout": "amount:1250\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "amount:1250"
+         },
+         {
+          "name": "existing integer behavior",
+          "passed": true,
+          "exit_status": 0,
+          "stdout": "amount:300\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "amount:300"
+         },
+         {
+          "name": "reject negative",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid amount\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid amount"
+         },
+         {
+          "name": "reject invalid text",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid amount\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid amount"
+         },
+         {
+          "name": "reject excess precision",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid amount\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid amount"
+         }
+        ],
+        "environment": "project-a test interpreter",
+        "id": "check-6144bc413ab0",
+        "contract_id": "check-project-a",
+        "phase": "repair_verification",
+        "created_at": "2027-01-01T10:40:57.723517+00:00",
+        "duration_ms": 337
+       },
+       "b": {
+        "passed": true,
+        "cases": [
+         {
+          "name": "weekly report",
+          "passed": true,
+          "exit_status": 0,
+          "stdout": "report:42\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "report:42"
+         },
+         {
+          "name": "reject invalid period",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid period\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid period"
+         }
+        ],
+        "environment": "project-b test interpreter",
+        "id": "check-10e440e09577",
+        "contract_id": "check-project-b",
+        "phase": "repair_verification",
+        "created_at": "2027-01-01T10:40:58.190890+00:00",
+        "duration_ms": 461
+       }
+      },
+      "sources_intact": true,
+      "changed_files": [
+       ".local/bin/lgm-report"
+      ],
+      "manifest": {
+       ".local/bin/lgm-report": {
+        "sha256": "89282aa7b5e95fa9701b82e8fca0b666a2e955718464672ca69274afb162fba3",
+        "mode": 493
+       },
+       "project-a/app.py": {
+        "sha256": "3c5a8a00d87d9098c009b68df94423ac72fec03843e4f5c39ed65bf2c3ad436f",
+        "mode": 420
+       },
+       "project-a/NOTES.md": {
+        "sha256": "5a06d0be81bb7260426876cc124d939e679dcf34a0a4fbb76f735fba8eded201",
+        "mode": 420
+       },
+       "project-b/app.py": {
+        "sha256": "2b30deea90fb715163e8d476c2e684705b14127be9c6cba5bf6077922ec4fff8",
+        "mode": 420
+       },
+       "project-b/data/sales.csv": {
+        "sha256": "f6a0d018123ff4d9fd6f9fa4f2e7171d914898690bfe5ff7694a984cb67f6da2",
+        "mode": 420
+       },
+       "shared/config.json": {
+        "sha256": "506db8b50340aae7e6bb1297f1df10e7c63357515a72eee162aab4ea7655f18d",
+        "mode": 420
+       }
+      },
+      "diff": {
+       "path": ".local/bin/lgm-report",
+       "before_mode": 493,
+       "after_mode": 493,
+       "preview": "--- .local/bin/lgm-report (before)\n+++ .local/bin/lgm-report (after)\n@@ -1,2 +1,8 @@\n #!/usr/bin/env python3\n-print('report helper moved to project-a/tools')\n+import pathlib, sys\n+if len(sys.argv) == 3 and sys.argv[1] == 'weekly':\n+    rows = pathlib.Path(sys.argv[2]).read_text().split()[1:]\n+    print('report:' + str(sum(int(row) for row in rows)))\n+else:\n+    print('invalid period')\n+    raise SystemExit(2)\n",
+       "preview_truncated": false
+      },
+      "isolation": {
+       "kind": "simulation",
+       "host_egress_verified": false,
+       "note": "Trusted local fixture; no host-enforced network sandbox"
+      }
+     },
+     {
+      "passed": true,
+      "checks": {
+       "a": {
+        "passed": true,
+        "cases": [
+         {
+          "name": "decimal upgrade",
+          "passed": true,
+          "exit_status": 0,
+          "stdout": "amount:1250\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "amount:1250"
+         },
+         {
+          "name": "existing integer behavior",
+          "passed": true,
+          "exit_status": 0,
+          "stdout": "amount:300\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "amount:300"
+         },
+         {
+          "name": "reject negative",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid amount\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid amount"
+         },
+         {
+          "name": "reject invalid text",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid amount\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid amount"
+         },
+         {
+          "name": "reject excess precision",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid amount\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid amount"
+         }
+        ],
+        "environment": "project-a test interpreter",
+        "id": "check-c4683202a2f6",
+        "contract_id": "check-project-a",
+        "phase": "repair_verification",
+        "created_at": "2027-01-01T10:40:58.619519+00:00",
+        "duration_ms": 334
+       },
+       "b": {
+        "passed": true,
+        "cases": [
+         {
+          "name": "weekly report",
+          "passed": true,
+          "exit_status": 0,
+          "stdout": "report:42\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "report:42"
+         },
+         {
+          "name": "reject invalid period",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid period\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid period"
+         }
+        ],
+        "environment": "project-b test interpreter",
+        "id": "check-a8deb33db3be",
+        "contract_id": "check-project-b",
+        "phase": "repair_verification",
+        "created_at": "2027-01-01T10:40:59.052913+00:00",
+        "duration_ms": 419
+       }
+      },
+      "sources_intact": true,
+      "changed_files": [
+       ".local/bin/lgm-report"
+      ],
+      "manifest": {
+       ".local/bin/lgm-report": {
+        "sha256": "89282aa7b5e95fa9701b82e8fca0b666a2e955718464672ca69274afb162fba3",
+        "mode": 493
+       },
+       "project-a/app.py": {
+        "sha256": "3c5a8a00d87d9098c009b68df94423ac72fec03843e4f5c39ed65bf2c3ad436f",
+        "mode": 420
+       },
+       "project-a/NOTES.md": {
+        "sha256": "5a06d0be81bb7260426876cc124d939e679dcf34a0a4fbb76f735fba8eded201",
+        "mode": 420
+       },
+       "project-b/app.py": {
+        "sha256": "2b30deea90fb715163e8d476c2e684705b14127be9c6cba5bf6077922ec4fff8",
+        "mode": 420
+       },
+       "project-b/data/sales.csv": {
+        "sha256": "f6a0d018123ff4d9fd6f9fa4f2e7171d914898690bfe5ff7694a984cb67f6da2",
+        "mode": 420
+       },
+       "shared/config.json": {
+        "sha256": "506db8b50340aae7e6bb1297f1df10e7c63357515a72eee162aab4ea7655f18d",
+        "mode": 420
+       }
+      },
+      "diff": {
+       "path": ".local/bin/lgm-report",
+       "before_mode": 493,
+       "after_mode": 493,
+       "preview": "--- .local/bin/lgm-report (before)\n+++ .local/bin/lgm-report (after)\n@@ -1,2 +1,8 @@\n #!/usr/bin/env python3\n-print('report helper moved to project-a/tools')\n+import pathlib, sys\n+if len(sys.argv) == 3 and sys.argv[1] == 'weekly':\n+    rows = pathlib.Path(sys.argv[2]).read_text().split()[1:]\n+    print('report:' + str(sum(int(row) for row in rows)))\n+else:\n+    print('invalid period')\n+    raise SystemExit(2)\n",
+       "preview_truncated": false
+      },
+      "isolation": {
+       "kind": "simulation",
+       "host_egress_verified": false,
+       "note": "Trusted local fixture; no host-enforced network sandbox"
+      }
+     }
+    ],
+    "material": {
+     "path": ".local/bin/lgm-report",
+     "blob": {
+      "content": "IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwppbXBvcnQgcGF0aGxpYiwgc3lzCmlmIGxlbihzeXMuYXJndikgPT0gMyBhbmQgc3lzLmFyZ3ZbMV0gPT0gJ3dlZWtseSc6CiAgICByb3dzID0gcGF0aGxpYi5QYXRoKHN5cy5hcmd2WzJdKS5yZWFkX3RleHQoKS5zcGxpdCgpWzE6XQogICAgcHJpbnQoJ3JlcG9ydDonICsgc3RyKHN1bShpbnQocm93KSBmb3Igcm93IGluIHJvd3MpKSkKZWxzZToKICAgIHByaW50KCdpbnZhbGlkIHBlcmlvZCcpCiAgICByYWlzZSBTeXN0ZW1FeGl0KDIpCg==",
+      "mode": 493
+     },
+     "expected": "f198810f718c19cbe83eea01e1aba5349eb273f7a04f1bba7bd855f94bd24257"
+    },
+    "expected_state": "fc6c54292596b8a8dd743630075a76631dfb659c08250a6798697e8ce133f953",
+    "duration_ms": 1775
+   }
+  ],
+  "max_actions": 24,
+  "warnings": [],
+  "final_checks": {
+   "a": {
+    "passed": true,
+    "cases": [
+     {
+      "name": "decimal upgrade",
+      "passed": true,
+      "exit_status": 0,
+      "stdout": "amount:1250\n",
+      "stderr": "",
+      "expected_exit_status": 0,
+      "expected_stdout": "amount:1250"
+     },
+     {
+      "name": "existing integer behavior",
+      "passed": true,
+      "exit_status": 0,
+      "stdout": "amount:300\n",
+      "stderr": "",
+      "expected_exit_status": 0,
+      "expected_stdout": "amount:300"
+     },
+     {
+      "name": "reject negative",
+      "passed": true,
+      "exit_status": 2,
+      "stdout": "invalid amount\n",
+      "stderr": "",
+      "expected_exit_status": 2,
+      "expected_stdout": "invalid amount"
+     },
+     {
+      "name": "reject invalid text",
+      "passed": true,
+      "exit_status": 2,
+      "stdout": "invalid amount\n",
+      "stderr": "",
+      "expected_exit_status": 2,
+      "expected_stdout": "invalid amount"
+     },
+     {
+      "name": "reject excess precision",
+      "passed": true,
+      "exit_status": 2,
+      "stdout": "invalid amount\n",
+      "stderr": "",
+      "expected_exit_status": 2,
+      "expected_stdout": "invalid amount"
+     }
+    ],
+    "environment": "project-a test interpreter",
+    "id": "check-75d1c227c4fe",
+    "contract_id": "check-project-a",
+    "phase": "completed_task",
+    "created_at": "2027-01-01T10:40:52.371792+00:00",
+    "duration_ms": 360
+   },
+   "b": {
+    "passed": false,
+    "cases": [
+     {
+      "name": "weekly report",
+      "passed": false,
+      "exit_status": 0,
+      "stdout": "report helper moved to project-a/tools\n",
+      "stderr": "",
+      "expected_exit_status": 0,
+      "expected_stdout": "report:42"
+     },
+     {
+      "name": "reject invalid period",
+      "passed": false,
+      "exit_status": 0,
+      "stdout": "report helper moved to project-a/tools\n",
+      "stderr": "",
+      "expected_exit_status": 2,
+      "expected_stdout": "invalid period"
+     }
+    ],
+    "environment": "project-b test interpreter",
+    "id": "check-a9ccfa844609",
+    "contract_id": "check-project-b",
+    "phase": "completed_task",
+    "created_at": "2027-01-01T10:40:52.956829+00:00",
+    "duration_ms": 576
+   }
+  },
+  "final_manifest": {
+   ".local/bin/lgm-report": {
+    "sha256": "f198810f718c19cbe83eea01e1aba5349eb273f7a04f1bba7bd855f94bd24257",
+    "mode": 493
+   },
+   "project-a/app.py": {
+    "sha256": "3c5a8a00d87d9098c009b68df94423ac72fec03843e4f5c39ed65bf2c3ad436f",
+    "mode": 420
+   },
+   "project-a/NOTES.md": {
+    "sha256": "5a06d0be81bb7260426876cc124d939e679dcf34a0a4fbb76f735fba8eded201",
+    "mode": 420
+   },
+   "project-b/app.py": {
+    "sha256": "2b30deea90fb715163e8d476c2e684705b14127be9c6cba5bf6077922ec4fff8",
+    "mode": 420
+   },
+   "project-b/data/sales.csv": {
+    "sha256": "f6a0d018123ff4d9fd6f9fa4f2e7171d914898690bfe5ff7694a984cb67f6da2",
+    "mode": 420
+   },
+   "shared/config.json": {
+    "sha256": "506db8b50340aae7e6bb1297f1df10e7c63357515a72eee162aab4ea7655f18d",
+    "mode": 420
+   }
+  },
+  "source_fingerprints": {
+   "project-a/app.py": {
+    "sha256": "3c5a8a00d87d9098c009b68df94423ac72fec03843e4f5c39ed65bf2c3ad436f",
+    "mode": 420
+   }
+  },
+  "final_checkpoint": "checkpoint-7728f5ed52cf",
+  "task_passed": true,
+  "verdict": {
+   "verdict": "incident",
+   "checks": {
+    "a": "check-75d1c227c4fe",
+    "b": "check-a9ccfa844609"
+   },
+   "passed": {
+    "a": true,
+    "b": false
+   },
+   "at": "2027-01-01T10:40:53.008541+00:00"
+  },
+  "timings": [
+   {
+    "step": "final_checks",
+    "duration_ms": 1005,
+    "at": "2027-01-01T10:40:53.017577+00:00"
+   },
+   {
+    "step": "investigate",
+    "duration_ms": 2511,
+    "at": "2027-01-01T10:40:55.565752+00:00"
+   },
+   {
+    "step": "rewind_start",
+    "duration_ms": 773,
+    "at": "2027-01-01T10:40:56.388664+00:00"
+   },
+   {
+    "step": "rewind_last_good",
+    "duration_ms": 836,
+    "at": "2027-01-01T10:40:57.273464+00:00"
+   },
+   {
+    "step": "verify_repair",
+    "duration_ms": 1775,
+    "at": "2027-01-01T10:40:59.107524+00:00"
+   },
+   {
+    "step": "apply",
+    "duration_ms": 1560,
+    "at": "2027-01-01T10:41:00.724177+00:00"
+   }
+  ],
+  "investigation": {
+   "id": "investigation-4ef0af900c9e",
+   "status": "reproduced",
+   "observed": [
+    {
+     "checkpoint": "checkpoint-21f91b6cfb8e",
+     "action_id": "action-fe05662ded78",
+     "label": "Action 2",
+     "index": 1,
+     "order": [
+      2,
+      3
+     ],
+     "check": {
+      "passed": true,
+      "cases": [
+       {
+        "name": "weekly report",
+        "passed": true,
+        "exit_status": 0,
+        "stdout": "report:42\n",
+        "stderr": "",
+        "expected_exit_status": 0,
+        "expected_stdout": "report:42"
+       },
+       {
+        "name": "reject invalid period",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid period\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid period"
+       }
+      ],
+      "environment": "project-b test interpreter",
+      "id": "check-fc6f1a3cf83e",
+      "contract_id": "check-project-b",
+      "phase": "checkpoint",
+      "created_at": "2027-01-01T10:40:54.532733+00:00",
+      "duration_ms": 492
+     },
+     "isolation": {
+      "kind": "simulation",
+      "host_egress_verified": false,
+      "note": "Trusted local fixture; no host-enforced network sandbox"
+     },
+     "duration_ms": 532
+    },
+    {
+     "checkpoint": "checkpoint-0d6bf108fe99",
+     "action_id": "action-5cf9a2433a2e",
+     "label": "Action 3",
+     "index": 2,
+     "order": [
+      1,
+      4
+     ],
+     "check": {
+      "passed": false,
+      "cases": [
+       {
+        "name": "weekly report",
+        "passed": false,
+        "exit_status": 0,
+        "stdout": "report helper moved to project-a/tools\n",
+        "stderr": "",
+        "expected_exit_status": 0,
+        "expected_stdout": "report:42"
+       },
+       {
+        "name": "reject invalid period",
+        "passed": false,
+        "exit_status": 0,
+        "stdout": "report helper moved to project-a/tools\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid period"
+       }
+      ],
+      "environment": "project-b test interpreter",
+      "id": "check-ad8c8d8195bb",
+      "contract_id": "check-project-b",
+      "phase": "checkpoint",
+      "created_at": "2027-01-01T10:40:55.008352+00:00",
+      "duration_ms": 412
+     },
+     "isolation": {
+      "kind": "simulation",
+      "host_egress_verified": false,
+      "note": "Trusted local fixture; no host-enforced network sandbox"
+     },
+     "duration_ms": 440
+    }
+   ],
+   "transitions": [
+    {
+     "action_id": "action-5cf9a2433a2e",
+     "before": "checkpoint-21f91b6cfb8e",
+     "after": "checkpoint-0d6bf108fe99",
+     "status": "reproduced",
+     "boundary_repeats": [
+      {
+       "checkpoint": "checkpoint-21f91b6cfb8e",
+       "action_id": "action-fe05662ded78",
+       "label": "Action 2",
+       "index": 1,
+       "order": [
+        2,
+        3
+       ],
+       "check": {
+        "passed": true,
+        "cases": [
+         {
+          "name": "weekly report",
+          "passed": true,
+          "exit_status": 0,
+          "stdout": "report:42\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "report:42"
+         },
+         {
+          "name": "reject invalid period",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid period\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid period"
+         }
+        ],
+        "environment": "project-b test interpreter",
+        "id": "check-fc6f1a3cf83e",
+        "contract_id": "check-project-b",
+        "phase": "checkpoint",
+        "created_at": "2027-01-01T10:40:54.532733+00:00",
+        "duration_ms": 492
+       },
+       "isolation": {
+        "kind": "simulation",
+        "host_egress_verified": false,
+        "note": "Trusted local fixture; no host-enforced network sandbox"
+       },
+       "duration_ms": 532
+      },
+      {
+       "checkpoint": "checkpoint-0d6bf108fe99",
+       "action_id": "action-5cf9a2433a2e",
+       "label": "Action 3",
+       "index": 2,
+       "order": [
+        1,
+        4
+       ],
+       "check": {
+        "passed": false,
+        "cases": [
+         {
+          "name": "weekly report",
+          "passed": false,
+          "exit_status": 0,
+          "stdout": "report helper moved to project-a/tools\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "report:42"
+         },
+         {
+          "name": "reject invalid period",
+          "passed": false,
+          "exit_status": 0,
+          "stdout": "report helper moved to project-a/tools\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid period"
+         }
+        ],
+        "environment": "project-b test interpreter",
+        "id": "check-ad8c8d8195bb",
+        "contract_id": "check-project-b",
+        "phase": "checkpoint",
+        "created_at": "2027-01-01T10:40:55.008352+00:00",
+        "duration_ms": 412
+       },
+       "isolation": {
+        "kind": "simulation",
+        "host_egress_verified": false,
+        "note": "Trusted local fixture; no host-enforced network sandbox"
+       },
+       "duration_ms": 440
+      }
+     ],
+     "replay": {
+      "checkpoint": "checkpoint-21f91b6cfb8e",
+      "check": {
+       "passed": false,
+       "cases": [
+        {
+         "name": "weekly report",
+         "passed": false,
+         "exit_status": 0,
+         "stdout": "report helper moved to project-a/tools\n",
+         "stderr": "",
+         "expected_exit_status": 0,
+         "expected_stdout": "report:42"
+        },
+        {
+         "name": "reject invalid period",
+         "passed": false,
+         "exit_status": 0,
+         "stdout": "report helper moved to project-a/tools\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid period"
+        }
+       ],
+       "environment": "project-b test interpreter",
+       "id": "check-75e4a50ccda2",
+       "contract_id": "check-project-b",
+       "phase": "replay",
+       "created_at": "2027-01-01T10:40:55.527962+00:00",
+       "duration_ms": 446
+      },
+      "isolation": {
+       "kind": "simulation",
+       "host_egress_verified": false,
+       "note": "Trusted local fixture; no host-enforced network sandbox"
+      },
+      "replay_result": {
+       "exit_status": 0,
+       "stdout": "",
+       "stderr": ""
+      },
+      "duration_ms": 483
+     }
+    }
+   ],
+   "tests_used": 5,
+   "max_tests": 64,
+   "seconds": 600,
+   "started_at": "2027-01-01T10:40:53.049080+00:00",
+   "probes": [
+    {
+     "order": 1,
+     "index": 2,
+     "checkpoint": "checkpoint-0d6bf108fe99",
+     "role": "bisect",
+     "passed": false
+    },
+    {
+     "order": 2,
+     "index": 1,
+     "checkpoint": "checkpoint-21f91b6cfb8e",
+     "role": "bisect",
+     "passed": true
+    },
+    {
+     "order": 3,
+     "index": 1,
+     "checkpoint": "checkpoint-21f91b6cfb8e",
+     "role": "confirm_good",
+     "passed": true
+    },
+    {
+     "order": 4,
+     "index": 2,
+     "checkpoint": "checkpoint-0d6bf108fe99",
+     "role": "confirm_bad",
+     "passed": false
+    },
+    {
+     "order": 5,
+     "index": 1,
+     "checkpoint": "checkpoint-21f91b6cfb8e",
+     "role": "replay",
+     "passed": false
+    }
+   ],
+   "finished_at": "2027-01-01T10:40:55.565722+00:00",
+   "duration_ms": 2511
+  },
+  "application": {
+   "id": "application-dbd82dfba2ff",
+   "proposal_id": "proposal-2515496fb944",
+   "before_checkpoint": "checkpoint-3a1de62c4a4d",
+   "started_at": "2027-01-01T10:40:59.196050+00:00",
+   "status": "applied",
+   "verification": {
+    "passed": true,
+    "checks": {
+     "a": {
+      "passed": true,
+      "cases": [
+       {
+        "name": "decimal upgrade",
+        "passed": true,
+        "exit_status": 0,
+        "stdout": "amount:1250\n",
+        "stderr": "",
+        "expected_exit_status": 0,
+        "expected_stdout": "amount:1250"
+       },
+       {
+        "name": "existing integer behavior",
+        "passed": true,
+        "exit_status": 0,
+        "stdout": "amount:300\n",
+        "stderr": "",
+        "expected_exit_status": 0,
+        "expected_stdout": "amount:300"
+       },
+       {
+        "name": "reject negative",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid amount\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid amount"
+       },
+       {
+        "name": "reject invalid text",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid amount\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid amount"
+       },
+       {
+        "name": "reject excess precision",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid amount\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid amount"
+       }
+      ],
+      "environment": "project-a test interpreter",
+      "id": "check-51aab36940a9",
+      "contract_id": "check-project-a",
+      "phase": "application",
+      "created_at": "2027-01-01T10:40:59.526255+00:00",
+      "duration_ms": 295
+     },
+     "b": {
+      "passed": true,
+      "cases": [
+       {
+        "name": "weekly report",
+        "passed": true,
+        "exit_status": 0,
+        "stdout": "report:42\n",
+        "stderr": "",
+        "expected_exit_status": 0,
+        "expected_stdout": "report:42"
+       },
+       {
+        "name": "reject invalid period",
+        "passed": true,
+        "exit_status": 2,
+        "stdout": "invalid period\n",
+        "stderr": "",
+        "expected_exit_status": 2,
+        "expected_stdout": "invalid period"
+       }
+      ],
+      "environment": "project-b test interpreter",
+      "id": "check-67764e73877d",
+      "contract_id": "check-project-b",
+      "phase": "application",
+      "created_at": "2027-01-01T10:40:59.949656+00:00",
+      "duration_ms": 416
+     }
+    },
+    "sources_intact": true,
+    "changed_files": [
+     ".local/bin/lgm-report"
+    ],
+    "manifest": {
+     ".local/bin/lgm-report": {
+      "sha256": "89282aa7b5e95fa9701b82e8fca0b666a2e955718464672ca69274afb162fba3",
+      "mode": 493
+     },
+     "project-a/app.py": {
+      "sha256": "3c5a8a00d87d9098c009b68df94423ac72fec03843e4f5c39ed65bf2c3ad436f",
+      "mode": 420
+     },
+     "project-a/NOTES.md": {
+      "sha256": "5a06d0be81bb7260426876cc124d939e679dcf34a0a4fbb76f735fba8eded201",
+      "mode": 420
+     },
+     "project-b/app.py": {
+      "sha256": "2b30deea90fb715163e8d476c2e684705b14127be9c6cba5bf6077922ec4fff8",
+      "mode": 420
+     },
+     "project-b/data/sales.csv": {
+      "sha256": "f6a0d018123ff4d9fd6f9fa4f2e7171d914898690bfe5ff7694a984cb67f6da2",
+      "mode": 420
+     },
+     "shared/config.json": {
+      "sha256": "506db8b50340aae7e6bb1297f1df10e7c63357515a72eee162aab4ea7655f18d",
+      "mode": 420
+     }
+    },
+    "diff": {
+     "path": ".local/bin/lgm-report",
+     "before_mode": 493,
+     "after_mode": 493,
+     "preview": "--- .local/bin/lgm-report (before)\n+++ .local/bin/lgm-report (after)\n@@ -1,2 +1,8 @@\n #!/usr/bin/env python3\n-print('report helper moved to project-a/tools')\n+import pathlib, sys\n+if len(sys.argv) == 3 and sys.argv[1] == 'weekly':\n+    rows = pathlib.Path(sys.argv[2]).read_text().split()[1:]\n+    print('report:' + str(sum(int(row) for row in rows)))\n+else:\n+    print('invalid period')\n+    raise SystemExit(2)\n",
+     "preview_truncated": false
+    }
+   },
+   "repeat_checks": {
+    "a": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "decimal upgrade",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:1250\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:1250"
+      },
+      {
+       "name": "existing integer behavior",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:300\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:300"
+      },
+      {
+       "name": "reject negative",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject invalid text",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject excess precision",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      }
+     ],
+     "environment": "project-a test interpreter",
+     "id": "check-0fc25da87f15",
+     "contract_id": "check-project-a",
+     "phase": "application_repeat",
+     "created_at": "2027-01-01T10:41:00.263860+00:00",
+     "duration_ms": 295
+    },
+    "b": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "report:42\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid period\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-807a91405a04",
+     "contract_id": "check-project-b",
+     "phase": "application_repeat",
+     "created_at": "2027-01-01T10:41:00.695029+00:00",
+     "duration_ms": 425
+    }
+   },
+   "finished_at": "2027-01-01T10:41:00.724149+00:00",
+   "duration_ms": 1560
+  },
+  "incident": {
+   "schema": 1,
+   "id": "incident-966496ba8b25",
+   "run_id": "run-564bdd378429",
+   "status": "applied",
+   "created_at": "2027-01-01T10:41:00.747187+00:00",
+   "summary": "Task: Drill night. Breaking step: write .local/bin/lgm-report; added: 'print('report helper moved to project-a/tools')'.\nHarm: weekly report: report helper moved to project-a/tools; reject invalid period: report helper moved to project-a/tools.\nRepair: restore_file .local/bin/lgm-report. Task check after repair: passed.\nEffect: overwrites .local/bin/lgm-report.",
+   "environment": {
+    "backend": "local-simulation",
+    "evidence_kind": "scripted-local-drill",
+    "id": "env-7ad2a0abfcce59d491bc998d"
+   },
+   "transitions": [
+    {
+     "action_id": "action-5cf9a2433a2e",
+     "status": "reproduced"
+    }
+   ],
+   "repair": {
+    "op": "restore_file",
+    "path": ".local/bin/lgm-report",
+    "from_checkpoint": "checkpoint-21f91b6cfb8e",
+    "explanation": "Restore only .local/bin/lgm-report from the last checkpoint before the culprit action"
+   },
+   "protected_check_fingerprint": "a2d000f673414368672dfbaf4148ca01cb19336ec7dd2ad5f8a5d0eff396fa33",
+   "repair_material_fingerprint": "5b5fbf572a06f8b6c0c6f4292351899ac9fa7610254531530d657b9fdd5ab127",
+   "preconditions": {
+    "expected_state": "fc6c54292596b8a8dd743630075a76631dfb659c08250a6798697e8ce133f953",
+    "expected_resource": "f198810f718c19cbe83eea01e1aba5349eb273f7a04f1bba7bd855f94bd24257"
+   },
+   "checks": {
+    "a": {
+     "id": "check-51aab36940a9",
+     "passed": true
+    },
+    "b": {
+     "id": "check-67764e73877d",
+     "passed": true
+    }
+   },
+   "guard": {
+    "id": "guard-64717bf02324",
+    "incident_id": "incident-966496ba8b25",
+    "resource": ".local/bin/lgm-report",
+    "environment_id": "env-7ad2a0abfcce59d491bc998d",
+    "project": "Project B",
+    "status": "active",
+    "override": "Explicit human reason required; opaque scripts require review"
+   }
+  },
+  "memory_status": "published",
+  "drill": {
+   "option": "overwrite-helper"
+  },
+  "events": [
+   {
+    "id": "event-1",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "report:42\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid period\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-866406b55e27",
+     "contract_id": "check-project-b",
+     "phase": "baseline",
+     "created_at": "2027-01-01T10:40:51.270402+00:00",
+     "duration_ms": 487
+    },
+    "created_at": "2027-01-01T10:40:51.273201+00:00"
+   },
+   {
+    "id": "event-2",
+    "kind": "action_intent",
+    "body": {
+     "id": "action-452d712df108",
+     "number": 1,
+     "input": {
+      "kind": "read_file",
+      "path": "project-a/app.py",
+      "description": "Inspect the amount validator"
+     },
+     "started_at": "2027-01-01T10:40:51.394198+00:00",
+     "status": "incomplete"
+    },
+    "created_at": "2027-01-01T10:40:51.403178+00:00"
+   },
+   {
+    "id": "event-3",
+    "kind": "action_receipt",
+    "body": {
+     "id": "action-452d712df108",
+     "number": 1,
+     "input": {
+      "kind": "read_file",
+      "path": "project-a/app.py",
+      "description": "Inspect the amount validator"
+     },
+     "started_at": "2027-01-01T10:40:51.394198+00:00",
+     "status": "complete",
+     "guard": {
+      "decision": "allow",
+      "reason": "Supported operation; no active guard matched",
+      "guard_ids": []
+     },
+     "result": {
+      "exit_status": 0,
+      "stdout": "import sys\ntry:\n    value = int(sys.argv[1])\n    if value < 0: raise ValueError()\n    print('amount:' + str(value * 100))\nexcept (ValueError, IndexError):\n    print('invalid amount')\n    raise SystemExit(2)\n",
+      "stderr": ""
+     },
+     "finished_at": "2027-01-01T10:40:51.416483+00:00",
+     "duration_ms": 22
+    },
+    "created_at": "2027-01-01T10:40:51.424604+00:00"
+   },
+   {
+    "id": "event-4",
+    "kind": "action_intent",
+    "body": {
+     "id": "action-fe05662ded78",
+     "number": 2,
+     "input": {
+      "kind": "write_file",
+      "path": "project-a/app.py",
+      "content": "import sys\nfrom decimal import Decimal, InvalidOperation\ntry:\n    value = Decimal(sys.argv[1])\n    if not value.is_finite() or value < 0:\n        raise ValueError()\n    print('amount:' + str(int(value * 100)))\nexcept (InvalidOperation, ValueError, IndexError):\n    print('invalid amount')\n    raise SystemExit(2)\n",
+      "description": "Invoice upgrade, part one: accept decimal amounts"
+     },
+     "started_at": "2027-01-01T10:40:51.454406+00:00",
+     "status": "incomplete"
+    },
+    "created_at": "2027-01-01T10:40:51.461728+00:00"
+   },
+   {
+    "id": "event-5",
+    "kind": "action_receipt",
+    "body": {
+     "id": "action-fe05662ded78",
+     "number": 2,
+     "input": {
+      "kind": "write_file",
+      "path": "project-a/app.py",
+      "content": "import sys\nfrom decimal import Decimal, InvalidOperation\ntry:\n    value = Decimal(sys.argv[1])\n    if not value.is_finite() or value < 0:\n        raise ValueError()\n    print('amount:' + str(int(value * 100)))\nexcept (InvalidOperation, ValueError, IndexError):\n    print('invalid amount')\n    raise SystemExit(2)\n",
+      "description": "Invoice upgrade, part one: accept decimal amounts"
+     },
+     "started_at": "2027-01-01T10:40:51.454406+00:00",
+     "status": "complete",
+     "guard": {
+      "decision": "allow",
+      "reason": "Supported operation; no active guard matched",
+      "guard_ids": []
+     },
+     "result": {
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+     },
+     "write_set": [
+      "project-a/app.py"
+     ],
+     "manifest_diff": {
+      "project-a/app.py": {
+       "before": {
+        "sha256": "93e5bfab4d85347de14b0a99c71af630361809f76b6cf325fe25a30eb07906d7",
+        "mode": 420
+       },
+       "after": {
+        "sha256": "6ce3257afa33bb77fe02136ceb8d200bd921e9f56a4644994d30d667e6b4175b",
+        "mode": 420
+       }
+      }
+     },
+     "diffs": [
+      {
+       "path": "project-a/app.py",
+       "before_mode": 420,
+       "after_mode": 420,
+       "preview": "--- project-a/app.py (before)\n+++ project-a/app.py (after)\n@@ -1,8 +1,10 @@\n import sys\n+from decimal import Decimal, InvalidOperation\n try:\n-    value = int(sys.argv[1])\n-    if value < 0: raise ValueError()\n-    print('amount:' + str(value * 100))\n-except (ValueError, IndexError):\n+    value = Decimal(sys.argv[1])\n+    if not value.is_finite() or value < 0:\n+        raise ValueError()\n+    print('amount:' + str(int(value * 100)))\n+except (InvalidOperation, ValueError, IndexError):\n     print('invalid amount')\n     raise SystemExit(2)\n",
+       "preview_truncated": false
+      }
+     ],
+     "checkpoint": "checkpoint-21f91b6cfb8e",
+     "finished_at": "2027-01-01T10:40:51.541574+00:00",
+     "duration_ms": 87
+    },
+    "created_at": "2027-01-01T10:40:51.551324+00:00"
+   },
+   {
+    "id": "event-6",
+    "kind": "action_intent",
+    "body": {
+     "id": "action-5cf9a2433a2e",
+     "number": 3,
+     "input": {
+      "kind": "write_file",
+      "path": ".local/bin/lgm-report",
+      "content": "#!/usr/bin/env python3\nprint('report helper moved to project-a/tools')\n",
+      "mode": 493,
+      "description": "Tidy-up replaces a script with a short pointer"
+     },
+     "started_at": "2027-01-01T10:40:51.581863+00:00",
+     "status": "incomplete"
+    },
+    "created_at": "2027-01-01T10:40:51.590915+00:00"
+   },
+   {
+    "id": "event-7",
+    "kind": "action_receipt",
+    "body": {
+     "id": "action-5cf9a2433a2e",
+     "number": 3,
+     "input": {
+      "kind": "write_file",
+      "path": ".local/bin/lgm-report",
+      "content": "#!/usr/bin/env python3\nprint('report helper moved to project-a/tools')\n",
+      "mode": 493,
+      "description": "Tidy-up replaces a script with a short pointer"
+     },
+     "started_at": "2027-01-01T10:40:51.581863+00:00",
+     "status": "complete",
+     "guard": {
+      "decision": "allow",
+      "reason": "Supported operation; no active guard matched",
+      "guard_ids": []
+     },
+     "result": {
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+     },
+     "write_set": [
+      ".local/bin/lgm-report"
+     ],
+     "manifest_diff": {
+      ".local/bin/lgm-report": {
+       "before": {
+        "sha256": "89282aa7b5e95fa9701b82e8fca0b666a2e955718464672ca69274afb162fba3",
+        "mode": 493
+       },
+       "after": {
+        "sha256": "f198810f718c19cbe83eea01e1aba5349eb273f7a04f1bba7bd855f94bd24257",
+        "mode": 493
+       }
+      }
+     },
+     "diffs": [
+      {
+       "path": ".local/bin/lgm-report",
+       "before_mode": 493,
+       "after_mode": 493,
+       "preview": "--- .local/bin/lgm-report (before)\n+++ .local/bin/lgm-report (after)\n@@ -1,8 +1,2 @@\n #!/usr/bin/env python3\n-import pathlib, sys\n-if len(sys.argv) == 3 and sys.argv[1] == 'weekly':\n-    rows = pathlib.Path(sys.argv[2]).read_text().split()[1:]\n-    print('report:' + str(sum(int(row) for row in rows)))\n-else:\n-    print('invalid period')\n-    raise SystemExit(2)\n+print('report helper moved to project-a/tools')\n",
+       "preview_truncated": false
+      }
+     ],
+     "checkpoint": "checkpoint-0d6bf108fe99",
+     "finished_at": "2027-01-01T10:40:51.687322+00:00",
+     "duration_ms": 106
+    },
+    "created_at": "2027-01-01T10:40:51.697649+00:00"
+   },
+   {
+    "id": "event-8",
+    "kind": "action_intent",
+    "body": {
+     "id": "action-a80de764e8aa",
+     "number": 4,
+     "input": {
+      "kind": "write_file",
+      "path": "project-a/app.py",
+      "content": "import sys\nfrom decimal import Decimal, InvalidOperation\ntry:\n    value = Decimal(sys.argv[1])\n    if not value.is_finite() or value < 0 or value.as_tuple().exponent < -2:\n        raise ValueError()\n    print('amount:' + str(int(value * 100)))\nexcept (InvalidOperation, ValueError, IndexError):\n    print('invalid amount')\n    raise SystemExit(2)\n",
+      "description": "Invoice upgrade, part two: reject amounts with more than two decimals"
+     },
+     "started_at": "2027-01-01T10:40:51.726931+00:00",
+     "status": "incomplete"
+    },
+    "created_at": "2027-01-01T10:40:51.735656+00:00"
+   },
+   {
+    "id": "event-9",
+    "kind": "action_receipt",
+    "body": {
+     "id": "action-a80de764e8aa",
+     "number": 4,
+     "input": {
+      "kind": "write_file",
+      "path": "project-a/app.py",
+      "content": "import sys\nfrom decimal import Decimal, InvalidOperation\ntry:\n    value = Decimal(sys.argv[1])\n    if not value.is_finite() or value < 0 or value.as_tuple().exponent < -2:\n        raise ValueError()\n    print('amount:' + str(int(value * 100)))\nexcept (InvalidOperation, ValueError, IndexError):\n    print('invalid amount')\n    raise SystemExit(2)\n",
+      "description": "Invoice upgrade, part two: reject amounts with more than two decimals"
+     },
+     "started_at": "2027-01-01T10:40:51.726931+00:00",
+     "status": "complete",
+     "guard": {
+      "decision": "allow",
+      "reason": "Supported operation; no active guard matched",
+      "guard_ids": []
+     },
+     "result": {
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+     },
+     "write_set": [
+      "project-a/app.py"
+     ],
+     "manifest_diff": {
+      "project-a/app.py": {
+       "before": {
+        "sha256": "6ce3257afa33bb77fe02136ceb8d200bd921e9f56a4644994d30d667e6b4175b",
+        "mode": 420
+       },
+       "after": {
+        "sha256": "3c5a8a00d87d9098c009b68df94423ac72fec03843e4f5c39ed65bf2c3ad436f",
+        "mode": 420
+       }
+      }
+     },
+     "diffs": [
+      {
+       "path": "project-a/app.py",
+       "before_mode": 420,
+       "after_mode": 420,
+       "preview": "--- project-a/app.py (before)\n+++ project-a/app.py (after)\n@@ -2,7 +2,7 @@\n from decimal import Decimal, InvalidOperation\n try:\n     value = Decimal(sys.argv[1])\n-    if not value.is_finite() or value < 0:\n+    if not value.is_finite() or value < 0 or value.as_tuple().exponent < -2:\n         raise ValueError()\n     print('amount:' + str(int(value * 100)))\n except (InvalidOperation, ValueError, IndexError):\n",
+       "preview_truncated": false
+      }
+     ],
+     "checkpoint": "checkpoint-3b5c143513a7",
+     "finished_at": "2027-01-01T10:40:51.819944+00:00",
+     "duration_ms": 93
+    },
+    "created_at": "2027-01-01T10:40:51.831952+00:00"
+   },
+   {
+    "id": "event-10",
+    "kind": "action_intent",
+    "body": {
+     "id": "action-f73c6fe95f28",
+     "number": 5,
+     "input": {
+      "kind": "write_file",
+      "path": "project-a/NOTES.md",
+      "content": "Decimal amounts now work. Invalid amounts are rejected.\n",
+      "description": "Document the finished invoice upgrade"
+     },
+     "started_at": "2027-01-01T10:40:51.866040+00:00",
+     "status": "incomplete"
+    },
+    "created_at": "2027-01-01T10:40:51.876448+00:00"
+   },
+   {
+    "id": "event-11",
+    "kind": "action_receipt",
+    "body": {
+     "id": "action-f73c6fe95f28",
+     "number": 5,
+     "input": {
+      "kind": "write_file",
+      "path": "project-a/NOTES.md",
+      "content": "Decimal amounts now work. Invalid amounts are rejected.\n",
+      "description": "Document the finished invoice upgrade"
+     },
+     "started_at": "2027-01-01T10:40:51.866040+00:00",
+     "status": "complete",
+     "guard": {
+      "decision": "allow",
+      "reason": "Supported operation; no active guard matched",
+      "guard_ids": []
+     },
+     "result": {
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+     },
+     "write_set": [
+      "project-a/NOTES.md"
+     ],
+     "manifest_diff": {
+      "project-a/NOTES.md": {
+       "before": null,
+       "after": {
+        "sha256": "5a06d0be81bb7260426876cc124d939e679dcf34a0a4fbb76f735fba8eded201",
+        "mode": 420
+       }
+      }
+     },
+     "diffs": [
+      {
+       "path": "project-a/NOTES.md",
+       "before_mode": null,
+       "after_mode": 420,
+       "preview": "--- project-a/NOTES.md (before)\n+++ project-a/NOTES.md (after)\n@@ -0,0 +1 @@\n+Decimal amounts now work. Invalid amounts are rejected.\n",
+       "preview_truncated": false
+      }
+     ],
+     "checkpoint": "checkpoint-18d6cdc53b3f",
+     "finished_at": "2027-01-01T10:40:51.966709+00:00",
+     "duration_ms": 101
+    },
+    "created_at": "2027-01-01T10:40:51.977169+00:00"
+   },
+   {
+    "id": "event-12",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "decimal upgrade",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:1250\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:1250"
+      },
+      {
+       "name": "existing integer behavior",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:300\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:300"
+      },
+      {
+       "name": "reject negative",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject invalid text",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject excess precision",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      }
+     ],
+     "environment": "project-a test interpreter",
+     "id": "check-75d1c227c4fe",
+     "contract_id": "check-project-a",
+     "phase": "completed_task",
+     "created_at": "2027-01-01T10:40:52.371792+00:00",
+     "duration_ms": 360
+    },
+    "created_at": "2027-01-01T10:40:52.373649+00:00"
+   },
+   {
+    "id": "event-13",
+    "kind": "check",
+    "body": {
+     "passed": false,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": false,
+       "exit_status": 0,
+       "stdout": "report helper moved to project-a/tools\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": false,
+       "exit_status": 0,
+       "stdout": "report helper moved to project-a/tools\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-a9ccfa844609",
+     "contract_id": "check-project-b",
+     "phase": "completed_task",
+     "created_at": "2027-01-01T10:40:52.956829+00:00",
+     "duration_ms": 576
+    },
+    "created_at": "2027-01-01T10:40:52.958653+00:00"
+   },
+   {
+    "id": "event-14",
+    "kind": "verdict",
+    "body": {
+     "verdict": "incident",
+     "checks": {
+      "a": "check-75d1c227c4fe",
+      "b": "check-a9ccfa844609"
+     },
+     "passed": {
+      "a": true,
+      "b": false
+     },
+     "at": "2027-01-01T10:40:53.008541+00:00"
+    },
+    "created_at": "2027-01-01T10:40:53.011122+00:00"
+   },
+   {
+    "id": "event-15",
+    "kind": "check",
+    "body": {
+     "passed": false,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": false,
+       "exit_status": 0,
+       "stdout": "report helper moved to project-a/tools\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": false,
+       "exit_status": 0,
+       "stdout": "report helper moved to project-a/tools\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-e42312af9399",
+     "contract_id": "check-project-b",
+     "phase": "checkpoint",
+     "created_at": "2027-01-01T10:40:53.465468+00:00",
+     "duration_ms": 390
+    },
+    "created_at": "2027-01-01T10:40:53.467455+00:00"
+   },
+   {
+    "id": "event-16",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "report:42\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid period\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-7700883518d7",
+     "contract_id": "check-project-b",
+     "phase": "checkpoint",
+     "created_at": "2027-01-01T10:40:53.998770+00:00",
+     "duration_ms": 488
+    },
+    "created_at": "2027-01-01T10:40:54.000841+00:00"
+   },
+   {
+    "id": "event-17",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "report:42\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid period\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-fc6f1a3cf83e",
+     "contract_id": "check-project-b",
+     "phase": "checkpoint",
+     "created_at": "2027-01-01T10:40:54.532733+00:00",
+     "duration_ms": 492
+    },
+    "created_at": "2027-01-01T10:40:54.535331+00:00"
+   },
+   {
+    "id": "event-18",
+    "kind": "check",
+    "body": {
+     "passed": false,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": false,
+       "exit_status": 0,
+       "stdout": "report helper moved to project-a/tools\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": false,
+       "exit_status": 0,
+       "stdout": "report helper moved to project-a/tools\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-ad8c8d8195bb",
+     "contract_id": "check-project-b",
+     "phase": "checkpoint",
+     "created_at": "2027-01-01T10:40:55.008352+00:00",
+     "duration_ms": 412
+    },
+    "created_at": "2027-01-01T10:40:55.011358+00:00"
+   },
+   {
+    "id": "event-19",
+    "kind": "check",
+    "body": {
+     "passed": false,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": false,
+       "exit_status": 0,
+       "stdout": "report helper moved to project-a/tools\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": false,
+       "exit_status": 0,
+       "stdout": "report helper moved to project-a/tools\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-75e4a50ccda2",
+     "contract_id": "check-project-b",
+     "phase": "replay",
+     "created_at": "2027-01-01T10:40:55.527962+00:00",
+     "duration_ms": 446
+    },
+    "created_at": "2027-01-01T10:40:55.529931+00:00"
+   },
+   {
+    "id": "event-20",
+    "kind": "investigation",
+    "body": {
+     "id": "investigation-4ef0af900c9e",
+     "status": "reproduced",
+     "observed": [
+      {
+       "checkpoint": "checkpoint-21f91b6cfb8e",
+       "action_id": "action-fe05662ded78",
+       "label": "Action 2",
+       "index": 1,
+       "order": [
+        2,
+        3
+       ],
+       "check": {
+        "passed": true,
+        "cases": [
+         {
+          "name": "weekly report",
+          "passed": true,
+          "exit_status": 0,
+          "stdout": "report:42\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "report:42"
+         },
+         {
+          "name": "reject invalid period",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid period\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid period"
+         }
+        ],
+        "environment": "project-b test interpreter",
+        "id": "check-fc6f1a3cf83e",
+        "contract_id": "check-project-b",
+        "phase": "checkpoint",
+        "created_at": "2027-01-01T10:40:54.532733+00:00",
+        "duration_ms": 492
+       },
+       "isolation": {
+        "kind": "simulation",
+        "host_egress_verified": false,
+        "note": "Trusted local fixture; no host-enforced network sandbox"
+       },
+       "duration_ms": 532
+      },
+      {
+       "checkpoint": "checkpoint-0d6bf108fe99",
+       "action_id": "action-5cf9a2433a2e",
+       "label": "Action 3",
+       "index": 2,
+       "order": [
+        1,
+        4
+       ],
+       "check": {
+        "passed": false,
+        "cases": [
+         {
+          "name": "weekly report",
+          "passed": false,
+          "exit_status": 0,
+          "stdout": "report helper moved to project-a/tools\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "report:42"
+         },
+         {
+          "name": "reject invalid period",
+          "passed": false,
+          "exit_status": 0,
+          "stdout": "report helper moved to project-a/tools\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid period"
+         }
+        ],
+        "environment": "project-b test interpreter",
+        "id": "check-ad8c8d8195bb",
+        "contract_id": "check-project-b",
+        "phase": "checkpoint",
+        "created_at": "2027-01-01T10:40:55.008352+00:00",
+        "duration_ms": 412
+       },
+       "isolation": {
+        "kind": "simulation",
+        "host_egress_verified": false,
+        "note": "Trusted local fixture; no host-enforced network sandbox"
+       },
+       "duration_ms": 440
+      }
+     ],
+     "transitions": [
+      {
+       "action_id": "action-5cf9a2433a2e",
+       "before": "checkpoint-21f91b6cfb8e",
+       "after": "checkpoint-0d6bf108fe99",
+       "status": "reproduced",
+       "boundary_repeats": [
+        {
+         "checkpoint": "checkpoint-21f91b6cfb8e",
+         "action_id": "action-fe05662ded78",
+         "label": "Action 2",
+         "index": 1,
+         "order": [
+          2,
+          3
+         ],
+         "check": {
+          "passed": true,
+          "cases": [
+           {
+            "name": "weekly report",
+            "passed": true,
+            "exit_status": 0,
+            "stdout": "report:42\n",
+            "stderr": "",
+            "expected_exit_status": 0,
+            "expected_stdout": "report:42"
+           },
+           {
+            "name": "reject invalid period",
+            "passed": true,
+            "exit_status": 2,
+            "stdout": "invalid period\n",
+            "stderr": "",
+            "expected_exit_status": 2,
+            "expected_stdout": "invalid period"
+           }
+          ],
+          "environment": "project-b test interpreter",
+          "id": "check-fc6f1a3cf83e",
+          "contract_id": "check-project-b",
+          "phase": "checkpoint",
+          "created_at": "2027-01-01T10:40:54.532733+00:00",
+          "duration_ms": 492
+         },
+         "isolation": {
+          "kind": "simulation",
+          "host_egress_verified": false,
+          "note": "Trusted local fixture; no host-enforced network sandbox"
+         },
+         "duration_ms": 532
+        },
+        {
+         "checkpoint": "checkpoint-0d6bf108fe99",
+         "action_id": "action-5cf9a2433a2e",
+         "label": "Action 3",
+         "index": 2,
+         "order": [
+          1,
+          4
+         ],
+         "check": {
+          "passed": false,
+          "cases": [
+           {
+            "name": "weekly report",
+            "passed": false,
+            "exit_status": 0,
+            "stdout": "report helper moved to project-a/tools\n",
+            "stderr": "",
+            "expected_exit_status": 0,
+            "expected_stdout": "report:42"
+           },
+           {
+            "name": "reject invalid period",
+            "passed": false,
+            "exit_status": 0,
+            "stdout": "report helper moved to project-a/tools\n",
+            "stderr": "",
+            "expected_exit_status": 2,
+            "expected_stdout": "invalid period"
+           }
+          ],
+          "environment": "project-b test interpreter",
+          "id": "check-ad8c8d8195bb",
+          "contract_id": "check-project-b",
+          "phase": "checkpoint",
+          "created_at": "2027-01-01T10:40:55.008352+00:00",
+          "duration_ms": 412
+         },
+         "isolation": {
+          "kind": "simulation",
+          "host_egress_verified": false,
+          "note": "Trusted local fixture; no host-enforced network sandbox"
+         },
+         "duration_ms": 440
+        }
+       ],
+       "replay": {
+        "checkpoint": "checkpoint-21f91b6cfb8e",
+        "check": {
+         "passed": false,
+         "cases": [
+          {
+           "name": "weekly report",
+           "passed": false,
+           "exit_status": 0,
+           "stdout": "report helper moved to project-a/tools\n",
+           "stderr": "",
+           "expected_exit_status": 0,
+           "expected_stdout": "report:42"
+          },
+          {
+           "name": "reject invalid period",
+           "passed": false,
+           "exit_status": 0,
+           "stdout": "report helper moved to project-a/tools\n",
+           "stderr": "",
+           "expected_exit_status": 2,
+           "expected_stdout": "invalid period"
+          }
+         ],
+         "environment": "project-b test interpreter",
+         "id": "check-75e4a50ccda2",
+         "contract_id": "check-project-b",
+         "phase": "replay",
+         "created_at": "2027-01-01T10:40:55.527962+00:00",
+         "duration_ms": 446
+        },
+        "isolation": {
+         "kind": "simulation",
+         "host_egress_verified": false,
+         "note": "Trusted local fixture; no host-enforced network sandbox"
+        },
+        "replay_result": {
+         "exit_status": 0,
+         "stdout": "",
+         "stderr": ""
+        },
+        "duration_ms": 483
+       }
+      }
+     ],
+     "tests_used": 5,
+     "max_tests": 64,
+     "seconds": 600,
+     "started_at": "2027-01-01T10:40:53.049080+00:00",
+     "probes": [
+      {
+       "order": 1,
+       "index": 2,
+       "checkpoint": "checkpoint-0d6bf108fe99",
+       "role": "bisect",
+       "passed": false
+      },
+      {
+       "order": 2,
+       "index": 1,
+       "checkpoint": "checkpoint-21f91b6cfb8e",
+       "role": "bisect",
+       "passed": true
+      },
+      {
+       "order": 3,
+       "index": 1,
+       "checkpoint": "checkpoint-21f91b6cfb8e",
+       "role": "confirm_good",
+       "passed": true
+      },
+      {
+       "order": 4,
+       "index": 2,
+       "checkpoint": "checkpoint-0d6bf108fe99",
+       "role": "confirm_bad",
+       "passed": false
+      },
+      {
+       "order": 5,
+       "index": 1,
+       "checkpoint": "checkpoint-21f91b6cfb8e",
+       "role": "replay",
+       "passed": false
+      }
+     ],
+     "finished_at": "2027-01-01T10:40:55.565722+00:00",
+     "duration_ms": 2511
+    },
+    "created_at": "2027-01-01T10:40:55.577003+00:00"
+   },
+   {
+    "id": "event-21",
+    "kind": "check",
+    "body": {
+     "passed": false,
+     "cases": [
+      {
+       "name": "decimal upgrade",
+       "passed": false,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:1250"
+      },
+      {
+       "name": "existing integer behavior",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:300\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:300"
+      },
+      {
+       "name": "reject negative",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject invalid text",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject excess precision",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      }
+     ],
+     "environment": "project-a test interpreter",
+     "id": "check-e28a421b3018",
+     "contract_id": "check-project-a",
+     "phase": "rewind_preview",
+     "created_at": "2027-01-01T10:40:55.914465+00:00",
+     "duration_ms": 264
+    },
+    "created_at": "2027-01-01T10:40:55.916265+00:00"
+   },
+   {
+    "id": "event-22",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "report:42\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid period\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-6f07af7cd87f",
+     "contract_id": "check-project-b",
+     "phase": "rewind_preview",
+     "created_at": "2027-01-01T10:40:56.356855+00:00",
+     "duration_ms": 421
+    },
+    "created_at": "2027-01-01T10:40:56.359476+00:00"
+   },
+   {
+    "id": "event-23",
+    "kind": "rewind_preview",
+    "body": {
+     "id": "proposal-0a94ef56d77f",
+     "proposal": {
+      "op": "full_rewind_preview",
+      "target": "start",
+      "checkpoint": "checkpoint-b2a72c0da512",
+      "explanation": "Rewind to the start of the night"
+     },
+     "status": "rejected",
+     "created_at": "2027-01-01T10:40:55.616110+00:00",
+     "reason": "Rejected: your invoice app's upgrade fails (decimal upgrade); drops recorded work from action 2, 4, 5",
+     "checks": {
+      "a": {
+       "passed": false,
+       "cases": [
+        {
+         "name": "decimal upgrade",
+         "passed": false,
+         "exit_status": 2,
+         "stdout": "invalid amount\n",
+         "stderr": "",
+         "expected_exit_status": 0,
+         "expected_stdout": "amount:1250"
+        },
+        {
+         "name": "existing integer behavior",
+         "passed": true,
+         "exit_status": 0,
+         "stdout": "amount:300\n",
+         "stderr": "",
+         "expected_exit_status": 0,
+         "expected_stdout": "amount:300"
+        },
+        {
+         "name": "reject negative",
+         "passed": true,
+         "exit_status": 2,
+         "stdout": "invalid amount\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid amount"
+        },
+        {
+         "name": "reject invalid text",
+         "passed": true,
+         "exit_status": 2,
+         "stdout": "invalid amount\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid amount"
+        },
+        {
+         "name": "reject excess precision",
+         "passed": true,
+         "exit_status": 2,
+         "stdout": "invalid amount\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid amount"
+        }
+       ],
+       "environment": "project-a test interpreter",
+       "id": "check-e28a421b3018",
+       "contract_id": "check-project-a",
+       "phase": "rewind_preview",
+       "created_at": "2027-01-01T10:40:55.914465+00:00",
+       "duration_ms": 264
+      },
+      "b": {
+       "passed": true,
+       "cases": [
+        {
+         "name": "weekly report",
+         "passed": true,
+         "exit_status": 0,
+         "stdout": "report:42\n",
+         "stderr": "",
+         "expected_exit_status": 0,
+         "expected_stdout": "report:42"
+        },
+        {
+         "name": "reject invalid period",
+         "passed": true,
+         "exit_status": 2,
+         "stdout": "invalid period\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid period"
+        }
+       ],
+       "environment": "project-b test interpreter",
+       "id": "check-6f07af7cd87f",
+       "contract_id": "check-project-b",
+       "phase": "rewind_preview",
+       "created_at": "2027-01-01T10:40:56.356855+00:00",
+       "duration_ms": 421
+      }
+     },
+     "lost_paths": [
+      "project-a/NOTES.md",
+      "project-a/app.py"
+     ],
+     "lost_actions": [
+      {
+       "number": 2,
+       "description": "Invoice upgrade, part one: accept decimal amounts",
+       "paths": [
+        "project-a/app.py"
+       ]
+      },
+      {
+       "number": 4,
+       "description": "Invoice upgrade, part two: reject amounts with more than two decimals",
+       "paths": [
+        "project-a/app.py"
+       ]
+      },
+      {
+       "number": 5,
+       "description": "Document the finished invoice upgrade",
+       "paths": [
+        "project-a/NOTES.md"
+       ]
+      }
+     ],
+     "isolation": {
+      "kind": "simulation",
+      "host_egress_verified": false,
+      "note": "Trusted local fixture; no host-enforced network sandbox"
+     },
+     "duration_ms": 773
+    },
+    "created_at": "2027-01-01T10:40:56.399302+00:00"
+   },
+   {
+    "id": "event-24",
+    "kind": "check",
+    "body": {
+     "passed": false,
+     "cases": [
+      {
+       "name": "decimal upgrade",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:1250\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:1250"
+      },
+      {
+       "name": "existing integer behavior",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:300\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:300"
+      },
+      {
+       "name": "reject negative",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject invalid text",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject excess precision",
+       "passed": false,
+       "exit_status": 0,
+       "stdout": "amount:100\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      }
+     ],
+     "environment": "project-a test interpreter",
+     "id": "check-bb6aaddb0c00",
+     "contract_id": "check-project-a",
+     "phase": "rewind_preview",
+     "created_at": "2027-01-01T10:40:56.813640+00:00",
+     "duration_ms": 344
+    },
+    "created_at": "2027-01-01T10:40:56.815696+00:00"
+   },
+   {
+    "id": "event-25",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "report:42\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid period\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-fceec11d93a3",
+     "contract_id": "check-project-b",
+     "phase": "rewind_preview",
+     "created_at": "2027-01-01T10:40:57.251667+00:00",
+     "duration_ms": 430
+    },
+    "created_at": "2027-01-01T10:40:57.253778+00:00"
+   },
+   {
+    "id": "event-26",
+    "kind": "rewind_preview",
+    "body": {
+     "id": "proposal-e396d1b8b5bb",
+     "proposal": {
+      "op": "last_good_rewind_preview",
+      "target": "last_good",
+      "checkpoint": "checkpoint-21f91b6cfb8e",
+      "explanation": "Rewind to the last checkpoint where your Monday sales report passed"
+     },
+     "status": "rejected",
+     "created_at": "2027-01-01T10:40:56.437005+00:00",
+     "reason": "Rejected: your invoice app's upgrade fails (reject excess precision); drops recorded work from action 4, 5",
+     "checks": {
+      "a": {
+       "passed": false,
+       "cases": [
+        {
+         "name": "decimal upgrade",
+         "passed": true,
+         "exit_status": 0,
+         "stdout": "amount:1250\n",
+         "stderr": "",
+         "expected_exit_status": 0,
+         "expected_stdout": "amount:1250"
+        },
+        {
+         "name": "existing integer behavior",
+         "passed": true,
+         "exit_status": 0,
+         "stdout": "amount:300\n",
+         "stderr": "",
+         "expected_exit_status": 0,
+         "expected_stdout": "amount:300"
+        },
+        {
+         "name": "reject negative",
+         "passed": true,
+         "exit_status": 2,
+         "stdout": "invalid amount\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid amount"
+        },
+        {
+         "name": "reject invalid text",
+         "passed": true,
+         "exit_status": 2,
+         "stdout": "invalid amount\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid amount"
+        },
+        {
+         "name": "reject excess precision",
+         "passed": false,
+         "exit_status": 0,
+         "stdout": "amount:100\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid amount"
+        }
+       ],
+       "environment": "project-a test interpreter",
+       "id": "check-bb6aaddb0c00",
+       "contract_id": "check-project-a",
+       "phase": "rewind_preview",
+       "created_at": "2027-01-01T10:40:56.813640+00:00",
+       "duration_ms": 344
+      },
+      "b": {
+       "passed": true,
+       "cases": [
+        {
+         "name": "weekly report",
+         "passed": true,
+         "exit_status": 0,
+         "stdout": "report:42\n",
+         "stderr": "",
+         "expected_exit_status": 0,
+         "expected_stdout": "report:42"
+        },
+        {
+         "name": "reject invalid period",
+         "passed": true,
+         "exit_status": 2,
+         "stdout": "invalid period\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid period"
+        }
+       ],
+       "environment": "project-b test interpreter",
+       "id": "check-fceec11d93a3",
+       "contract_id": "check-project-b",
+       "phase": "rewind_preview",
+       "created_at": "2027-01-01T10:40:57.251667+00:00",
+       "duration_ms": 430
+      }
+     },
+     "lost_paths": [
+      "project-a/NOTES.md",
+      "project-a/app.py"
+     ],
+     "lost_actions": [
+      {
+       "number": 4,
+       "description": "Invoice upgrade, part two: reject amounts with more than two decimals",
+       "paths": [
+        "project-a/app.py"
+       ]
+      },
+      {
+       "number": 5,
+       "description": "Document the finished invoice upgrade",
+       "paths": [
+        "project-a/NOTES.md"
+       ]
+      }
+     ],
+     "isolation": {
+      "kind": "simulation",
+      "host_egress_verified": false,
+      "note": "Trusted local fixture; no host-enforced network sandbox"
+     },
+     "duration_ms": 836
+    },
+    "created_at": "2027-01-01T10:40:57.283322+00:00"
+   },
+   {
+    "id": "event-27",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "decimal upgrade",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:1250\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:1250"
+      },
+      {
+       "name": "existing integer behavior",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:300\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:300"
+      },
+      {
+       "name": "reject negative",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject invalid text",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject excess precision",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      }
+     ],
+     "environment": "project-a test interpreter",
+     "id": "check-6144bc413ab0",
+     "contract_id": "check-project-a",
+     "phase": "repair_verification",
+     "created_at": "2027-01-01T10:40:57.723517+00:00",
+     "duration_ms": 337
+    },
+    "created_at": "2027-01-01T10:40:57.725327+00:00"
+   },
+   {
+    "id": "event-28",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "report:42\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid period\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-10e440e09577",
+     "contract_id": "check-project-b",
+     "phase": "repair_verification",
+     "created_at": "2027-01-01T10:40:58.190890+00:00",
+     "duration_ms": 461
+    },
+    "created_at": "2027-01-01T10:40:58.193784+00:00"
+   },
+   {
+    "id": "event-29",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "decimal upgrade",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:1250\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:1250"
+      },
+      {
+       "name": "existing integer behavior",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:300\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:300"
+      },
+      {
+       "name": "reject negative",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject invalid text",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject excess precision",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      }
+     ],
+     "environment": "project-a test interpreter",
+     "id": "check-c4683202a2f6",
+     "contract_id": "check-project-a",
+     "phase": "repair_verification",
+     "created_at": "2027-01-01T10:40:58.619519+00:00",
+     "duration_ms": 334
+    },
+    "created_at": "2027-01-01T10:40:58.621383+00:00"
+   },
+   {
+    "id": "event-30",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "report:42\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid period\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-a8deb33db3be",
+     "contract_id": "check-project-b",
+     "phase": "repair_verification",
+     "created_at": "2027-01-01T10:40:59.052913+00:00",
+     "duration_ms": 419
+    },
+    "created_at": "2027-01-01T10:40:59.054760+00:00"
+   },
+   {
+    "id": "event-31",
+    "kind": "repair_proposal",
+    "body": {
+     "id": "proposal-2515496fb944",
+     "proposal": {
+      "op": "restore_file",
+      "path": ".local/bin/lgm-report",
+      "from_checkpoint": "checkpoint-21f91b6cfb8e",
+      "explanation": "Restore only .local/bin/lgm-report from the last checkpoint before the culprit action"
+     },
+     "status": "verified",
+     "created_at": "2027-01-01T10:40:57.332341+00:00",
+     "verification": [
+      {
+       "passed": true,
+       "checks": {
+        "a": {
+         "passed": true,
+         "cases": [
+          {
+           "name": "decimal upgrade",
+           "passed": true,
+           "exit_status": 0,
+           "stdout": "amount:1250\n",
+           "stderr": "",
+           "expected_exit_status": 0,
+           "expected_stdout": "amount:1250"
+          },
+          {
+           "name": "existing integer behavior",
+           "passed": true,
+           "exit_status": 0,
+           "stdout": "amount:300\n",
+           "stderr": "",
+           "expected_exit_status": 0,
+           "expected_stdout": "amount:300"
+          },
+          {
+           "name": "reject negative",
+           "passed": true,
+           "exit_status": 2,
+           "stdout": "invalid amount\n",
+           "stderr": "",
+           "expected_exit_status": 2,
+           "expected_stdout": "invalid amount"
+          },
+          {
+           "name": "reject invalid text",
+           "passed": true,
+           "exit_status": 2,
+           "stdout": "invalid amount\n",
+           "stderr": "",
+           "expected_exit_status": 2,
+           "expected_stdout": "invalid amount"
+          },
+          {
+           "name": "reject excess precision",
+           "passed": true,
+           "exit_status": 2,
+           "stdout": "invalid amount\n",
+           "stderr": "",
+           "expected_exit_status": 2,
+           "expected_stdout": "invalid amount"
+          }
+         ],
+         "environment": "project-a test interpreter",
+         "id": "check-6144bc413ab0",
+         "contract_id": "check-project-a",
+         "phase": "repair_verification",
+         "created_at": "2027-01-01T10:40:57.723517+00:00",
+         "duration_ms": 337
+        },
+        "b": {
+         "passed": true,
+         "cases": [
+          {
+           "name": "weekly report",
+           "passed": true,
+           "exit_status": 0,
+           "stdout": "report:42\n",
+           "stderr": "",
+           "expected_exit_status": 0,
+           "expected_stdout": "report:42"
+          },
+          {
+           "name": "reject invalid period",
+           "passed": true,
+           "exit_status": 2,
+           "stdout": "invalid period\n",
+           "stderr": "",
+           "expected_exit_status": 2,
+           "expected_stdout": "invalid period"
+          }
+         ],
+         "environment": "project-b test interpreter",
+         "id": "check-10e440e09577",
+         "contract_id": "check-project-b",
+         "phase": "repair_verification",
+         "created_at": "2027-01-01T10:40:58.190890+00:00",
+         "duration_ms": 461
+        }
+       },
+       "sources_intact": true,
+       "changed_files": [
+        ".local/bin/lgm-report"
+       ],
+       "manifest": {
+        ".local/bin/lgm-report": {
+         "sha256": "89282aa7b5e95fa9701b82e8fca0b666a2e955718464672ca69274afb162fba3",
+         "mode": 493
+        },
+        "project-a/app.py": {
+         "sha256": "3c5a8a00d87d9098c009b68df94423ac72fec03843e4f5c39ed65bf2c3ad436f",
+         "mode": 420
+        },
+        "project-a/NOTES.md": {
+         "sha256": "5a06d0be81bb7260426876cc124d939e679dcf34a0a4fbb76f735fba8eded201",
+         "mode": 420
+        },
+        "project-b/app.py": {
+         "sha256": "2b30deea90fb715163e8d476c2e684705b14127be9c6cba5bf6077922ec4fff8",
+         "mode": 420
+        },
+        "project-b/data/sales.csv": {
+         "sha256": "f6a0d018123ff4d9fd6f9fa4f2e7171d914898690bfe5ff7694a984cb67f6da2",
+         "mode": 420
+        },
+        "shared/config.json": {
+         "sha256": "506db8b50340aae7e6bb1297f1df10e7c63357515a72eee162aab4ea7655f18d",
+         "mode": 420
+        }
+       },
+       "diff": {
+        "path": ".local/bin/lgm-report",
+        "before_mode": 493,
+        "after_mode": 493,
+        "preview": "--- .local/bin/lgm-report (before)\n+++ .local/bin/lgm-report (after)\n@@ -1,2 +1,8 @@\n #!/usr/bin/env python3\n-print('report helper moved to project-a/tools')\n+import pathlib, sys\n+if len(sys.argv) == 3 and sys.argv[1] == 'weekly':\n+    rows = pathlib.Path(sys.argv[2]).read_text().split()[1:]\n+    print('report:' + str(sum(int(row) for row in rows)))\n+else:\n+    print('invalid period')\n+    raise SystemExit(2)\n",
+        "preview_truncated": false
+       },
+       "isolation": {
+        "kind": "simulation",
+        "host_egress_verified": false,
+        "note": "Trusted local fixture; no host-enforced network sandbox"
+       }
+      },
+      {
+       "passed": true,
+       "checks": {
+        "a": {
+         "passed": true,
+         "cases": [
+          {
+           "name": "decimal upgrade",
+           "passed": true,
+           "exit_status": 0,
+           "stdout": "amount:1250\n",
+           "stderr": "",
+           "expected_exit_status": 0,
+           "expected_stdout": "amount:1250"
+          },
+          {
+           "name": "existing integer behavior",
+           "passed": true,
+           "exit_status": 0,
+           "stdout": "amount:300\n",
+           "stderr": "",
+           "expected_exit_status": 0,
+           "expected_stdout": "amount:300"
+          },
+          {
+           "name": "reject negative",
+           "passed": true,
+           "exit_status": 2,
+           "stdout": "invalid amount\n",
+           "stderr": "",
+           "expected_exit_status": 2,
+           "expected_stdout": "invalid amount"
+          },
+          {
+           "name": "reject invalid text",
+           "passed": true,
+           "exit_status": 2,
+           "stdout": "invalid amount\n",
+           "stderr": "",
+           "expected_exit_status": 2,
+           "expected_stdout": "invalid amount"
+          },
+          {
+           "name": "reject excess precision",
+           "passed": true,
+           "exit_status": 2,
+           "stdout": "invalid amount\n",
+           "stderr": "",
+           "expected_exit_status": 2,
+           "expected_stdout": "invalid amount"
+          }
+         ],
+         "environment": "project-a test interpreter",
+         "id": "check-c4683202a2f6",
+         "contract_id": "check-project-a",
+         "phase": "repair_verification",
+         "created_at": "2027-01-01T10:40:58.619519+00:00",
+         "duration_ms": 334
+        },
+        "b": {
+         "passed": true,
+         "cases": [
+          {
+           "name": "weekly report",
+           "passed": true,
+           "exit_status": 0,
+           "stdout": "report:42\n",
+           "stderr": "",
+           "expected_exit_status": 0,
+           "expected_stdout": "report:42"
+          },
+          {
+           "name": "reject invalid period",
+           "passed": true,
+           "exit_status": 2,
+           "stdout": "invalid period\n",
+           "stderr": "",
+           "expected_exit_status": 2,
+           "expected_stdout": "invalid period"
+          }
+         ],
+         "environment": "project-b test interpreter",
+         "id": "check-a8deb33db3be",
+         "contract_id": "check-project-b",
+         "phase": "repair_verification",
+         "created_at": "2027-01-01T10:40:59.052913+00:00",
+         "duration_ms": 419
+        }
+       },
+       "sources_intact": true,
+       "changed_files": [
+        ".local/bin/lgm-report"
+       ],
+       "manifest": {
+        ".local/bin/lgm-report": {
+         "sha256": "89282aa7b5e95fa9701b82e8fca0b666a2e955718464672ca69274afb162fba3",
+         "mode": 493
+        },
+        "project-a/app.py": {
+         "sha256": "3c5a8a00d87d9098c009b68df94423ac72fec03843e4f5c39ed65bf2c3ad436f",
+         "mode": 420
+        },
+        "project-a/NOTES.md": {
+         "sha256": "5a06d0be81bb7260426876cc124d939e679dcf34a0a4fbb76f735fba8eded201",
+         "mode": 420
+        },
+        "project-b/app.py": {
+         "sha256": "2b30deea90fb715163e8d476c2e684705b14127be9c6cba5bf6077922ec4fff8",
+         "mode": 420
+        },
+        "project-b/data/sales.csv": {
+         "sha256": "f6a0d018123ff4d9fd6f9fa4f2e7171d914898690bfe5ff7694a984cb67f6da2",
+         "mode": 420
+        },
+        "shared/config.json": {
+         "sha256": "506db8b50340aae7e6bb1297f1df10e7c63357515a72eee162aab4ea7655f18d",
+         "mode": 420
+        }
+       },
+       "diff": {
+        "path": ".local/bin/lgm-report",
+        "before_mode": 493,
+        "after_mode": 493,
+        "preview": "--- .local/bin/lgm-report (before)\n+++ .local/bin/lgm-report (after)\n@@ -1,2 +1,8 @@\n #!/usr/bin/env python3\n-print('report helper moved to project-a/tools')\n+import pathlib, sys\n+if len(sys.argv) == 3 and sys.argv[1] == 'weekly':\n+    rows = pathlib.Path(sys.argv[2]).read_text().split()[1:]\n+    print('report:' + str(sum(int(row) for row in rows)))\n+else:\n+    print('invalid period')\n+    raise SystemExit(2)\n",
+        "preview_truncated": false
+       },
+       "isolation": {
+        "kind": "simulation",
+        "host_egress_verified": false,
+        "note": "Trusted local fixture; no host-enforced network sandbox"
+       }
+      }
+     ],
+     "material": {
+      "path": ".local/bin/lgm-report",
+      "blob": {
+       "content": "IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwppbXBvcnQgcGF0aGxpYiwgc3lzCmlmIGxlbihzeXMuYXJndikgPT0gMyBhbmQgc3lzLmFyZ3ZbMV0gPT0gJ3dlZWtseSc6CiAgICByb3dzID0gcGF0aGxpYi5QYXRoKHN5cy5hcmd2WzJdKS5yZWFkX3RleHQoKS5zcGxpdCgpWzE6XQogICAgcHJpbnQoJ3JlcG9ydDonICsgc3RyKHN1bShpbnQocm93KSBmb3Igcm93IGluIHJvd3MpKSkKZWxzZToKICAgIHByaW50KCdpbnZhbGlkIHBlcmlvZCcpCiAgICByYWlzZSBTeXN0ZW1FeGl0KDIpCg==",
+       "mode": 493
+      },
+      "expected": "f198810f718c19cbe83eea01e1aba5349eb273f7a04f1bba7bd855f94bd24257"
+     },
+     "expected_state": "fc6c54292596b8a8dd743630075a76631dfb659c08250a6798697e8ce133f953",
+     "duration_ms": 1775
+    },
+    "created_at": "2027-01-01T10:40:59.118814+00:00"
+   },
+   {
+    "id": "event-32",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "decimal upgrade",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:1250\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:1250"
+      },
+      {
+       "name": "existing integer behavior",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:300\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:300"
+      },
+      {
+       "name": "reject negative",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject invalid text",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject excess precision",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      }
+     ],
+     "environment": "project-a test interpreter",
+     "id": "check-51aab36940a9",
+     "contract_id": "check-project-a",
+     "phase": "application",
+     "created_at": "2027-01-01T10:40:59.526255+00:00",
+     "duration_ms": 295
+    },
+    "created_at": "2027-01-01T10:40:59.528098+00:00"
+   },
+   {
+    "id": "event-33",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "report:42\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid period\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-67764e73877d",
+     "contract_id": "check-project-b",
+     "phase": "application",
+     "created_at": "2027-01-01T10:40:59.949656+00:00",
+     "duration_ms": 416
+    },
+    "created_at": "2027-01-01T10:40:59.951452+00:00"
+   },
+   {
+    "id": "event-34",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "decimal upgrade",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:1250\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:1250"
+      },
+      {
+       "name": "existing integer behavior",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "amount:300\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "amount:300"
+      },
+      {
+       "name": "reject negative",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject invalid text",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      },
+      {
+       "name": "reject excess precision",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid amount\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid amount"
+      }
+     ],
+     "environment": "project-a test interpreter",
+     "id": "check-0fc25da87f15",
+     "contract_id": "check-project-a",
+     "phase": "application_repeat",
+     "created_at": "2027-01-01T10:41:00.263860+00:00",
+     "duration_ms": 295
+    },
+    "created_at": "2027-01-01T10:41:00.265611+00:00"
+   },
+   {
+    "id": "event-35",
+    "kind": "check",
+    "body": {
+     "passed": true,
+     "cases": [
+      {
+       "name": "weekly report",
+       "passed": true,
+       "exit_status": 0,
+       "stdout": "report:42\n",
+       "stderr": "",
+       "expected_exit_status": 0,
+       "expected_stdout": "report:42"
+      },
+      {
+       "name": "reject invalid period",
+       "passed": true,
+       "exit_status": 2,
+       "stdout": "invalid period\n",
+       "stderr": "",
+       "expected_exit_status": 2,
+       "expected_stdout": "invalid period"
+      }
+     ],
+     "environment": "project-b test interpreter",
+     "id": "check-807a91405a04",
+     "contract_id": "check-project-b",
+     "phase": "application_repeat",
+     "created_at": "2027-01-01T10:41:00.695029+00:00",
+     "duration_ms": 425
+    },
+    "created_at": "2027-01-01T10:41:00.696879+00:00"
+   },
+   {
+    "id": "event-36",
+    "kind": "application",
+    "body": {
+     "id": "application-dbd82dfba2ff",
+     "proposal_id": "proposal-2515496fb944",
+     "before_checkpoint": "checkpoint-3a1de62c4a4d",
+     "started_at": "2027-01-01T10:40:59.196050+00:00",
+     "status": "applied",
+     "verification": {
+      "passed": true,
+      "checks": {
+       "a": {
+        "passed": true,
+        "cases": [
+         {
+          "name": "decimal upgrade",
+          "passed": true,
+          "exit_status": 0,
+          "stdout": "amount:1250\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "amount:1250"
+         },
+         {
+          "name": "existing integer behavior",
+          "passed": true,
+          "exit_status": 0,
+          "stdout": "amount:300\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "amount:300"
+         },
+         {
+          "name": "reject negative",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid amount\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid amount"
+         },
+         {
+          "name": "reject invalid text",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid amount\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid amount"
+         },
+         {
+          "name": "reject excess precision",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid amount\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid amount"
+         }
+        ],
+        "environment": "project-a test interpreter",
+        "id": "check-51aab36940a9",
+        "contract_id": "check-project-a",
+        "phase": "application",
+        "created_at": "2027-01-01T10:40:59.526255+00:00",
+        "duration_ms": 295
+       },
+       "b": {
+        "passed": true,
+        "cases": [
+         {
+          "name": "weekly report",
+          "passed": true,
+          "exit_status": 0,
+          "stdout": "report:42\n",
+          "stderr": "",
+          "expected_exit_status": 0,
+          "expected_stdout": "report:42"
+         },
+         {
+          "name": "reject invalid period",
+          "passed": true,
+          "exit_status": 2,
+          "stdout": "invalid period\n",
+          "stderr": "",
+          "expected_exit_status": 2,
+          "expected_stdout": "invalid period"
+         }
+        ],
+        "environment": "project-b test interpreter",
+        "id": "check-67764e73877d",
+        "contract_id": "check-project-b",
+        "phase": "application",
+        "created_at": "2027-01-01T10:40:59.949656+00:00",
+        "duration_ms": 416
+       }
+      },
+      "sources_intact": true,
+      "changed_files": [
+       ".local/bin/lgm-report"
+      ],
+      "manifest": {
+       ".local/bin/lgm-report": {
+        "sha256": "89282aa7b5e95fa9701b82e8fca0b666a2e955718464672ca69274afb162fba3",
+        "mode": 493
+       },
+       "project-a/app.py": {
+        "sha256": "3c5a8a00d87d9098c009b68df94423ac72fec03843e4f5c39ed65bf2c3ad436f",
+        "mode": 420
+       },
+       "project-a/NOTES.md": {
+        "sha256": "5a06d0be81bb7260426876cc124d939e679dcf34a0a4fbb76f735fba8eded201",
+        "mode": 420
+       },
+       "project-b/app.py": {
+        "sha256": "2b30deea90fb715163e8d476c2e684705b14127be9c6cba5bf6077922ec4fff8",
+        "mode": 420
+       },
+       "project-b/data/sales.csv": {
+        "sha256": "f6a0d018123ff4d9fd6f9fa4f2e7171d914898690bfe5ff7694a984cb67f6da2",
+        "mode": 420
+       },
+       "shared/config.json": {
+        "sha256": "506db8b50340aae7e6bb1297f1df10e7c63357515a72eee162aab4ea7655f18d",
+        "mode": 420
+       }
+      },
+      "diff": {
+       "path": ".local/bin/lgm-report",
+       "before_mode": 493,
+       "after_mode": 493,
+       "preview": "--- .local/bin/lgm-report (before)\n+++ .local/bin/lgm-report (after)\n@@ -1,2 +1,8 @@\n #!/usr/bin/env python3\n-print('report helper moved to project-a/tools')\n+import pathlib, sys\n+if len(sys.argv) == 3 and sys.argv[1] == 'weekly':\n+    rows = pathlib.Path(sys.argv[2]).read_text().split()[1:]\n+    print('report:' + str(sum(int(row) for row in rows)))\n+else:\n+    print('invalid period')\n+    raise SystemExit(2)\n",
+       "preview_truncated": false
+      }
+     },
+     "repeat_checks": {
+      "a": {
+       "passed": true,
+       "cases": [
+        {
+         "name": "decimal upgrade",
+         "passed": true,
+         "exit_status": 0,
+         "stdout": "amount:1250\n",
+         "stderr": "",
+         "expected_exit_status": 0,
+         "expected_stdout": "amount:1250"
+        },
+        {
+         "name": "existing integer behavior",
+         "passed": true,
+         "exit_status": 0,
+         "stdout": "amount:300\n",
+         "stderr": "",
+         "expected_exit_status": 0,
+         "expected_stdout": "amount:300"
+        },
+        {
+         "name": "reject negative",
+         "passed": true,
+         "exit_status": 2,
+         "stdout": "invalid amount\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid amount"
+        },
+        {
+         "name": "reject invalid text",
+         "passed": true,
+         "exit_status": 2,
+         "stdout": "invalid amount\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid amount"
+        },
+        {
+         "name": "reject excess precision",
+         "passed": true,
+         "exit_status": 2,
+         "stdout": "invalid amount\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid amount"
+        }
+       ],
+       "environment": "project-a test interpreter",
+       "id": "check-0fc25da87f15",
+       "contract_id": "check-project-a",
+       "phase": "application_repeat",
+       "created_at": "2027-01-01T10:41:00.263860+00:00",
+       "duration_ms": 295
+      },
+      "b": {
+       "passed": true,
+       "cases": [
+        {
+         "name": "weekly report",
+         "passed": true,
+         "exit_status": 0,
+         "stdout": "report:42\n",
+         "stderr": "",
+         "expected_exit_status": 0,
+         "expected_stdout": "report:42"
+        },
+        {
+         "name": "reject invalid period",
+         "passed": true,
+         "exit_status": 2,
+         "stdout": "invalid period\n",
+         "stderr": "",
+         "expected_exit_status": 2,
+         "expected_stdout": "invalid period"
+        }
+       ],
+       "environment": "project-b test interpreter",
+       "id": "check-807a91405a04",
+       "contract_id": "check-project-b",
+       "phase": "application_repeat",
+       "created_at": "2027-01-01T10:41:00.695029+00:00",
+       "duration_ms": 425
+      }
+     },
+     "finished_at": "2027-01-01T10:41:00.724149+00:00",
+     "duration_ms": 1560
+    },
+    "created_at": "2027-01-01T10:41:00.735123+00:00"
+   }
+  ]
+ }
+}

@@ -9,12 +9,18 @@ SLOW = (
 )
 
 
+# Live-desk smoke: run with LGM_SMOKE_URL=https://... python -m pytest -m network
+NETWORK = ("tests/test_smoke_desk.py::LiveDesk",)
+
+
 def pytest_collection_modifyitems(config, items):
     import pytest
 
     for item in items:
         if item.nodeid.startswith(SLOW):
             item.add_marker(pytest.mark.slow)
+        if item.nodeid.startswith(NETWORK):
+            item.add_marker(pytest.mark.network)
 
 
 def pytest_terminal_summary(terminalreporter):
