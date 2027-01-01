@@ -1,0 +1,32 @@
+{
+    "sprite": "lgm-controller-main",
+    "automation": {
+        "action": {
+            "after": "sleep_if_woken",
+            "argv": [
+                "/bin/sh",
+                "-lc",
+                "mkdir -p /home/sprite/.lgm \u0026\u0026 cd /home/sprite/lgm \u0026\u0026 python3 -m lgm --state /home/sprite/lgm-night-state --env-file /home/sprite/lgm-night.env night --unattended --log /home/sprite/.lgm/night.log --spend /home/sprite/.lgm/spend.json \u003e\u003e /home/sprite/.lgm/night-output.log 2\u003e\u00261"
+            ],
+            "timeout": 3600,
+            "type": "exec"
+        },
+        "created_at": "2027-01-01T13:45:25Z",
+        "enabled": false,
+        "id": "wjqZvX7g07h44OtutzKhlQ",
+        "last_error": null,
+        "last_exit_code": 1,
+        "last_finished_at": "2027-01-01T15:01:32Z",
+        "last_scheduled_at": "2027-01-01T15:00:00Z",
+        "last_triggered_at": "2027-01-01T15:00:00Z",
+        "name": "night",
+        "next_run_at": null,
+        "next_runs": [],
+        "updated_at": "2027-01-01T15:02:55Z",
+        "when": {
+            "expression": "30 19-21 1 1 *",
+            "timezone": "Asia/Kolkata",
+            "type": "cron"
+        }
+    }
+}

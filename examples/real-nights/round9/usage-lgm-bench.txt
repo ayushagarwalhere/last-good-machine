@@ -1,0 +1,12 @@
+Usage of sprite lgm-bench
+2027-01-01 13:55 to 2027-01-01 15:03 UTC
+Partial: part of this period is still being recorded or has gaps in its records.
+  CPU          11.5 cpu-s
+  Memory       0.026 GiB-h
+  Hot storage  0.000 GiB-h
+  Storage      0.064 GiB-h
+  Reads        54
+  Writes       422
+  Deletes      38
+  Ingress      90 MiB
+  Egress       2.4 MiB

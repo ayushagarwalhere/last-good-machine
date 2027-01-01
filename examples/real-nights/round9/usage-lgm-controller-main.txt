@@ -1,0 +1,12 @@
+Usage of sprite lgm-controller-main
+2027-01-01 13:55 to 2027-01-01 15:03 UTC
+Partial: part of this period is still being recorded or has gaps in its records.
+  CPU          34.3 cpu-s
+  Memory       0.187 GiB-h
+  Hot storage  0.022 GiB-h
+  Storage      0.174 GiB-h
+  Reads        329
+  Writes       1,050
+  Deletes      8
+  Ingress      113 MiB
+  Egress       91 MiB
