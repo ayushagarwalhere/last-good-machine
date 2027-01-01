@@ -29,8 +29,8 @@ case "$URL" in https://*) ;; *) echo "no HTTPS Sprite URL: $URL" >&2; exit 1 ;; 
 # Fly serves the http service on the short URL above and on SERVICE--SPRITE--default--ORG.
 HOSTS=${LGM_PUBLIC_HOSTS:-http--$SPRITE--default--$ORG.sprites.app}
 DRILL_OFF=${LGM_DRILL_OFF:-0}
-# 1 lets "Break it" run its mini night on real Sprites (needs a no-token sprite-env backend;
-# the server refuses, never falls back to local, when that backend is missing). Off by default.
+# 1 lets "Break it" run its mini night on real Sprites once the drill is wired to a no-token
+# Sprite backend. It is not yet, so the server ignores 1 (never falls back to local). Off by default.
 DRILL_SPRITES=${LGM_DRILL_SPRITES:-0}
 case "$DRILL_SPRITES" in 0|1) ;; *) echo "LGM_DRILL_SPRITES must be 0 or 1" >&2; exit 1 ;; esac
 FEATURED=${LGM_FEATURED_RUN:-}

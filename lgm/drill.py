@@ -87,6 +87,20 @@ def record_night(app, actions, title="Drill night", night="sample"):
     return app.controller.finish(run["id"])
 
 
+# The mini night's backend name. Application builds nothing for it (the nights' no-token driver is
+# LGM_BACKEND=sprites + LGM_SPRITE_DRIVER), so sprite_backend_ready() is False and the mini night refuses.
+SPRITE_BACKEND = "sprite-env"
+
+
+def sprite_backend_ready(root, backend=SPRITE_BACKEND):
+    """True only if LGM_BACKEND=<backend> builds a non-local backend here (never the simulator)."""
+    try:
+        app = Application(Path(root), {"LGM_BACKEND": backend})
+    except LGMError:
+        return False
+    return app.backend.kind != "local-simulation"
+
+
 def run_drill(root, option_id, backend=None):
     """Build a fresh night with the chosen culprit and recover it. Returns the run.
 

@@ -43,10 +43,15 @@ from .questions import answer
 from .store import Store
 
 try:
-    from .drill import run_drill
+    from .drill import SPRITE_BACKEND, run_drill, sprite_backend_ready
     from .fixture import DRILL_OPTIONS
 except ImportError:  # the drill is optional; the public desk works without it
-    run_drill, DRILL_OPTIONS = None, []
+    run_drill, DRILL_OPTIONS, SPRITE_BACKEND, sprite_backend_ready = (
+        None,
+        [],
+        None,
+        None,
+    )
 
 STATIC = Path(__file__).parent / "web"
 # The real 403 recorded live on the guard file, shown until this desk makes its own.
@@ -251,7 +256,17 @@ class IncidentServer(ThreadingHTTPServer):
                     "replay-"
                 ):
                     self.replays[replay["id"]] = replay
-        self.sprite_drill = settings.get("LGM_DRILL_SPRITES") == "1"
+        # The flag alone never advertises the mini night: its backend must exist on this desk.
+        self.sprite_drill = bool(
+            settings.get("LGM_DRILL_SPRITES") == "1"
+            and sprite_backend_ready
+            and sprite_backend_ready(self.app.root / "drills" / "sprite-backend")
+        )
+        if settings.get("LGM_DRILL_SPRITES") == "1" and not self.sprite_drill:
+            print(
+                f"LGM_DRILL_SPRITES=1 ignored: no {SPRITE_BACKEND} backend on this desk",
+                flush=True,
+            )
         self.drill_off = settings.get("LGM_DRILL_OFF") == "1"
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="lgm")
         self.drill_executor = ThreadPoolExecutor(
@@ -1179,7 +1194,8 @@ class IncidentServer(ThreadingHTTPServer):
                     "Someone else is breaking it right now. Watch theirs.",
                     watch=running[0],
                 )
-            if sprites and not self.limiter.allow("drill_sprites", client):
+            # Check the Sprite slot first but take it only once the drill limit allows the run.
+            if sprites and self.limiter.left("drill_sprites") <= 0:
                 raise Limited(
                     "One real mini night every 10 minutes for everyone. Here's the recorded one.",
                     cached=self.replays.get("replay-" + option),
@@ -1196,6 +1212,8 @@ class IncidentServer(ThreadingHTTPServer):
                         if k in last
                     },
                 )
+            if sprites:
+                self.limiter.allow("drill_sprites", client)
             key = identifier("drill")
             drill = {
                 "id": key,
@@ -1252,7 +1270,7 @@ class IncidentServer(ThreadingHTTPServer):
             raise LGMError("A mini night is already using the Sprites. Watch theirs.")
         try:
             os.write(fd, now().encode())
-            return run_drill(root, option, backend="sprite-env")
+            return run_drill(root, option, backend=SPRITE_BACKEND)
         finally:
             os.close(fd)
             lock.unlink(missing_ok=True)
