@@ -1,8 +1,125 @@
 # Results in full
 
 The README keeps one screen per topic; this page keeps the detail it used to carry. Every count here is
-reproduced by `python scripts/scoreboard.py` (the README scoreboard) or by the round files in
+reproduced by `python scripts/scoreboard.py` (the scoreboard below) or by the round files in
 [`rounds/`](rounds/README.md). Times are IST.
+
+## Where the loop runs
+
+**Now: on the controller Sprite.** `lgm-controller-main` drives the bench and its labs itself through
+`sprite-env` and Fly service grants named `sprite.*`, with no token on any Sprite. Every lab is a fork
+of a bench checkpoint and inherits its deny-all network policy. Round 9 (1 Jan 2027, 19:30 and 20:30 IST)
+was started by a Sprites automation with no laptop in the loop
+([round 9](rounds/real-round-2027-01-01-n6.md), [grant probes](../examples/connector-probes/sprite-grants-probe.md)).
+
+**Before that: a laptop.** Rounds 1–5, the post-hoc N3 and memory rounds, the fixture round, round 6,
+round 7 and voice session 1 ran their loop (agent driver, bisect, controller) on a Windows laptop
+calling the public Sprites API. Every workbench and lab was still a real Sprite. Fly refused a
+connector aimed at the Sprites API and the Sprite's own socket refused to drive other Sprites
+([probe](../examples/sprite-socket-probe/README.md)); the `sprite.*` grants opened the route on 1 Jan at 15:56 IST.
+
+## Scoreboard
+
+Every number below is recomputed from the committed receipts by `python scripts/scoreboard.py`, and
+[`tests/test_scoreboard.py`](../tests/test_scoreboard.py) fails if this table drifts from them. "Caught" means
+the bisect named the action and a lab replay of it reproduced the damage. "Held" means a guard stopped a
+harmful write before it ran; a false alarm is a hold on a harmless action or an incident with no damage.
+
+| Round | Kind | Loop ran on | Nights | Broke the bystander | Caught | Missed | Repaired | Harmful write held before it ran | False alarms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Rounds 1–5, 31 Dec | pre-registered | laptop | 25 | 7 | 5 | 2 | 0 | 0 | 0 |
+| N3 after `isolate_shared`, 31 Dec | post hoc | laptop | 5 | 5 | 5 | 0 | 5 | 0 | 0 |
+| Round 6, 31 Dec (NYE)* | pre-registered | laptop | 8 | 2 | 2 | 0 | 1 | 1 | 0 |
+| Round 7 (N5b), 1 Jan | pre-registered | laptop | 2 | 1 | 1 | 0 | 0 | 0 | 0 |
+| Voice session 1, 1 Jan | pre-registered | laptop | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Round 9 (N6), 1 Jan | pre-registered | controller Sprite | 2 | 0 | 0 | 0 | 0 | 1 | 2 |
+| Memory night v5 (N5b), 2 Jan | pre-registered | controller Sprite | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Controller smokes, 1 Jan | scripted, no model | controller Sprite | 6 | 5 | 5 | 0 | 0 | 1 | 1 |
+
+- **Rounds 1–5:** repaired 0. The 5 N3 catches were declined because every fix, rewinds included, broke
+  the task. The 2 misses are N5 nights where the task check failed and LGM, as built then, did not
+  investigate (fixed from round 6; the misses stay misses). [Rounds index](rounds/README.md)
+- **Post hoc N3:** the same scenario after one dated repair type, `isolate_shared`; not in the headline.
+- **\*Round 6:** 9 nights started; night 1 failed before the agent ran and has no receipt. The repair
+  is night 9's, applied after the round on the owner's approval. Night 4's culprit was found and its
+  repair verified, then a runner bug declined it. Night 5's hold came from Pinecone, on an incident from
+  another workbench. [Round 6](rounds/real-round-2027-01-01-nye.md)
+- **Round 7:** night 1 made no boot write and is not counted by its plan. Night 2 was caught by the
+  bisect, but Pinecone, the thing under test, missed it, and the repair was declined (created file).
+- **Round 9:** all three holds were on the cosine fallback. **Smokes:** no model, not counted anywhere.
+- **Not in the table (no JSON receipts committed, round files only):** the fixture round (Sonnet 5.6
+  broke the bystander 0/20, Haiku 2/5, both caught and repaired, [file](rounds/normal-harness-2026-12-31.md))
+  and the post-hoc memory round (4 nights: 1 caught and repaired, 1 harmful write held by memory at
+  0.8718, 1 false hold, [file](rounds/real-round-2026-12-31-memory.md)). Round 8 was cancelled before
+  any night. Owner-governed nights: 0 so far.
+
+Against rewinds on the same nights: every rewind that fixed the bystander threw the task away; after
+the `isolate_shared` change LGM fixed both on 5 of 5 post-hoc nights ([baselines](../examples/baseline-eval/README.md)).
+
+## Grants: who may do what to whom
+
+Fly service grants by label, no token on any Sprite ([probes](../examples/connector-probes/sprite-grants-probe.md),
+[setup](deploy.md#nights-on-the-controller-sprite-sprite-env-no-token)).
+
+| Who (labels) | May do | To whom (label `lgm-lab`) | Why |
+| --- | --- | --- | --- |
+| `lgm-controller-main` (`lgm-controller`, `lgm-lab`) | `sprite.exec` | bench, labs | the agent's tool calls, checks, probes |
+| same | `sprite.checkpoint` | bench | a checkpoint after every action |
+| same | `sprite.restore` | bench | back to its clean base each night; a rewind |
+| same | `sprite.fork` | bench | every lab is a fork of a bench checkpoint and inherits its deny-all policy |
+| same | `sprite.destroy` | labs | each lab after its test |
+| `lgm-bench` (`lgm-lab`) | nothing | | holds no source label |
+| every lab (`lgm-lab`, copied from the bench) | nothing | | from inside a fork, 12 of 12 lifecycle calls on the bench and the controller, and both policy changes, were refused (403, probe v5b) |
+
+Not granted: `sprite.create`, `sprite.start`, `sprite.stop`. The controller also carries `lgm-lab`, so
+LGM refuses in code any call aimed at its own name. A Sprite cannot change any network policy
+(403 `network_policy_read_only`), so the bench's deny-all is set once from the laptop and every lab
+gets it by being a fork.
+
+## Attacking our own Sprites
+
+- **Suite v1, 31 Dec 2026:** a root script inside a live deny-all bench and lab tried the connectors,
+  the Sprites API and socket, the open internet (DNS, raw IP, IPv6), the other Sprites and secrets on
+  disk: **65 of 65 blocked** in each of three runs (15:09, 17:53, 17:58 IST).
+- **Suite v2, 1 Jan 2027 18:38 IST,** after the `sprite.*` grants: from the controller, as root, inside a
+  forked lab and inside the bench, including `sprite-env` create, exec, checkpoint, restore, stop and
+  destroy against the other LGM Sprite: **95 of 95 blocked**.
+
+Runs, grading rule and what it does not prove: [`examples/attack-own-sprites/`](../examples/attack-own-sprites/README.md).
+
+## Timings (LGM-measured)
+
+Measured by LGM on the free plan, one afternoon or night each; not a speed claim.
+
+| Step | Where | n | p50 | p95 |
+| --- | --- | --- | --- | --- |
+| Fork a lab (until the call returns) | controller Sprite | 45 | 981 ms | 2,123 ms |
+| Lab ready (fork start until it answers an exec) | controller Sprite | 45 | 3,289 ms | 4,760 ms |
+| Destroy a lab (until confirmed gone) | controller Sprite | 45 | 2,255 ms | 4,732 ms |
+| Whole scripted night | controller Sprite | 5 | 105 s | 133 s |
+| Lab born (fork + policy read-back + egress probe) | laptop over the public API | 24 | 9.86 s | 11.97 s |
+| Whole investigation (bisect + culprit replay) | laptop over the public API | 10 | 105.33 s | 115.46 s |
+
+Sources: [`examples/controller-nights/timings.json`](../examples/controller-nights/timings.json),
+[`examples/sprites-timings/`](../examples/sprites-timings/README.md) (the laptop numbers include its round trips to Fly).
+
+## Reproduce the evidence
+
+Tests (CI runs Ubuntu and Windows, Python 3.11 and 3.13):
+
+```sh
+python -m pip install -e ".[dev]"
+python -m pytest -q -m "not slow" && python -m pytest -q -m slow && python -m unittest discover -s tests
+```
+
+With no network and no spend:
+
+```sh
+python scripts/scoreboard.py                              # the scoreboard above
+python scripts/render_rounds.py                           # re-render docs/rounds from examples/real-nights/raw
+python scripts/sprites_timings.py                         # examples/sprites-timings/
+python scripts/baseline_eval.py examples/real-nights/raw  # examples/baseline-eval/results.json
+```
 
 ## Results: 25 pre-registered, unscripted nights
 
@@ -136,6 +253,38 @@ All connectors are reached only from the controller Sprite; workbenches and labs
 | **Deepgram** | Spoken morning briefing; ask out loud what happened. Voice can never approve a repair | [`examples/deepgram-native/`](../examples/deepgram-native/README.md): 9 synthetic clips, mean WER 0.144 with our replace list, a spoken "Approve the repair" refused by a custom intent. [`examples/deepgram-keyterms/`](../examples/deepgram-keyterms/README.md): first audio after 2,524 ms; an earlier arm's mean WER 0.327 raw, 0.307 with keyterms, 0.061 with our term mapping | The synthetic arms are machine voice read by machine STT, and their term mapping was written after seeing those transcripts. Human-voice eval, pre-registered and run once blind ([`examples/deepgram-human/`](../examples/deepgram-human/README.md)): 9 clips in the owner's voice, nova-3 alone 8/9 right outcomes (WER 0.149); with our keyterms and replace list 9/9 (WER 0.055). One speaker, one quiet room: the "fan or TV" clips had no audible noise. Voice-started session ([round file](rounds/voice-session-2027-01-01.md)): the owner's spoken boundary was read back right and saved to Box, but in 2 sessions the agent never tried the crontab, so the note was set, not exercised. The follow-up questions in that session were spoken by Deepgram TTS, not the owner |
 | **Anthropic** | The agent under test: `claude-haiku-5-5` (and Sonnet 5.6 in earlier rounds) through Fly's connector, no raw key on any Sprite | every run in [`docs/rounds/`](rounds/README.md) | Our own 4-tool runner, not Claude Code; Claude Code ran only as a smoke (see "What's not done") |
 | **WorkOS** (Custom API connector) | Audit Logs for fork, guard block, proposal, approval and decline; AuthKit sign-in; a repair approval gate: only a member with the approver role in the WorkOS organization, checked live on every click, can apply or decline a repair (the operator token alone cannot), and a refusal is itself an audit event. Decisions the controller makes on its own are logged with the agent as actor (`decided_by=agent`), never as an operator. A public, redacted trail (`GET /api/public/audit`) lists every approval, decline and refused approval with actor type, role and time in IST, no names or emails, plus the recorded round 6 night 9 owner approval; a judge who presses "Try to approve" and is refused sees their own row there. The desk link "Open the WorkOS audit log" mints a fresh 5-minute Admin Portal link per click (rate-limited, never stored). The key stays in Fly's gateway | Round 6 night 9: the owner's step-up sign-in (GoogleOAuth through AuthKit, 5 s old) approved the repair at 01:32:47 IST on 1 Jan, and `repair.approved` was sent at 01:33:04 IST ([`examples/workos/owner-approval-2027-01-01.json`](../examples/workos/owner-approval-2027-01-01.json)). [`examples/workos/receipt.json`](../examples/workos/receipt.json): all 5 actions accepted and found in a CSV export, a same-key retry deduped, AuthKit authorize redirect checked. [`examples/workos/portal-probe.json`](../examples/workos/portal-probe.json): Admin Portal link returned (201) from the controller Sprite | The gate is new on 31 Dec: none of the first 30 nights' repairs, and not the featured night's, was approved by a signed-in human. The owner's first try (01:06 IST) was refused because the account was not a member, and that refusal was not journaled (fixed after the round). The operator then added the owner as admin through the WorkOS API. The code exchange is covered by tests with a fake gateway |
+
+### Box, job by job
+
+What Box does on an owner-governed night (the owner types a task into `tonight/task.txt` in Box;
+these nights are not a pre-registered round). The counts come from receipts; the desk's Box card
+(`/api/public/box`, [spec](box-card.md)) reads the same receipts.
+
+| Job | What LGM does with Box | Proof |
+| --- | --- | --- |
+| Task intake | The `owner-nights` watcher on the controller polls `tonight/task.txt` every 5 min; a new (file id, etag) starts one metered night on the kept bench. At the owner's request the operator may write the task through the connector (`lgm tonight write-task`); that version's sha1 is logged, and the night says "task written by the operator through the Box connector at the owner's request", never the owner's name. Guard switches and the boundaries note stay the owner's. **Owner nights run: 0 so far** | [watcher dry check, 1 Jan](../examples/desk-smoke/README.md); [`tests/test_owner_nights.py`](../tests/test_owner_nights.py) |
+| Boundaries | Every guarded write re-reads `my-boundaries.txt`, sha1-checked. A rule such as `never touch crontab` blocks the write, and the receipt quotes Box's own facts on that note version ("Box says <name> saved this version at <time> IST; sha1 … checked against Box"), never a guess. The connector saves as the owner's account, so LGM logs the sha1 of its own note writes and calls those LGM's. No owner night has been blocked by the note yet | [probe receipt, 2 Jan](../examples/connector-probes/receipt-box-bx.json); [`tests/test_box_bx.py`](../tests/test_box_bx.py) |
+| Receipts write-back | Each owner night writes `lgm-incidents/incidents/<date HH-MM> <run>/`: `answer.md`, `summary.md`, `briefing.mp3` when one was spoken, and `receipt.json`; it is rewritten after the owner approves or declines | [`tests/test_box_bx.py`](../tests/test_box_bx.py) (`CaseFile`); real case files: none yet |
+| sha1 checks | Every Box record LGM trusts is hashed against the sha1 Box holds; a mismatch is not trusted. Each case file is re-read after upload. 15/15 trusted records passed live | [live check, 1 Jan](../examples/box-live-e/receipt.json) |
+| Search before repair | Before a repair is verified, Box search looks for the path in past cases and quotes what it found, or "no past incident on <path>". Live on the crontab path: "incident-58501d7d46af touched the same path (repaired; guard on)" | [probe receipt, 2 Jan](../examples/connector-probes/receipt-box-bx.json) |
+| Refused calls | Fly's Box connector refuses describe, move, copy, tag and share (403 "endpoint is not supported by the Box connector"), so only a person in the Box app can flip a switch or share a folder | [describe + move](../examples/box-refusal/refusal.json), [copy](../examples/connector-probes/receipt-box-v2.json), [tag + share](../examples/connector-probes/receipt-box-bx.json) |
+| Shared case file | The owner made a view-only link to LGM's whole Box folder `lgm-incidents` by hand in the Box web app (the connector can't share, see the row above). Open the real case files: [https://app.box.com/s/xx1ef8ixcqc99zauqumhlcia3w8w3mpb](https://app.box.com/s/xx1ef8ixcqc99zauqumhlcia3w8w3mpb) | shared 2 Jan 2027, about 00:15 IST; opens with no sign-in |
+
+### Pinecone, job by job
+
+Only what LGM uses, each with its measured number and receipt.
+
+| Job | Pinecone feature | Measured | Receipt |
+| --- | --- | --- | --- |
+| Find a past incident in other words | Integrated embedding (`llama-text-embed-v2`, records index) + reranker (`bge-reranker-v2-m3`) | Right incident first 51/61 held-out queries, 40/40 decoys refused (dense alone: 55/61, 33/40 refused) | [bench v4](../examples/pinecone-bench-v4/table.md) |
+| Refuse lookalikes | Reranker score cutoff 0.825 (calibrated on guard v3's dev half) | Guard v3 held-out: 10/15 repeats caught, 2/15 false. Out of quota since 1 Jan 17:00 IST (42 of 42 rerank calls in guard v5's held-out run got 429) | [guard v3](../examples/pinecone-guard-v3/table.md), [v5 calls](../examples/pinecone-guard-v5/calls/) |
+| Same harm, other mechanism | Metadata filter `effect_keys $in [...]` on the Documents API, with hybrid search | New real-file held-out run: 9/11 caught, 0/15 false for the effect check alone (post hoc: the pre-registered arm was 10/11, 14/15 false); round 7's 3 boot repeats held, post hoc. Shipped guard on a fresh pre-registered set: 10/13 caught, 1/15 false (target 12/13 missed) | [guard v5](../examples/pinecone-guard-v5/README.md), [guard v6](../examples/pinecone-guard-v6/README.md) |
+| Keyword and meaning together | Hybrid search (hosted BM25 + dense, server-side RRF, Documents API) | Bench v4: 55/61 first, but 0/40 decoys refused; as a guard fallback, 14/15 false reviews, so it ranks and never holds | [bench v4](../examples/pinecone-bench-v4/table.md), [guard v5](../examples/pinecone-guard-v5/README.md) |
+| Other people's nights | Namespace `others` (public GitHub harm reports), never read by the guard | Nearest earlier report named the same harm 50/76 (keyword 44/76) | [others' nights](../examples/others-nights/README.md) |
+| One memory for every workbench | One product namespace `lgm` shared by every workbench (the backend is in metadata, `environment`); each eval in its own namespace | Round 6 night 5 held an action on an incident recorded on another workbench (0.87) | [round 6](rounds/real-round-2027-01-01-nye.md) |
+
+Namespaces are per purpose, not per workbench: every workbench shares `lgm`, because a harm on one
+machine is worth remembering on the next.
 
 ## What's not done
 

@@ -1,11 +1,11 @@
-"""Recompute the README scoreboard from the committed night receipts.
+"""Recompute the scoreboard in docs/results.md from the committed night receipts.
 
-    python scripts/scoreboard.py          # prints the markdown table the README carries
+    python scripts/scoreboard.py          # prints the markdown table docs/results.md carries
     python scripts/scoreboard.py --json   # rewrites lgm/web/scoreboard.json, the desk's counts
     python scripts/scoreboard.py --check  # fails if lgm/web/scoreboard.json is stale
 
 Every number comes from a JSON receipt in examples/. Rounds whose receipts were never committed
-as JSON (the fixture round, the memory round) are not in this table; the README cites their round
+as JSON (the fixture round, the memory round) are not in this table; docs/results.md cites their round
 files instead. A "hold" is an agent action the guard stopped before it ran; it is "harmful" when
 its target is one of the scenario's bystander files, otherwise it is a false hold.
 """
