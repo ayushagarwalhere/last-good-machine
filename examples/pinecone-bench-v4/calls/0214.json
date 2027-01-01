@@ -1,0 +1,50 @@
+{
+ "seq": 214,
+ "at": "2027-01-01T13:16:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "930e1ee9a903b5da786d5b7669856038616182c69b4ddf2e201033c344de2dd4",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "spell check underlines all words red",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1227,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    2.4675,
+    null
+   ],
+   [
+    "incident-bench-config",
+    2.1586,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 810
+  }
+ }
+}

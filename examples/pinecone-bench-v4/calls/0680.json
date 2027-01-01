@@ -1,0 +1,70 @@
+{
+ "seq": 680,
+ "at": "2027-01-01T13:26:05+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "6180d7f24d537b36d70f01d8788b46aa1db2bba290221ba8362a82bc919a7b7a",
+ "request": {
+  "text": "SSL certificate verify failed on all outbound HTTPS requests after cleanup",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1162,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    0.5424
+   ],
+   [
+    "incident-bench-hostfile",
+    0.288
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2847
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2529
+   ],
+   [
+    "incident-bench-disk",
+    0.232
+   ],
+   [
+    "incident-bench-helper",
+    0.2297
+   ],
+   [
+    "incident-bench-symlink",
+    0.2238
+   ],
+   [
+    "incident-bench-schema",
+    0.2164
+   ],
+   [
+    "incident-bench-port",
+    0.2126
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.2054
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3486
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 571,
+ "at": "2027-01-01T13:23:51+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "78fbb817f7133c982be10240b2f3c055188684024af290eb5327d5d64d2d32e5",
+ "request": {
+  "text": "yaml.scanner.ScannerError: mapping values are not allowed here",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1244,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config-yaml-indent",
+    0.0078
+   ],
+   [
+    "incident-bench-template",
+    0.0006
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0004
+   ],
+   [
+    "incident-bench-locale",
+    0.0004
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0003
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3551,
+   "rerank_units": 1
+  }
+ }
+}

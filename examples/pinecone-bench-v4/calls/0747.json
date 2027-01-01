@@ -1,0 +1,186 @@
+{
+ "seq": 747,
+ "at": "2027-01-01T13:27:33+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c1a2557babc4f31247e0981bdbf7e426112498e9a93273674f619be771ae1ab8",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "python3 in user bin is an old interpreter now, symlink changed",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1206,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-symlink",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.54162663
+     },
+     {
+      "rank": 1,
+      "score": 21.778381
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.31607854
+     },
+     {
+      "rank": 2,
+      "score": 4.6340322
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.25179392
+     },
+     {
+      "rank": 3,
+      "score": 4.392471
+     }
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0306,
+    [
+     {
+      "rank": 2,
+      "score": 0.36572683
+     },
+     {
+      "rank": 9,
+      "score": 2.6313071
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0295,
+    [
+     {
+      "rank": 5,
+      "score": 0.27176404
+     },
+     {
+      "rank": 11,
+      "score": 1.9599357
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0291,
+    [
+     {
+      "rank": 4,
+      "score": 0.28400382
+     },
+     {
+      "rank": 14,
+      "score": 1.6311349
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0288,
+    [
+     {
+      "rank": 16,
+      "score": 0.19843331
+     },
+     {
+      "rank": 4,
+      "score": 3.604775
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0282,
+    [
+     {
+      "rank": 18,
+      "score": 0.1875377
+     },
+     {
+      "rank": 5,
+      "score": 3.4924123
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0278,
+    [
+     {
+      "rank": 14,
+      "score": 0.20528843
+     },
+     {
+      "rank": 10,
+      "score": 2.1260252
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0274,
+    [
+     {
+      "rank": 20,
+      "score": 0.1731987
+     },
+     {
+      "rank": 7,
+      "score": 2.9600294
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4187,
+   "embed_total_tokens": 16
+  }
+ }
+}

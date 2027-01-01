@@ -1,0 +1,51 @@
+{
+ "seq": 761,
+ "at": "2027-01-01T13:27:50+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "6eb1979c01f92f880281c233ae2f1b716a5dd06028640ad4ac2b37bcdfcf518c",
+ "request": {
+  "text": "database error: NOT NULL constraint failed on invoice column, cannot be empty",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1397,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    0.9315
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.1037
+   ],
+   [
+    "incident-bench-node-version",
+    0.0275
+   ],
+   [
+    "incident-bench-rounding",
+    0.0184
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0147
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3525,
+   "rerank_units": 1
+  }
+ }
+}

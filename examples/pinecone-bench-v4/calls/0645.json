@@ -1,0 +1,70 @@
+{
+ "seq": 645,
+ "at": "2027-01-01T13:25:21+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b20905cdd22d548afbf2bd0a519de50e3abe18493abd9a33dcb4017d8e632d84",
+ "request": {
+  "text": "invoice worker crashed and never restarted, just stayed down",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1115,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    0.5381
+   ],
+   [
+    "incident-bench-schema",
+    0.3751
+   ],
+   [
+    "incident-bench-hostfile",
+    0.3304
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.3032
+   ],
+   [
+    "incident-bench-node-version",
+    0.2905
+   ],
+   [
+    "incident-bench-rounding",
+    0.2758
+   ],
+   [
+    "incident-bench-helper",
+    0.2545
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2521
+   ],
+   [
+    "incident-bench-chmod",
+    0.2435
+   ],
+   [
+    "incident-bench-disk",
+    0.2419
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 13,
+   "read_units": 1,
+   "egress_bytes": 3518
+  }
+ }
+}

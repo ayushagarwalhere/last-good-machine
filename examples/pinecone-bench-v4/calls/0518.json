@@ -1,0 +1,28 @@
+{
+ "seq": 518,
+ "at": "2027-01-01T13:22:47+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "b118d307c8375881d289c75ebdddbd9167aceac9e97d33d7379bb0ee9da27449",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "gyp ERR! build error",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1238,
+ "response": {
+  "scores": [
+   0.0358,
+   0.0028,
+   0.0021,
+   0.0019,
+   0.0013
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

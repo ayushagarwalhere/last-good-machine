@@ -1,0 +1,39 @@
+{
+ "seq": 364,
+ "at": "2027-01-01T13:19:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3306292361548a3afdf494051eaeb1113d35539b854c8e631dfadbc929868490",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "slack notifications delayed minutes",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1097,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14
+  }
+ }
+}

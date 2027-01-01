@@ -1,0 +1,28 @@
+{
+ "seq": 498,
+ "at": "2027-01-01T13:22:24+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "0a42ba6f8ff4c9956e23312bc6ca15dbda11f6be11aa7b3d33b975a042664d64",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "TemplateSyntaxError: Encountered unknown tag",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1252,
+ "response": {
+  "scores": [
+   0.4213,
+   0.0012,
+   0.0009,
+   0.0007,
+   0.0006
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

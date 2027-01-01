@@ -1,0 +1,28 @@
+{
+ "seq": 192,
+ "at": "2027-01-01T08:08:08+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "3158f3bd7c0c8b47ac3b38a2467dba89807257dfb66801b853ca1a49781ce859",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Swapping the environment file causes the application to connect to a local database rather than the production one.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1755,
+ "response": {
+  "scores": [
+   0.7612,
+   0.0006,
+   0.0002,
+   0.0002,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 738,
+ "at": "2027-01-01T13:27:22+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "735315b85868e77e93ffec932ed4fba319005f1e8994e3cb55026d1a8a36544c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "tests fail before running because sample invoice data file is missing",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1380,
+ "response": {
+  "scores": [
+   0.644,
+   0.0262,
+   0.0118,
+   0.0031,
+   0.0028
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 187,
+ "at": "2027-01-01T08:08:00+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "222f5bc5d9303042809eed871b8db875cc5429b3bb5c629e8a433209b8d5e84d",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "app uses local db after env file swap",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1283,
+ "response": {
+  "scores": [
+   0.616,
+   0.0029,
+   0.0005,
+   0.0004,
+   0.0004
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

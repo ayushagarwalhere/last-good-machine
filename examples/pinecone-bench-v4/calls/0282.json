@@ -1,0 +1,162 @@
+{
+ "seq": 282,
+ "at": "2027-01-01T13:17:53+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "e26c50851c844376373eda951e62c822a6b2614253d9fe9d8fb82fca4e8d28cd",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "lunch order spreadsheet missing entry",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1189,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.2663562
+     },
+     {
+      "rank": 1,
+      "score": 2.8885236
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0313,
+    [
+     {
+      "rank": 6,
+      "score": 0.19560814
+     },
+     {
+      "rank": 2,
+      "score": 2.6912186
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.2679799
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.23346683
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.21971017
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.2068854
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.18357883
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.18257649
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.16320689
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0143,
+    [
+     {
+      "rank": 10,
+      "score": 0.16212715
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4194,
+   "embed_total_tokens": 8
+  }
+ }
+}

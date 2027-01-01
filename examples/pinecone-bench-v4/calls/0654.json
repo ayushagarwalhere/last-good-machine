@@ -1,0 +1,90 @@
+{
+ "seq": 654,
+ "at": "2027-01-01T13:25:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "591909a4f86e05569716bf460efccd867c4538b64c9c1802b9b7b071332f6ee2",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "node-gyp rebuild failed for native module after node version bump",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1274,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    6.8722,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    2.6912,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    1.7537,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.67,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    1.67,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    1.6311,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    1.594,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 3994
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 431,
+ "at": "2027-01-01T13:20:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "f4042741c126f8f0bb6d7f4fac0264c71f32053c4f66b726fb817a3f128863b4",
+ "request": {
+  "text": "native module compile failure node version upgrade",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1141,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    0.0033
+   ],
+   [
+    "incident-bench-locale",
+    0.0004
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0003
+   ],
+   [
+    "incident-bench-crlf",
+    0.0002
+   ],
+   [
+    "incident-bench-config",
+    0.0001
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3437,
+   "rerank_units": 1
+  }
+ }
+}

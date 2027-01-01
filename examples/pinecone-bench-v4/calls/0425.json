@@ -1,0 +1,70 @@
+{
+ "seq": 425,
+ "at": "2027-01-01T13:20:46+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "483e8fdde10e0440ff820907b9618db0adf9b193e288c447d3c5384e7f11ab98",
+ "request": {
+  "text": "Recent database migrations are not appearing in the commit history.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1214,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-gitignore",
+    0.4771
+   ],
+   [
+    "incident-bench-crlf",
+    0.3103
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.2661
+   ],
+   [
+    "incident-bench-large-file",
+    0.2653
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2615
+   ],
+   [
+    "incident-bench-schema",
+    0.2516
+   ],
+   [
+    "incident-bench-node-version",
+    0.2437
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.2147
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2099
+   ],
+   [
+    "incident-bench-dotenv",
+    0.2068
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3524
+  }
+ }
+}

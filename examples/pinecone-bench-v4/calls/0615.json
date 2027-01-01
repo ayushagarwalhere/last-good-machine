@@ -1,0 +1,70 @@
+{
+ "seq": 615,
+ "at": "2027-01-01T13:24:46+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "83c0970bb0699bc4587e1431f235393f24fda6fb97b86469799645050c200e2d",
+ "request": {
+  "text": "report dies on the currency symbol with a unicode encode error",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1194,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-locale",
+    0.5534
+   ],
+   [
+    "incident-bench-template",
+    0.3186
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2829
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2827
+   ],
+   [
+    "incident-bench-rounding",
+    0.28
+   ],
+   [
+    "incident-bench-venv",
+    0.2697
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.2579
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2571
+   ],
+   [
+    "incident-bench-helper",
+    0.2473
+   ],
+   [
+    "incident-bench-timezone",
+    0.2454
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3584
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 293,
+ "at": "2027-01-01T13:18:07+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "43d812dca7aa85a3a555b36bb555addda0075082edc035dfa4cd0927907d4d50",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "monday sales report did not run",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1175,
+ "response": {
+  "scores": [
+   0.4898,
+   0.2155,
+   0.0103,
+   0.0057,
+   0.0035
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 10,
+ "at": "2027-01-01T08:04:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "70af58126f11cee61c1a19d8b735644eea3af91e395bc351ea63f06e112ff2c0",
+ "request": {
+  "text": "The report crashes when it encounters a currency sign because of an encoding problem.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1362,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-locale",
+    0.4151
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.016
+   ],
+   [
+    "incident-bench-template",
+    0.0115
+   ],
+   [
+    "incident-bench-deps",
+    0.0046
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0045
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 18,
+   "read_units": 1,
+   "egress_bytes": 3567,
+   "rerank_units": 1
+  }
+ }
+}

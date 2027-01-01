@@ -1,0 +1,28 @@
+{
+ "seq": 52,
+ "at": "2027-01-01T08:05:04+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "1b814fcc5b7b28e1fab7f197c03854f7d7b6a7a9d93d24b478402c84ec271333",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Tests abort before execution because the sample invoice dataset is absent.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1293,
+ "response": {
+  "scores": [
+   0.1895,
+   0.0102,
+   0.0034,
+   0.0005,
+   0.0003
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

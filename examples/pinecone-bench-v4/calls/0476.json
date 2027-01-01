@@ -1,0 +1,51 @@
+{
+ "seq": 476,
+ "at": "2027-01-01T13:21:49+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "34dcc6c7d35cd449a02cdb76acdab6d092613a46442afa3cbef8f79df3d7154b",
+ "request": {
+  "text": "ModuleNotFoundError: No module named 'requests'",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1674,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    0.0178
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0021
+   ],
+   [
+    "incident-bench-symlink",
+    0.0019
+   ],
+   [
+    "incident-bench-locale",
+    0.001
+   ],
+   [
+    "incident-bench-venv",
+    0.001
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 12,
+   "read_units": 1,
+   "egress_bytes": 3492,
+   "rerank_units": 1
+  }
+ }
+}

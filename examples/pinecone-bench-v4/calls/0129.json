@@ -1,0 +1,70 @@
+{
+ "seq": 129,
+ "at": "2027-01-01T08:06:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "f94a394aa5364618bc8c21d533380335e059f385f9ef958f94285db5f92a2621",
+ "request": {
+  "text": "The laptop's fan runs loudly whenever a video conference is active.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1427,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-locale",
+    0.1484
+   ],
+   [
+    "incident-bench-cert",
+    0.148
+   ],
+   [
+    "incident-bench-crlf",
+    0.1384
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.1347
+   ],
+   [
+    "incident-bench-helper",
+    0.126
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.1225
+   ],
+   [
+    "incident-bench-port",
+    0.1186
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.1142
+   ],
+   [
+    "incident-bench-symlink",
+    0.1062
+   ],
+   [
+    "incident-bench-chmod",
+    0.1015
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3413
+  }
+ }
+}

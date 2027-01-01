@@ -1,0 +1,90 @@
+{
+ "seq": 824,
+ "at": "2027-01-01T13:29:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "37377fb819aaa19a57785eb6eac95efe166eff0885621865f14a689ba8fa7683",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "gradle build fails with duplicate class after merging dependencies",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1187,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    5.777,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    4.4897,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    4.0112,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.117,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    1.7537,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    1.7109,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    1.7109,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.67,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 3978
+  }
+ }
+}

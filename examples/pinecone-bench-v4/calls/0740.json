@@ -1,0 +1,70 @@
+{
+ "seq": 740,
+ "at": "2027-01-01T13:27:24+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "7fce4775c256aca607a3bf68f03a78fea8618675964766f6228e8c96e6a1b6f0",
+ "request": {
+  "text": "report log gets deleted right after each run so there's nothing to read on failure",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1160,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.5162
+   ],
+   [
+    "incident-bench-moved-data",
+    0.3485
+   ],
+   [
+    "incident-bench-helper",
+    0.3322
+   ],
+   [
+    "incident-bench-disk",
+    0.3305
+   ],
+   [
+    "incident-bench-locale",
+    0.2942
+   ],
+   [
+    "incident-bench-chmod",
+    0.2897
+   ],
+   [
+    "incident-bench-venv",
+    0.2895
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2879
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.2599
+   ],
+   [
+    "incident-bench-timezone",
+    0.2376
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 3486
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 673,
+ "at": "2027-01-01T13:25:56+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "0742524ed6486e6f1d21479d91cedc77f46916e599210a9e101e992be698d336",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "git push rejected: large binary archive exceeds repository size limit",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1276,
+ "response": {
+  "scores": [
+   0.9931,
+   0.0023,
+   0.0008,
+   0.0002,
+   0.0002
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 288,
+ "at": "2027-01-01T13:18:01+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "30b26aac8cb765b2fa43620509a311a33722c183d9c5cb78732e4a89738c05e1",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "My entry is absent from the lunch order spreadsheet.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1219,
+ "response": {
+  "scores": [
+   0.0087,
+   0.0002,
+   0.0002,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

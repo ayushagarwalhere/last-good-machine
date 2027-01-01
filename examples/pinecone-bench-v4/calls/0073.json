@@ -1,0 +1,90 @@
+{
+ "seq": 73,
+ "at": "2027-01-01T08:05:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "016af5dd03b5911c58d2f4a9cb7bfae27f938364a476c357ba6125fda52f6ae5",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Performance degrades significantly when a large number of enemies appear.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1182,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    3.5663,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    2.745,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.344,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.8547,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    1.8269,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    1.8173,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    1.8017,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    1.6756,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.5794,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    1.1044,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4062
+  }
+ }
+}

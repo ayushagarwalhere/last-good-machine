@@ -1,0 +1,28 @@
+{
+ "seq": 553,
+ "at": "2027-01-01T13:23:30+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "3ab814d1fceeaa2473fdc44e211fbcb3dca3c726eb63917af0a13b3132e06407",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "INFO exited: libretime-liquidsoap (exit status 1; not expected)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1280,
+ "response": {
+  "scores": [
+   0.0005,
+   0.0003,
+   0.0002,
+   0.0002,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

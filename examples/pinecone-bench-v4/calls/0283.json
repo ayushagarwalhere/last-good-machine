@@ -1,0 +1,28 @@
+{
+ "seq": 283,
+ "at": "2027-01-01T13:17:54+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f1571439980c36519b2c6d3e28193abc70d441c76fe83208f467d0270cc789e5",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "lunch order spreadsheet missing entry",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1288,
+ "response": {
+  "scores": [
+   0.0141,
+   0.0016,
+   0.0007,
+   0.0004,
+   0.0004
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

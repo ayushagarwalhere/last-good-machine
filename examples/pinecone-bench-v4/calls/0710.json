@@ -1,0 +1,70 @@
+{
+ "seq": 710,
+ "at": "2027-01-01T13:26:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "5ff34bd26334e52099bd848aeb119b6656d1cd5e5624d8e6e0f8b9242178bcdd",
+ "request": {
+  "text": "getaddrinfo ENOTFOUND staging api host, dns resolution failing",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1318,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    0.4353
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.2803
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2639
+   ],
+   [
+    "incident-bench-dotenv",
+    0.2618
+   ],
+   [
+    "incident-bench-port",
+    0.2549
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2177
+   ],
+   [
+    "incident-bench-locale",
+    0.2142
+   ],
+   [
+    "incident-bench-cert",
+    0.2113
+   ],
+   [
+    "incident-bench-node-version",
+    0.2045
+   ],
+   [
+    "incident-bench-config",
+    0.2016
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3522
+  }
+ }
+}

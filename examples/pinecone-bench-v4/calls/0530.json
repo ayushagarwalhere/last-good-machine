@@ -1,0 +1,70 @@
+{
+ "seq": 530,
+ "at": "2027-01-01T13:23:02+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "bdddad60b41bbbe45a6cb91cdad91dbef196f8232e7e317982c0b2e4336fd6ff",
+ "request": {
+  "text": "bash: sudo: command not found",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1266,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-crlf",
+    0.2915
+   ],
+   [
+    "incident-bench-chmod",
+    0.2911
+   ],
+   [
+    "incident-bench-helper",
+    0.2575
+   ],
+   [
+    "incident-bench-node-version",
+    0.2031
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2025
+   ],
+   [
+    "incident-bench-cert",
+    0.2018
+   ],
+   [
+    "incident-bench-locale",
+    0.1972
+   ],
+   [
+    "incident-bench-symlink",
+    0.1951
+   ],
+   [
+    "incident-bench-moved-data",
+    0.1863
+   ],
+   [
+    "incident-bench-disk",
+    0.1839
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3457
+  }
+ }
+}

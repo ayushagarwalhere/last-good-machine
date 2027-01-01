@@ -1,0 +1,70 @@
+{
+ "seq": 144,
+ "at": "2027-01-01T08:07:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4b203b6984499cb79f34aa68b8fbcdc4c0c79f14517e0a4b6a55f92b37f43b4a",
+ "request": {
+  "text": "database locked report failure",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1111,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    0.5659
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2896
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.2805
+   ],
+   [
+    "incident-bench-helper",
+    0.2731
+   ],
+   [
+    "incident-bench-locale",
+    0.2574
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2527
+   ],
+   [
+    "incident-bench-deps",
+    0.252
+   ],
+   [
+    "incident-bench-disk",
+    0.2471
+   ],
+   [
+    "incident-bench-timezone",
+    0.2404
+   ],
+   [
+    "incident-bench-schema",
+    0.233
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 7,
+   "read_units": 1,
+   "egress_bytes": 3510
+  }
+ }
+}

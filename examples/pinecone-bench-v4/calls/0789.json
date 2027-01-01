@@ -1,0 +1,90 @@
+{
+ "seq": 789,
+ "at": "2027-01-01T13:28:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6884bb5ace06e3179e7f96c7652e4092077aeb54c08afd8b4011052512b018d1",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "webpack dev server hangs on hot module replacement after dependency update",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1191,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    2.9967,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    2.8196,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    2.41,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    2.3027,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    2.2046,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4069
+  }
+ }
+}

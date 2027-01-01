@@ -1,0 +1,28 @@
+{
+ "seq": 693,
+ "at": "2027-01-01T13:26:21+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "9e0c1976675ff528ab4e4052d9417e3fa68eeea6430d7ad68b21b88473f04651",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "report finds data folder locally on mac but not on the linux server",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1277,
+ "response": {
+  "scores": [
+   0.9294,
+   0.0054,
+   0.0047,
+   0.0044,
+   0.003
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

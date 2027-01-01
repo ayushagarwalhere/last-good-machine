@@ -1,0 +1,51 @@
+{
+ "seq": 175,
+ "at": "2027-01-01T08:07:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "d79c03e8e61cfb074b9fb17df2ebb6453b92b45e5dabe952a3a793f0231825fe",
+ "request": {
+  "text": "report email sent to no recipients config reformat",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1323,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config-yaml-indent",
+    0.9422
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0248
+   ],
+   [
+    "incident-bench-locale",
+    0.0015
+   ],
+   [
+    "incident-bench-template",
+    0.0011
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0007
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 12,
+   "read_units": 1,
+   "egress_bytes": 3604,
+   "rerank_units": 1
+  }
+ }
+}

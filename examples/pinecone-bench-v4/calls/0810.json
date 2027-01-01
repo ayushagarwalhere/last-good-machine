@@ -1,0 +1,70 @@
+{
+ "seq": 810,
+ "at": "2027-01-01T13:28:57+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "a613f7d68d03bdb8e8dd64f8742a41bf446e954bf6450ee1e901ef48f7b04cfb",
+ "request": {
+  "text": "aws lambda timeout after increasing payload size",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1379,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    0.3151
+   ],
+   [
+    "incident-bench-disk",
+    0.2235
+   ],
+   [
+    "incident-bench-node-version",
+    0.2233
+   ],
+   [
+    "incident-bench-port",
+    0.2196
+   ],
+   [
+    "incident-bench-config",
+    0.2147
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2094
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.179
+   ],
+   [
+    "incident-bench-locale",
+    0.1787
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.1629
+   ],
+   [
+    "incident-bench-template",
+    0.161
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 10,
+   "read_units": 1,
+   "egress_bytes": 3499
+  }
+ }
+}

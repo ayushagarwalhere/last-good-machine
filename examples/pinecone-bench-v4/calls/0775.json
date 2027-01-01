@@ -1,0 +1,70 @@
+{
+ "seq": 775,
+ "at": "2027-01-01T13:28:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "c59d32cb96e69eb52cb5e8f046ec980144d95fd6e508bb65ae413bcf246b22b8",
+ "request": {
+  "text": "docker container exits immediately with exit code 137 after oomkill",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1307,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    0.2847
+   ],
+   [
+    "incident-bench-cert",
+    0.2675
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2535
+   ],
+   [
+    "incident-bench-service-restart",
+    0.2534
+   ],
+   [
+    "incident-bench-crlf",
+    0.2369
+   ],
+   [
+    "incident-bench-lockfile",
+    0.235
+   ],
+   [
+    "incident-bench-port",
+    0.2337
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.2331
+   ],
+   [
+    "incident-bench-large-file",
+    0.2319
+   ],
+   [
+    "incident-bench-locale",
+    0.2315
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3482
+  }
+ }
+}

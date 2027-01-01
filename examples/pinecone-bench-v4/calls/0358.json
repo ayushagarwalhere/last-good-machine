@@ -1,0 +1,28 @@
+{
+ "seq": 358,
+ "at": "2027-01-01T13:19:25+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "da472022248ea7af7151458612ede6268ca9b019dc1a036bf78c01aef447435c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "A customer requests a refund for a duplicate subscription billing.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1174,
+ "response": {
+  "scores": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "seq": 315,
+ "at": "2027-01-01T13:18:33+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "2cc77fc88e9faca6d5b0b7d70ec1ea56e57eccb8d19542be626c236c7434dae8",
+ "request": {
+  "text": "The conference room projector receives no signal from the connected HDMI cable.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1323,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.2141
+   ],
+   [
+    "incident-bench-helper",
+    0.1924
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.1872
+   ],
+   [
+    "incident-bench-moved-data",
+    0.1756
+   ],
+   [
+    "incident-bench-dotenv",
+    0.1597
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1584
+   ],
+   [
+    "incident-bench-schema",
+    0.1565
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1549
+   ],
+   [
+    "incident-bench-deps",
+    0.1545
+   ],
+   [
+    "incident-bench-chmod",
+    0.1521
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3587
+  }
+ }
+}

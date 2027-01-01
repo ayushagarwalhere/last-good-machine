@@ -1,0 +1,51 @@
+{
+ "seq": 286,
+ "at": "2027-01-01T13:17:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "eff6390a63af7a6d46f488109598c2b39ed357ba1cfa6875dd6e0a298391be04",
+ "request": {
+  "text": "My entry is absent from the lunch order spreadsheet.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1156,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    0.0087
+   ],
+   [
+    "incident-bench-schema",
+    0.0004
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0002
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0002
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 13,
+   "read_units": 1,
+   "egress_bytes": 3527,
+   "rerank_units": 1
+  }
+ }
+}

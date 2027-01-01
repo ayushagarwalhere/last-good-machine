@@ -1,0 +1,28 @@
+{
+ "seq": 408,
+ "at": "2027-01-01T13:20:26+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "65b5c3712aa024f4e14d09581d5315b8c458767163584a81de54e18fac7440d0",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Clearing caches causes the report to execute with the system Python interpreter and outdated libraries.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1247,
+ "response": {
+  "scores": [
+   0.9785,
+   0.0273,
+   0.0191,
+   0.0032,
+   0.0028
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

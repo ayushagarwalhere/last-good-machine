@@ -1,0 +1,28 @@
+{
+ "seq": 563,
+ "at": "2027-01-01T13:23:42+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "38b69bfd919267a6e2525fdadb84c3c3b8021907c4b92fb7621ced2626ccc921",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "PostgresError: password authentication failed for user \"raid_ledger\"",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1298,
+ "response": {
+  "scores": [
+   0.0037,
+   0.0022,
+   0.0013,
+   0.0002,
+   0.0002
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

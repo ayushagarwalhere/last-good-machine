@@ -1,0 +1,70 @@
+{
+ "seq": 610,
+ "at": "2027-01-01T13:24:40+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "d384b7a77ec78841bf38fb6094fecd6322db9e917f3fd97e8c3c60337601d24b",
+ "request": {
+  "text": "TemplateSyntaxError: invalid syntax in report template after formatter pass",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1370,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    0.4608
+   ],
+   [
+    "incident-bench-locale",
+    0.332
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2794
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.2586
+   ],
+   [
+    "incident-bench-venv",
+    0.2478
+   ],
+   [
+    "incident-bench-disk",
+    0.2351
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2307
+   ],
+   [
+    "incident-bench-helper",
+    0.2288
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.2241
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2229
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3551
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "seq": 619,
+ "at": "2027-01-01T13:24:50+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "83846a316a63bf205e9c412bfc13edd6adc9abfb284e1f636182bd7e0d63d99d",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "report dies on the currency symbol with a unicode encode error",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1099,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-locale",
+    5.965,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    5.2204,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    4.381,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    3.586,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    3.4336,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    3.383,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.0652,
+    null
+   ],
+   [
+    "incident-bench-template",
+    3.0572,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.8869,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8718,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4165
+  }
+ }
+}

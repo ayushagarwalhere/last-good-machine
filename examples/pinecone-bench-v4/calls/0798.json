@@ -1,0 +1,28 @@
+{
+ "seq": 798,
+ "at": "2027-01-01T13:28:41+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "d83afea385025ac6be02a34659ef1e85de8abb7bf905c1cf9121eac5237d880b",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "flaky selenium test times out waiting for element to be clickable",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1381,
+ "response": {
+  "scores": [
+   0.0019,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

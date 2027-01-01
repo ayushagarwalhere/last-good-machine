@@ -1,0 +1,186 @@
+{
+ "seq": 667,
+ "at": "2027-01-01T13:25:48+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "13288ff0299648deeddc62be581cd5e06ff84f81abbc065b47c29035e19966e8",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "report crashes on import line one after package pins were edited",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1196,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.44950876
+     },
+     {
+      "rank": 1,
+      "score": 10.253191
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0313,
+    [
+     {
+      "rank": 5,
+      "score": 0.26545256
+     },
+     {
+      "rank": 3,
+      "score": 6.170828
+     }
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0298,
+    [
+     {
+      "rank": 2,
+      "score": 0.28546762
+     },
+     {
+      "rank": 13,
+      "score": 2.3637123
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0297,
+    [
+     {
+      "rank": 10,
+      "score": 0.23486003
+     },
+     {
+      "rank": 5,
+      "score": 5.810129
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0292,
+    [
+     {
+      "rank": 6,
+      "score": 0.25826576
+     },
+     {
+      "rank": 11,
+      "score": 2.5419703
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0292,
+    [
+     {
+      "rank": 8,
+      "score": 0.24424265
+     },
+     {
+      "rank": 9,
+      "score": 2.801948
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0291,
+    [
+     {
+      "rank": 17,
+      "score": 0.2058225
+     },
+     {
+      "rank": 2,
+      "score": 9.213154
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.029,
+    [
+     {
+      "rank": 3,
+      "score": 0.2703068
+     },
+     {
+      "rank": 16,
+      "score": 0.7430237
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0288,
+    [
+     {
+      "rank": 16,
+      "score": 0.21015835
+     },
+     {
+      "rank": 4,
+      "score": 6.012128
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0288,
+    [
+     {
+      "rank": 9,
+      "score": 0.24044333
+     },
+     {
+      "rank": 10,
+      "score": 2.574005
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4299,
+   "embed_total_tokens": 14
+  }
+ }
+}

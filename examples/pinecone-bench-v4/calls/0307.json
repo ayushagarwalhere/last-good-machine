@@ -1,0 +1,186 @@
+{
+ "seq": 307,
+ "at": "2027-01-01T13:18:24+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c0dee05f50cb70d89913a15d8eb08cf405766e7c64e730f12bd35b3760b1a462",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "The report cannot write its output because the disk is filled with leftover build artifacts.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1191,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.61891764
+     },
+     {
+      "rank": 1,
+      "score": 19.854881
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.3500901
+     },
+     {
+      "rank": 2,
+      "score": 5.5021276
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.031,
+    [
+     {
+      "rank": 4,
+      "score": 0.34115395
+     },
+     {
+      "rank": 5,
+      "score": 2.941688
+     }
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0304,
+    [
+     {
+      "rank": 2,
+      "score": 0.3599974
+     },
+     {
+      "rank": 10,
+      "score": 2.424625
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0296,
+    [
+     {
+      "rank": 8,
+      "score": 0.25573882
+     },
+     {
+      "rank": 7,
+      "score": 2.6038675
+     }
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0294,
+    [
+     {
+      "rank": 7,
+      "score": 0.27084962
+     },
+     {
+      "rank": 9,
+      "score": 2.5034525
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0289,
+    [
+     {
+      "rank": 13,
+      "score": 0.22455996
+     },
+     {
+      "rank": 6,
+      "score": 2.6817102
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0286,
+    [
+     {
+      "rank": 9,
+      "score": 0.25318152
+     },
+     {
+      "rank": 11,
+      "score": 2.2763133
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0279,
+    [
+     {
+      "rank": 23,
+      "score": 0.18997589
+     },
+     {
+      "rank": 3,
+      "score": 3.3936167
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0279,
+    [
+     {
+      "rank": 16,
+      "score": 0.22090262
+     },
+     {
+      "rank": 8,
+      "score": 2.5034525
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4279,
+   "embed_total_tokens": 19
+  }
+ }
+}

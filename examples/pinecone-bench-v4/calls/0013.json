@@ -1,0 +1,90 @@
+{
+ "seq": 13,
+ "at": "2027-01-01T08:04:13+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7212b04b4852c846080307ae3582c1c26afe82d8273766413da5aecf14b1ff6a",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "The report crashes when it encounters a currency sign because of an encoding problem.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1168,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    5.7085,
+    null
+   ],
+   [
+    "incident-bench-config",
+    5.1321,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    4.5309,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    4.5299,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    3.2975,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    3.2886,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.0652,
+    null
+   ],
+   [
+    "incident-bench-template",
+    3.0572,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.8869,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8718,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4146
+  }
+ }
+}

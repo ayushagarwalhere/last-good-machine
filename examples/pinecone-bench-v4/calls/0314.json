@@ -1,0 +1,45 @@
+{
+ "seq": 314,
+ "at": "2027-01-01T13:18:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "23fb74325cc617a5daafe886012afb3f2363389317c52d073d2f5abca9c5308a",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "projector no signal hdmi",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1144,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    3.062,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 426
+  }
+ }
+}

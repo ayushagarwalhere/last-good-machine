@@ -1,0 +1,28 @@
+{
+ "seq": 228,
+ "at": "2027-01-01T13:16:44+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "03342616b38a08623e48f4d502fad97f443a5fa7a14fcdf20810dc26683c59c2",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The invoice background worker crashes and does not automatically restart.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1245,
+ "response": {
+  "scores": [
+   0.5546,
+   0.0156,
+   0.0049,
+   0.0046,
+   0.0032
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

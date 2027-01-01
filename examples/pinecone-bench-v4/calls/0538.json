@@ -1,0 +1,28 @@
+{
+ "seq": 538,
+ "at": "2027-01-01T13:23:11+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e5bb80602992178442366a6de18823de83bc070865862b9a75a49ffc7b976437",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "connect ECONNREFUSED 127.0.0.1:8080",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1222,
+ "response": {
+  "scores": [
+   0.0018,
+   0.0006,
+   0.0002,
+   0.0002,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

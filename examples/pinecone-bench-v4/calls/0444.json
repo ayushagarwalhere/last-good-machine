@@ -1,0 +1,75 @@
+{
+ "seq": 444,
+ "at": "2027-01-01T13:21:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9475fea5f61d3103b59aebde51c00ca584972bfb3b9e885809fc10dfa3ca9655",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "app breaks after lock file missing newer packages",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1092,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    11.9047,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.6448,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    2.5278,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    2.3552,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    2.2526,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 2856
+  }
+ }
+}

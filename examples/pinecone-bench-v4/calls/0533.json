@@ -1,0 +1,28 @@
+{
+ "seq": 533,
+ "at": "2027-01-01T13:23:05+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "fb990b6b876ec8ac6a206421150911aff97f4356895d5150dcd03abe120cf84f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "bash: sudo: command not found",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1261,
+ "response": {
+  "scores": [
+   0.0119,
+   0.006,
+   0.0037,
+   0.0007,
+   0.0004
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

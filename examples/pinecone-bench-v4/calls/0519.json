@@ -1,0 +1,55 @@
+{
+ "seq": 519,
+ "at": "2027-01-01T13:22:49+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "25ae4540638ad7cf653ed947cab550dbcdefe2e57f5ca14b718eac40b18bf059",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "gyp ERR! build error",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1125,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-test-fixture",
+    3.276,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    2.5191,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 1239
+  }
+ }
+}

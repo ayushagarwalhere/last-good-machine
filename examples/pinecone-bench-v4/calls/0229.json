@@ -1,0 +1,90 @@
+{
+ "seq": 229,
+ "at": "2027-01-01T13:16:46+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "e515da593d89ae9fd65b597ed6f0667dd7fe0f64709fc35999e71c21e161778c",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "The invoice background worker crashes and does not automatically restart.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1191,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    8.8115,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    4.7326,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.987,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    3.7368,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    2.6431,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    2.4327,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    1.9736,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.9392,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    1.8881,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    1.875,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4104
+  }
+ }
+}

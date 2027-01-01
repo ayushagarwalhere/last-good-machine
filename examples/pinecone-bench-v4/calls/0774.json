@@ -1,0 +1,90 @@
+{
+ "seq": 774,
+ "at": "2027-01-01T13:28:08+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f6c1e44903b275dec9285c640f073bbb6e312ceaa265c518e67c5792a44cb739",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "report email sent to empty recipient list after config file was reformatted",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1103,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config-yaml-indent",
+    12.505,
+    null
+   ],
+   [
+    "incident-bench-config",
+    6.8949,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    3.9806,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    3.7241,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.2361,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    3.1672,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    2.6912,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4137
+  }
+ }
+}

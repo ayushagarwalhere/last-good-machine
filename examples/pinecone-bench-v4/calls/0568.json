@@ -1,0 +1,28 @@
+{
+ "seq": 568,
+ "at": "2027-01-01T13:23:48+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "2768028fa48a25a408392a3bec0dedaa0694ea40c47383d82b81430608df3c77",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "OSError: cannot open resource",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1161,
+ "response": {
+  "scores": [
+   0.0061,
+   0.0041,
+   0.004,
+   0.0017,
+   0.0016
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

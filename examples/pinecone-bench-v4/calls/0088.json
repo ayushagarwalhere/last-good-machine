@@ -1,0 +1,50 @@
+{
+ "seq": 88,
+ "at": "2027-01-01T08:05:50+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9287cf47407359e9d5517d0e1f02658864d4dbdf7affc0210832e29e3401c3db",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "staging api hostname resolution failure",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1225,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    6.4028,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.062,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 821
+  }
+ }
+}

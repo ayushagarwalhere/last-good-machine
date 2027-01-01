@@ -1,0 +1,90 @@
+{
+ "seq": 359,
+ "at": "2027-01-01T13:19:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c332d757327ebd58abc5a33597140fd058fea22c52fba5234fb4d2877d07c842",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "A customer requests a refund for a duplicate subscription billing.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1254,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    4.3041,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    3.9384,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    3.7094,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    3.6538,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    3.6345,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    3.6035,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    3.3511,
+    null
+   ],
+   [
+    "incident-bench-config",
+    3.2755,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    3.1588,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    2.8885,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4047
+  }
+ }
+}

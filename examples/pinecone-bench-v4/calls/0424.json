@@ -1,0 +1,90 @@
+{
+ "seq": 424,
+ "at": "2027-01-01T13:20:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8bb4ae38be4ae7d6a6b7155732525a10f564ed05a30a1cd2f392f5abbd1f36a0",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "database migrations missing from commits",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1086,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-gitignore",
+    6.9101,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    2.7539,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    2.6912,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    2.6313,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.5767,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    1.5767,
+    null
+   ],
+   [
+    "incident-bench-port",
+    1.5391,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    1.5391,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    1.469,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 3998
+  }
+ }
+}

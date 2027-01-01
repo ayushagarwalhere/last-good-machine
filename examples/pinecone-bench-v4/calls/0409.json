@@ -1,0 +1,90 @@
+{
+ "seq": 409,
+ "at": "2027-01-01T13:20:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9e79be7423c8adececff933e6e637e7beebbf3579fba14b6fb867c823a16bdbf",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Clearing caches causes the report to execute with the system Python interpreter and outdated libraries.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1161,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-venv",
+    18.2704,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    5.7236,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    5.635,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    5.222,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    4.2874,
+    null
+   ],
+   [
+    "incident-bench-template",
+    3.2401,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    3.2344,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    3.0011,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.9823,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8718,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4111
+  }
+ }
+}

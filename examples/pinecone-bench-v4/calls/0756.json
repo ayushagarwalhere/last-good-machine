@@ -1,0 +1,51 @@
+{
+ "seq": 756,
+ "at": "2027-01-01T13:27:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "672e43881e9ba2bcac1bf2505d3c3e0c6ef2d5e8da7957285926dc7fa4633435",
+ "request": {
+  "text": "report runs but finds no input file after folders were reorganized",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1162,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-uppercase-path",
+    0.364
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0785
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0555
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0242
+   ],
+   [
+    "incident-bench-chmod",
+    0.0167
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3623,
+   "rerank_units": 1
+  }
+ }
+}

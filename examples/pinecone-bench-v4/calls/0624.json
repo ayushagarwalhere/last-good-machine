@@ -1,0 +1,90 @@
+{
+ "seq": 624,
+ "at": "2027-01-01T13:24:56+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ac565f134ceb71f79d8e774eb4d20730acff808d91ee8f024644c48c2d28fe68",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "health check timeout: service moved to a different port, old endpoint unreachable",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1237,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    20.3992,
+    null
+   ],
+   [
+    "incident-bench-config",
+    4.5928,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    3.7613,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    3.3326,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    3.0076,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    2.7874,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    2.658,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    2.6329,
+    null
+   ],
+   [
+    "incident-bench-venv",
+    2.6313,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    2.5445,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4088
+  }
+ }
+}

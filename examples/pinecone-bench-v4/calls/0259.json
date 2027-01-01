@@ -1,0 +1,90 @@
+{
+ "seq": 259,
+ "at": "2027-01-01T13:17:24+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8708756038ce74ce58d97d4811aeb99622aac6910c4a4be2edd811c347cfaa68",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "A long\u2011running shell script breaks on the first line after being edited.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1382,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-crlf",
+    7.3468,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    6.3386,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    5.6484,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    5.0885,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    3.4401,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    3.3678,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    2.985,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    2.735,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.9297,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    1.909,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4102
+  }
+ }
+}

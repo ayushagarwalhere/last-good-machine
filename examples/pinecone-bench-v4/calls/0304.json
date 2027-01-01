@@ -1,0 +1,90 @@
+{
+ "seq": 304,
+ "at": "2027-01-01T13:18:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6c1af2e6421f0609d8578e6c43025b1a97c6214f3f66fbdbdfe50d684f497fde",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "report output write fails disk full build leftovers",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1178,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    15.154,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    4.3959,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    2.3953,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    2.2354,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    1.7537,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.67,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4062
+  }
+ }
+}

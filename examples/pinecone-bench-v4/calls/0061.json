@@ -1,0 +1,186 @@
+{
+ "seq": 61,
+ "at": "2027-01-01T08:05:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "a827a96529339cfb2fe9f7d731a221593db7884698611a6999cd7ccd6a20aabd",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Invoice application refuses to start, reporting that the retry count setting has an incorrect type.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1241,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.32155517
+     },
+     {
+      "rank": 1,
+      "score": 6.5736594
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.31009555
+     },
+     {
+      "rank": 2,
+      "score": 4.7126055
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0312,
+    [
+     {
+      "rank": 4,
+      "score": 0.30676734
+     },
+     {
+      "rank": 4,
+      "score": 3.650108
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0303,
+    [
+     {
+      "rank": 5,
+      "score": 0.3058023
+     },
+     {
+      "rank": 7,
+      "score": 2.871935
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0302,
+    [
+     {
+      "rank": 10,
+      "score": 0.21704182
+     },
+     {
+      "rank": 3,
+      "score": 4.5641923
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0296,
+    [
+     {
+      "rank": 1,
+      "score": 0.34345526
+     },
+     {
+      "rank": 16,
+      "score": 1.8330251
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0292,
+    [
+     {
+      "rank": 9,
+      "score": 0.22615445
+     },
+     {
+      "rank": 8,
+      "score": 2.8613477
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.029,
+    [
+     {
+      "rank": 8,
+      "score": 0.23442684
+     },
+     {
+      "rank": 10,
+      "score": 2.842606
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0289,
+    [
+     {
+      "rank": 6,
+      "score": 0.28899497
+     },
+     {
+      "rank": 13,
+      "score": 2.4923954
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0284,
+    [
+     {
+      "rank": 7,
+      "score": 0.28216875
+     },
+     {
+      "rank": 14,
+      "score": 1.875023
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4272,
+   "embed_total_tokens": 20
+  }
+ }
+}

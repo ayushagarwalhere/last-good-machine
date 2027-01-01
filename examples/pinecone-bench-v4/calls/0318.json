@@ -1,0 +1,28 @@
+{
+ "seq": 318,
+ "at": "2027-01-01T13:18:37+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "d72fb8e18150af55705a9e0d47ff32399a69cf9a0e00d16aea4794546cf55449",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The conference room projector receives no signal from the connected HDMI cable.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1203,
+ "response": {
+  "scores": [
+   0.0001,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

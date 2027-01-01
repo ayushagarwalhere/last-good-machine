@@ -1,0 +1,174 @@
+{
+ "seq": 662,
+ "at": "2027-01-01T13:25:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "a2c5a03ab673485d7041ee961094a3939ec824c4da7de7e55422455dbd51e4fd",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "pdf export shows empty boxes instead of characters, missing font glyphs",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1192,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-fonts",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.48040408
+     },
+     {
+      "rank": 1,
+      "score": 13.497678
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.28359163
+     },
+     {
+      "rank": 2,
+      "score": 6.1474504
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0315,
+    [
+     {
+      "rank": 3,
+      "score": 0.19600715
+     },
+     {
+      "rank": 4,
+      "score": 3.0619636
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.027,
+    [
+     {
+      "rank": 26,
+      "score": 0.09923733
+     },
+     {
+      "rank": 5,
+      "score": 2.2584417
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0266,
+    [
+     {
+      "rank": 33,
+      "score": 0.04505519
+     },
+     {
+      "rank": 3,
+      "score": 4.3951087
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0258,
+    [
+     {
+      "rank": 34,
+      "score": 0.0109953135
+     },
+     {
+      "rank": 6,
+      "score": 1.9285339
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.19311778
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.18281654
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.18275924
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.17982462
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4178,
+   "embed_total_tokens": 15
+  }
+ }
+}

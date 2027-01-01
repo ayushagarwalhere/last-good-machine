@@ -1,0 +1,28 @@
+{
+ "seq": 503,
+ "at": "2027-01-01T13:22:29+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e03a604210c1045c8b2bafd1d9274bad92d74ff4723af93fbd0108020db62727",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "remote: error: File plugins/com.sz.pdfkommentar/plugin.jpl is 104.31 MB; this exceeds GitHub's file size limit of 100.00 MB",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1179,
+ "response": {
+  "scores": [
+   0.0214,
+   0.0003,
+   0.0001,
+   0.0001,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

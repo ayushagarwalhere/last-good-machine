@@ -1,0 +1,90 @@
+{
+ "seq": 138,
+ "at": "2027-01-01T08:06:57+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "15eb51fa416495f4427656253b545d173cc208ab52e611583b875d41dd246d09",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "sales report missing input file after cleanup",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1177,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-moved-data",
+    5.5989,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    5.3424,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    4.3959,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.2361,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    3.0108,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    1.7537,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4139
+  }
+ }
+}

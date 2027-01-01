@@ -1,0 +1,186 @@
+{
+ "seq": 31,
+ "at": "2027-01-01T08:04:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "0072f09c99149882c948b4e962b8aa64d071d154e066d38c395cdde229ae584c",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Report works on Mac but cannot locate its data directory on Linux.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1355,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-uppercase-path",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.5879704
+     },
+     {
+      "rank": 1,
+      "score": 19.523893
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.43915027
+     },
+     {
+      "rank": 2,
+      "score": 4.982483
+     }
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0317,
+    [
+     {
+      "rank": 3,
+      "score": 0.3825628
+     },
+     {
+      "rank": 3,
+      "score": 3.3081663
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0306,
+    [
+     {
+      "rank": 4,
+      "score": 0.3673574
+     },
+     {
+      "rank": 7,
+      "score": 2.801948
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0303,
+    [
+     {
+      "rank": 6,
+      "score": 0.34003446
+     },
+     {
+      "rank": 6,
+      "score": 2.9796007
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0301,
+    [
+     {
+      "rank": 8,
+      "score": 0.29508764
+     },
+     {
+      "rank": 5,
+      "score": 3.1010594
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0284,
+    [
+     {
+      "rank": 12,
+      "score": 0.2826007
+     },
+     {
+      "rank": 9,
+      "score": 2.5419703
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0282,
+    [
+     {
+      "rank": 10,
+      "score": 0.29179132
+     },
+     {
+      "rank": 12,
+      "score": 2.3637125
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0281,
+    [
+     {
+      "rank": 20,
+      "score": 0.17578104
+     },
+     {
+      "rank": 4,
+      "score": 3.2013981
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0279,
+    [
+     {
+      "rank": 7,
+      "score": 0.3258079
+     },
+     {
+      "rank": 17,
+      "score": 0.7430237
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4287,
+   "embed_total_tokens": 16
+  }
+ }
+}

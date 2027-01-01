@@ -1,0 +1,45 @@
+{
+ "seq": 499,
+ "at": "2027-01-01T13:22:25+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "57d6544dd770ba149fce22198f32f6a27b224a4eae07625506cb3da743923687",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "TemplateSyntaxError: Encountered unknown tag",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1170,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    6.4028,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 448
+  }
+ }
+}

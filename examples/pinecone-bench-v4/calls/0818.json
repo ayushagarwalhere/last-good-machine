@@ -1,0 +1,28 @@
+{
+ "seq": 818,
+ "at": "2027-01-01T13:29:08+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "5aeb5aef8c52b2dd2fef92fe4843e2fb985379e1b0913fd6dcb3047c5428c635",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "react setState warning: cannot update unmounted component",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1432,
+ "response": {
+  "scores": [
+   0.0007,
+   0.0004,
+   0.0003,
+   0.0003,
+   0.0003
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 813,
+ "at": "2027-01-01T13:29:01+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "7821b184f408021856426544b3f9d4632f262ca345bc2235659b614def2f42c6",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "aws lambda timeout after increasing payload size",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1269,
+ "response": {
+  "scores": [
+   0.0037,
+   0.0013,
+   0.001,
+   0.0003,
+   0.0003
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

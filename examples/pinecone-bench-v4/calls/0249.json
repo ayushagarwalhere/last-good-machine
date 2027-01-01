@@ -1,0 +1,90 @@
+{
+ "seq": 249,
+ "at": "2027-01-01T13:17:11+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f2d691dbc15d096c5a936797c3138d83fcfc8177a9d3dd4732283ea49677e39f",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Logs are removed immediately after a report run, leaving nothing to inspect on failure.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1202,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    11.8062,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    9.326,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    5.086,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    4.7917,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    4.4037,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    4.0904,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.8643,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    3.8554,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.5936,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.9873,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4205
+  }
+ }
+}

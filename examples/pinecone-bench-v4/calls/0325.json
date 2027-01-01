@@ -1,0 +1,70 @@
+{
+ "seq": 325,
+ "at": "2027-01-01T13:18:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "fd015f5619fc87026fea9d71b439d5d023567c330b06bba9af07763d309ad32f",
+ "request": {
+  "text": "The password reset email for the HR portal never arrives.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1286,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    0.2518
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2351
+   ],
+   [
+    "incident-bench-schema",
+    0.1816
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.1732
+   ],
+   [
+    "incident-bench-template",
+    0.1528
+   ],
+   [
+    "incident-bench-hostfile",
+    0.1493
+   ],
+   [
+    "incident-bench-gitignore",
+    0.147
+   ],
+   [
+    "incident-bench-helper",
+    0.1449
+   ],
+   [
+    "incident-bench-port",
+    0.1404
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.1383
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3542
+  }
+ }
+}

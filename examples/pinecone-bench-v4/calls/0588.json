@@ -1,0 +1,28 @@
+{
+ "seq": 588,
+ "at": "2027-01-01T13:24:12+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f2071e94c4b98b0a51473f1ad573e9bf6338b5e1ac697dd09a4c885c8fdf137c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Segmentation fault (core dumped)",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1199,
+ "response": {
+  "scores": [
+   0.0005,
+   0.0005,
+   0.0004,
+   0.0004,
+   0.0003
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

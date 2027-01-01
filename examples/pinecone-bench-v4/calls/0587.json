@@ -1,0 +1,156 @@
+{
+ "seq": 587,
+ "at": "2027-01-01T13:24:10+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6db578a6dcb8e9b84113dd17f5e1fcb8e91681b9467fceb162d0a8aa513633ec",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Segmentation fault (core dumped)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1139,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-crlf",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.1870747
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.18579936
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.18362293
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.18186817
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.17588781
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.16556454
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.16072181
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.16019644
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.15757333
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0143,
+    [
+     {
+      "rank": 10,
+      "score": 0.1496333
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4118,
+   "embed_total_tokens": 10
+  }
+ }
+}

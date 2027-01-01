@@ -1,0 +1,28 @@
+{
+ "seq": 348,
+ "at": "2027-01-01T13:19:13+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "89e9c2e907abdbf6b357451512080e5c8b9f5be772749d43199db4713e9394fb",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "In dark mode, button text in the mobile app is difficult to read.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1146,
+ "response": {
+  "scores": [
+   0.0004,
+   0.0001,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

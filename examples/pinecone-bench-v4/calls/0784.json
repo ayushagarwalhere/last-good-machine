@@ -1,0 +1,50 @@
+{
+ "seq": 784,
+ "at": "2027-01-01T13:28:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "cc95e6cba563194f924ce9aa01cfbce131311a183ab31cc79c181c01f9becc5d",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "kubernetes pod crashloopbackoff after configmap update",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1144,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.574,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 843
+  }
+ }
+}

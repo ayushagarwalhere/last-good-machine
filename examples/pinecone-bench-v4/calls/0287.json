@@ -1,0 +1,186 @@
+{
+ "seq": 287,
+ "at": "2027-01-01T13:17:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "5d5e16a43beaaf02a1711c025eacd744e8ffe703fa52bbbc515725dc821c4d76",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "My entry is absent from the lunch order spreadsheet.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1278,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.22940528
+     },
+     {
+      "rank": 3,
+      "score": 3.0024648
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0323,
+    [
+     {
+      "rank": 3,
+      "score": 0.17647493
+     },
+     {
+      "rank": 1,
+      "score": 4.256319
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0299,
+    [
+     {
+      "rank": 6,
+      "score": 0.15105191
+     },
+     {
+      "rank": 8,
+      "score": 1.5388613
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0294,
+    [
+     {
+      "rank": 10,
+      "score": 0.13402072
+     },
+     {
+      "rank": 6,
+      "score": 1.6122807
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0293,
+    [
+     {
+      "rank": 12,
+      "score": 0.13153033
+     },
+     {
+      "rank": 5,
+      "score": 1.6516819
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0289,
+    [
+     {
+      "rank": 18,
+      "score": 0.10501662
+     },
+     {
+      "rank": 2,
+      "score": 3.1984434
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0288,
+    [
+     {
+      "rank": 16,
+      "score": 0.11268623
+     },
+     {
+      "rank": 4,
+      "score": 1.6516819
+     }
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0277,
+    [
+     {
+      "rank": 7,
+      "score": 0.15009499
+     },
+     {
+      "rank": 18,
+      "score": 0.094627514
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0271,
+    [
+     {
+      "rank": 4,
+      "score": 0.17245752
+     },
+     {
+      "rank": 27,
+      "score": 0.06987008
+     }
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.027,
+    [
+     {
+      "rank": 2,
+      "score": 0.19268957
+     },
+     {
+      "rank": 32,
+      "score": 0.06682694
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4237,
+   "embed_total_tokens": 13
+  }
+ }
+}

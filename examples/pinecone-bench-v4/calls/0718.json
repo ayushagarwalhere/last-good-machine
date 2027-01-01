@@ -1,0 +1,28 @@
+{
+ "seq": 718,
+ "at": "2027-01-01T13:26:55+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "cf51cb9913e5369f65701b99023a8469c4d6d923ad499427646f05cdaee96eb1",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "report email bounced because mail server refuses connection on new port",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1238,
+ "response": {
+  "scores": [
+   0.9657,
+   0.0604,
+   0.006,
+   0.0038,
+   0.0034
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

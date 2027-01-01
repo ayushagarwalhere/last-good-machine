@@ -1,0 +1,90 @@
+{
+ "seq": 529,
+ "at": "2027-01-01T13:23:01+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "4a6c6a5ea6e83405543a279841edc401a6c110715450f3b87dcfffd94295831e",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "NOT NULL constraint failed",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1231,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    7.0188,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    1.782,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    1.782,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    1.7537,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    1.67,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    1.6311,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    1.594,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    1.5585,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4034
+  }
+ }
+}

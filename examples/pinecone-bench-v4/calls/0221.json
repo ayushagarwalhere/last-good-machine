@@ -1,0 +1,51 @@
+{
+ "seq": 221,
+ "at": "2027-01-01T13:16:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "06e91fbeb16a48255eaca804978bc7612fb6a19bbfd58ab394c4069b1b0c551d",
+ "request": {
+  "text": "invoice worker crash no restart",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1197,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    0.8548
+   ],
+   [
+    "incident-bench-schema",
+    0.0248
+   ],
+   [
+    "incident-bench-node-version",
+    0.0233
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0193
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0037
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3517,
+   "rerank_units": 1
+  }
+ }
+}

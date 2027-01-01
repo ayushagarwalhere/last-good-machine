@@ -1,0 +1,51 @@
+{
+ "seq": 416,
+ "at": "2027-01-01T13:20:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "2b30cb546681a7a99b67bf7eeb6a428f6b574cfad23fc14f66c18058362117d4",
+ "request": {
+  "text": "Modifying package pins leads to a crash on the report's first import statement.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1295,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    0.6565
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.006
+   ],
+   [
+    "incident-bench-template",
+    0.004
+   ],
+   [
+    "incident-bench-locale",
+    0.0015
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0013
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 3555,
+   "rerank_units": 1
+  }
+ }
+}

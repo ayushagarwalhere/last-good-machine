@@ -1,0 +1,90 @@
+{
+ "seq": 694,
+ "at": "2027-01-01T13:26:23+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "efb89d4c1482bddca827f0a344b1f708d7855946448314d1f908f1c4ae874d36",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "report finds data folder locally on mac but not on the linux server",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1139,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-uppercase-path",
+    23.3816,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    7.0618,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    4.976,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    4.6648,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    3.7508,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    3.0765,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.0479,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.6118,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    2.5361,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    2.5077,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4165
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "seq": 555,
+ "at": "2027-01-01T13:23:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "9210cf34e7e69c6235cb93ab35401244a8213d4a3ecc5ec2f4934aa1fcca114f",
+ "request": {
+  "text": "FileNotFoundError: [Errno 2] No such file or directory: 'data/data.csv'",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1246,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-moved-data",
+    0.4415
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.3198
+   ],
+   [
+    "incident-bench-template",
+    0.2867
+   ],
+   [
+    "incident-bench-locale",
+    0.2803
+   ],
+   [
+    "incident-bench-venv",
+    0.2669
+   ],
+   [
+    "incident-bench-helper",
+    0.2412
+   ],
+   [
+    "incident-bench-deps",
+    0.2395
+   ],
+   [
+    "incident-bench-cert",
+    0.2254
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.2206
+   ],
+   [
+    "incident-bench-crlf",
+    0.213
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 22,
+   "read_units": 1,
+   "egress_bytes": 3495
+  }
+ }
+}

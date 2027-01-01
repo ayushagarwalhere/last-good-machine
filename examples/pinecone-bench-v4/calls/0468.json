@@ -1,0 +1,28 @@
+{
+ "seq": 468,
+ "at": "2027-01-01T13:21:39+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "0f882cbb14febd9b77daac0630750af9f1eae09f7ed6142dc9b10be339ff7bf8",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "After last night's cleanup, the weekly report job cannot find its helper command.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1204,
+ "response": {
+  "scores": [
+   0.5619,
+   0.0271,
+   0.015,
+   0.0099,
+   0.0019
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

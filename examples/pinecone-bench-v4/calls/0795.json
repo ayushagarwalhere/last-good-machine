@@ -1,0 +1,70 @@
+{
+ "seq": 795,
+ "at": "2027-01-01T13:28:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4c29199d84d04bb1a3b08054b0c946a0cdd5dbb41830f9818efc99e4f2907a48",
+ "request": {
+  "text": "flaky selenium test times out waiting for element to be clickable",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1820,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    0.2363
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2195
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.2191
+   ],
+   [
+    "incident-bench-locale",
+    0.2008
+   ],
+   [
+    "incident-bench-schema",
+    0.1967
+   ],
+   [
+    "incident-bench-template",
+    0.1956
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.1928
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.1856
+   ],
+   [
+    "incident-bench-port",
+    0.1841
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1813
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3588
+  }
+ }
+}

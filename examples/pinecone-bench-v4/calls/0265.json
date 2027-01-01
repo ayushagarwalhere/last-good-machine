@@ -1,0 +1,70 @@
+{
+ "seq": 265,
+ "at": "2027-01-01T13:17:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "2509284e35a64efd2f3ca01237ad0115c27be3f6a9fec6f14b2bfda1f2fb954f",
+ "request": {
+  "text": "After a formatting pass, report rendering fails with a template syntax error.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1213,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-template",
+    0.5215
+   ],
+   [
+    "incident-bench-locale",
+    0.3452
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.3264
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3001
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2888
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2794
+   ],
+   [
+    "incident-bench-disk",
+    0.2724
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.2673
+   ],
+   [
+    "incident-bench-helper",
+    0.2665
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.2631
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3589
+  }
+ }
+}

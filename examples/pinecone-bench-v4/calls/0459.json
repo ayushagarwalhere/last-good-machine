@@ -1,0 +1,90 @@
+{
+ "seq": 459,
+ "at": "2027-01-01T13:21:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c87fad27765113f4fb988453a50ce192dc3650fa0fa650629fe428f13a47d93c",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "The push is rejected because a massive archive file was committed.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1223,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    17.1607,
+    null
+   ],
+   [
+    "incident-bench-config",
+    3.9012,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.8124,
+    null
+   ],
+   [
+    "incident-bench-gitignore",
+    3.5365,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    3.0744,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    2.6252,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.9297,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    1.909,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    1.8871,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    1.8269,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4059
+  }
+ }
+}

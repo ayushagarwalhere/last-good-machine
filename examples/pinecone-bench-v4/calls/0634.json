@@ -1,0 +1,90 @@
+{
+ "seq": 634,
+ "at": "2027-01-01T13:25:08+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "46c35f72e5fe603e68b21d0c3ed8dece617872582511eec250d6e527cb744ae9",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "rendered pdf charts are pixelated and unreadable, low dpi",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1129,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    10.838,
+    null
+   ],
+   [
+    "incident-bench-fonts",
+    4.4037,
+    null
+   ],
+   [
+    "incident-bench-template",
+    4.0079,
+    null
+   ],
+   [
+    "incident-bench-port",
+    0.845,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    0.845,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    0.845,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    0.8253,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    0.8065,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    0.8065,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.8065,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4031
+  }
+ }
+}

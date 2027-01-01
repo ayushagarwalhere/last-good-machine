@@ -1,0 +1,186 @@
+{
+ "seq": 91,
+ "at": "2027-01-01T08:05:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "26d7950eb71cad1cad957446c2d548bc1330137e1659050cb16a6bd3275cbf9c",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "The invoice service can no longer resolve the staging API host name.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1123,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.6035762
+     },
+     {
+      "rank": 1,
+      "score": 15.936992
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0308,
+    [
+     {
+      "rank": 2,
+      "score": 0.30671144
+     },
+     {
+      "rank": 8,
+      "score": 1.9661915
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0308,
+    [
+     {
+      "rank": 3,
+      "score": 0.27282608
+     },
+     {
+      "rank": 7,
+      "score": 1.9726613
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0308,
+    [
+     {
+      "rank": 5,
+      "score": 0.25512725
+     },
+     {
+      "rank": 5,
+      "score": 2.0142417
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0306,
+    [
+     {
+      "rank": 9,
+      "score": 0.22379646
+     },
+     {
+      "rank": 2,
+      "score": 8.174276
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0301,
+    [
+     {
+      "rank": 7,
+      "score": 0.23532757
+     },
+     {
+      "rank": 6,
+      "score": 2.0142417
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0296,
+    [
+     {
+      "rank": 6,
+      "score": 0.2510415
+     },
+     {
+      "rank": 9,
+      "score": 1.6612657
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0282,
+    [
+     {
+      "rank": 8,
+      "score": 0.2251761
+     },
+     {
+      "rank": 14,
+      "score": 0.21212956
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0282,
+    [
+     {
+      "rank": 10,
+      "score": 0.21595459
+     },
+     {
+      "rank": 12,
+      "score": 0.21460204
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0273,
+    [
+     {
+      "rank": 4,
+      "score": 0.25706637
+     },
+     {
+      "rank": 26,
+      "score": 0.13974015
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4246,
+   "embed_total_tokens": 16
+  }
+ }
+}

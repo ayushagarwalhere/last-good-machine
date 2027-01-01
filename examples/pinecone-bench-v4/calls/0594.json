@@ -1,0 +1,90 @@
+{
+ "seq": 594,
+ "at": "2027-01-01T13:24:19+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c15df3329d7d286213c12383eec047e9b124b212a97aea4971a90f94762057bc",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "fatal: refusing to merge unrelated histories",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1312,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    3.8101,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    3.7306,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.9806,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    0.9327,
+    null
+   ],
+   [
+    "incident-bench-port",
+    0.9104,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    0.8892,
+    null
+   ],
+   [
+    "incident-bench-fonts",
+    0.869,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.869,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.869,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    0.8311,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4047
+  }
+ }
+}

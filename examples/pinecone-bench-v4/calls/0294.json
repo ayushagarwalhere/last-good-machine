@@ -1,0 +1,90 @@
+{
+ "seq": 294,
+ "at": "2027-01-01T13:18:08+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "cfb75cf975d0fbb97056237f473732856515acd6024110ffd54fd2c937fa7e27",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "monday sales report did not run",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1175,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    7.2786,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    6.5201,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    5.5989,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    5.1368,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    4.7928,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.6746,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    2.43,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4146
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "seq": 539,
+ "at": "2027-01-01T13:23:12+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "18aaa82521c7fabac01f48e1b755993d7ff168dfc881ca5ec809f7eecc41d1ec",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "connect ECONNREFUSED 127.0.0.1:8080",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1088,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    3.062,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 422
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 732,
+ "at": "2027-01-01T13:27:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6abdec047118020064afa87b7e93ceb8e033234c8eedbde968c72d74c7bbf254",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "database migrations aren't appearing in git commits anymore",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1318,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-gitignore",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.5343422
+     },
+     {
+      "rank": 1,
+      "score": 6.9101486
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.30355343
+     },
+     {
+      "rank": 2,
+      "score": 2.753922
+     }
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.0315,
+    [
+     {
+      "rank": 4,
+      "score": 0.28648916
+     },
+     {
+      "rank": 3,
+      "score": 2.6912186
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0303,
+    [
+     {
+      "rank": 8,
+      "score": 0.25640857
+     },
+     {
+      "rank": 4,
+      "score": 2.6313071
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0303,
+    [
+     {
+      "rank": 5,
+      "score": 0.28044423
+     },
+     {
+      "rank": 7,
+      "score": 1.8678592
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0299,
+    [
+     {
+      "rank": 9,
+      "score": 0.24582024
+     },
+     {
+      "rank": 5,
+      "score": 2.574005
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0294,
+    [
+     {
+      "rank": 7,
+      "score": 0.2602519
+     },
+     {
+      "rank": 9,
+      "score": 1.4574602
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0292,
+    [
+     {
+      "rank": 6,
+      "score": 0.27606302
+     },
+     {
+      "rank": 11,
+      "score": 1.4226922
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0278,
+    [
+     {
+      "rank": 19,
+      "score": 0.20269771
+     },
+     {
+      "rank": 6,
+      "score": 1.9599357
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.027,
+    [
+     {
+      "rank": 16,
+      "score": 0.20991905
+     },
+     {
+      "rank": 12,
+      "score": 1.2987636
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4191,
+   "embed_total_tokens": 12
+  }
+ }
+}

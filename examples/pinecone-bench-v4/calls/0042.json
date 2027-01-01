@@ -1,0 +1,28 @@
+{
+ "seq": 42,
+ "at": "2027-01-01T08:04:51+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "c12d470a53b0ed3dc61d850bf7dab27bcf4ced37d14d68a0d15f32c070476b29",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The hero banner appears distorted on ultrawide screens.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1244,
+ "response": {
+  "scores": [
+   0.0006,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

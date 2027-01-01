@@ -1,0 +1,51 @@
+{
+ "seq": 95,
+ "at": "2027-01-01T08:05:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "8189d03b5f27250c2339522e81031b03ef74a01e2411168073c416a4168ff5b7",
+ "request": {
+  "text": "pdf empty boxes missing glyphs",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1376,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-fonts",
+    0.0945
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0005
+   ],
+   [
+    "incident-bench-locale",
+    0.0004
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0002
+   ],
+   [
+    "incident-bench-template",
+    0.0001
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3521,
+   "rerank_units": 1
+  }
+ }
+}

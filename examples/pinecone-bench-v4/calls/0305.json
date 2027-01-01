@@ -1,0 +1,70 @@
+{
+ "seq": 305,
+ "at": "2027-01-01T13:18:21+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "65cdb893669388e025073e7c99a4d45db15341863864e4286e7ceaf0c1717966",
+ "request": {
+  "text": "The report cannot write its output because the disk is filled with leftover build artifacts.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1166,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    0.6189
+   ],
+   [
+    "incident-bench-venv",
+    0.36
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3501
+   ],
+   [
+    "incident-bench-helper",
+    0.3412
+   ],
+   [
+    "incident-bench-moved-data",
+    0.3322
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.3137
+   ],
+   [
+    "incident-bench-template",
+    0.2708
+   ],
+   [
+    "incident-bench-locale",
+    0.2557
+   ],
+   [
+    "incident-bench-path-order",
+    0.2532
+   ],
+   [
+    "incident-bench-lockfile",
+    0.248
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 19,
+   "read_units": 1,
+   "egress_bytes": 3567
+  }
+ }
+}

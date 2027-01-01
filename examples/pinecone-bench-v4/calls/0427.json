@@ -1,0 +1,186 @@
+{
+ "seq": 427,
+ "at": "2027-01-01T13:20:49+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "54dbe39548d6372d037081a8d7083e115bb8a690f889198b93053082a1f69289",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Recent database migrations are not appearing in the commit history.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1194,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-gitignore",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.4770606
+     },
+     {
+      "rank": 1,
+      "score": 6.9870195
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0318,
+    [
+     {
+      "rank": 2,
+      "score": 0.3103146
+     },
+     {
+      "rank": 4,
+      "score": 2.82542
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.2516476
+     },
+     {
+      "rank": 3,
+      "score": 3.490483
+     }
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.031,
+    [
+     {
+      "rank": 4,
+      "score": 0.265337
+     },
+     {
+      "rank": 5,
+      "score": 2.787328
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0308,
+    [
+     {
+      "rank": 8,
+      "score": 0.21471941
+     },
+     {
+      "rank": 2,
+      "score": 3.841488
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0305,
+    [
+     {
+      "rank": 5,
+      "score": 0.26151893
+     },
+     {
+      "rank": 6,
+      "score": 2.6996217
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0292,
+    [
+     {
+      "rank": 10,
+      "score": 0.20679824
+     },
+     {
+      "rank": 7,
+      "score": 2.681306
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0286,
+    [
+     {
+      "rank": 7,
+      "score": 0.24369265
+     },
+     {
+      "rank": 13,
+      "score": 1.5324527
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0284,
+    [
+     {
+      "rank": 12,
+      "score": 0.20424186
+     },
+     {
+      "rank": 9,
+      "score": 1.9998679
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0282,
+    [
+     {
+      "rank": 3,
+      "score": 0.26612177
+     },
+     {
+      "rank": 21,
+      "score": 0.09763834
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4235,
+   "embed_total_tokens": 14
+  }
+ }
+}

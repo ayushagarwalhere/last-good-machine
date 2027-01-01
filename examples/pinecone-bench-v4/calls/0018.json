@@ -1,0 +1,60 @@
+{
+ "seq": 18,
+ "at": "2027-01-01T08:04:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d861ec6ef22be692f7a926cf62382fae702360ff1a8b7920986bfeb5aebca301",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "scheduler permission denied script start",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1302,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    7.6051,
+    null
+   ],
+   [
+    "incident-bench-gitignore",
+    2.9609,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.9342,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    2.8196,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 1622
+  }
+ }
+}

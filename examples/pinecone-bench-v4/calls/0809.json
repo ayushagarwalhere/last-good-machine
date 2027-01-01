@@ -1,0 +1,50 @@
+{
+ "seq": 809,
+ "at": "2027-01-01T13:28:56+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "e553fe8708e4886d7ed083036aa4b43f042e908b8d73846e85e906c2f4357f98",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "elasticsearch cluster status red after node restart",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1460,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.574,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 843
+  }
+ }
+}

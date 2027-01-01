@@ -1,0 +1,39 @@
+{
+ "seq": 369,
+ "at": "2027-01-01T13:19:38+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "0c83fb8309ba4f092ed8921fc4b0316527798ba4c73f53bb38c0321af3043831",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Slack channel alerts arrive several minutes late.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1142,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "seq": 689,
+ "at": "2027-01-01T13:26:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "a2f3f60a0fa8371b693a1848d6ced78eb957dd327cc4d7315a83bddebfe6e357",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "scheduled report script won't start, scheduler says permission denied",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1146,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    9.9688,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    3.5687,
+    null
+   ],
+   [
+    "incident-bench-gitignore",
+    2.9609,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    2.8196,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.7812,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    0.743,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.743,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4054
+  }
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "seq": 714,
+ "at": "2027-01-01T13:26:50+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "0eeb933f0ebcaa6df0499eb422b5bd327d205c5c39b460cf44bb0f30f9933ebc",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "getaddrinfo ENOTFOUND staging api host, dns resolution failing",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1284,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    10.8065,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    1.7537,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    1.67,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.67,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    1.6311,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    1.594,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    1.5585,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 2788
+  }
+ }
+}

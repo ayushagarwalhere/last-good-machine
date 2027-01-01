@@ -1,0 +1,171 @@
+{
+ "seq": 507,
+ "at": "2027-01-01T13:22:34+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f59bdcb4eb3533b5ccc3e199f4f7168eb7244d96d53edd839e7797df4d89620c",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "No space left on device",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1134,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    0.0323,
+    [
+     {
+      "rank": 3,
+      "score": 0.15381216
+     },
+     {
+      "rank": 1,
+      "score": 5.635968
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0287,
+    [
+     {
+      "rank": 18,
+      "score": 0.10032287
+     },
+     {
+      "rank": 3,
+      "score": 2.4100459
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0282,
+    [
+     {
+      "rank": 23,
+      "score": 0.08335509
+     },
+     {
+      "rank": 2,
+      "score": 2.8885236
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.028,
+    [
+     {
+      "rank": 21,
+      "score": 0.09130318
+     },
+     {
+      "rank": 4,
+      "score": 2.3027415
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0273,
+    [
+     {
+      "rank": 24,
+      "score": 0.082097
+     },
+     {
+      "rank": 5,
+      "score": 2.204585
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.21939364
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.17589027
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.14376338
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.14061245
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.14043191
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4210,
+   "embed_total_tokens": 8
+  }
+ }
+}

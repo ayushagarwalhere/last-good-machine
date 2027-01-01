@@ -1,0 +1,55 @@
+{
+ "seq": 434,
+ "at": "2027-01-01T13:20:57+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "bdc85fcdc9a99b3bd1f83c3a454952b70850ed09985f5b2e6800e6db63d66926",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "native module compile failure node version upgrade",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1201,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-node-version",
+    3.4361,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    3.276,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.062,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 1254
+  }
+ }
+}

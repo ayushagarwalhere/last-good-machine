@@ -1,0 +1,28 @@
+{
+ "seq": 27,
+ "at": "2027-01-01T08:04:31+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "1e37db64318575a4d9f7af38b6d51eca56653b8d0be99e9c7d92b1830edc99de",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "data folder missing on linux report",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1308,
+ "response": {
+  "scores": [
+   0.9617,
+   0.2946,
+   0.1859,
+   0.0251,
+   0.0151
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

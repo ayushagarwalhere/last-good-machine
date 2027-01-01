@@ -1,0 +1,90 @@
+{
+ "seq": 168,
+ "at": "2027-01-01T08:07:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b371abd4115030aa2fff1a5c331ca8315c102191b0d53539de3c702c1319d91b",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "mail server reject report email port change",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1096,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    11.6797,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    6.9701,
+    null
+   ],
+   [
+    "incident-bench-port",
+    2.8196,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    2.7413,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    2.3552,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    2.2739,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    2.2739,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4102
+  }
+ }
+}

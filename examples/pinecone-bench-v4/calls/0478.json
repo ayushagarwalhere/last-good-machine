@@ -1,0 +1,28 @@
+{
+ "seq": 478,
+ "at": "2027-01-01T13:21:51+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "92e3a099fe171ae698f4e0d2ab617754468a8f4cd76a964627bf6bf8df3307cc",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "ModuleNotFoundError: No module named 'requests'",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1198,
+ "response": {
+  "scores": [
+   0.0178,
+   0.0019,
+   0.0011,
+   0.001,
+   0.0009
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

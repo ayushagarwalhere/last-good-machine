@@ -1,0 +1,28 @@
+{
+ "seq": 578,
+ "at": "2027-01-01T13:24:00+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "cb0f14ea1c42078659a77a58418ef87d7a67549a930c26daa00b80d813390bfa",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "CUDA out of memory",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1174,
+ "response": {
+  "scores": [
+   0.0009,
+   0.0003,
+   0.0001,
+   0.0001,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

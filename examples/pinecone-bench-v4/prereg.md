@@ -71,3 +71,7 @@ only if the failure was infra and it is logged here afterwards with a dated line
 ## Frozen files
 
 - `examples/pinecone-bench-v4/queries-blind.json` sha256 `8a38dc18c7d739585929833885ac153760392546fb65a8ceec09fd2309a08976`
+
+## Run log (added after the run)
+
+- 1 Jan 2027: first start 08:03 IST stopped before any call (the laptop `.env` has no controller Sprite name; rerun with the desk env file). Second start 08:03:38 IST ran 40 of 44 query groups, then stopped at 08:11:37 IST on a Sprite exec `transport_error` (infra). Resumed from `per-query.partial.json` at 13:16:16 IST (the laptop was asleep in between); only the unfinished rows ran; finished 13:29:16 IST. No finished row was rerun. Separately, at 08:06 IST another lane made one upsert into namespace `lifecycle-check` on `lgm-hybrid`, not a bench namespace.

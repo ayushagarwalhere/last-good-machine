@@ -1,0 +1,70 @@
+{
+ "seq": 664,
+ "at": "2027-01-01T13:25:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "2d237c9c59aee00e39d79166ced8634d042f11a0238fd0810e098178ac9f4224",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "pdf export shows empty boxes instead of characters, missing font glyphs",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1206,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-fonts",
+    13.4977,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    6.1475,
+    null
+   ],
+   [
+    "incident-bench-config",
+    4.3951,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    3.062,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    2.2584,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    1.9285,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 2419
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 806,
+ "at": "2027-01-01T13:28:51+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "6b30c783e2b73e32179756c8052ffd4072656de0fb880f74ca5af55a75ad894b",
+ "request": {
+  "text": "elasticsearch cluster status red after node restart",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1675,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    0.0041
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0019
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0011
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0006
+   ],
+   [
+    "incident-bench-disk",
+    0.0004
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 11,
+   "read_units": 1,
+   "egress_bytes": 3500,
+   "rerank_units": 1
+  }
+ }
+}

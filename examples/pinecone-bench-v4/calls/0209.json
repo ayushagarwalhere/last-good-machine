@@ -1,0 +1,17 @@
+{
+ "seq": 209,
+ "at": "2027-01-01T08:11:37+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e4aabd666e474a18d2bd48dd7fdd8af683e317f76fb72b9ac936d209b830a426",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "spell check underlines all words red",
+  "documents": 10
+ },
+ "status": null,
+ "error": "PlatformError",
+ "ms": 12023,
+ "response": null
+}

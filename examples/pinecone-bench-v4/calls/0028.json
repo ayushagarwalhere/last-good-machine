@@ -1,0 +1,90 @@
+{
+ "seq": 28,
+ "at": "2027-01-01T08:04:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "46a19a42b6b00ec0ba118af799cbb6fa818d0fc2e66e56c0f7459bf71f47269c",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "data folder missing on linux report",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1186,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-uppercase-path",
+    12.981,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    6.995,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    2.9796,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    2.41,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    2.41,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-gitignore",
+    2.315,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4174
+  }
+ }
+}

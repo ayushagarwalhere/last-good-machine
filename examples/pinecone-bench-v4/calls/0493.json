@@ -1,0 +1,28 @@
+{
+ "seq": 493,
+ "at": "2027-01-01T13:22:14+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "0d05edb6804340571a4b71a4c8c2d2df9cfb55055a59313244d6a9d4f5af3d69",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "UnicodeEncodeError: 'ascii' codec can't encode character",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1186,
+ "response": {
+  "scores": [
+   0.2839,
+   0.0011,
+   0.001,
+   0.0007,
+   0.0007
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

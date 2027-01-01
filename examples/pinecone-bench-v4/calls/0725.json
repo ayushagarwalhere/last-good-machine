@@ -1,0 +1,70 @@
+{
+ "seq": 725,
+ "at": "2027-01-01T13:27:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "364a6569a6d5f59f669fca55954e2f3734b390fafad8bd493e21f6c10367dfcd",
+ "request": {
+  "text": "disk full: report cannot write output due to build leftovers",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1214,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-disk",
+    0.5505
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3554
+   ],
+   [
+    "incident-bench-moved-data",
+    0.3301
+   ],
+   [
+    "incident-bench-venv",
+    0.3287
+   ],
+   [
+    "incident-bench-helper",
+    0.3266
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.3257
+   ],
+   [
+    "incident-bench-locale",
+    0.2776
+   ],
+   [
+    "incident-bench-template",
+    0.2761
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.2417
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2312
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3523
+  }
+ }
+}

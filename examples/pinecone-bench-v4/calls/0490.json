@@ -1,0 +1,70 @@
+{
+ "seq": 490,
+ "at": "2027-01-01T13:22:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b9e0486570d8bb291e41bff902749c18b4510551939c6d0468c29f5586da608a",
+ "request": {
+  "text": "UnicodeEncodeError: 'ascii' codec can't encode character",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 4919,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-locale",
+    0.3992
+   ],
+   [
+    "incident-bench-template",
+    0.3025
+   ],
+   [
+    "incident-bench-venv",
+    0.241
+   ],
+   [
+    "incident-bench-crlf",
+    0.2394
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.2325
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2161
+   ],
+   [
+    "incident-bench-helper",
+    0.2033
+   ],
+   [
+    "incident-bench-rounding",
+    0.2019
+   ],
+   [
+    "incident-bench-disk",
+    0.1958
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.1845
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3547
+  }
+ }
+}

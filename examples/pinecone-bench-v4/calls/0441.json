@@ -1,0 +1,51 @@
+{
+ "seq": 441,
+ "at": "2027-01-01T13:21:06+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "ff72ee7528493d5a34d2064e1b63574f9decef86c722a6e619d2a28d27f3d04a",
+ "request": {
+  "text": "app breaks after lock file missing newer packages",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1166,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.5107
+   ],
+   [
+    "incident-bench-node-version",
+    0.0066
+   ],
+   [
+    "incident-bench-symlink",
+    0.0009
+   ],
+   [
+    "incident-bench-locale",
+    0.0009
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0007
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 11,
+   "read_units": 1,
+   "egress_bytes": 3455,
+   "rerank_units": 1
+  }
+ }
+}

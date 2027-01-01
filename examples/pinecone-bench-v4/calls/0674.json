@@ -1,0 +1,55 @@
+{
+ "seq": 674,
+ "at": "2027-01-01T13:25:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7564832bdea99c15d0ee08aa0f4e33134d603a823e79136f481a51ac4b5648f9",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "git push rejected: large binary archive exceeds repository size limit",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1568,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    14.2599,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-config",
+    2.1586,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 1246
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 423,
+ "at": "2027-01-01T13:20:44+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "5488b0ac4970b1eb8679d900a9c305b169bef88258a355264cbf0971045f45f2",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "database migrations missing from commits",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1372,
+ "response": {
+  "scores": [
+   0.2516,
+   0.0004,
+   0.0002,
+   0.0001,
+   0.0001
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

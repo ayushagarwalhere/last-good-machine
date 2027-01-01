@@ -1,0 +1,90 @@
+{
+ "seq": 244,
+ "at": "2027-01-01T13:17:05+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f49521493e153e5185ecb4602c023417cb3084be5a13cf3bd8dc5b87a04dad7e",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "report failure logs deleted automatically",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1154,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-log-rotate",
+    8.4473,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    4.5389,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    2.3637,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    1.7774,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    1.7369,
+    null
+   ],
+   [
+    "incident-bench-fonts",
+    1.7369,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.7812,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.743,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4121
+  }
+ }
+}

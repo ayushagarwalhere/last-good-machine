@@ -1,0 +1,70 @@
+{
+ "seq": 705,
+ "at": "2027-01-01T13:26:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "15da113b5a660d076fa797e93f3d0cb6c8526b4c527a4dde89d5806e1a95e0b3",
+ "request": {
+  "text": "weekly report job can't find its helper command after cleanup removed it",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1676,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.5352
+   ],
+   [
+    "incident-bench-moved-data",
+    0.3095
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.3075
+   ],
+   [
+    "incident-bench-chmod",
+    0.3046
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2939
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2762
+   ],
+   [
+    "incident-bench-venv",
+    0.273
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.273
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2589
+   ],
+   [
+    "incident-bench-disk",
+    0.2549
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3562
+  }
+ }
+}

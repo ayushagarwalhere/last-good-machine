@@ -1,0 +1,70 @@
+{
+ "seq": 760,
+ "at": "2027-01-01T13:27:49+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "a841e9dfe8c97a9e213f0232584c4dff86dce116264176c408f5b4567037ea1d",
+ "request": {
+  "text": "database error: NOT NULL constraint failed on invoice column, cannot be empty",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1407,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    0.5838
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.3969
+   ],
+   [
+    "incident-bench-hostfile",
+    0.3172
+   ],
+   [
+    "incident-bench-rounding",
+    0.3056
+   ],
+   [
+    "incident-bench-service-restart",
+    0.3006
+   ],
+   [
+    "incident-bench-node-version",
+    0.2779
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2458
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2356
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2231
+   ],
+   [
+    "incident-bench-gitignore",
+    0.2147
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3525
+  }
+ }
+}

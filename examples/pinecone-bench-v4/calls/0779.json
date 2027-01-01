@@ -1,0 +1,85 @@
+{
+ "seq": 779,
+ "at": "2027-01-01T13:28:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c7b1510bd3356d51a7f409a3e4b1db53c317b58982bdd688bfe559fd77b1bda6",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "docker container exits immediately with exit code 137 after oomkill",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1159,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    1.7109,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    1.7109,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    1.5585,
+    null
+   ],
+   [
+    "incident-bench-venv",
+    1.5585,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    1.5246,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    1.4921,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    1.4609,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 3642
+  }
+ }
+}

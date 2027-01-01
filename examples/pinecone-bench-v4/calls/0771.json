@@ -1,0 +1,51 @@
+{
+ "seq": 771,
+ "at": "2027-01-01T13:28:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "2ace8bf0f819781a0a0443bb97c432f8c469ab23c3e27d91a09d69437ea50bee",
+ "request": {
+  "text": "report email sent to empty recipient list after config file was reformatted",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1334,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config-yaml-indent",
+    0.8033
+   ],
+   [
+    "incident-bench-moved-data",
+    0.016
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0111
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0029
+   ],
+   [
+    "incident-bench-disk",
+    0.0003
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3604,
+   "rerank_units": 1
+  }
+ }
+}

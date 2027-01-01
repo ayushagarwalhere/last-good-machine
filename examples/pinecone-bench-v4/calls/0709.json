@@ -1,0 +1,90 @@
+{
+ "seq": 709,
+ "at": "2027-01-01T13:26:43+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "19a75e6df282ede9121757ff6ebda6f0e7c6d8d3b2ee82b1d637c1c07ed2fb40",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "weekly report job can't find its helper command after cleanup removed it",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1423,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    12.1336,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    9.5908,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    5.8493,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    4.5994,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    3.9577,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    3.5074,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.2361,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.542,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    2.4539,
+    null
+   ],
+   [
+    "incident-bench-template",
+    2.3637,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4125
+  }
+ }
+}

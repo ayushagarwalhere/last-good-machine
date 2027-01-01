@@ -1,0 +1,186 @@
+{
+ "seq": 317,
+ "at": "2027-01-01T13:18:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "a5f439fb98ee5cc6f0df822bec4226a3cc1ab97d58502a3391b449f56dda66bb",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "The conference room projector receives no signal from the connected HDMI cable.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1128,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    0.0318,
+    [
+     {
+      "rank": 5,
+      "score": 0.15972428
+     },
+     {
+      "rank": 1,
+      "score": 3.2765656
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0299,
+    [
+     {
+      "rank": 9,
+      "score": 0.15448229
+     },
+     {
+      "rank": 5,
+      "score": 1.6854844
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0297,
+    [
+     {
+      "rank": 1,
+      "score": 0.2140857
+     },
+     {
+      "rank": 15,
+      "score": 0.2097134
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0292,
+    [
+     {
+      "rank": 8,
+      "score": 0.15488844
+     },
+     {
+      "rank": 9,
+      "score": 1.5871952
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.029,
+    [
+     {
+      "rank": 10,
+      "score": 0.1521065
+     },
+     {
+      "rank": 8,
+      "score": 1.6087313
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.028,
+    [
+     {
+      "rank": 21,
+      "score": 0.105416685
+     },
+     {
+      "rank": 4,
+      "score": 1.7266744
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0275,
+    [
+     {
+      "rank": 2,
+      "score": 0.19237864
+     },
+     {
+      "rank": 28,
+      "score": 0.13974015
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0275,
+    [
+     {
+      "rank": 28,
+      "score": 0.09084691
+     },
+     {
+      "rank": 2,
+      "score": 3.1956174
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0274,
+    [
+     {
+      "rank": 12,
+      "score": 0.12981865
+     },
+     {
+      "rank": 14,
+      "score": 0.21212956
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0274,
+    [
+     {
+      "rank": 13,
+      "score": 0.12809737
+     },
+     {
+      "rank": 13,
+      "score": 0.21212956
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4297,
+   "embed_total_tokens": 16
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 481,
+ "at": "2027-01-01T13:21:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b1af44fe912ea3d90f0ba3a0c21f37bfa6a6d25c32214fb91c2dd6b94d80497b",
+ "request": {
+  "text": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1154,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    0.8407
+   ],
+   [
+    "incident-bench-locale",
+    0.0184
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0017
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0011
+   ],
+   [
+    "incident-bench-template",
+    0.0008
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 18,
+   "read_units": 1,
+   "egress_bytes": 3538,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "seq": 665,
+ "at": "2027-01-01T13:25:46+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "56a37bd374e4e16da467b1edcae7fd621189d05502849c75115d2bdfe671486d",
+ "request": {
+  "text": "report crashes on import line one after package pins were edited",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1306,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-deps",
+    0.4495
+   ],
+   [
+    "incident-bench-template",
+    0.2855
+   ],
+   [
+    "incident-bench-locale",
+    0.2703
+   ],
+   [
+    "incident-bench-venv",
+    0.2676
+   ],
+   [
+    "incident-bench-crlf",
+    0.2655
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.2583
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2541
+   ],
+   [
+    "incident-bench-helper",
+    0.2442
+   ],
+   [
+    "incident-bench-rounding",
+    0.2404
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.2349
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 14,
+   "read_units": 1,
+   "egress_bytes": 3567
+  }
+ }
+}

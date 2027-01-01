@@ -1,0 +1,70 @@
+{
+ "seq": 69,
+ "at": "2027-01-01T08:05:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "28bcb92d0a3846bf18d88f05001ee0b4ed6d8e3f320dffbc9b10f50fb00d7d70",
+ "request": {
+  "text": "Performance degrades significantly when a large number of enemies appear.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1423,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    0.0733
+   ],
+   [
+    "incident-bench-fonts",
+    0.0679
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0558
+   ],
+   [
+    "incident-bench-node-version",
+    0.0483
+   ],
+   [
+    "incident-bench-deps",
+    0.0473
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0426
+   ],
+   [
+    "incident-bench-locale",
+    0.04
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0381
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0363
+   ],
+   [
+    "incident-bench-port",
+    0.036
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3460
+  }
+ }
+}

@@ -1,0 +1,159 @@
+{
+ "seq": 792,
+ "at": "2027-01-01T13:28:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8447ec3ea049f27f207165a7dd09432c1f523edb7a7607e1c9ddeb83a3d47f5c",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "redis maxmemory reached causing eviction errors under load",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1933,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-test-fixture",
+    0.0297,
+    [
+     {
+      "rank": 15,
+      "score": 0.1700242
+     },
+     {
+      "rank": 1,
+      "score": 3.275988
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.25100818
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.2364752
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.22194631
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.21793735
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.21245317
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.21243101
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.20425645
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.19496742
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.18688531
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4151,
+   "embed_total_tokens": 12
+  }
+ }
+}

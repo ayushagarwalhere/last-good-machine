@@ -1,0 +1,39 @@
+{
+ "seq": 589,
+ "at": "2027-01-01T13:24:13+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "97261e5e8ad110258308ae6d46581326a9482134d3415a75539def274e4857ad",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Segmentation fault (core dumped)",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1134,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14
+  }
+ }
+}

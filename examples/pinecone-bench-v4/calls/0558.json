@@ -1,0 +1,28 @@
+{
+ "seq": 558,
+ "at": "2027-01-01T13:23:36+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "b7273b06e7c6150b89b319935dc5c6e69375b156afd1b377ee0a11c603f4e9d4",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "FileNotFoundError: [Errno 2] No such file or directory: 'data/data.csv'",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1316,
+ "response": {
+  "scores": [
+   0.5172,
+   0.1615,
+   0.003,
+   0.0016,
+   0.0015
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

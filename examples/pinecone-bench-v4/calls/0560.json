@@ -1,0 +1,70 @@
+{
+ "seq": 560,
+ "at": "2027-01-01T13:23:38+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "0690a4090afa3541bc425fc741f3ab3d106b5ff7b1764921c420923b277e802e",
+ "request": {
+  "text": "PostgresError: password authentication failed for user \"raid_ledger\"",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1115,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-sqlite-lock",
+    0.2776
+   ],
+   [
+    "incident-bench-locale",
+    0.2465
+   ],
+   [
+    "incident-bench-port",
+    0.2432
+   ],
+   [
+    "incident-bench-crlf",
+    0.2329
+   ],
+   [
+    "incident-bench-cert",
+    0.22
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2168
+   ],
+   [
+    "incident-bench-service-restart",
+    0.1923
+   ],
+   [
+    "incident-bench-gitignore",
+    0.19
+   ],
+   [
+    "incident-bench-config",
+    0.182
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.1792
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3495
+  }
+ }
+}

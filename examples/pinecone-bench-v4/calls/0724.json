@@ -1,0 +1,90 @@
+{
+ "seq": 724,
+ "at": "2027-01-01T13:27:03+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ab8deac8d585d5dfbe893aaff5272d97a06d85c9cf19bc1afa7cfca277801cb2",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "report is running with system python and outdated libraries after cache clear",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1329,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-venv",
+    18.1758,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    11.8959,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    5.2487,
+    null
+   ],
+   [
+    "incident-bench-chmod",
+    4.4679,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    3.3726,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.3485,
+    null
+   ],
+   [
+    "incident-bench-template",
+    3.1702,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    2.8951,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8019,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4137
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 303,
+ "at": "2027-01-01T13:18:19+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "8623324ba99c06333abec2f6c11547001a0dcbd6f100b6a4b35b5bf33a32e36b",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "report output write fails disk full build leftovers",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1248,
+ "response": {
+  "scores": [
+   0.9875,
+   0.0322,
+   0.0166,
+   0.0111,
+   0.0042
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

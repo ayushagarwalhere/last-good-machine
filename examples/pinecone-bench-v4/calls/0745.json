@@ -1,0 +1,70 @@
+{
+ "seq": 745,
+ "at": "2027-01-01T13:27:30+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4359333028121c00f8a50faf65651ef06aa904de4328a4f1b1783a0e8638e06b",
+ "request": {
+  "text": "python3 in user bin is an old interpreter now, symlink changed",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1113,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-symlink",
+    0.5416
+   ],
+   [
+    "incident-bench-venv",
+    0.3657
+   ],
+   [
+    "incident-bench-path-order",
+    0.3161
+   ],
+   [
+    "incident-bench-crlf",
+    0.284
+   ],
+   [
+    "incident-bench-locale",
+    0.2718
+   ],
+   [
+    "incident-bench-helper",
+    0.2518
+   ],
+   [
+    "incident-bench-port",
+    0.2372
+   ],
+   [
+    "incident-bench-lockfile",
+    0.2296
+   ],
+   [
+    "incident-bench-cert",
+    0.2269
+   ],
+   [
+    "incident-bench-dotenv",
+    0.226
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3453
+  }
+ }
+}

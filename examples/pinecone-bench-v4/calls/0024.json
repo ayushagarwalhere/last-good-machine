@@ -1,0 +1,70 @@
+{
+ "seq": 24,
+ "at": "2027-01-01T08:04:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "65795f47f31a19cb1319abcf201d58dbcf34b61ff36f4e09c4a6064f81664729",
+ "request": {
+  "text": "data folder missing on linux report",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1402,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-uppercase-path",
+    0.5637
+   ],
+   [
+    "incident-bench-moved-data",
+    0.4642
+   ],
+   [
+    "incident-bench-helper",
+    0.3626
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3408
+   ],
+   [
+    "incident-bench-disk",
+    0.3299
+   ],
+   [
+    "incident-bench-venv",
+    0.3212
+   ],
+   [
+    "incident-bench-locale",
+    0.2973
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.2858
+   ],
+   [
+    "incident-bench-chmod",
+    0.2815
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.2799
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 9,
+   "read_units": 1,
+   "egress_bytes": 3522
+  }
+ }
+}

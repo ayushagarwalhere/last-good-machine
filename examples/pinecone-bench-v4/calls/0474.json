@@ -1,0 +1,60 @@
+{
+ "seq": 474,
+ "at": "2027-01-01T13:21:46+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "620bca32b84f7d86f46a66ff1d67b1a428a943e1af8eb00a16b054b927cf8b73",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "/bin/sh^M: bad interpreter: No such file or directory",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1139,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-symlink",
+    3.4361,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.062,
+    null
+   ],
+   [
+    "incident-bench-venv",
+    2.6313,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.4666,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 1626
+  }
+ }
+}

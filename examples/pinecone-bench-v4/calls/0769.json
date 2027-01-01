@@ -1,0 +1,90 @@
+{
+ "seq": 769,
+ "at": "2027-01-01T13:28:01+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "1105560bec9c6430c3098e4a5ad00476967b5ab24a750415ab73366ffe4c1284",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "production payments failing because app looks up missing key name on server",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1171,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-api-key-name",
+    6.9033,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    4.0412,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.8613,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    3.062,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    2.9967,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    2.9342,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    2.6912,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    2.5278,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    2.3552,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    2.2526,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4116
+  }
+ }
+}

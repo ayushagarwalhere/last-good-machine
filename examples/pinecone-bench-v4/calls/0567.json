@@ -1,0 +1,156 @@
+{
+ "seq": 567,
+ "at": "2027-01-01T13:23:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "1397d223e347b6f656ad72593f9479b6b9f25bd88b1d9345e47d025c93b13ae4",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "OSError: cannot open resource",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1226,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-locale",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.24707519
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.22145101
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.21014081
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.20601606
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.19794086
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.19792296
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.18932624
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.18281525
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.18181911
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0143,
+    [
+     {
+      "rank": 10,
+      "score": 0.17579214
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4110,
+   "embed_total_tokens": 8
+  }
+ }
+}

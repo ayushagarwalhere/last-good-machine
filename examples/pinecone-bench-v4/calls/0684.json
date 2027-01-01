@@ -1,0 +1,90 @@
+{
+ "seq": 684,
+ "at": "2027-01-01T13:26:10+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9bd5d166ba31274dd29b8092a77bdf7e630b4930f0d67d1ce6ecde32c191f31c",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "SSL certificate verify failed on all outbound HTTPS requests after cleanup",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1178,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    13.5127,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    5.0242,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    4.0412,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.8613,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    3.188,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    2.8885,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    2.5191,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    2.2046,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    1.7109,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4065
+  }
+ }
+}

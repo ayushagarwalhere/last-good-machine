@@ -1,0 +1,28 @@
+{
+ "seq": 383,
+ "at": "2027-01-01T13:19:55+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "7539fb2f66321192c74113a0c091580692590dc3ec77b06b81653cad98722dae",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "printer jam every second page",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1275,
+ "response": {
+  "scores": [
+   0.0001,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

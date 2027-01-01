@@ -1,0 +1,28 @@
+{
+ "seq": 338,
+ "at": "2027-01-01T13:19:01+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "8c48bdc0df7bfc96d397527e215e1755da26ac8ae16ce19da1c2179bc74cda86",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Health checks time out because the service is now listening on a different address.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1429,
+ "response": {
+  "scores": [
+   0.972,
+   0.0001,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

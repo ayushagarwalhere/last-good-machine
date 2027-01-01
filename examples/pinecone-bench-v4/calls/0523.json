@@ -1,0 +1,28 @@
+{
+ "seq": 523,
+ "at": "2027-01-01T13:22:53+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "0e0c58188a6ca46cd97954fe0f6a83fc81362bdc6357a5906fbe50278910fd11",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "smtplib.SMTPServerDisconnected: Connection unexpectedly closed",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1161,
+ "response": {
+  "scores": [
+   0.0165,
+   0.0093,
+   0.0014,
+   0.0013,
+   0.0013
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

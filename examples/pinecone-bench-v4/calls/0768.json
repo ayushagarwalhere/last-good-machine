@@ -1,0 +1,28 @@
+{
+ "seq": 768,
+ "at": "2027-01-01T13:27:59+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e90359fcc5c47eb8a89a9034381747ce870830e5a50e91600a8cff6f0ddb3ae4",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "production payments failing because app looks up missing key name on server",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1302,
+ "response": {
+  "scores": [
+   0.0149,
+   0.0032,
+   0.0007,
+   0.0004,
+   0.0003
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

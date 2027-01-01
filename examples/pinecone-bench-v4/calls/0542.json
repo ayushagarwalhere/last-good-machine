@@ -1,0 +1,156 @@
+{
+ "seq": 542,
+ "at": "2027-01-01T13:23:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6bde84b37f4ec46fc4bf53c0cbc136b81905363ae5d6626c182481978767d02f",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "npm ERR! code ERESOLVE",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1169,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.0164,
+    [
+     {
+      "rank": 1,
+      "score": 0.33115903
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.32095703
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.21410337
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.19985533
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.19233076
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.18597569
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.18555832
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.18369551
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-venv",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.18081541
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0143,
+    [
+     {
+      "rank": 10,
+      "score": 0.17905632
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4141,
+   "embed_total_tokens": 10
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "seq": 374,
+ "at": "2027-01-01T13:19:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f722870ed6979b8eed9d9675dbf1aa3d242c9f9520744b98a3001f1c5ec54fc3",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "invoice creation fails column not null violation",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1138,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-schema",
+    12.1927,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    3.6407,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    1.8643,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.8643,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    1.782,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    1.782,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    1.7774,
+    null
+   ],
+   [
+    "incident-bench-cert",
+    1.7537,
+    null
+   ],
+   [
+    "incident-bench-deps",
+    1.67,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4070
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "seq": 804,
+ "at": "2027-01-01T13:28:48+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "72f0ca85d576efa1ed13e653d854eb81dd4b321bc9e8a555909edc044cacd1e7",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "ssh agent forwarding not working inside devcontainer",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1154,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-uppercase-path",
+    4.7787,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    3.8144,
+    null
+   ],
+   [
+    "incident-bench-disk",
+    3.4079,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    1.9038,
+    null
+   ],
+   [
+    "incident-bench-lockfile",
+    1.7369,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    1.6613,
+    null
+   ],
+   [
+    "incident-bench-email-smtp",
+    1.6259,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    1.5919,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 3703
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "seq": 596,
+ "at": "2027-01-01T13:24:21+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "a3cc3b3a8e4deaa27f3f3a3086bcf94dbc75e1441bf86117eadaa2a05dcdf5ad",
+ "request": {
+  "text": "error[E0382]: borrow of moved value",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1243,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.001
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0009
+   ],
+   [
+    "incident-bench-node-version",
+    0.0008
+   ],
+   [
+    "incident-bench-large-file",
+    0.0007
+   ],
+   [
+    "incident-bench-template",
+    0.0005
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 12,
+   "read_units": 1,
+   "egress_bytes": 3556,
+   "rerank_units": 1
+  }
+ }
+}

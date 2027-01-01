@@ -1,0 +1,51 @@
+{
+ "seq": 20,
+ "at": "2027-01-01T08:04:22+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "b7ee685822bd8739aff0f2c194ac338e7cc1a3836bf06dea07b55f3696728f5d",
+ "request": {
+  "text": "Scheduled report fails to launch with permission denied in scheduler logs.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1232,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.5116
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.1158
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0452
+   ],
+   [
+    "incident-bench-helper",
+    0.0114
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0027
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3566,
+   "rerank_units": 1
+  }
+ }
+}

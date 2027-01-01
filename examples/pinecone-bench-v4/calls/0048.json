@@ -1,0 +1,90 @@
+{
+ "seq": 48,
+ "at": "2027-01-01T08:04:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "636978d0d153741d885ecc4f421ef2d9007ca0247a42dbac306c5d73d7412c18",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "missing sample invoice data test failure",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1287,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-test-fixture",
+    8.6612,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    5.162,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    4.3204,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.062,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    2.0678,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.8643,
+    null
+   ],
+   [
+    "incident-bench-service-restart",
+    1.8643,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    1.8198,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    1.7369,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    1.6613,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4102
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "seq": 524,
+ "at": "2027-01-01T13:22:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "95a1c452a7200dd9fd1a7fac7e5103401f9d834b22ac7c1a38740b29a51ef8c2",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "smtplib.SMTPServerDisconnected: Connection unexpectedly closed",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1160,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    3.062,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 422
+  }
+ }
+}

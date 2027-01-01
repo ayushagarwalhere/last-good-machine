@@ -1,0 +1,90 @@
+{
+ "seq": 23,
+ "at": "2027-01-01T08:04:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "99055e62530acef06745186d07ed80d4e2a6540c7f34c6129fb22aa1cdc2ae0d",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "Scheduled report fails to launch with permission denied in scheduler logs.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1225,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    9.9688,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    4.4138,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    4.3959,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    4.1364,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.7939,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    3.7241,
+    null
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    3.4109,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    3.2942,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    3.1683,
+    null
+   ],
+   [
+    "incident-bench-schema",
+    3.0927,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4041
+  }
+ }
+}

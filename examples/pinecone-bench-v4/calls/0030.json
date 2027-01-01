@@ -1,0 +1,51 @@
+{
+ "seq": 30,
+ "at": "2027-01-01T08:04:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "ec97c74d1568d39b54749fb297ec6b72b7c7cbdbc89db17b17a905c472d1c809",
+ "request": {
+  "text": "Report works on Mac but cannot locate its data directory on Linux.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1329,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-uppercase-path",
+    0.9976
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0573
+   ],
+   [
+    "incident-bench-venv",
+    0.013
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0091
+   ],
+   [
+    "incident-bench-helper",
+    0.0074
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3514,
+   "rerank_units": 1
+  }
+ }
+}

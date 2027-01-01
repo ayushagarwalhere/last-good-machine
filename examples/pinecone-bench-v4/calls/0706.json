@@ -1,0 +1,51 @@
+{
+ "seq": 706,
+ "at": "2027-01-01T13:26:39+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "2b932b4b825256c55a1c944816204082e6e67592b7af0131a0193f30ce09db78",
+ "request": {
+  "text": "weekly report job can't find its helper command after cleanup removed it",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1181,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-helper",
+    0.9491
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0473
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0472
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0131
+   ],
+   [
+    "incident-bench-chmod",
+    0.0089
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3562,
+   "rerank_units": 1
+  }
+ }
+}

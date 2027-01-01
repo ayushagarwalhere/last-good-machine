@@ -1,0 +1,162 @@
+{
+ "seq": 86,
+ "at": "2027-01-01T08:05:48+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b2e5e372b9edc5b3e0f1773c728aaefbb8a15f8d462243f875475e73c2fd284b",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "staging api hostname resolution failure",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1392,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.5125034
+     },
+     {
+      "rank": 1,
+      "score": 6.402796
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0268,
+    [
+     {
+      "rank": 34,
+      "score": 0.06725451
+     },
+     {
+      "rank": 2,
+      "score": 3.0619636
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.27734256
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0159,
+    [
+     {
+      "rank": 3,
+      "score": 0.2725613
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.2620353
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.25043547
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.24977688
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.24961515
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-timezone",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.23368049
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cert",
+    0.0145,
+    [
+     {
+      "rank": 9,
+      "score": 0.23165175
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4231,
+   "embed_total_tokens": 8
+  }
+ }
+}

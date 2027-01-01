@@ -1,0 +1,168 @@
+{
+ "seq": 16,
+ "at": "2027-01-01T08:04:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8ce20b65060c38e920e127d60aab254a4f61cbdfd87c67d293e7db1436501afc",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "scheduler permission denied script start",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1185,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.42308527
+     },
+     {
+      "rank": 1,
+      "score": 7.6050615
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0315,
+    [
+     {
+      "rank": 3,
+      "score": 0.25935462
+     },
+     {
+      "rank": 4,
+      "score": 2.8196173
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.03,
+    [
+     {
+      "rank": 11,
+      "score": 0.19901532
+     },
+     {
+      "rank": 3,
+      "score": 2.934168
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0295,
+    [
+     {
+      "rank": 15,
+      "score": 0.17439741
+     },
+     {
+      "rank": 2,
+      "score": 2.9608817
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0161,
+    [
+     {
+      "rank": 2,
+      "score": 0.2678243
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0156,
+    [
+     {
+      "rank": 4,
+      "score": 0.25420448
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0154,
+    [
+     {
+      "rank": 5,
+      "score": 0.22679876
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0152,
+    [
+     {
+      "rank": 6,
+      "score": 0.2155631
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-timezone",
+    0.0149,
+    [
+     {
+      "rank": 7,
+      "score": 0.2102456
+     },
+     null
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0147,
+    [
+     {
+      "rank": 8,
+      "score": 0.20979156
+     },
+     null
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4184,
+   "embed_total_tokens": 8
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 298,
+ "at": "2027-01-01T13:18:13+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "070ec9ab700ad0b83d6a68d4c983d0b70e945dd9cb1a7c5a9a571af25a71349c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "The Monday morning sales report failed to execute this week.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1203,
+ "response": {
+  "scores": [
+   0.5715,
+   0.1767,
+   0.0448,
+   0.009,
+   0.0038
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

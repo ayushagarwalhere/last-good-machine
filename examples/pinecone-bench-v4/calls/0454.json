@@ -1,0 +1,60 @@
+{
+ "seq": 454,
+ "at": "2027-01-01T13:21:21+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b25c3ee13515678e73de28042fde50d7de0f4eabe1441ab56a66fdf5b18c3a55",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "git push rejected large archive commit",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1130,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-large-file",
+    13.7497,
+    null
+   ],
+   [
+    "incident-bench-gitignore",
+    2.9609,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-config",
+    2.1586,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 1640
+  }
+ }
+}

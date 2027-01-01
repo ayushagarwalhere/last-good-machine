@@ -1,0 +1,28 @@
+{
+ "seq": 418,
+ "at": "2027-01-01T13:20:38+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "c01fc862f73aa9fccf9dd1d106c32557be245f51c66002e47adb3371ea9afa2a",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "Modifying package pins leads to a crash on the report's first import statement.",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1215,
+ "response": {
+  "scores": [
+   0.6565,
+   0.006,
+   0.0053,
+   0.0039,
+   0.0026
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

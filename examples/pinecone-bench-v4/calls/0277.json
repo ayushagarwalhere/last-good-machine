@@ -1,0 +1,186 @@
+{
+ "seq": 277,
+ "at": "2027-01-01T13:17:46+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f8f41b54d107c9abf2495722db1fd269bc3799328228bc3e7563248828f6dbeb",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "All outbound HTTPS requests fail certificate validation following a recent cleanup.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1257,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cert",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.50798607
+     },
+     {
+      "rank": 1,
+      "score": 14.011446
+     }
+    ]
+   ],
+   [
+    "incident-bench-lockfile",
+    0.0317,
+    [
+     {
+      "rank": 3,
+      "score": 0.2605702
+     },
+     {
+      "rank": 3,
+      "score": 3.4112635
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0306,
+    [
+     {
+      "rank": 4,
+      "score": 0.24049917
+     },
+     {
+      "rank": 7,
+      "score": 2.5191453
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0303,
+    [
+     {
+      "rank": 8,
+      "score": 0.20132908
+     },
+     {
+      "rank": 4,
+      "score": 3.2494597
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0303,
+    [
+     {
+      "rank": 7,
+      "score": 0.2069577
+     },
+     {
+      "rank": 5,
+      "score": 3.187992
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0301,
+    [
+     {
+      "rank": 5,
+      "score": 0.21693946
+     },
+     {
+      "rank": 8,
+      "score": 2.1974387
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.03,
+    [
+     {
+      "rank": 12,
+      "score": 0.17672275
+     },
+     {
+      "rank": 2,
+      "score": 5.499156
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0293,
+    [
+     {
+      "rank": 2,
+      "score": 0.26852906
+     },
+     {
+      "rank": 16,
+      "score": 1.593996
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0286,
+    [
+     {
+      "rank": 10,
+      "score": 0.18822065
+     },
+     {
+      "rank": 10,
+      "score": 1.8547199
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0275,
+    [
+     {
+      "rank": 17,
+      "score": 0.16439934
+     },
+     {
+      "rank": 9,
+      "score": 2.1724896
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4174,
+   "embed_total_tokens": 15
+  }
+ }
+}

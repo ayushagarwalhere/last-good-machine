@@ -1,0 +1,70 @@
+{
+ "seq": 84,
+ "at": "2027-01-01T08:05:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "2ffbf54a6f361b56294748358d738d77d0d8019e364837f3ebe88cdfa7dab57e",
+ "request": {
+  "text": "staging api hostname resolution failure",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1264,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-hostfile",
+    0.5125
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.2773
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2726
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.262
+   ],
+   [
+    "incident-bench-template",
+    0.2504
+   ],
+   [
+    "incident-bench-port",
+    0.2498
+   ],
+   [
+    "incident-bench-dotenv",
+    0.2496
+   ],
+   [
+    "incident-bench-timezone",
+    0.2337
+   ],
+   [
+    "incident-bench-cert",
+    0.2317
+   ],
+   [
+    "incident-bench-schema",
+    0.2313
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 8,
+   "read_units": 1,
+   "egress_bytes": 3561
+  }
+ }
+}

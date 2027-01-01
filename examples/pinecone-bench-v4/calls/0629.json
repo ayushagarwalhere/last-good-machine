@@ -1,0 +1,90 @@
+{
+ "seq": 629,
+ "at": "2027-01-01T13:25:02+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "eae353531dccad489bb2d6f694b2076d2633ca847c93bfb36ddde02c5cb306cb",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "did the sales report run this morning? looks like it never fired on Monday",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1124,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-chmod",
+    7.3485,
+    null
+   ],
+   [
+    "incident-bench-cron-entry",
+    6.634,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    5.6658,
+    null
+   ],
+   [
+    "incident-bench-uppercase-path",
+    5.3215,
+    null
+   ],
+   [
+    "incident-bench-timezone",
+    5.2286,
+    null
+   ],
+   [
+    "incident-bench-gitignore",
+    3.5991,
+    null
+   ],
+   [
+    "incident-bench-hostfile",
+    3.2975,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.0479,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    2.8718,
+    null
+   ],
+   [
+    "incident-bench-log-rotate",
+    2.7415,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4069
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "seq": 38,
+ "at": "2027-01-01T08:04:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8d73fef7fec9cfdd8e069e256633fc63b5305e439c11886d382ec27bbd2de36a",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "hero image stretched wide monitor",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1259,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14
+  }
+ }
+}

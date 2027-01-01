@@ -1,0 +1,70 @@
+{
+ "seq": 109,
+ "at": "2027-01-01T08:06:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "2a065abe8fdb7dc285c3eb1029adb8e26ff6e3805d01b57d5a87e072e674e2d6",
+ "request": {
+  "text": "The Monday report is being sent several hours ahead of its usual schedule.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1321,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.406
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.221
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.208
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.1821
+   ],
+   [
+    "incident-bench-helper",
+    0.1761
+   ],
+   [
+    "incident-bench-chmod",
+    0.1525
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.1295
+   ],
+   [
+    "incident-bench-deps",
+    0.1137
+   ],
+   [
+    "incident-bench-path-order",
+    0.109
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.1074
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3606
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "seq": 189,
+ "at": "2027-01-01T08:08:02+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "49d1cb352d9f564d282efd92c341212bd6002fe7d68b8f5005c1cd2ac3b39339",
+ "request": {
+  "text": "Swapping the environment file causes the application to connect to a local database rather than the production one.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1208,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-dotenv",
+    0.4677
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.3157
+   ],
+   [
+    "incident-bench-port",
+    0.2488
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.248
+   ],
+   [
+    "incident-bench-hostfile",
+    0.2462
+   ],
+   [
+    "incident-bench-gitignore",
+    0.2085
+   ],
+   [
+    "incident-bench-moved-data",
+    0.2056
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.2016
+   ],
+   [
+    "incident-bench-locale",
+    0.2009
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.1868
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 23,
+   "read_units": 1,
+   "egress_bytes": 3526
+  }
+ }
+}

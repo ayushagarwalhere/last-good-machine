@@ -1,0 +1,70 @@
+{
+ "seq": 720,
+ "at": "2027-01-01T13:26:57+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "4f4a52eb000e1f963f775c2a74155bd7762c10dfbc8c3596175276ac7faec891",
+ "request": {
+  "text": "report is running with system python and outdated libraries after cache clear",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1229,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-venv",
+    0.6697
+   ],
+   [
+    "incident-bench-symlink",
+    0.3723
+   ],
+   [
+    "incident-bench-template",
+    0.3696
+   ],
+   [
+    "incident-bench-helper",
+    0.3633
+   ],
+   [
+    "incident-bench-locale",
+    0.3583
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.3504
+   ],
+   [
+    "incident-bench-moved-data",
+    0.3414
+   ],
+   [
+    "incident-bench-deps",
+    0.317
+   ],
+   [
+    "incident-bench-disk",
+    0.2993
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.2788
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 15,
+   "read_units": 1,
+   "egress_bytes": 3476
+  }
+ }
+}

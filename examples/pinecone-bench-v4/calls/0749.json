@@ -1,0 +1,90 @@
+{
+ "seq": 749,
+ "at": "2027-01-01T13:27:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "263f5d8e6e2f5ad79b0d44963362e064b8765fa351634cae5e09011e2d24833c",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "python3 in user bin is an old interpreter now, symlink changed",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1157,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-symlink",
+    21.7784,
+    null
+   ],
+   [
+    "incident-bench-path-order",
+    4.634,
+    null
+   ],
+   [
+    "incident-bench-helper",
+    4.3925,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    3.6048,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    3.4924,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    3.1301,
+    null
+   ],
+   [
+    "incident-bench-rounding",
+    2.96,
+    null
+   ],
+   [
+    "incident-bench-test-fixture",
+    2.7539,
+    null
+   ],
+   [
+    "incident-bench-venv",
+    2.6313,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    2.126,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4072
+  }
+ }
+}

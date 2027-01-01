@@ -1,0 +1,51 @@
+{
+ "seq": 701,
+ "at": "2027-01-01T13:26:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "3b716a5eddf88761d879ad5eedb04f7c76846461b94dd14c2757e936fa5287a6",
+ "request": {
+  "text": "fresh install pulled latest packages and broke the app after lock file disappeared",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1368,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-lockfile",
+    0.9724
+   ],
+   [
+    "incident-bench-node-version",
+    0.009
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0008
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0006
+   ],
+   [
+    "incident-bench-symlink",
+    0.0004
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3429,
+   "rerank_units": 1
+  }
+ }
+}

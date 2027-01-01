@@ -1,0 +1,186 @@
+{
+ "seq": 677,
+ "at": "2027-01-01T13:26:02+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "60a36a8afc1d7a6f8c0dbcdc94105459ed6bd55bd14b6edfd523cf5529638f20",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "monday report arrived hours earlier than normal, schedule shifted",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1291,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.37137783
+     },
+     {
+      "rank": 1,
+      "score": 6.1638565
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.21431305
+     },
+     {
+      "rank": 2,
+      "score": 3.6315472
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0313,
+    [
+     {
+      "rank": 5,
+      "score": 0.18021117
+     },
+     {
+      "rank": 3,
+      "score": 2.801948
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0308,
+    [
+     {
+      "rank": 6,
+      "score": 0.17946689
+     },
+     {
+      "rank": 4,
+      "score": 2.5419703
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0303,
+    [
+     {
+      "rank": 7,
+      "score": 0.16162598
+     },
+     {
+      "rank": 5,
+      "score": 2.3637123
+     }
+    ]
+   ],
+   [
+    "incident-bench-template",
+    0.0292,
+    [
+     {
+      "rank": 11,
+      "score": 0.102361925
+     },
+     {
+      "rank": 6,
+      "score": 2.3637123
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0292,
+    [
+     {
+      "rank": 3,
+      "score": 0.18549813
+     },
+     {
+      "rank": 15,
+      "score": 0.6480074
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0288,
+    [
+     {
+      "rank": 9,
+      "score": 0.10801625
+     },
+     {
+      "rank": 10,
+      "score": 0.67685914
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0286,
+    [
+     {
+      "rank": 4,
+      "score": 0.18347052
+     },
+     {
+      "rank": 17,
+      "score": 0.6344846
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0284,
+    [
+     {
+      "rank": 12,
+      "score": 0.09593294
+     },
+     {
+      "rank": 9,
+      "score": 0.72529876
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4316,
+   "embed_total_tokens": 13
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "seq": 794,
+ "at": "2027-01-01T13:28:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c6a43159ae452b1a11e4684815f32334d63b6a70c25cb0550f89625b8b36d04f",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "redis maxmemory reached causing eviction errors under load",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1336,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-test-fixture",
+    3.276,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 453
+  }
+ }
+}

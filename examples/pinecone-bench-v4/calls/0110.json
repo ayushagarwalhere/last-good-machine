@@ -1,0 +1,51 @@
+{
+ "seq": 110,
+ "at": "2027-01-01T08:06:18+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "909f750f516b4ec83d0d61a9021cc00583085e4dff291d4098aaac663dff4ea5",
+ "request": {
+  "text": "The Monday report is being sent several hours ahead of its usual schedule.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1436,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-timezone",
+    0.9296
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0174
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0007
+   ],
+   [
+    "incident-bench-path-order",
+    0.0001
+   ],
+   [
+    "incident-bench-helper",
+    0.0001
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3606,
+   "rerank_units": 1
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 387,
+ "at": "2027-01-01T13:20:00+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "0b462eedfdb412fd96c655467dd6c682d9059798a154a3a4ee6874805f819c67",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "The office printer consistently jams on alternate pages.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1307,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-crlf",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.15661791
+     },
+     {
+      "rank": 1,
+      "score": 2.4815438
+     }
+    ]
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.0308,
+    [
+     {
+      "rank": 7,
+      "score": 0.1294051
+     },
+     {
+      "rank": 3,
+      "score": 2.3106499
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0305,
+    [
+     {
+      "rank": 6,
+      "score": 0.13064645
+     },
+     {
+      "rank": 5,
+      "score": 0.10986202
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0304,
+    [
+     {
+      "rank": 10,
+      "score": 0.12125474
+     },
+     {
+      "rank": 2,
+      "score": 2.371056
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0303,
+    [
+     {
+      "rank": 4,
+      "score": 0.13968611
+     },
+     {
+      "rank": 8,
+      "score": 0.10606478
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0287,
+    [
+     {
+      "rank": 3,
+      "score": 0.15007144
+     },
+     {
+      "rank": 18,
+      "score": 0.07499256
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0282,
+    [
+     {
+      "rank": 12,
+      "score": 0.10922539
+     },
+     {
+      "rank": 10,
+      "score": 0.09763834
+     }
+    ]
+   ],
+   [
+    "incident-bench-helper",
+    0.0278,
+    [
+     {
+      "rank": 1,
+      "score": 0.17168233
+     },
+     {
+      "rank": 28,
+      "score": 0.06987008
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0277,
+    [
+     {
+      "rank": 8,
+      "score": 0.12625559
+     },
+     {
+      "rank": 17,
+      "score": 0.076871134
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0276,
+    [
+     {
+      "rank": 19,
+      "score": 0.09712931
+     },
+     {
+      "rank": 7,
+      "score": 0.10606478
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4259,
+   "embed_total_tokens": 12
+  }
+ }
+}

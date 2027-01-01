@@ -1,0 +1,28 @@
+{
+ "seq": 753,
+ "at": "2027-01-01T13:27:40+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "3f733332374544bd76c92734ab63b25a85dbd8882dd1f03fc04669c805f7bffd",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "invoice totals off by one paisa after lint fix changed rounding",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1156,
+ "response": {
+  "scores": [
+   0.9875,
+   0.003,
+   0.0012,
+   0.0011,
+   0.0011
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

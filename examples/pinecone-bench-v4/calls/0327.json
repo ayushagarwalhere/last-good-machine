@@ -1,0 +1,186 @@
+{
+ "seq": 327,
+ "at": "2027-01-01T13:18:48+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "749ecb0defc6e3a254eed369d8d42bbec89f18bd34b69f0a8a7ce58045f7c505",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "The password reset email for the HR portal never arrives.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1218,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    0.0318,
+    [
+     {
+      "rank": 1,
+      "score": 0.25184938
+     },
+     {
+      "rank": 5,
+      "score": 2.7312748
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0318,
+    [
+     {
+      "rank": 2,
+      "score": 0.23513962
+     },
+     {
+      "rank": 4,
+      "score": 2.8309588
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0318,
+    [
+     {
+      "rank": 4,
+      "score": 0.17322758
+     },
+     {
+      "rank": 2,
+      "score": 3.116406
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.0313,
+    [
+     {
+      "rank": 7,
+      "score": 0.1470486
+     },
+     {
+      "rank": 1,
+      "score": 3.6759238
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.029,
+    [
+     {
+      "rank": 6,
+      "score": 0.14933683
+     },
+     {
+      "rank": 12,
+      "score": 0.19221869
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0288,
+    [
+     {
+      "rank": 12,
+      "score": 0.13710678
+     },
+     {
+      "rank": 7,
+      "score": 0.21460204
+     }
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.0281,
+    [
+     {
+      "rank": 22,
+      "score": 0.11009943
+     },
+     {
+      "rank": 3,
+      "score": 2.8834374
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0279,
+    [
+     {
+      "rank": 3,
+      "score": 0.18162668
+     },
+     {
+      "rank": 23,
+      "score": 0.14640719
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0273,
+    [
+     {
+      "rank": 17,
+      "score": 0.13158669
+     },
+     {
+      "rank": 10,
+      "score": 0.2097134
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0272,
+    [
+     {
+      "rank": 16,
+      "score": 0.13375428
+     },
+     {
+      "rank": 11,
+      "score": 0.19527668
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4293,
+   "embed_total_tokens": 14
+  }
+ }
+}

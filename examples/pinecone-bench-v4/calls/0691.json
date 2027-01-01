@@ -1,0 +1,51 @@
+{
+ "seq": 691,
+ "at": "2027-01-01T13:26:19+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "ea33c07e2c8440734934c8c514ebe4e6e9f4ec7a4025674b04ac608bd40bae84",
+ "request": {
+  "text": "report finds data folder locally on mac but not on the linux server",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": "bge-reranker-v2-m3"
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1395,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-uppercase-path",
+    0.9294
+   ],
+   [
+    "incident-bench-moved-data",
+    0.0054
+   ],
+   [
+    "incident-bench-locale",
+    0.0047
+   ],
+   [
+    "incident-bench-helper",
+    0.0044
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.003
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 16,
+   "read_units": 1,
+   "egress_bytes": 3550,
+   "rerank_units": 1
+  }
+ }
+}

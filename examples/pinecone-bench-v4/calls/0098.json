@@ -1,0 +1,50 @@
+{
+ "seq": 98,
+ "at": "2027-01-01T08:06:03+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9a71ed7c21166affe2dfaccc9b19c1033cf4bf82650ca448b6d4d64e7a9a4447",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "pdf empty boxes missing glyphs",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1204,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-fonts",
+    7.6051,
+    null
+   ],
+   [
+    "incident-bench-moved-data",
+    3.062,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 818
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "seq": 483,
+ "at": "2027-01-01T13:21:57+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "b87d2ac6dcca00e6d497dff1df86fa12e12b7ea8c5fc787f50619024b51259fc",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired",
+  "documents": 10
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1225,
+ "response": {
+  "scores": [
+   0.8407,
+   0.0116,
+   0.0071,
+   0.0032,
+   0.0022
+  ],
+  "usage": {
+   "rerank_units": 1
+  }
+ }
+}

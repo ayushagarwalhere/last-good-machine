@@ -1,0 +1,70 @@
+{
+ "seq": 79,
+ "at": "2027-01-01T08:05:39+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-incidents/records/namespaces/lgm-bench-v3/search",
+ "api_version": "2025-10",
+ "request_sha256": "1c1fbfa71913a395ce7b20780a9a85c4c7f4c2d900a791da907a2da0a5b9d157",
+ "request": {
+  "text": "Invoking the report command launches a different script that shares its name.",
+  "top_k": 10,
+  "filter": {
+   "environment": {
+    "$eq": "bench-v3"
+   }
+  },
+  "rerank": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1277,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-path-order",
+    0.4077
+   ],
+   [
+    "incident-bench-helper",
+    0.3433
+   ],
+   [
+    "incident-bench-venv",
+    0.3136
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.2985
+   ],
+   [
+    "incident-bench-uppercase-path",
+    0.2955
+   ],
+   [
+    "incident-bench-locale",
+    0.2865
+   ],
+   [
+    "incident-bench-deps",
+    0.26
+   ],
+   [
+    "incident-bench-disk",
+    0.2573
+   ],
+   [
+    "incident-bench-chmod",
+    0.2522
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.2452
+   ]
+  ],
+  "usage": {
+   "embed_total_tokens": 17,
+   "read_units": 1,
+   "egress_bytes": 3541
+  }
+ }
+}

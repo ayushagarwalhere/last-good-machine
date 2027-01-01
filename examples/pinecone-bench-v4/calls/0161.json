@@ -1,0 +1,186 @@
+{
+ "seq": 161,
+ "at": "2027-01-01T08:07:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7c8decbdb0f0f3bf92b557f411a02cd8bc22e281adafdf62957bcd9a96b19db8",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "After an automated linting change, invoice totals are off by a single paisa.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1368,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-rounding",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.58145285
+     },
+     {
+      "rank": 1,
+      "score": 20.459234
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0315,
+    [
+     {
+      "rank": 2,
+      "score": 0.2650451
+     },
+     {
+      "rank": 5,
+      "score": 3.399198
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.21197534
+     },
+     {
+      "rank": 3,
+      "score": 3.7189765
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0301,
+    [
+     {
+      "rank": 7,
+      "score": 0.20971474
+     },
+     {
+      "rank": 6,
+      "score": 3.098671
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0298,
+    [
+     {
+      "rank": 3,
+      "score": 0.22099593
+     },
+     {
+      "rank": 12,
+      "score": 2.190259
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0297,
+    [
+     {
+      "rank": 11,
+      "score": 0.18647198
+     },
+     {
+      "rank": 4,
+      "score": 3.412488
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0295,
+    [
+     {
+      "rank": 15,
+      "score": 0.17645441
+     },
+     {
+      "rank": 2,
+      "score": 6.9502187
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0294,
+    [
+     {
+      "rank": 8,
+      "score": 0.20549977
+     },
+     {
+      "rank": 8,
+      "score": 2.7847452
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0283,
+    [
+     {
+      "rank": 4,
+      "score": 0.21609211
+     },
+     {
+      "rank": 19,
+      "score": 1.7369157
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0282,
+    [
+     {
+      "rank": 13,
+      "score": 0.18103455
+     },
+     {
+      "rank": 9,
+      "score": 2.7355762
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4310,
+   "embed_total_tokens": 20
+  }
+ }
+}

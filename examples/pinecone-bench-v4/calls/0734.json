@@ -1,0 +1,90 @@
+{
+ "seq": 734,
+ "at": "2027-01-01T13:27:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/bench-v4/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "1f7ca41e91f8294bad286da1066a73bb574fae014644dc3bc218dd9d21526fa8",
+ "request": {
+  "clauses": [
+   "lexical"
+  ],
+  "text": "database migrations aren't appearing in git commits anymore",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "bench-v3"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1232,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-gitignore",
+    6.9101,
+    null
+   ],
+   [
+    "incident-bench-crlf",
+    2.7539,
+    null
+   ],
+   [
+    "incident-bench-large-file",
+    2.6912,
+    null
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    2.6313,
+    null
+   ],
+   [
+    "incident-bench-dotenv",
+    2.574,
+    null
+   ],
+   [
+    "incident-bench-locale",
+    1.9599,
+    null
+   ],
+   [
+    "incident-bench-api-key-name",
+    1.8679,
+    null
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    1.5324,
+    null
+   ],
+   [
+    "incident-bench-symlink",
+    1.4575,
+    null
+   ],
+   [
+    "incident-bench-node-version",
+    1.4575,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 3974
+  }
+ }
+}
