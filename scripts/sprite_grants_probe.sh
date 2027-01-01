@@ -8,7 +8,7 @@ export MSYS_NO_PATHCONV=1
 FLY=${FLY:-flyctl}; ORG=personal; C=lgm-controller-main; T=lgm-probe-target
 OUT=${OUT:?set OUT}
 : > "$OUT"
-ist() { TZ=Asia/Kolkata date +%H:%M:%S; }
+ist() { date -u -d "+5 hours 30 minutes" +%H:%M:%S; }  # IST without a tz database
 rec() { # rec STEP CMD... : run, keep exit code and the first 600 bytes of output
   step=$1; shift
   out=$("$@" 2>&1); code=$?
