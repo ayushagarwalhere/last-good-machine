@@ -15,9 +15,17 @@ export function Loader() {
   const finishIntro = useStitchStore(s => s.finishIntro);
   const ref = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState(true);
+  const left = useRef(false);
   const leave = (wait: number) => {
+    if (left.current) return;
+    left.current = true;
     const el = ref.current;
     sessionStorage.setItem(SEEN, '1');
+    // The page scrolls from the moment the wipe starts, not when it ends.
+    const free = () => {
+      document.documentElement.classList.remove('loading');
+      finishIntro();
+    };
     if (!el) {
       finishIntro();
       setShow(false);
@@ -28,10 +36,15 @@ export function Loader() {
       duration: 0.9,
       ease: 'power3.inOut',
       delay: wait,
-      onStart: finishIntro,
+      onStart: free,
       onComplete: () => setShow(false),
     });
+    if (!wait) free();
   };
+  const leaveNow = useRef(leave);
+  useEffect(() => {
+    leaveNow.current = leave;
+  });
   useEffect(() => {
     // Reduced motion: no loader at all. A second visit in the same tab skips it too.
     // The prerendered page always carries the loader (the server cannot know); the client drops it here.
@@ -42,7 +55,24 @@ export function Loader() {
       return;
     }
     document.documentElement.classList.add('loading');
-    return () => document.documentElement.classList.remove('loading');
+    // The first scroll gesture skips the opening, and a stalled stitch can never trap the page.
+    const skip = () => leaveNow.current(0);
+    const keys = new Set([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'End', 'Home']);
+    const onKey = (e: KeyboardEvent) => keys.has(e.key) && skip();
+    const opts = { passive: true } as const;
+    addEventListener('wheel', skip, opts);
+    addEventListener('touchmove', skip, opts);
+    addEventListener('pointerdown', skip, opts);
+    addEventListener('keydown', onKey);
+    const safety = setTimeout(skip, LINE_MS.reduce((a, b) => a + b, 0) + 2000);
+    return () => {
+      clearTimeout(safety);
+      removeEventListener('wheel', skip);
+      removeEventListener('touchmove', skip);
+      removeEventListener('pointerdown', skip);
+      removeEventListener('keydown', onKey);
+      document.documentElement.classList.remove('loading');
+    };
   }, [finishIntro]);
   useEffect(() => {
     if (!show) document.documentElement.classList.remove('loading');

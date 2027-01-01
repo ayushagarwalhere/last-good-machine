@@ -9,7 +9,7 @@ import { sv, maskedPath, sewTween, motion } from './stitch-dom.js';
 gsap.registerPlugin(ScrollTrigger);
 const Stitch = { sv, maskedPath, sewTween, motion };
 
-/** @param {{lenis?: import('lenis').default | null, film?: string, onSound?: (on: boolean) => void}} [opts] */
+/** @param {{lenis?: import('../scroll').Scroller | null, film?: string, onSound?: (on: boolean) => void}} [opts] */
 export function startDesk(opts = {}) {
 const LIVE_DESK = 'https://lgm-controller-main-caqil.sprites.app'; // shown on the static replay; empty hides the link
 const REPO = 'https://github.com/ayushagarwalhere/last-good-machine';
@@ -382,8 +382,8 @@ function finishWalk(p) {
 // Play the walk without scrolling by hand: scroll through the pinned stretch at a steady pace.
 function playWalk() {
   if (!walk.st) { $('walk').scrollIntoView({behavior: reduced() ? 'auto' : 'smooth'}); return; }
-  if (lenis) { lenis.scrollTo(walk.st.start, {immediate: true}); requestAnimationFrame(() => lenis.scrollTo(walk.st.end, {duration: 11, easing: x => x})); return; }
-  // Touch screens scroll natively (no Lenis): step the page through the same stretch; a touch or wheel hands it back.
+  if (lenis?.smooth()) { lenis.scrollTo(walk.st.start, {immediate: true}); requestAnimationFrame(() => lenis.scrollTo(walk.st.end, {duration: 11, easing: x => x})); return; }
+  // Touch screens scroll natively (no smooth scroller): step the page through the same stretch; a touch or wheel hands it back.
   const from = walk.st.start, to = walk.st.end, t0 = performance.now();
   let raf = 0;
   const stop = () => { cancelAnimationFrame(raf); removeEventListener('touchstart', stop); removeEventListener('wheel', stop); };

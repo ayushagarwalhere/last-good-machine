@@ -79,3 +79,43 @@ test('the Box card shows what the endpoint returns, and hides when there is none
   // the plain link to the case files stays in the product section either way
   await expect(page.locator('#product .how-link a')).toHaveAttribute('href', BOX.shared_link);
 });
+
+test('the first scroll skips the opening and the page scrolls at once', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.loader')).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.mouse.move(700, 450);
+  await page.mouse.wheel(0, 800);
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 1500 }).toBeGreaterThan(0);
+  await expect(page.locator('html')).not.toHaveClass(/\bloading\b/);
+  await expect(page.locator('.loader')).toHaveCount(0, { timeout: 5000 });
+});
+
+test('after the opening the wheel scrolls the page', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('lgm-loader-seen', '1'));
+  await page.goto('/');
+  await page.waitForTimeout(1000);
+  await page.mouse.move(700, 450);
+  await page.mouse.wheel(0, 800);
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 2000 }).toBeGreaterThan(0);
+});
+
+test('with no animation frames at all, the wheel still scrolls natively', async ({ page }) => {
+  // a starved or dead frame loop: smooth scrolling must hand the wheel back to the browser
+  await page.addInitScript(() => {
+    sessionStorage.setItem('lgm-loader-seen', '1');
+    window.requestAnimationFrame = () => 0;
+  });
+  await page.goto('/');
+  await page.waitForTimeout(1000);
+  await page.mouse.move(700, 450);
+  await expect
+    .poll(
+      async () => {
+        await page.mouse.wheel(0, 400);
+        return page.evaluate(() => scrollY);
+      },
+      { timeout: 5000, intervals: [400] },
+    )
+    .toBeGreaterThan(0);
+});

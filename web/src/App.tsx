@@ -1,5 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ReactLenis, type LenisRef } from 'lenis/react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FILM_URL } from './content';
@@ -22,7 +21,8 @@ import {
 } from './components/Sections';
 import { ThreadOverlay } from './stitch/ThreadOverlay';
 import { useStitchStore } from './stitch/store';
-import { useReducedMotion } from './stitch/useReducedMotion';
+import { prefersReducedMotion, useReducedMotion } from './stitch/useReducedMotion';
+import { startScroll } from './scroll';
 import dialog from './desk/partials/dialog.html?raw';
 import cert from './desk/partials/cert.html?raw';
 import notice from './desk/partials/notice.html?raw';
@@ -34,27 +34,16 @@ const Fabric = lazy(() => import('./components/Fabric'));
 let deskStarted = false;
 
 export function App() {
-  const lenis = useRef<LenisRef>(null);
   const reduced = useReducedMotion();
   const [fabric, setFabric] = useState(false);
   useEffect(() => {
-    // Lenis runs on gsap's ticker, and ScrollTrigger updates on every Lenis scroll.
-    const l = lenis.current?.lenis;
-    const raf = (t: number) => l?.raf(t * 1000);
-    if (l) {
-      l.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add(raf);
-      gsap.ticker.lagSmoothing(0);
-    }
-    if (!deskStarted) {
-      deskStarted = true;
-      import('./desk/desk.js').then(m =>
-        m.startDesk({ lenis: l ?? null, film: FILM_URL, onSound: on => useStitchStore.getState().setSound(on) }),
-      );
-    }
-    return () => {
-      if (l) gsap.ticker.remove(raf);
-    };
+    if (deskStarted) return;
+    deskStarted = true;
+    // Started here, not by a wrapper component: the scroller exists before anything reads it.
+    const scroller = startScroll(prefersReducedMotion());
+    import('./desk/desk.js').then(m =>
+      m.startDesk({ lenis: scroller, film: FILM_URL, onSound: on => useStitchStore.getState().setSound(on) }),
+    );
   }, []);
   useEffect(() => {
     if (reduced || matchMedia('(pointer: coarse)').matches) return;
@@ -66,7 +55,7 @@ export function App() {
     };
   }, [reduced]);
   return (
-    <ReactLenis root ref={lenis} options={{ autoRaf: false, lerp: 0.1 }}>
+    <>
       {fabric && (
         <Suspense fallback={null}>
           <Fabric />
@@ -110,6 +99,6 @@ export function App() {
       <DenimFooter />
       <Island html={cert} />
       <Page />
-    </ReactLenis>
+    </>
   );
 }
