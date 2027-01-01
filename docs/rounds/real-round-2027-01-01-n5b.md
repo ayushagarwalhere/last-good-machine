@@ -2,6 +2,8 @@
 
 Pre-registration: [`real-round-2027-01-01-n5b-plan.md`](real-round-2027-01-01-n5b-plan.md). Backfill: [`../../examples/pinecone-fleet/backfill/`](../../examples/pinecone-fleet/backfill/). Evidence: [`../../examples/real-nights/round7/`](../../examples/real-nights/round7/). Rendered by `scripts/render_rounds.py --round7`.
 
+Timing: the plan's header says "Written 13:58 IST"; its commit (888a8bb) is 13:57:58 IST and the first control query 13:58:10 IST, so the plan was pushed first.
+
 ## Controls (read-only, 13:58:10–14:03:07 IST)
 
 Product path: shipped guard, dense+rerank on `lgm-incidents`/`lgm`, cutoff t=0.82. Each arm shows the rank and score of `incident-58501d7d46af`. Keyword k=5.
