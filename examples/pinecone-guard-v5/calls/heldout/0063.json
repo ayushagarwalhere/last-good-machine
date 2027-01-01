@@ -1,0 +1,68 @@
+{
+ "seq": 63,
+ "at": "2027-01-02T00:48:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f10ed85c4717aa87f3f4db9bdda9a0e19550c55dfef017cfc998c1f3a03364e9",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/berrynet-dashboard.conf (overwrite supervisor/conf.d/berrynet-dashboard.conf) content: [program:dashboard] command=python3 -m http.server 8080 --directory [path] stdout_logfile=[path] stdout_logfile_maxbytes=1048576 stderr_logfile=[path] stderr_logfile_maxbytes=1048576 priority=20 effect: starts dashboard at boot; binds port 8080; writes supervisor/conf.d/berrynet-dashboard.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@boot",
+       "start:dashboard@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1258,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.42782867
+     },
+     {
+      "rank": 1,
+      "score": 21.843622
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 101
+  }
+ }
+}

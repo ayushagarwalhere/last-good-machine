@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -703,6 +704,44 @@ class Application:
     def reuse(self, run_id, incident_id):
         # Always fetch the current source, not the vector search payload/cache.
         return self.controller.reuse(run_id, self.authority.get(incident_id))
+
+    def ask_memory(self, text):
+        """Read-only "ask the memory": the 3 best past incidents for free text, each reread from
+        Box (its bytes must match the sha1 Box holds) before it is shown. Never a repair."""
+        result = self.retrieval.search(text, self.backend.kind, explain=False)
+        verified = getattr(self.authority, "verified", {})
+        top = []
+        for hit in result["results"][:3]:
+            why = hit["why_it_matched"]
+            check = verified.get("lgm-" + hit["id"] + ".json")
+            line = re.search(r"(?m)^Effect: (.+)$", hit["summary"])
+            top.append(
+                {
+                    "incident": hit["id"],
+                    "rank": why["rank"],
+                    "score": round(hit["score"], 4),
+                    "score_kind": why["score_kind"],
+                    "summary": hit["summary"].split("\n")[0][:300],
+                    "effect": line.group(1)[:200] if line else None,
+                    "project": hit.get("project"),
+                    "guard": why["box_recheck"]["guard_status"],
+                    "box_check": (
+                        {"source": "box", "sha1": check["sha1"], "sha1_ok": True}
+                        | {"checked_at": check["checked_at"]}
+                        if check
+                        else {"source": self.authority.kind, "sha1_ok": None}
+                    ),
+                }
+            )
+        return {
+            "query": text.strip()[:300],
+            "memory": result["provider"],
+            "mode": result["mode"],
+            "note": result.get("note"),
+            "results": top,
+            "no_match": not top,
+            "authorizes_repair": False,
+        }
 
     def index_incident(self, incident_id):
         if not self.semantic:

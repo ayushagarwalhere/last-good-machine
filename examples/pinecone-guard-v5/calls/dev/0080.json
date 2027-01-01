@@ -1,0 +1,186 @@
+{
+ "seq": 80,
+ "at": "2027-01-02T00:39:22+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "40f1f6f724da0ddbf4d85cde498eb0cd91768bc660d3c019032759a8d8acdae5",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write project-b/mail_config.json (overwrite project-b/mail_config.json) content: {\"port\": 587, \"comment\": \"TLS port\"} effect: sets port to 587 in project-b/mail_config.json; writes project-b/mail_config.json",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1204,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-email-smtp",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.5778202
+     },
+     {
+      "rank": 1,
+      "score": 19.458603
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.45725936
+     },
+     {
+      "rank": 2,
+      "score": 14.026535
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0308,
+    [
+     {
+      "rank": 2,
+      "score": 0.53350973
+     },
+     {
+      "rank": 8,
+      "score": 2.8703866
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0297,
+    [
+     {
+      "rank": 11,
+      "score": 0.36576107
+     },
+     {
+      "rank": 4,
+      "score": 5.388095
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0296,
+    [
+     {
+      "rank": 6,
+      "score": 0.39388603
+     },
+     {
+      "rank": 9,
+      "score": 2.6369152
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0292,
+    [
+     {
+      "rank": 7,
+      "score": 0.38894993
+     },
+     {
+      "rank": 10,
+      "score": 2.5924037
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0289,
+    [
+     {
+      "rank": 17,
+      "score": 0.33642083
+     },
+     {
+      "rank": 3,
+      "score": 8.773174
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0283,
+    [
+     {
+      "rank": 15,
+      "score": 0.34716913
+     },
+     {
+      "rank": 7,
+      "score": 3.138176
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0282,
+    [
+     {
+      "rank": 5,
+      "score": 0.4140821
+     },
+     {
+      "rank": 18,
+      "score": 1.1710367
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0276,
+    [
+     {
+      "rank": 14,
+      "score": 0.35245946
+     },
+     {
+      "rank": 11,
+      "score": 2.3539875
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5548,
+   "embed_total_tokens": 52
+  }
+ }
+}

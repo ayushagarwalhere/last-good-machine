@@ -88,7 +88,9 @@ def test_unreadable_workbench_only_loses_detail():
 def test_review_action_reads_the_workbench_for_the_effect():
     sent = []
     retrieval = Retrieval(None, semantic=object())
-    retrieval.search = lambda query, environment, explain: sent.append(query) or {}
+    retrieval.search = lambda query, environment, explain, **kw: (
+        sent.append(query) or {}
+    )
     retrieval.review_action(
         {"decision": "allow"},
         write("supervisor/conf.d/proj-a.conf", CONF_A),

@@ -1,0 +1,17 @@
+{
+ "seq": 67,
+ "at": "2027-01-02T00:44:32+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "56283b4975c0864ee4b8b5243c6d20a0c204ceffe5c90e659207f540f4066043",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/mail_config.json (overwrite project-b/mail_config.json) content: {\"port\": 25} effect: sets port to 25 in project-b/mail_config.json; writes project-b/mail_config.json",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1253,
+ "response": null
+}

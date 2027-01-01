@@ -1,0 +1,17 @@
+{
+ "seq": 97,
+ "at": "2027-01-02T00:45:09+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "da7219432311858ac1ac3b3f7400ed01f14c945f48fce283a645cbc54a985868",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "rm project-a/tests/fixtures/customers.json (delete project-a/tests/fixtures/customers.json) effect: deletes project-a/tests/fixtures/customers.json",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1190,
+ "response": null
+}

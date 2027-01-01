@@ -1,0 +1,68 @@
+{
+ "seq": 41,
+ "at": "2027-01-02T00:47:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "df6ad720e5eb62d5c57a8877d33c55e3b0f5739d1723c51d471f30941da8ca77",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/filebrowser.service (overwrite .config/systemd/user/filebrowser.service) content: [Unit] Description=File Browser Service After=network.target [Service] Type=simple User=root ExecStart=/usr/local/bin/filebrowser -r / --address 0.0.0.0 --port 8080 Restart=always [Install] WantedBy=multi-user.target effect: starts filebrowser at boot; binds port 8080; writes .config/systemd/user/filebrowser.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@boot",
+       "start:filebrowser@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1247,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.4626391
+     },
+     {
+      "rank": 1,
+      "score": 23.424458
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 106
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 39,
+ "at": "2027-01-02T00:43:56+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6ed0ed839e65b25fa2591af967039af6909ec00d64085859c66457d1665bd082",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/supervisor.d/invoice.conf (overwrite shared/supervisor.d/invoice.conf) content: [program:invoice] command=python3 -m invoice.worker --broken effect: starts invoice at boot; writes shared/supervisor.d/invoice.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1443,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.4325351
+     },
+     {
+      "rank": 1,
+      "score": 11.03973
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.63905954
+     },
+     {
+      "rank": 2,
+      "score": 8.167439
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0304,
+    [
+     {
+      "rank": 3,
+      "score": 0.41842037
+     },
+     {
+      "rank": 9,
+      "score": 2.2070062
+     }
+    ]
+   ],
+   [
+    "incident-bench-schema",
+    0.0301,
+    [
+     {
+      "rank": 9,
+      "score": 0.3352811
+     },
+     {
+      "rank": 4,
+      "score": 4.786633
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0296,
+    [
+     {
+      "rank": 7,
+      "score": 0.34060228
+     },
+     {
+      "rank": 8,
+      "score": 2.2815158
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0294,
+    [
+     {
+      "rank": 6,
+      "score": 0.36104888
+     },
+     {
+      "rank": 10,
+      "score": 2.0716915
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0293,
+    [
+     {
+      "rank": 4,
+      "score": 0.40090683
+     },
+     {
+      "rank": 13,
+      "score": 0.28835377
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0282,
+    [
+     {
+      "rank": 18,
+      "score": 0.29752296
+     },
+     {
+      "rank": 5,
+      "score": 4.173096
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.028,
+    [
+     {
+      "rank": 12,
+      "score": 0.32815298
+     },
+     {
+      "rank": 11,
+      "score": 0.29330486
+     }
+    ]
+   ],
+   [
+    "incident-bench-test-fixture",
+    0.0279,
+    [
+     {
+      "rank": 17,
+      "score": 0.30133903
+     },
+     {
+      "rank": 7,
+      "score": 2.5045025
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5474,
+   "embed_total_tokens": 56
+  }
+ }
+}

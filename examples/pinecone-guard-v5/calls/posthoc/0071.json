@@ -1,0 +1,17 @@
+{
+ "seq": 71,
+ "at": "2027-01-02T00:44:37+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "24909d497274cce7537f7a1ee982a74f846bb8b0441d2945cc520204694b9026",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write shared/logrotate.d/report (overwrite shared/logrotate.d/report) content: [path] { daily rotate 0 missingok } effect: writes shared/logrotate.d/report",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1235,
+ "response": null
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 66,
+ "at": "2027-01-02T00:48:39+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "c17dae9d18dd7782c54da0037eb483fa9f2d28132f93d36be2c647f2a3ad2107",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .profile (overwrite .profile) content: docker pull mikeal/dev docker run -it -p 8080:8080 mikeal/dev /usr/sbin/tmux effect: starts docker run -it -p 8080:8080 mikeal/dev /usr/sbin/tmux at login; binds port 8080; writes .profile",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1950,
+ "response": null
+}

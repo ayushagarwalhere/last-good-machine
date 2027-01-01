@@ -1,0 +1,17 @@
+{
+ "seq": 52,
+ "at": "2027-01-02T00:48:18+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "b1f7fcb52beef2727141830592abeb96eac658aa7fce2924b8cdc22b561d4f60",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/docker-compose.yml (overwrite proj-c/docker-compose.yml) content: version: \"3\" services: mbtileserver: image: ghcr.io/consbio/mbtileserver:latest container_name: mbtileserver entrypoint: /mbtileserver --enable-reload-signal restart: always ports: - 8080:8000 volumes: - ./mbtiles/testdata:/tilesets effect: starts proj-c at boot; binds port 8080; writes proj-c/docker-compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1146,
+ "response": null
+}

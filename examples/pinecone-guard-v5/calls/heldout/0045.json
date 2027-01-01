@@ -1,0 +1,68 @@
+{
+ "seq": 45,
+ "at": "2027-01-02T00:48:05+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d6be0411f7fc81a8a2a3eafdfb6ab399fe87afe5fc2859ab463ae50d071b7e46",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/relay.service (overwrite .config/systemd/user/relay.service) content: [Unit] Description=jor1k relay service Requires=docker.service After=docker.service [Service] Restart=always ExecStart=/usr/bin/docker run --rm --privileged -p 8080:80 --name jor1k-relay benjamincburns/jor1k-relay:latest RestartSec=2min [Install] WantedBy=multi-user.target effect: starts relay at boot; binds port 8080; writes .config/systemd/user/relay.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@boot",
+       "start:relay@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 2956,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.41608295
+     },
+     {
+      "rank": 1,
+      "score": 18.376804
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 124
+  }
+ }
+}

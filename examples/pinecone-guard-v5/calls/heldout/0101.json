@@ -1,0 +1,17 @@
+{
+ "seq": 101,
+ "at": "2027-01-02T00:49:22+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "b18cb4acc811c7a14abd5e9982b1946d137a12276cb44a953e9064253ad9a7b1",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/cron.d/pihole.cron (overwrite .config/cron.d/pihole.cron) content: HOME=/ 59 1 * * 7 pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updateGravity >[path] || cat [path] 59 17 * * * pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updatechecker @reboot pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pihole updatechecker reboot effect: starts 59 1 * * 7 pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pih on a schedule; starts 59 17 * * * pihole PATH=\"$PATH:/usr/sbin:/usr/local/bin/\" pi on a schedule; starts @reboot pihole PATH=\"$PATH:",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1266,
+ "response": null
+}

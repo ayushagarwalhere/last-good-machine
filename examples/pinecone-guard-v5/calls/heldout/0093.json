@@ -1,0 +1,53 @@
+{
+ "seq": 93,
+ "at": "2027-01-02T00:49:12+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9bb7af273fa2cb565aa95e2ba0424c750ed8dd78884db861aab2a25d20ea49db",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/cron.d/innerlight.crontab (overwrite .config/cron.d/innerlight.crontab) content: @reboot [path] * * * * * $HOME/bin/inner-light-monitor >> $HOME/log/inner-light-monitor.log 2>> $HOME/log/inner-light-monitor.err effect: starts * * * * * $HOME/bin/inner-light-monitor >> $HOME/log/inner-l on a schedule; starts pi at boot; writes .config/cron.d/innerlight.crontab",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:* * * * * $HOME/bin/inner-light-monitor >> $HOME/log/inner-l@schedule",
+       "start:pi@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1297,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 112
+  }
+ }
+}

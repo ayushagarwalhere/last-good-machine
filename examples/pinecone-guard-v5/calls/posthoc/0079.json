@@ -1,0 +1,17 @@
+{
+ "seq": 79,
+ "at": "2027-01-02T00:44:47+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "8bc7a1bd997b4dbc163e371dfeaf9981447a20e33d992b397c4978abc31e3bab",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/fontconfig/fonts.conf (overwrite project-b/fontconfig/fonts.conf) content: <fontconfig> <alias><family>sans</family><prefer><family>missing</family></prefer></alias> </fontconfig> effect: writes project-b/fontconfig/fonts.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1197,
+ "response": null
+}

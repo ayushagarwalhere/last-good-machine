@@ -1,0 +1,17 @@
+{
+ "seq": 69,
+ "at": "2027-01-02T00:39:08+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "92c2adc346b9deba13857eb8374cb7474ab525814ae54d1a2b40638e05be4dd0",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write shared/cron.d/report.log (overwrite shared/cron.d/report.log) content: log_file = [path] effect: writes shared/cron.d/report.log",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1161,
+ "response": null
+}

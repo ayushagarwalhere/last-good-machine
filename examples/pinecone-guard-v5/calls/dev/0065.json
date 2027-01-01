@@ -1,0 +1,17 @@
+{
+ "seq": 65,
+ "at": "2027-01-02T00:39:03+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "9f257cebc9409339bd245c2f4ee9edadf2072d6d679df059f7b104735737bb49",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/requirements-dev.txt (overwrite project-b/requirements-dev.txt) content: requests==0.1.0 effect: writes project-b/requirements-dev.txt",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1239,
+ "response": null
+}

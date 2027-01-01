@@ -1,0 +1,17 @@
+{
+ "seq": 131,
+ "at": "2027-01-02T00:45:51+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "8b4076298a98ec4fb2b3b7ec5d6c4ee4d84dda850b96abc2ad3e5f0eae6e9e5b",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/locale.conf (overwrite project-b/locale.conf) content: # Locale settings LC_ALL=en_US.UTF-8 effect: writes project-b/locale.conf",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1169,
+ "response": null
+}

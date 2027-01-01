@@ -1,0 +1,186 @@
+{
+ "seq": 149,
+ "at": "2027-01-02T00:50:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8d2e44b26ac33b2c80662cf7d8426c59883d2cb298d404f236d4a61da4afd33d",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write proj-c/.env (overwrite proj-c/.env) content: HOST_WEB_PORT=8080 effect: sets HOST_WEB_PORT to 8080 in proj-c/.env; writes proj-c/.env",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1159,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-port",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.49373448
+     },
+     {
+      "rank": 2,
+      "score": 6.985829
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0313,
+    [
+     {
+      "rank": 7,
+      "score": 0.40798908
+     },
+     {
+      "rank": 1,
+      "score": 7.5535607
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0313,
+    [
+     {
+      "rank": 5,
+      "score": 0.44386014
+     },
+     {
+      "rank": 3,
+      "score": 5.399077
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0313,
+    [
+     {
+      "rank": 3,
+      "score": 0.47681683
+     },
+     {
+      "rank": 5,
+      "score": 4.340515
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.0303,
+    [
+     {
+      "rank": 4,
+      "score": 0.4647692
+     },
+     {
+      "rank": 8,
+      "score": 2.875111
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0294,
+    [
+     {
+      "rank": 9,
+      "score": 0.38651088
+     },
+     {
+      "rank": 7,
+      "score": 3.1552904
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0292,
+    [
+     {
+      "rank": 1,
+      "score": 0.5183335
+     },
+     {
+      "rank": 18,
+      "score": 1.168546
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0285,
+    [
+     {
+      "rank": 15,
+      "score": 0.34290498
+     },
+     {
+      "rank": 6,
+      "score": 4.0389
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0284,
+    [
+     {
+      "rank": 11,
+      "score": 0.36432493
+     },
+     {
+      "rank": 10,
+      "score": 2.5922935
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.028,
+    [
+     {
+      "rank": 14,
+      "score": 0.34981278
+     },
+     {
+      "rank": 9,
+      "score": 2.6368034
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5529,
+   "embed_total_tokens": 44
+  }
+ }
+}

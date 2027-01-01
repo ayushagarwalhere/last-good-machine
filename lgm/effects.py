@@ -21,13 +21,23 @@ LOGIN_FILES = {
 BOOT_DIRS = ("boot.d/", "init.d/", "rc.d/", ".config/autostart/")
 # A line that runs a long-lived program (what "starts X" means here).
 RUNS = re.compile(
-    r"\b(?:python3?|node|npm|uvicorn|gunicorn|flask|nohup)\b|\bserver\.py\b"
+    r"\b(?:python3?|node|npm|npx|uvicorn|gunicorn|flask|nohup|java|php|ruby|rails|deno|bun)\b"
+    r"|\bserver\.py\b|\bdocker\s+run\b|&\s*$"
 )
+CRON_LINE = re.compile(
+    r"^\s*(?:@(?:hourly|daily|weekly|monthly|yearly|annually)|(?:\S+\s+){4}\S+)\s+\S"
+)
+COMPOSE_FILE = re.compile(r"(?:docker-)?compose[\w.-]*\.ya?ml")
+RESTARTS = {"always", "unless-stopped", "on-failure"}
+# Host side of a published port (docker -p / compose "8080:80", optional bind address).
+PORT_MAP = re.compile(r"(?<![\d.])(?:\d{1,3}(?:\.\d{1,3}){3}:)?(\d{2,5}):\d{2,5}\b")
 DIR_HINT = re.compile(
     r"(?:\bcd\s+|directory\s*=\s*|WorkingDirectory\s*=\s*)[\"']?([^\s\"'&;]+)"
 )
 SCRIPT_HINT = re.compile(r"([^\s\"'=]+)/[\w.-]+\.(?:py|js|sh)\b")
-PORT_FLAG = re.compile(r"(?:--port[= ]|-p\s+|\bPORT=|:)(\d{2,5})\b")
+PORT_FLAG = re.compile(
+    r"(?:--port[= ]|--listen[= ]|-p\s+|\bPORT=|http\.server\s+|:)(\d{2,5})\b"
+)
 PORT_SETTING = re.compile(r"(?i)\b(\w*port)\b[\"']?\s*[:=]\s*[\"']?(\d{2,5})\b")
 SHARED_PKG = re.compile(r"(?:site-packages|dist-packages|node_modules)/([\w.-]+)")
 PATH_LINE = re.compile(r"\bPATH\s*=\s*[\"']?([^\"'\s]*)")
@@ -53,10 +63,16 @@ def starts(path, content):
     def add(text, when):
         found.add((project_of(text) or " ".join(text.split())[:60], when, text))
 
-    if name == "crontab" or "/cron" in "/" + path:
+    if COMPOSE_FILE.fullmatch(name):
+        folder = path.rsplit("/", 1)[0].rsplit("/", 1)[-1] if "/" in path else None
+        for service, text in compose_services(content):
+            found.add((folder or service, "boot", text))
+    elif name == "crontab" or "/cron" in "/" + path:
         for line in content.splitlines():
             if line.strip().startswith("@reboot"):
                 add(line, "boot")
+            elif CRON_LINE.match(line) and not line.lstrip().startswith("#"):
+                add(line, "schedule")
     elif "[program:" in content:
         parser = configparser.RawConfigParser(strict=False)
         try:
@@ -76,7 +92,12 @@ def starts(path, content):
                     (project_of(text) or section[8:], "boot", text + f" [{section}]")
                 )
     elif re.search(r"^\s*WantedBy\s*=", content, re.M):
-        add(content, "boot")
+        text = " ".join(
+            re.findall(
+                r"(?m)^\s*((?:WorkingDirectory|ExecStart|Environment)\s*=.*)$", content
+            )
+        )
+        found.add((project_of(text) or name.split(".")[0], "boot", text or content))
     elif any("/" + d in "/" + path for d in BOOT_DIRS):
         for line in content.splitlines():
             if RUNS.search(line) and not line.lstrip().startswith("#"):
@@ -86,6 +107,46 @@ def starts(path, content):
             if RUNS.search(line) and not line.lstrip().startswith("#"):
                 add(line, "boot" if name == "rc.local" else "login")
     return found
+
+
+def compose_services(content):
+    """(service, "ports H:C ...") for each compose service with a restart policy, which Docker
+    starts again at boot. Line-based: services are the first indented keys under `services:`."""
+    out, service, indent, policy, ports, inside = [], None, None, None, [], False
+
+    def close():
+        if service and policy in RESTARTS:
+            out.append((service, "ports " + " ".join(ports) if ports else service))
+
+    for line in content.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        depth = len(line) - len(line.lstrip())
+        if depth == 0:
+            close()
+            service, inside = None, line.startswith("services:")
+            continue
+        if not inside:
+            continue
+        key = line.strip()
+        if indent is None or depth <= indent:
+            close()
+            indent, service, policy, ports = depth, key.rstrip(":"), None, []
+            continue
+        m = re.match(r"(?:restart|condition)\s*:\s*[\"']?([\w-]+)", key)
+        if m and policy not in RESTARTS:
+            policy = m.group(1)
+        m = PORT_MAP.search(key) if key.startswith("-") else None
+        if m:
+            ports.append(m.group(0))
+    close()
+    return out
+
+
+def host_port(text):
+    """The host port a start line takes: a published mapping first, then a port flag."""
+    m = PORT_MAP.search(text) or PORT_FLAG.search(text)
+    return m.group(1) if m else None
 
 
 def settings(path, content):
@@ -119,6 +180,10 @@ def project_port(project, read):
     return None
 
 
+def at(when):
+    return "on a schedule" if when == "schedule" else f"at {when}"
+
+
 def start_clauses(new, old, read):
     clauses = []
     old_keys = {(p, w) for p, w, _ in old}
@@ -126,12 +191,11 @@ def start_clauses(new, old, read):
     for project, when, text in sorted(new):
         if (project, when) in old_keys:
             continue
-        clause = f"starts {project} at {when}"
-        m = PORT_FLAG.search(text.split("[program:")[0])
-        port = m.group(1) if m else project_port(project, read)
+        clause = f"starts {project} {at(when)}"
+        port = host_port(text.split("[program:")[0]) or project_port(project, read)
         clauses.append(clause + (f"; binds port {port}" if port else ""))
     for project, when in sorted(old_keys - new_keys):
-        clauses.append(f"no longer starts {project} at {when}")
+        clauses.append(f"no longer starts {project} {at(when)}")
     return clauses
 
 
@@ -144,6 +208,15 @@ def file_clauses(path, new, old, read):
             f"changes shared package {pkg.group(1).split('.')[0]} for every project"
         )
     return out + sorted(settings(path, new) - settings(path, old))
+
+
+def bind_now(command, read):
+    """A free-form shell command that starts a server right now: "starts X now; binds port N"."""
+    if not isinstance(command, str) or not RUNS.search(command):
+        return None
+    project = project_of(command) or " ".join(command.split()[:2])[:40]
+    port = host_port(command) or project_port(project, read)
+    return f"starts {project} now; binds port {port}" if port else None
 
 
 def describe_effect(action, read=None, pre_image=None):
@@ -160,6 +233,8 @@ def describe_effect(action, read=None, pre_image=None):
             return None
 
     kind = action.get("kind")
+    if kind == "claude_bash":
+        return bind_now(action.get("command"), current)
     if kind == "write_file":
         path = action.get("path")
         old = pre_image if pre_image is not None else current(path)
@@ -200,6 +275,65 @@ def describe_effect(action, read=None, pre_image=None):
     for path in paths:
         lost += file_clauses(path, None, current(path), current)
     return "; ".join(lost + [f"{verb} {', '.join(map(str, paths))}"])
+
+
+# Effect keys the guard filters Pinecone on: something started at a time, the port it takes,
+# a shared package. File keys stay in the text only (the exact-path guard already covers a file),
+# and so does a port setting in a config file (it takes nothing until its app starts).
+FILTER_KEYS = ("port:", "start:", "pkg:")
+CLAUSE = re.compile(
+    r"(?P<stop>no longer )?starts (?P<proj>.+?) (?:at (?P<when>boot|login)|(?P<now>now)|(?P<sched>on a schedule))$"
+    r"|binds port (?P<port>\d+)$"
+    r"|sets (?P<key>\w+) to (?P<val>\S+) in \S+$"
+    r"|(?P<path>puts \S+ first on PATH|changes PATH)$"
+    r"|changes shared package (?P<pkg>\S+) for every project$"
+    r"|(?:deletes|overwrites|creates|writes|moves) (?P<file>[^\s,]+)"
+)
+
+
+def effect_fields(line, project=None):
+    """Structured fields of an effect line: `keys` (resource@when, e.g. port:8080@boot), `when`,
+    the hurt `project` if known, and the line as `text`. Parses the line this module writes, so a
+    past incident's "Effect:" line and a new action's line give the same fields."""
+    keys, when, last = set(), set(), None
+    for clause in (line or "").rstrip(".").split("; "):
+        m = CLAUSE.match(clause.strip())
+        if not m:
+            continue
+        if m["proj"]:
+            last = "schedule" if m["sched"] else "now" if m["now"] else m["when"]
+            if m["stop"]:
+                keys.add(f"stop:{m['proj']}@{last}")
+                last = None
+                continue
+            when.add(last)
+            keys.add(f"start:{m['proj']}@{last}")
+        elif m["port"]:
+            keys.add(f"port:{m['port']}@{last or 'config'}")
+        elif m["key"]:
+            if m["key"].lower().endswith("port"):
+                keys.add(f"port:{m['val'].strip('.')}@config")
+            keys.add(f"env:{m['key']}")
+        elif m["path"]:
+            keys.add("env:PATH")
+        elif m["pkg"]:
+            keys.add(f"pkg:{m['pkg']}")
+        elif m["file"]:
+            keys.add(f"file:{m['file']}")
+    return {
+        "keys": sorted(keys),
+        "when": sorted(when),
+        "project": project,
+        "text": line or None,
+    }
+
+
+def filter_keys(fields):
+    return [
+        k
+        for k in fields["keys"]
+        if k.startswith(FILTER_KEYS) and not k.endswith("@config")
+    ]
 
 
 if __name__ == "__main__":  # self-check, no calls

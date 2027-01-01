@@ -1,0 +1,25 @@
+{
+ "seq": 8,
+ "at": "2027-01-02T00:37:38+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/fetch",
+ "api_version": "2026-10",
+ "request_sha256": "ab71f77593573fe9acce79aae9eaee4f6fcd2a77c10d8d569eb742770d0cc086",
+ "request": {
+  "ids": [
+   "incident-bench-crlf"
+  ]
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1108,
+ "response": {
+  "found": [
+   "incident-bench-crlf"
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 482
+  }
+ }
+}

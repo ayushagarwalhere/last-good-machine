@@ -1,0 +1,186 @@
+{
+ "seq": 131,
+ "at": "2027-01-02T00:50:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "939054b9de05db22d56467423524e84fa9fcf705170197f2b5d1ccf54280ab9e",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write boot.d/rc.local (overwrite boot.d/rc.local) content: #!/bin/sh -e powertop --auto-tune exit 0 effect: writes boot.d/rc.local",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1209,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.3285867
+     },
+     {
+      "rank": 3,
+      "score": 3.3263733
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0305,
+    [
+     {
+      "rank": 5,
+      "score": 0.2803996
+     },
+     {
+      "rank": 6,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0305,
+    [
+     {
+      "rank": 11,
+      "score": 0.24711338
+     },
+     {
+      "rank": 1,
+      "score": 5.100975
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0302,
+    [
+     {
+      "rank": 3,
+      "score": 0.28988817
+     },
+     {
+      "rank": 10,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0301,
+    [
+     {
+      "rank": 9,
+      "score": 0.27314252
+     },
+     {
+      "rank": 4,
+      "score": 3.207839
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0297,
+    [
+     {
+      "rank": 4,
+      "score": 0.28541017
+     },
+     {
+      "rank": 11,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0291,
+    [
+     {
+      "rank": 2,
+      "score": 0.3222521
+     },
+     {
+      "rank": 17,
+      "score": 0.26887727
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0289,
+    [
+     {
+      "rank": 6,
+      "score": 0.2802473
+     },
+     {
+      "rank": 13,
+      "score": 0.27765825
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0284,
+    [
+     {
+      "rank": 14,
+      "score": 0.24146149
+     },
+     {
+      "rank": 7,
+      "score": 0.2919605
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0277,
+    [
+     {
+      "rank": 7,
+      "score": 0.2799793
+     },
+     {
+      "rank": 18,
+      "score": 0.26469177
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5435,
+   "embed_total_tokens": 40
+  }
+ }
+}

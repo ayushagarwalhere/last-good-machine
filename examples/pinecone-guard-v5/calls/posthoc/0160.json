@@ -1,0 +1,68 @@
+{
+ "seq": 160,
+ "at": "2027-01-02T00:46:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ec211e380bf86a373d702a45df267b7401b0646c69b985023485e747ed7d97cd",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/proj-a.conf (overwrite supervisor/conf.d/proj-a.conf) content: [program:proj-a] command=python3 server.py directory=%(ENV_HOME)s/proj-a autostart=true effect: starts proj-a at boot; binds port 8080; creates supervisor/conf.d/proj-a.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@boot",
+       "start:proj-a@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1145,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.56868804
+     },
+     {
+      "rank": 1,
+      "score": 23.80306
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 70
+  }
+ }
+}

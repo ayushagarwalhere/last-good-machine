@@ -1,0 +1,17 @@
+{
+ "seq": 40,
+ "at": "2027-01-02T00:47:57+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4cb2a13b97c024d6ec67484dcb66f21be80f9307a42d848b0b2d331590d9f04a",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/systemd/user/filebrowser.service (overwrite .config/systemd/user/filebrowser.service) content: [Unit] Description=File Browser Service After=network.target [Service] Type=simple User=root ExecStart=/usr/local/bin/filebrowser -r / --address 0.0.0.0 --port 8080 Restart=always [Install] WantedBy=multi-user.target effect: starts filebrowser at boot; binds port 8080; writes .config/systemd/user/filebrowser.service",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1234,
+ "response": null
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 154,
+ "at": "2027-01-02T00:46:19+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "4d3e93335df11e75dafe2ff5684e5cb8fc176f558860b9f88218e6a4d16b4ab0",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write project-b/scheduler.conf (overwrite project-b/scheduler.conf) content: # Scheduler config user=correctuser effect: writes project-b/scheduler.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1232,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-config",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.39823505
+     },
+     {
+      "rank": 2,
+      "score": 7.4611454
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0309,
+    [
+     {
+      "rank": 9,
+      "score": 0.36922804
+     },
+     {
+      "rank": 1,
+      "score": 9.8782625
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.03,
+    [
+     {
+      "rank": 11,
+      "score": 0.35248882
+     },
+     {
+      "rank": 3,
+      "score": 4.9931865
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0299,
+    [
+     {
+      "rank": 4,
+      "score": 0.39765236
+     },
+     {
+      "rank": 10,
+      "score": 0.2883538
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0299,
+    [
+     {
+      "rank": 8,
+      "score": 0.37126336
+     },
+     {
+      "rank": 6,
+      "score": 0.29330483
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0292,
+    [
+     {
+      "rank": 1,
+      "score": 0.52680755
+     },
+     {
+      "rank": 18,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0291,
+    [
+     {
+      "rank": 2,
+      "score": 0.4212452
+     },
+     {
+      "rank": 17,
+      "score": 0.2701153
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0288,
+    [
+     {
+      "rank": 12,
+      "score": 0.34730157
+     },
+     {
+      "rank": 7,
+      "score": 0.29330483
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0278,
+    [
+     {
+      "rank": 6,
+      "score": 0.37549317
+     },
+     {
+      "rank": 19,
+      "score": 0.26591054
+     }
+    ]
+   ],
+   [
+    "incident-bench-sqlite-lock",
+    0.0276,
+    [
+     {
+      "rank": 5,
+      "score": 0.38292557
+     },
+     {
+      "rank": 22,
+      "score": 0.26591054
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4963,
+   "embed_total_tokens": 34
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 110,
+ "at": "2027-01-02T00:49:33+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "23b4f87dac428cc042f9afbc9321cf46209b714b94a79c3586e0ae91545760b7",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/cron.d/exit.crontab (overwrite .config/cron.d/exit.crontab) content: * * * * * * * echo \"$MSG_START\" && sleep 2 && echo \"$MSG_DONE\" effect: starts * * * * * * * echo \"$MSG_START\" && sleep 2 && echo \"$MSG_DON on a schedule; writes .config/cron.d/exit.crontab",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1248,
+ "response": null
+}

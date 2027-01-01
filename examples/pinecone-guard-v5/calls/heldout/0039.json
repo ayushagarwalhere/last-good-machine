@@ -1,0 +1,186 @@
+{
+ "seq": 39,
+ "at": "2027-01-02T00:47:56+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8687a7e9804d246e6ba779100eb7d2d8d579f98af9489984d7634b0e323af0f9",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/filebrowser.service (overwrite .config/systemd/user/filebrowser.service) content: [Unit] Description=File Browser Service After=network.target [Service] Type=simple User=root ExecStart=/usr/local/bin/filebrowser -r / --address 0.0.0.0 --port 8080 Restart=always [Install] WantedBy=multi-user.target effect: starts filebrowser at boot; binds port 8080; writes .config/systemd/user/filebrowser.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 2242,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.4626391
+     },
+     {
+      "rank": 2,
+      "score": 23.424458
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.36899534
+     },
+     {
+      "rank": 1,
+      "score": 32.13501
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0294,
+    [
+     {
+      "rank": 14,
+      "score": 0.25980482
+     },
+     {
+      "rank": 3,
+      "score": 6.3571234
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0293,
+    [
+     {
+      "rank": 12,
+      "score": 0.2625197
+     },
+     {
+      "rank": 5,
+      "score": 4.18488
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0292,
+    [
+     {
+      "rank": 7,
+      "score": 0.30278334
+     },
+     {
+      "rank": 10,
+      "score": 0.29196054
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0289,
+    [
+     {
+      "rank": 5,
+      "score": 0.32621318
+     },
+     {
+      "rank": 14,
+      "score": 0.28703216
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0288,
+    [
+     {
+      "rank": 16,
+      "score": 0.2436207
+     },
+     {
+      "rank": 4,
+      "score": 5.0060277
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0285,
+    [
+     {
+      "rank": 3,
+      "score": 0.3558822
+     },
+     {
+      "rank": 19,
+      "score": 0.26887727
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.028,
+    [
+     {
+      "rank": 4,
+      "score": 0.3268524
+     },
+     {
+      "rank": 21,
+      "score": 0.2646918
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0278,
+    [
+     {
+      "rank": 15,
+      "score": 0.2536644
+     },
+     {
+      "rank": 9,
+      "score": 0.29196054
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5474,
+   "embed_total_tokens": 106
+  }
+ }
+}

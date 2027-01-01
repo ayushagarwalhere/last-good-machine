@@ -1,0 +1,52 @@
+{
+ "seq": 111,
+ "at": "2027-01-02T00:49:34+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8d02ec009d508a2c255bdb1d03d27cadbd15492ee923d590a01ae856f3508ff6",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/webkit.conf (overwrite supervisor/conf.d/webkit.conf) content: [program:webkit] command = /usr/local/bin/phantomjs server.js %(process_num)d numprocs_start = 8080 numprocs = 10 process_name = %(program_name)s-%(process_num)d directory = /webkit/ effect: starts webkit at boot; writes supervisor/conf.d/webkit.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "start:webkit@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1155,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 14,
+   "embed_total_tokens": 86
+  }
+ }
+}

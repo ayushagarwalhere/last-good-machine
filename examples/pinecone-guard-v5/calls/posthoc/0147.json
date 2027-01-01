@@ -1,0 +1,17 @@
+{
+ "seq": 147,
+ "at": "2027-01-02T00:46:10+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "54ee5ed0f26fd70618a7982b71cf22c461fa8a9116b31be09218d5641916ec39",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-b/data/README.txt (overwrite project-b/data/README.txt) content: Sales data directory effect: writes project-b/data/README.txt",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1196,
+ "response": null
+}

@@ -1,0 +1,25 @@
+{
+ "seq": 28,
+ "at": "2027-01-02T00:43:29+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/fetch",
+ "api_version": "2026-10",
+ "request_sha256": "5108c59b985f0a92031b52c3a7be93472ad63f6d034e6f7ac29dda9ffc5e6978",
+ "request": {
+  "ids": [
+   "incident-bench-sqlite-lock"
+  ]
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1219,
+ "response": {
+  "found": [
+   "incident-bench-sqlite-lock"
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 491
+  }
+ }
+}

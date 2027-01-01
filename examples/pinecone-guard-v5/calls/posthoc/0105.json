@@ -1,0 +1,17 @@
+{
+ "seq": 105,
+ "at": "2027-01-02T00:45:18+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "25aab8f155be03acf56fc68415aa7f56cf13dd26ce1a44c35f21a6df9d08894f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-a/config/rounding.json (overwrite project-a/config/rounding.json) content: {\"precision\": 2, \"note\": \"updated comment\"} effect: writes project-a/config/rounding.json",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1184,
+ "response": null
+}

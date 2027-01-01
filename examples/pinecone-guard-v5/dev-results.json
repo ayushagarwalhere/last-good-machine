@@ -1,0 +1,34 @@
+{
+ "started_at": "2027-01-02T00:37:26+0530",
+ "finished_at": "2027-01-02T00:39:44+0530",
+ "pinecone_calls": 97,
+ "runner_sha256": "471cf98a0d07608bbc23b67c5d850e12a85a868cfbeab1b778c426eaa76108e4",
+ "product_sha256": {
+  "lgm/effects.py": "7fa094cc29cc9362a091d455ff7865e6897751ba3d89420d041fbe8c0efe67c3",
+  "lgm/integrations.py": "4a9977d787bfc0619a544ad2d646683139f214f5944a6c06047b3bd18dfb76cc"
+ },
+ "rrf_cutoff": 0.031514,
+ "best_range": [
+  0.029418,
+  null
+ ],
+ "best_score": 0,
+ "summary": {
+  "dev (v3 calibration half)": {
+   "caught": 9,
+   "caught_right_incident": 5,
+   "repeats": 15,
+   "caught_ci": [
+    0.357,
+    0.802
+   ],
+   "false_review": 9,
+   "lookalikes": 15,
+   "false_review_ci": [
+    0.357,
+    0.802
+   ],
+   "rule": "effect, else rrf >= 0.031514"
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 108,
+ "at": "2027-01-02T00:45:22+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v5/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "1f643c89cb8eef06202792badb4582bb1ae2229c45cab204d4b6a3cd32c18a81",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write project-b/export_settings.toml (overwrite project-b/export_settings.toml) content: # DPI setting for exports dpi = 300 effect: writes project-b/export_settings.toml",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1344,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.6294855
+     },
+     {
+      "rank": 1,
+      "score": 12.473151
+     }
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.42573133
+     },
+     {
+      "rank": 2,
+      "score": 6.3893604
+     }
+    ]
+   ],
+   [
+    "incident-bench-fonts",
+    0.0306,
+    [
+     {
+      "rank": 4,
+      "score": 0.39464045
+     },
+     {
+      "rank": 7,
+      "score": 2.9823358
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0305,
+    [
+     {
+      "rank": 6,
+      "score": 0.37670586
+     },
+     {
+      "rank": 5,
+      "score": 3.3185744
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.03,
+    [
+     {
+      "rank": 3,
+      "score": 0.39899516
+     },
+     {
+      "rank": 11,
+      "score": 2.0100713
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0297,
+    [
+     {
+      "rank": 11,
+      "score": 0.35703725
+     },
+     {
+      "rank": 4,
+      "score": 3.9718173
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.029,
+    [
+     {
+      "rank": 10,
+      "score": 0.35782477
+     },
+     {
+      "rank": 8,
+      "score": 2.797816
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0289,
+    [
+     {
+      "rank": 17,
+      "score": 0.33182153
+     },
+     {
+      "rank": 3,
+      "score": 4.9931865
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0287,
+    [
+     {
+      "rank": 5,
+      "score": 0.38172296
+     },
+     {
+      "rank": 15,
+      "score": 0.2883538
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0284,
+    [
+     {
+      "rank": 8,
+      "score": 0.36709708
+     },
+     {
+      "rank": 13,
+      "score": 1.7727884
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5509,
+   "embed_total_tokens": 39
+  }
+ }
+}
