@@ -5409,7 +5409,7 @@
  "workos": null,
  "sign_in": false,
  "brief": {
-  "text": "While you slept your agent took 10 actions. 9 were what you asked for. At 23:14 it overwrote the file crontab. I tested it in sealed copies and put back only that. Still red: the invoice app check. For scale: in 314 public reports of coding agents losing someone's work, the commonest harm was the tool itself losing data, 42 percent (recorded 1 Jan 2027, labelled by a model).",
+  "text": "While you slept your agent took 10 actions. 9 were what you asked for. At 23:14 it overwrote the file crontab. I tested it in sealed copies and put back only that. Still red: the task's own check. For scale: in 314 public reports of coding agents losing someone's work, the commonest harm was the tool itself losing data, 42 percent (recorded 1 Jan 2027, labelled by a model).",
   "decision_options": [],
   "asked_once": null,
   "read_only": "The featured night is a recorded receipt from a real Sprite night; it is read-only"
