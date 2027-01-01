@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import pinecone_bench_v3 as v3  # noqa: E402
+import pinecone_bench_v4  # noqa: E402, F401  (digests of Documents API calls)
 
 from lgm import real_nights  # noqa: E402
 from lgm.guards import assess  # noqa: E402

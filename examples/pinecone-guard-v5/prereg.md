@@ -120,3 +120,5 @@ stops the stage; only a stage that did not finish repeats, with a dated line her
 ## Log
 
 - 2 Jan 2027 00:36 IST: the hashes first committed (089bacd) were of the Windows checkout's CRLF copies, not of the files as committed. The runners now hash with LF line endings, and the list above was recomputed. No file content changed and no Pinecone call had run.
+- The log line above says 00:36 IST; the commit (432c996) is 00:33:23 IST.
+- 2 Jan 2027, dev stage, first start (00:34 IST): it stopped at its first Pinecone call, the corpus upsert. The upsert reached Pinecone, then the runner's call digest failed (`KeyError: '_id'`: guard v3's digest code reads records-API upserts, not Documents API upserts). No case ran and no search was made. Fix: the runner imports bench v4's Documents API digests (one import line). New runner sha256 `471cf98a0d07608bbc23b67c5d850e12a85a868cfbeab1b778c426eaa76108e4`. The dev stage starts again from the beginning (the upsert is idempotent: same ids, same text).
