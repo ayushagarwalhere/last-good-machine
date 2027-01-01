@@ -458,7 +458,7 @@ Public routes (no token, redacted, rate limited):
 | `POST /api/public/guard` `{command}` | guard check only, never executes |
 | `POST /api/public/drill` `{option}`, `GET /api/public/drill/<id>` | a fresh scripted local night with the culprit you pick, recovered on a disposable copy (deleted after; only the redacted receipt is kept, in memory) |
 | `GET /api/public/drill/replay-<option>` | the recorded replay of that option (scripted local sample, labelled `recorded <date>`), to show before any live drill |
-| `POST /api/public/drill` `{option, mode: "sprites"}` | the same night on real Sprites, 1 per 10 minutes for everyone (the slot is taken only when the run starts); 400 unless `LGM_DRILL_SPRITES=1` and a no-token Sprite backend (`LGM_BACKEND=sprite-env`) exists, 429 with `cached` = the recorded replay when used. **Not built yet:** `lgm.app.Application` has no `sprite-env` backend, so today this always answers 400 and `drill.sprites.enabled` stays false even with the flag on |
+| `POST /api/public/drill` `{option, mode: "sprites"}` | the same night on real Sprites, 1 per 10 minutes for everyone (the slot is taken only when the run starts); 400 unless `LGM_DRILL_SPRITES=1` and a no-token Sprite backend (`LGM_BACKEND=sprite-env`) exists, 429 with `cached` = the recorded replay when used. **Not wired yet:** the drill asks `Application` for `LGM_BACKEND=sprite-env`, which it does not build (the nights' no-token driver is `LGM_BACKEND=sprites` with `LGM_SPRITE_DRIVER=sprite-env`, and the drill does not use it), so today this always answers 400 and `drill.sprites.enabled` stays false even with the flag on |
 | `GET /live-receipts.json` | the static live-receipt summary |
 
 Everything else stays token-only: state, runs, jobs, sample, propose, apply,
@@ -490,7 +490,7 @@ the real Sprite night to feature, read-only; default round 6 night 9,
 `examples/featured-night/round6/run-918f0c7731cb.json`, set it empty to feature the
 desk's own runs), `LGM_DESK_SEED` (folder of committed receipts the ledger and the
 `recorded` list read; default `examples/featured-night`, set it empty for none),
-`LGM_DRILL_SPRITES=1` (allow the mini night on Sprites; off by default; ignored, with a startup line, while no `sprite-env` backend exists, which is the case today), `LGM_FEATURED_RUN` (run id to feature when no receipt is
+`LGM_DRILL_SPRITES=1` (allow the mini night on Sprites; off by default; ignored, with a startup line, until the drill is wired to a no-token Sprite backend, which it is not today), `LGM_FEATURED_RUN` (run id to feature when no receipt is
 loaded; default is the newest run). Example: `LGM_DRILL_OFF=1 sh scripts/deploy_controller.sh`.
 
 ### Seeded fields (added 1 Jan 2027, all backward compatible)
@@ -515,7 +515,7 @@ A fresh desk is seeded from committed, redacted receipts (`python scripts/export
 - `drill.replays` (new): `[{id: "replay-<option>", option, recorded}]`; fetch each from
   `/api/public/drill/<id>` (same shape as a live drill plus `recorded` and `mode`).
   `drill.sprites` (new): `{enabled, left}` for the mini night on Sprites. `enabled` is true only when
-  the flag is on and the backend builds; no such backend exists yet, so it is false on every desk.
+  the flag is on and the backend builds; the drill is not wired to one yet, so it is false on every desk.
 - `GET /api/public/health` → `recorded` (new): the same `connectors` map. `connectors`
   itself stays live (what the desk saw since it started); never read a receipt as live.
 

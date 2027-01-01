@@ -87,8 +87,8 @@ def record_night(app, actions, title="Drill night", night="sample"):
     return app.controller.finish(run["id"])
 
 
-# The mini night's backend: Sprites driven from the controller with no token. Application has
-# no backend by this name yet, so sprite_backend_ready() is False and the mini night refuses.
+# The mini night's backend name. Application builds nothing for it (the nights' no-token driver is
+# LGM_BACKEND=sprites + LGM_SPRITE_DRIVER), so sprite_backend_ready() is False and the mini night refuses.
 SPRITE_BACKEND = "sprite-env"
 
 
