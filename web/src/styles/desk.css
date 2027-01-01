@@ -2174,3 +2174,64 @@ body.operator p.op-only {
 .ft-table-box {
   overflow-x: auto;
 }
+
+/* Ask the memory (docs/memory-card.md): the form, then up to three past incidents */
+.mc-form .input-row input {
+  flex: 1;
+  min-width: 0;
+}
+.mc-count {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #45454d;
+}
+.mc-status:empty {
+  display: none;
+}
+.mc-status {
+  margin: 8px 0 0;
+  color: var(--red);
+  font-weight: 600;
+}
+.mc-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.mc-row {
+  padding-top: 10px;
+  border-top: 2px dashed var(--pale);
+  display: grid;
+  gap: 4px;
+}
+.mc-row p {
+  margin: 0;
+}
+.mc-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+.mc-rank {
+  font: 700 17px/1 var(--slab);
+  color: var(--thread);
+}
+.mc-score,
+.mc-row small {
+  font-size: 14px;
+  color: #45454d;
+}
+.mc-effect {
+  font-size: 15px;
+}
+.mc-check.ok {
+  color: var(--indigo-ink);
+  font-weight: 600;
+}
+.mc-none {
+  font-weight: 600;
+}

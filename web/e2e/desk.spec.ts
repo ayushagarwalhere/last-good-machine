@@ -220,13 +220,137 @@ test('deep links: #track=<key> opens that part, and #tracks lands on #product', 
   await expect(page.locator('#product')).toBeInViewport();
 });
 
-test('the memory slot stays empty and hidden until its card lands', async ({ page }) => {
+// Ask the memory (docs/memory-card.md). The desk answers an empty query with 400 when it has the endpoint.
+const MEMORY_HIT = {
+  query: 'something stole a port at boot',
+  memory: 'pinecone',
+  mode: 'pinecone',
+  note: null,
+  no_match: false,
+  authorizes_repair: false,
+  results: [
+    {
+      incident: 'incident-e2e00000001',
+      rank: 1,
+      score: 0.8718,
+      score_kind: 'hybrid-rerank',
+      summary: 'fixture summary one',
+      effect: 'fixture effect one',
+      project: 'Project B',
+      guard: 'active',
+      box_check: { source: 'box', sha1: '3f0c1a2b9d', sha1_ok: true, checked_at: '2027-01-02T01:20:00+05:30' },
+    },
+    {
+      incident: 'incident-e2e00000002',
+      rank: 2,
+      score: 0.03,
+      score_kind: 'rrf',
+      summary: 'fixture summary two',
+      effect: null,
+      project: 'Project A',
+      guard: 'active',
+      box_check: { source: 'box', sha1: 'aaaabbbbcc', sha1_ok: false },
+    },
+  ],
+};
+
+/** Answers the probe (empty query, 400) like the desk, then hands each real ask to `ask`. */
+async function memoryRoute(page: Page, ask: (query: string) => { status?: number; json: unknown }) {
+  const asked: string[] = [];
+  await page.route('**/api/public/memory', route => {
+    const { query } = route.request().postDataJSON();
+    if (!query) return route.fulfill({ status: 400, json: { error: 'Send a query of at most 300 characters' } });
+    asked.push(query);
+    const { status = 200, json } = ask(query);
+    return route.fulfill({ status, json });
+  });
+  return asked;
+}
+
+test('Ask the memory: the card appears when the desk has it, and stays hidden when it does not', async ({ page, request }) => {
   await skipLoader(page);
+  // against the real local server: no endpoint yet (404) means no card; with it, a real ask answers
+  const probe = await request.post('/api/public/memory', { data: { query: '' } });
   await page.goto('/');
-  await expect(page.locator('#track-grid .part-open').first()).toBeVisible();
-  await page.waitForTimeout(2000);
+  await expect(page.locator('#track-grid [data-track]').first()).toBeVisible({ timeout: 20_000 });
+  const card = page.locator('#memory-card');
+  if (probe.status() === 404) {
+    await page.waitForTimeout(3000);
+    await expect(card).toBeHidden();
+    await expect(card).toBeEmpty();
+    return;
+  }
+  expect(probe.status()).toBe(400);
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await card.getByRole('button', { name: 'a cleanup deleted a helper' }).click();
+  await expect(card.locator('.mc-row, .mc-none').first()).toBeVisible({ timeout: 60_000 });
+});
+
+test('Ask the memory: three incidents at most, each Box-checked, in product words', async ({ page }) => {
+  await skipLoader(page);
+  const asked = await memoryRoute(page, () => ({ json: MEMORY_HIT }));
+  await page.goto('/');
+  const card = page.locator('#memory-card');
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.getByRole('heading', { name: 'Ask the memory' })).toBeVisible();
+  await expect(card).toContainText('It remembers past nights. Describe what went wrong.');
+  await expect(card).toContainText('Memory finds similar past nights. It never approves a repair.');
+  const input = card.getByLabel('Describe what went wrong');
+  await expect(input).toHaveAttribute('maxlength', '300');
+  await input.fill('something stole a port at boot');
+  await expect(card.locator('.mc-count')).toHaveText('30 / 300');
+  await card.getByRole('button', { name: 'Ask' }).click();
+  const rows = card.locator('.mc-row');
+  // the row whose file failed its Box recheck is never shown
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('#1');
+  await expect(rows.first()).toContainText('incident-e2e00000001');
+  await expect(rows.first()).toContainText('0.87, reranker');
+  await expect(rows.first()).toContainText('fixture effect one');
+  await expect(rows.first()).toContainText('Hurt: Project B');
+  await expect(rows.first().locator('.mc-check')).toHaveText(/^✓ Box sha1 matched 3f0c1a2b · \d\d:\d\d IST$/);
+  expect(asked).toEqual(['something stole a port at boot']);
+});
+
+test('Ask the memory: no match, the keyword note, and a rate limit that keeps the last answer', async ({ page }) => {
+  await skipLoader(page);
+  let turn = 0;
+  await memoryRoute(page, () => {
+    turn += 1;
+    if (turn === 1) return { json: { ...MEMORY_HIT, results: [], no_match: true } };
+    if (turn === 2)
+      return {
+        json: {
+          ...MEMORY_HIT,
+          memory: 'keyword',
+          mode: 'keyword',
+          note: 'Pinecone is unreachable: keyword match only.',
+          results: [{ ...MEMORY_HIT.results[0], score_kind: 'keyword', score: 2 }],
+        },
+      };
+    return { status: 429, json: { error: 'Public demo limit reached. Try again in an hour.' } };
+  });
+  await page.goto('/');
+  const card = page.locator('#memory-card');
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await card.scrollIntoViewIfNeeded();
+  await card.getByRole('button', { name: 'something stole a port at boot' }).click();
+  await expect(card.locator('.mc-none')).toHaveText('Nothing in memory reads like that.');
+  await card.getByRole('button', { name: 'a cleanup deleted a helper' }).click();
+  await expect(card.locator('#memory-note')).toHaveText('Pinecone is unreachable: keyword match only.');
+  await expect(card.locator('.mc-row .mc-score')).toHaveText('keyword match, Pinecone unreachable');
+  await card.getByRole('button', { name: 'a shared library changed under another project' }).click();
+  await expect(card.locator('#memory-status')).toHaveText('Public demo limit reached. Try again in an hour.');
+  await expect(card.locator('.mc-row')).toHaveCount(1); // the last answer stays
+});
+
+test('the static replay has no memory card', async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/?replay');
+  await expect(page.locator('#banner')).toContainText('Recorded replay.', { timeout: 20_000 });
+  await page.waitForTimeout(1500);
   await expect(page.locator('#memory-card')).toBeHidden();
-  await expect(page.locator('#memory-card')).toBeEmpty();
 });
 
 test('the static replay is read-only and says so', async ({ page }) => {

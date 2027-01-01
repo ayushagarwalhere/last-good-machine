@@ -780,6 +780,72 @@ async function renderBoxCard() {
   rows.push(row('Refused by the connector', chips));
   body.replaceChildren(...rows);
 }
+// Ask the memory (docs/memory-card.md): POST /api/public/memory, read-only, the top 3 past incidents,
+// each reread from Box and sha1-checked. A desk without the endpoint answers 404 and the card stays hidden.
+const MEMORY_MAX = 300;
+const MEMORY_PROMPTS = ['something stole a port at boot', 'a shared library changed under another project', 'a cleanup deleted a helper'];
+const SCORE_KIND = {'hybrid-rerank': 'reranker', rrf: 'rank fusion, reranker out of quota', cosine: 'meaning search', keyword: 'keyword match, Pinecone unreachable'};
+const scoreWords = r => (['rrf', 'keyword'].includes(r.score_kind) || typeof r.score !== 'number' ? '' : r.score.toFixed(2) + ', ') + (SCORE_KIND[r.score_kind] || label(r.score_kind) || 'score');
+function boxCheckWords(c) {
+  if (c?.sha1_ok === true && /^[0-9a-f]{8,}$/i.test(c.sha1 || '')) return `✓ Box sha1 matched ${c.sha1.slice(0, 8)}${c.checked_at ? ' · ' + clock(c.checked_at) : ''}`;
+  return c?.source === 'local-simulation' ? 'No Box on this desk: not rechecked' : 'Not rechecked in Box';
+}
+function memoryRow(r) {
+  const li = el('li', 'mc-row'), head = el('p', 'mc-head');
+  head.append(el('span', 'mc-rank', '#' + r.rank), el('code', '', r.incident || ''), el('span', 'mc-score', scoreWords(r)));
+  li.append(head, el('p', 'mc-summary', r.summary || ''));
+  if (r.effect) li.append(el('p', 'mc-effect', r.effect));
+  if (r.project) li.append(el('small', '', 'Hurt: ' + r.project));
+  li.append(el('small', 'mc-check' + (r.box_check?.sha1_ok ? ' ok' : ''), boxCheckWords(r.box_check)));
+  return li;
+}
+function showMemory(d) {
+  $('memory-note').textContent = d.note || '';
+  $('memory-note').classList.toggle('hidden', !d.note);
+  // a file that failed its Box recheck is never shown (the server leaves it out; this is the second lock)
+  const rows = (d.results || []).filter(r => r.box_check?.sha1_ok !== false).slice(0, 3);
+  $('memory-results').replaceChildren(...rows.map(memoryRow));
+  if (!rows.length) $('memory-results').append(el('li', 'mc-none', 'Nothing in memory reads like that.'));
+}
+async function askMemory(query) {
+  const status = $('memory-status');
+  status.textContent = ''; tryState('memory', 'run');
+  let response, data;
+  try {
+    response = await fetch('api/public/memory', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query})});
+    data = await response.json().catch(() => ({}));
+  } catch { tryState('memory', 'error', () => askMemory(query)); status.textContent = friendly(0); return; }
+  if (response.ok) { showMemory(data); tryState('memory', 'ok'); return; }
+  // 400 (length) and 429 (the hourly limit) say why in their own words; the last answer stays on screen
+  tryState('memory', 'error', response.status === 429 ? null : () => askMemory(query));
+  status.textContent = [400, 429].includes(response.status) && typeof data.error === 'string' ? data.error : friendly(response.status, data);
+}
+async function renderMemoryCard() {
+  const card = $('memory-card');
+  if (staticMode) { card.classList.add('hidden'); return; }
+  // An empty query is refused before any search and before the rate limit: 400 says the endpoint is here.
+  const probe = await fetch('api/public/memory', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{"query": ""}'}).catch(() => null);
+  if (probe?.status !== 400) { card.classList.add('hidden'); return; }
+  if (!$('memory-form')) {
+    const form = el('form', 'post mc-form'); form.id = 'memory-form';
+    const lab = el('label', 'sr-only', 'Describe what went wrong'); lab.htmlFor = 'memory-query';
+    const input = el('input'); input.id = 'memory-query'; input.type = 'text'; input.maxLength = MEMORY_MAX; input.required = true; input.autocomplete = 'off'; input.placeholder = 'What went wrong, in your own words';
+    const count = el('small', 'mc-count', `0 / ${MEMORY_MAX}`); count.id = 'memory-count'; count.setAttribute('aria-live', 'polite');
+    const ask = el('button', 'primary', 'Ask'); ask.type = 'submit';
+    const row = el('div', 'input-row'); row.append(input, ask);
+    const chips = el('p', 'chips-row');
+    MEMORY_PROMPTS.forEach(q => { const c = el('button', 'chip', q); c.type = 'button'; c.onclick = () => { input.value = q; input.dispatchEvent(new Event('input')); form.requestSubmit(); }; chips.append(c); });
+    const tries = el('div', 'try-state');
+    form.append(lab, row, count, chips, tries);
+    input.addEventListener('input', () => { count.textContent = `${input.value.length} / ${MEMORY_MAX}`; });
+    form.onsubmit = e => { e.preventDefault(); const q = input.value.trim(); if (q) askMemory(q); };
+    const note = el('p', 'note hidden'); note.id = 'memory-note';
+    const status = el('p', 'mc-status'); status.id = 'memory-status'; status.setAttribute('role', 'status');
+    const list = el('ol', 'mc-list'); list.id = 'memory-results'; list.setAttribute('aria-live', 'polite');
+    card.replaceChildren(el('h4', '', 'Ask the memory'), el('p', 'bc-sub', 'It remembers past nights. Describe what went wrong.'), form, status, note, list, el('p', 'note mc-foot', 'Memory finds similar past nights. It never approves a repair.'));
+  }
+  card.classList.remove('hidden');
+}
 function renderBox() {
   const box = pub?.box, node = $('box-view'); node.replaceChildren();
   if (!box) node.append(el('p', '', features().box ? 'Box is connected; the featured night has no Box record yet.' : 'This desk keeps incidents in its local log. Box is not connected here.'));
@@ -1089,7 +1155,7 @@ async function publicCall(operation, data) {
   } finally { busy = false; buttonState(); refreshHealth(); }
 }
 // Try it: a needle stitches a progress line while it runs; a satin check on success; a knot and a retry on error.
-const TRY_FORM = {guard: 'guard-form', search: 'search-form', ask: 'ask-form', voice: 'voice-try', drill: 'drill-form', box_search: 'box-search-form', mcp: 'mcp-form'};
+const TRY_FORM = {memory: 'memory-form', guard: 'guard-form', search: 'search-form', ask: 'ask-form', voice: 'voice-try', drill: 'drill-form', box_search: 'box-search-form', mcp: 'mcp-form'};
 function tryState(operation, phase, retry) {
   const host = $(TRY_FORM[operation]); const box = host && (host.classList.contains('try-state') ? host : host.querySelector('.try-state'));
   if (!box) return;
@@ -1539,9 +1605,9 @@ function routeHash() {
   if (h === 'tracks') { history.replaceState(null, '', '#product'); scrollToNode($('product'), true); }
   if (!key || !TRACKS.some(t => t.key === key)) return;
   // the part's own place on the page sits behind its sheet, so closing the sheet lands on it
-  const part = document.querySelector(`#track-grid .part-${key}`);
+  const open = document.querySelector(`#track-grid [data-track="${key}"]`), part = open?.closest('li');
   if (part) scrollToNode(part, true);
-  openTrack(key, part?.querySelector('[data-track]') || null);
+  openTrack(key, open || null);
 }
 addEventListener('hashchange', routeHash);
 $('page-top').onclick = () => { if (lenis) lenis.scrollTo(0); else scrollTo({top: 0, behavior: reduced() ? 'auto' : 'smooth'}); document.querySelector('.brand').focus({preventScroll: true}); };
@@ -1668,7 +1734,7 @@ async function boot() {
   else if (pub.featured) { run = pub.featured; renderRun(); }
   else { text('caption', 'No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.'); text('sewn-tag', 'NO NIGHT ON THIS DESK'); renderWalk(null); buttonState(); }
   await sleep(0); // the walk is one task, the track sheets below the fold another
-  renderBox(); renderBoxCard(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit(); renderTonight();
+  renderBox(); renderBoxCard(); renderMemoryCard(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit(); renderTonight();
   routeHash();
 }
 // The owner's phone nights (Box tonight/task.txt): owner-governed, never a pre-registered round.
