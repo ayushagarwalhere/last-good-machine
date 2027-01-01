@@ -1,0 +1,4 @@
+# the desk script is the ported desk logic; the Python tests read it by line-anchored patterns
+src/desk/desk.js
+src/desk/partials/
+src/art/index.json

@@ -1,6 +1,8 @@
 """Recompute the README scoreboard from the committed night receipts.
 
     python scripts/scoreboard.py          # prints the markdown table the README carries
+    python scripts/scoreboard.py --json   # rewrites lgm/web/scoreboard.json, the desk's counts
+    python scripts/scoreboard.py --check  # fails if lgm/web/scoreboard.json is stale
 
 Every number comes from a JSON receipt in examples/. Rounds whose receipts were never committed
 as JSON (the fixture round, the memory round) are not in this table; the README cites their round
@@ -165,5 +167,34 @@ def table():
     return "\n".join(lines)
 
 
+WEB_JSON = ROOT / "lgm" / "web" / "scoreboard.json"
+
+
+def desk_json():
+    """The desk's counts: every row, plus the pre-registered rows summed (the headline)."""
+    table_rows = [
+        {"round": name.rstrip("*"), "kind": kind, "ran_on": where, **row}
+        for name, kind, where, row in rows()
+    ]
+    pre = [r for r in table_rows if r["kind"] == "pre-registered"]
+    total = {c: sum(r[c] for r in pre) for c in COLS}
+    text = json.dumps(
+        {
+            "what": "Counts recomputed from the committed night receipts by scripts/scoreboard.py.",
+            "pre_registered": total,
+            "rows": table_rows,
+        },
+        ensure_ascii=False,
+        indent=1,
+    )
+    return text + "\n"
+
+
 if __name__ == "__main__":
-    print(table())
+    if "--json" in sys.argv:
+        WEB_JSON.write_text(desk_json(), encoding="utf-8")
+    elif "--check" in sys.argv:
+        if not WEB_JSON.is_file() or WEB_JSON.read_text(encoding="utf-8") != desk_json():
+            sys.exit("lgm/web/scoreboard.json is stale: run python scripts/scoreboard.py --json")
+    else:
+        print(table())

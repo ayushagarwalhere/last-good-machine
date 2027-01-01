@@ -1,0 +1,80 @@
+import { expect, test } from '@playwright/test';
+
+test('the hero wordmark sews itself, letter by letter, with the thread on the needle', async ({ page }, info) => {
+  await page.addInitScript(() => sessionStorage.setItem('lgm-loader-seen', '1'));
+  await page.goto('/');
+  const hero = page.locator('#hero svg.stitch');
+  await expect(hero).toHaveAttribute('role', 'img');
+  await expect(hero).toHaveAttribute('aria-label', 'Last Good Machine');
+  await expect(hero).toHaveAttribute('data-state', 'sewing');
+  // mid-stitch: some letters are finished and some are not started yet
+  await page.waitForFunction(() => {
+    const ps = [...document.querySelectorAll<SVGPathElement>('#hero mask path')];
+    const off = ps.map(p => parseFloat(p.style.strokeDashoffset || '0'));
+    return off.some(o => o === 0) && off.some(o => o > 0);
+  });
+  // the live thread runs from its anchor to the needle on the wordmark
+  const thread = page.locator('.thread-overlay .thread-line').first();
+  await expect(thread).toHaveAttribute('d', /^M/);
+  const box = (await hero.boundingBox())!;
+  // one of the live needles (the logo may be sewing too) sits on the wordmark
+  const needles = await page.locator('.thread-overlay .needle').evaluateAll(ns => ns.map(n => n.getAttribute('transform') || ''));
+  const onHero = needles
+    .map(t => t.match(/translate\(([-\d.]+) ([-\d.]+)\)/))
+    .filter(Boolean)
+    .map(m => ({ x: +m![1], y: +m![2] }))
+    .some(p => p.x >= box.x - 4 && p.x <= box.x + box.width + 4 && p.y >= box.y - 8 && p.y <= box.y + box.height + 8);
+  expect(onHero, needles.join(' | ')).toBe(true);
+  await info.attach('hero mid-stitch', { body: await page.screenshot(), contentType: 'image/png' });
+  // and it finishes: every letter sewn
+  await expect(hero).toHaveAttribute('data-state', 'sewn', { timeout: 20_000 });
+});
+
+test('reduced motion: finished art, no thread, no loader', async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  await page.goto('http://127.0.0.1:8766/');
+  await expect(page.locator('.loader')).toHaveCount(0);
+  await expect(page.locator('.thread-overlay')).toHaveCount(0);
+  await expect(page.locator('#hero svg.stitch')).toHaveAttribute('data-state', 'sewn');
+});
+
+// The Box card follows docs/box-card.md. These are test fixtures for the browser only, never shown as data.
+const BOX = {
+  owner_nights_run: 0,
+  shared_link: 'https://app.box.com/s/xx1ef8ixcqc99zauqumhlcia3w8w3mpb',
+  label: 'Owner-governed nights from Box: not a pre-registered round',
+  last_owner_actions: [
+    { what: 'edited my-boundaries.txt', line: 'fixture line', recorded: '01 Jan 2027', proof: 'examples/box-live-e/receipt.json' },
+  ],
+  last_file_written: null,
+  owner_note_block: null,
+  search_before_repair: null,
+  sha1_checks: { passed: 15, failed: 0, sources: [{ what: 'trusted records', passed: 15, failed: 0 }] },
+  refused: ['describe', 'move', 'copy', 'tag', 'share'].map(call => ({
+    call,
+    status: 403,
+    said: 'not supported',
+    recorded: '01 Jan 2027',
+  })),
+};
+
+test('the Box card shows what the endpoint returns, and hides when there is none', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('lgm-loader-seen', '1'));
+  await page.route('**/api/public/box', r => r.fulfill({ json: BOX }));
+  await page.goto('/');
+  const card = page.locator('#box-card');
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await expect(card.getByRole('link', { name: 'Open the real case files in Box' })).toHaveAttribute('href', BOX.shared_link);
+  await expect(card).toContainText('No case file yet');
+  await expect(card).toContainText('15 passed, 0 failed');
+  await expect(card.locator('.bc-chip')).toHaveCount(5);
+  await expect(card).not.toContainText("Owner's note stopped a write");
+
+  await page.unroute('**/api/public/box');
+  await page.route('**/api/public/box', r => r.fulfill({ status: 404, json: { error: 'Not found' } }));
+  await page.reload();
+  await page.waitForTimeout(3000);
+  await expect(card).toBeHidden();
+  // the plain link to the case files stays in the product section either way
+  await expect(page.locator('#product .part-link a')).toHaveAttribute('href', BOX.shared_link);
+});

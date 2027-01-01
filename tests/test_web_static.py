@@ -5,12 +5,21 @@ import subprocess
 import sys
 from pathlib import Path
 
-WEB = Path(__file__).resolve().parents[1] / "lgm" / "web"
-ALLOWED_EXTERNAL = ("https://github.com/",)
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "lgm" / "web"
+SRC = ROOT / "web" / "src"
+ALLOWED_EXTERNAL = ("https://github.com/", "https://app.box.com/s/")  # the repo, and the owner's view-only case files
+# The desk is built from web/ (React + Vite) into lgm/web. Its behaviour lives in the desk script,
+# its look in the source stylesheets; index.html is the prerendered build.
+SOURCES = {
+    "app.js": [SRC / "desk" / "desk.js"],
+    "style.css": [SRC / "styles" / n for n in ("index.css", "desk.css", "page.css")],
+}
 
 
 def read(name):
-    return (WEB / name).read_text(encoding="utf-8")
+    files = SOURCES.get(name, [WEB / name])
+    return "\n".join(f.read_text(encoding="utf-8") for f in files)
 
 
 def test_headline_is_on_the_first_screen():
@@ -22,52 +31,50 @@ def test_headline_is_on_the_first_screen():
     assert 'id="night-badge"' in hero and 'id="cta"' in hero
 
 
-def test_embroidered_headings_keep_their_text():
+def test_embroidered_art_keeps_its_words():
+    """Every stitched picture is an image with its words, or decoration hidden from screen readers."""
     html = read("index.html")
-    headings = re.findall(r"<(h[12]|p)[^>]*data-embroider[^>]*>([^<]*)</\1>", html)
-    assert len(headings) >= 12, headings
-    assert all(t.strip() for _, t in headings)
-    # The drawing is aria-hidden; the real words stay in an sr-only span.
-    stitch = read("stitch.js")
-    assert "sr.className = 'sr-only'" in stitch and "'aria-hidden': 'true'" in stitch
+    svgs = re.findall(r'<svg class="stitch[^"]*"[^>]*>', html)
+    assert len(svgs) >= 20, len(svgs)
+    for tag in svgs:
+        label = re.search(r'aria-label="([^"]*)"', tag)
+        assert ('role="img"' in tag and label and label.group(1).strip()) or (
+            'aria-hidden="true"' in tag
+        ), tag
+    # the real words stay in the DOM next to the embroidery
+    assert re.search(r'<h1 id="wordmark"[^>]*>Last Good Machine</h1>', html)
 
 
-def test_vendored_libraries_carry_their_licences():
-    for name in ("gsap.min.js", "ScrollTrigger.min.js", "lenis.min.js"):
-        assert (WEB / "vendor" / name).is_file(), name
-    assert "gsap.com/standard-license" in read("vendor/GSAP-LICENSE.txt")
-    assert "MIT License" in read("vendor/LENIS-LICENSE.txt")
+def test_fonts_carry_their_licences():
     assert "SIL Open Font License" in read("fonts/InstrumentSans-OFL.txt")
+    assert "SIL Open Font License" in read("fonts/ZillaSlab-OFL.txt")
+    assert "A. V. Hershey" in read("fonts/HERSHEY-ACKNOWLEDGEMENT.txt")
     html = read("index.html")
-    for src in (
-        "vendor/gsap.min.js",
-        "vendor/ScrollTrigger.min.js",
-        "vendor/lenis.min.js",
-        "stitch.js",
-        "app.js",
-    ):
-        assert f'src="{src}"' in html, src
+    # one module bundle, built from web/ with relative URLs
+    assert re.search(r'<script type="module" crossorigin src="\./assets/index-[\w-]+\.js">', html)
 
 
-def test_every_track_has_a_try_a_receipt_and_a_limit():
+def test_every_product_part_has_a_try_a_receipt_and_a_limit():
+    """The product, part by part, in its own words: no track list, no numbered sponsor cards."""
     html, app = read("index.html"), read("app.js")
-    tracks = re.findall(
-        r"\{key: '(\w+)', n: '(\d\d)', name: '([^']+)'[^}]*panel: '([\w-]+)'", app
+    parts = re.findall(
+        r"\{key: '(\w+)', n: '\d\d', name: '([^']+)', credit: '([^']+)'[^}]*panel: '([\w-]+)'",
+        app,
     )
-    assert [t[1] for t in tracks] == ["01", "02", "03", "04", "05", "06", "07"]
-    assert [t[2] for t in tracks] == [
-        "Fly Sprites",
-        "Claude agent",
-        "Box",
-        "Pinecone",
-        "Deepgram",
-        "WorkOS",
-        "Ugliest Sweater",
-    ]
-    for _key, _n, name, panel in tracks:
+    assert [p[0] for p in parts] == ["sprites", "pinecone", "box", "workos", "deepgram", "claude"]
+    assert [p[2] for p in parts] == ["Fly Sprites", "Pinecone", "Box", "WorkOS", "Deepgram", "Claude"]
+    product = html[html.index('id="product"') : html.index("</section>", html.index('id="product"'))]
+    for key, name, credit, panel in parts:
+        # the page's headline and the sheet's title are the same words, and the credit is small print
+        assert f'data-track="{key}"' in product and name in product, name
+        assert f"Powered by <!-- -->{credit}" in product or f"Powered by {credit}" in product, credit
         start = html.index(f'id="{panel}"')
         block = html[start : html.index("</section>", start)]
         assert "Honest limit." in block and "<h3>Try it</h3>" in block, name
+        assert name in block, name
+    assert "https://app.box.com/s/xx1ef8ixcqc99zauqumhlcia3w8w3mpb" in product
+    for cheap in ("Ugliest Sweater", "Seven tracks", ">Tracks<", "Track #"):
+        assert cheap not in html and cheap not in app, cheap
     # The operator and owner controls are still on the page.
     for node in (
         "record-boundary",
@@ -89,8 +96,9 @@ def test_no_external_assets():
         assert not url.startswith("/"), (
             "use relative URLs so the folder works as a static site: " + url
         )
-    assert "@import" not in read("style.css")
-    assert not re.search(r"url\(\s*['\"]?(https?:)?//", read("style.css"))
+    built = "\n".join(f.read_text(encoding="utf-8") for f in WEB.glob("assets/*.css"))
+    assert built and "@import" not in built
+    assert not re.search(r"url\(\s*['\"]?(https?:)?//", built)
 
 
 def test_static_replay_is_wired_and_honest():
@@ -207,7 +215,11 @@ console.log(JSON.stringify([forkTreeOf(r), forkTreeOf({{id: 'empty', actions: []
 
 
 def _walk(
-    receipt_patch="", receipt=None, load="{...d.run, night: d.night || d.run.night}"
+    receipt_patch="",
+    receipt=None,
+    load="{...d.run, night: d.night || d.run.night}",
+    tail=None,
+    phone=False,
 ):
     node = shutil.which("node")
     if not node:
@@ -241,17 +253,22 @@ def _walk(
     receipt = receipt or (
         WEB.parents[1] / "examples" / "featured-night" / "run-045f5124f4b9.json"
     )
-    script = f"""const ROLE = {{}}; const roleWords = x => x;
+    block = re.search(r"// walk-layout:start\n([\s\S]*?)// walk-layout:end", app).group(
+        1
+    )
+    default = """console.log(JSON.stringify({applied: m.applied, culprit: m.culpritIndex, halves: m.halves, labs: m.labs.length, beats: walkBeats(r, m).map(b => b.key), captions: walkBeats(r, m).map(b => b.caption), loses: rewindLoses(r), why: notRepairedWhy(r)}));
+"""
+    script = f"""const ROLE = {{}}; const roleWords = x => x; const narrow = () => {str(phone).lower()};
 {helpers}
 {funcs}
 {tree}
 {walk}
+{block}
 const d = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'));
 const r = {load};
 {receipt_patch}
 const m = walkModel(r);
-console.log(JSON.stringify({{applied: m.applied, culprit: m.culpritIndex, halves: m.halves, labs: m.labs.length, beats: walkBeats(r, m).map(b => b.key), captions: walkBeats(r, m).map(b => b.caption), loses: rewindLoses(r), why: notRepairedWhy(r)}}));
-"""
+{tail or default}"""
     out = subprocess.run(
         [node, "-e", script, str(receipt)],
         capture_output=True,
@@ -402,55 +419,116 @@ def test_guard_review_is_never_shown_as_allowed():
     assert not words[1].startswith("✓") and not words[3].startswith("✓")
 
 
-def test_lettering_edges_never_paint_the_satin():
-    """The edge clones copy the satin tspans; only the masked fill may paint satin before it is sewn."""
-    css = read("style.css")
-    assert ".emb-edge tspan { fill: none; }" in css
-    dash = re.search(r"\.emb-edge text \{[^}]*stroke-dasharray: (\d+)", css).group(1)
-    assert f"strokeDashoffset: {dash}" in read("stitch.js")
+def test_every_stitched_picture_ships_with_its_mask():
+    """The page's art index, the embroidery images and their needle-path masks agree."""
+    index = json.loads((SRC / "art" / "index.json").read_text(encoding="utf-8"))
+    assert {"hero-pc", "hero-sp", "loader-pc", "loader-sp", "foot-pc", "foot-sp"} <= set(index)
+    for art, meta in index.items():
+        assert (WEB / "art" / f"{art}.webp").is_file(), art
+        mask = json.loads((WEB / "art" / f"{art}.json").read_text(encoding="utf-8"))
+        assert (mask["w"], mask["h"]) == (meta["w"], meta["h"]), art
+        assert mask["paths"] and all(p["w"] > 0 and p["d"].startswith("M") for p in mask["paths"]), art
+    # the loader sews one statement line per group, then the wordmark: 7-8 groups in all
+    assert 7 <= json.loads(read("art/loader-pc.json"))["groups"] <= 8
 
 
-def test_satin_strands_run_across_each_stroke():
-    """Satin is sewn edge to edge: a tall bar gets level strands, a wide bar upright ones, none outside."""
-    node = shutil.which("node")
-    if not node:
-        import pytest
+def test_every_night_card_has_its_photo_and_embroidered_twin():
+    nights = json.loads(read("nights.json"))["nights"]
+    for x in nights:
+        assert (WEB / "art" / "nights" / f"{x['run']}.webp").is_file(), x["run"]
+        assert (WEB / "art" / "nights" / f"{x['run']}-emb.webp").is_file(), x["run"]
 
-        pytest.skip("node is not installed")
-    script = """
-const {satinStrands} = require(process.argv[1]);
-function bar(w, h, x0, y0, x1, y1) {
-  const m = new Uint8Array(w * h);
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) m[y * w + x] = 1;
-  return m;
-}
-function probe(inside, w, h) {
-  const s = satinStrands(inside, w, h, 100), out = {n: s.length / 5, across: 0, outside: 0};
-  for (let k = 0; k < s.length; k += 5) {
-    const [x, y, a, half] = s.slice(k, k + 4);
-    out.across += Math.abs(Math.cos(a));
-    for (const t of [-0.8, 0, 0.8]) {
-      const px = (x + Math.cos(a) * half * t) | 0, py = (y + Math.sin(a) * half * t) | 0;
-      // A strand may overlap the edge by a pixel, as real satin does; further out is a miss.
-      let near = false;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) near = near || !!inside[(py + dy) * w + px + dx];
-      if (!near) out.outside++;
-    }
-  }
-  out.across /= out.n;
-  return out;
-}
-console.log(JSON.stringify([probe(bar(120, 200, 45, 10, 75, 190), 120, 200), probe(bar(200, 120, 10, 45, 190, 75), 200, 120)]));
-"""
-    out = subprocess.run(
-        [node, "-e", script, str(WEB / "satin-worker.js")],
-        capture_output=True,
-        encoding="utf-8",
-        check=True,
+
+def _walk_layout(receipt, load, phone):
+    tail = "const g = walkGeometry(m); console.log(JSON.stringify({W: g.W, H: g.H, labW: g.labW, labH: g.labH, tiles: labTiles(m, g), from: m.labs.map(b => labSource(m, b))}));"
+    return _walk(receipt=receipt, load=load, tail=tail, phone=phone)
+
+
+def _trace(d):
+    # Sample an SVG path made of M, C, V and H commands into a polyline.
+    tok = re.findall(r"[MCVH]|-?\d+(?:\.\d+)?", d)
+    pts, i, x, y = [], 0, 0.0, 0.0
+    while i < len(tok):
+        c = tok[i]
+        i += 1
+        if c == "M":
+            x, y = float(tok[i]), float(tok[i + 1])
+            i += 2
+            pts.append((x, y))
+        elif c == "C":
+            x1, y1, x2, y2, x3, y3 = map(float, tok[i : i + 6])
+            i += 6
+            for k in range(1, 41):
+                t = k / 40
+                u = 1 - t
+                pts.append(
+                    (
+                        u**3 * x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t**3 * x3,
+                        u**3 * y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t**3 * y3,
+                    )
+                )
+            x, y = x3, y3
+        elif c == "V":
+            y = float(tok[i])
+            i += 1
+            pts.append((x, y))
+        elif c == "H":
+            x = float(tok[i])
+            i += 1
+            pts.append((x, y))
+    return pts
+
+
+def _cross(a, b, c, d):
+    def orient(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    return (
+        orient(a, b, c) * orient(a, b, d) < 0 and orient(c, d, a) * orient(c, d, b) < 0
     )
-    tall, wide = json.loads(out.stdout)
-    assert tall["n"] > 50 and wide["n"] > 50
-    # |cos| near 1 means level strands; near 0 means upright ones.
-    assert tall["across"] > 0.9, tall
-    assert wide["across"] < 0.1, wide
-    assert tall["outside"] == 0 and wide["outside"] == 0, (tall, wide)
+
+
+def test_walk_fork_threads_never_cross():
+    nights = [
+        (WEB / "replay.json", "d.featured"),
+        (
+            WEB.parents[1] / "examples" / "featured-night" / "run-045f5124f4b9.json",
+            "{...d.run, night: d.night || d.run.night}",
+        ),
+    ]
+    for receipt, load in nights:
+        for phone in (False, True):
+            lay = _walk_layout(receipt, load, phone)
+            tiles = lay["tiles"]
+            assert tiles and len(tiles) == len(lay["from"])
+            boxes = [
+                (t["x"], t["y"], t["x"] + lay["labW"], t["y"] + lay["labH"])
+                for t in tiles
+            ]
+            # Tiles stay inside the drawing and never overlap.
+            for i, (x1, y1, x2, y2) in enumerate(boxes):
+                assert 0 <= x1 and x2 <= lay["W"] and y2 <= lay["H"], (phone, i)
+                for j, (u1, v1, u2, v2) in enumerate(boxes[:i]):
+                    assert x2 <= u1 or u2 <= x1 or y2 <= v1 or v2 <= y1, (phone, i, j)
+            paths = [_trace(t["d"]) for t in tiles]
+            segs = [list(zip(p, p[1:])) for p in paths]
+            for i in range(len(paths)):
+                # A thread ends on its own tile's edge and never runs through another tile.
+                end = paths[i][-1]
+                x1, y1, x2, y2 = boxes[i]
+                assert x1 - 0.5 <= end[0] <= x2 + 0.5 and y1 - 0.5 <= end[1] <= y2 + 0.5
+                for j, (u1, v1, u2, v2) in enumerate(boxes):
+                    if j != i:
+                        assert not any(
+                            u1 + 1 < x < u2 - 1 and v1 + 1 < y < v2 - 1
+                            for x, y in paths[i]
+                        ), (phone, i, j)
+                # No two threads cross (threads from the same stitch may share their first point).
+                for j in range(i):
+                    hits = [
+                        (a, b)
+                        for a, b in segs[i]
+                        for c, d in segs[j]
+                        if _cross(a, b, c, d)
+                    ]
+                    assert not hits, (str(receipt), phone, i, j)

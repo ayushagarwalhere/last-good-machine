@@ -1,0 +1,187 @@
+{
+ "concept-title": {
+  "w": 1100,
+  "h": 130,
+  "label": "What it does"
+ },
+ "foot-pc": {
+  "w": 1366,
+  "h": 400,
+  "label": "Last Good Machine"
+ },
+ "foot-sp": {
+  "w": 375,
+  "h": 330,
+  "label": "Last Good Machine"
+ },
+ "hero-pc": {
+  "w": 1366,
+  "h": 400,
+  "label": "Last Good Machine"
+ },
+ "hero-sp": {
+  "w": 375,
+  "h": 330,
+  "label": "Last Good Machine"
+ },
+ "loader-pc": {
+  "w": 1366,
+  "h": 700,
+  "label": "Last Good Machine: what it does"
+ },
+ "loader-sp": {
+  "w": 375,
+  "h": 662,
+  "label": "Last Good Machine: what it does"
+ },
+ "logo": {
+  "w": 132,
+  "h": 64,
+  "label": "LGM"
+ },
+ "movie": {
+  "w": 980,
+  "h": 430,
+  "label": "Line drawing: a rolling hill at night under a crescent moon and a few small stars"
+ },
+ "nav-1": {
+  "w": 326,
+  "h": 39,
+  "label": "LAST GOOD MACHINE"
+ },
+ "nav-2": {
+  "w": 128,
+  "h": 39,
+  "label": "NIGHT 9"
+ },
+ "nav-3": {
+  "w": 235,
+  "h": 39,
+  "label": "HOW IT WORKS"
+ },
+ "nav-4": {
+  "w": 80,
+  "h": 25,
+  "label": "NIGHTS"
+ },
+ "nav-5": {
+  "w": 53,
+  "h": 25,
+  "label": "FILM"
+ },
+ "navw-1": {
+  "w": 326,
+  "h": 39,
+  "label": "LAST GOOD MACHINE"
+ },
+ "navw-2": {
+  "w": 128,
+  "h": 39,
+  "label": "NIGHT 9"
+ },
+ "navw-3": {
+  "w": 235,
+  "h": 39,
+  "label": "HOW IT WORKS"
+ },
+ "navw-4": {
+  "w": 80,
+  "h": 25,
+  "label": "NIGHTS"
+ },
+ "navw-5": {
+  "w": 53,
+  "h": 25,
+  "label": "FILM"
+ },
+ "night9": {
+  "w": 96,
+  "h": 560,
+  "label": "Night 9"
+ },
+ "nights-title": {
+  "w": 1100,
+  "h": 130,
+  "label": "The nights"
+ },
+ "number": {
+  "w": 1100,
+  "h": 280,
+  "label": "95 of 95"
+ },
+ "pagetop": {
+  "w": 96,
+  "h": 96,
+  "label": "Back to the top"
+ },
+ "play": {
+  "w": 250,
+  "h": 84,
+  "label": "Play"
+ },
+ "product-title": {
+  "w": 1100,
+  "h": 130,
+  "label": "How it works"
+ },
+ "story-1": {
+  "w": 560,
+  "h": 620,
+  "label": "Line drawing: a woman with a short bob asleep, head tilted onto a pillow, a blanket pulled up to her shoulders"
+ },
+ "story-2": {
+  "w": 520,
+  "h": 460,
+  "label": "Line drawing: an open laptop on a desk, a few lines of code on its screen, a small coffee mug beside it"
+ },
+ "story-3": {
+  "w": 520,
+  "h": 460,
+  "label": "Line drawing: a wall socket with a small tag, one plug already in it and a second plug crowding in beside it"
+ },
+ "story-4": {
+  "w": 700,
+  "h": 300,
+  "label": "Line drawing: ten round beads on a sagging thread, the ninth bead cracked"
+ },
+ "story-5": {
+  "w": 520,
+  "h": 520,
+  "label": "Line drawing: a tree diagram, one thick trunk with nine thin branches, each ending in a closed padlock"
+ },
+ "story-6": {
+  "w": 520,
+  "h": 460,
+  "label": "Line drawing: a magnifying glass held over one ruled line of an index card"
+ },
+ "story-7": {
+  "w": 560,
+  "h": 620,
+  "label": "Line drawing: the same woman awake at night, frowning slightly as she reads a phone held up near her chin"
+ },
+ "story-8": {
+  "w": 560,
+  "h": 620,
+  "label": "Line drawing: the same woman in the morning with a small tired half-smile, holding a mug of coffee in both hands"
+ },
+ "strike": {
+  "w": 300,
+  "h": 24,
+  "label": ""
+ },
+ "strike-w": {
+  "w": 300,
+  "h": 24,
+  "label": ""
+ },
+ "ten": {
+  "w": 240,
+  "h": 190,
+  "label": "10"
+ },
+ "walk-title": {
+  "w": 1100,
+  "h": 130,
+  "label": "Action by action"
+ }
+}

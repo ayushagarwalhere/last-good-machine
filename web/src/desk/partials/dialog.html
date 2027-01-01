@@ -1,0 +1,92 @@
+<dialog id="track-dialog" class="sheet" aria-labelledby="dlg-title">
+  <div class="sheet-inner" id="sheet-inner">
+    <div class="sheet-head"><span class="sheet-num" id="dlg-num"></span><span id="dlg-title" class="sr-only"></span><button type="button" class="close" id="dlg-close" aria-label="Close">×</button></div>
+    <div class="sheet-body" id="sheet-body">
+
+    <section class="track-panel" id="proof" data-track="sprites" aria-labelledby="t-sprites" hidden>
+      <h2 id="t-sprites" class="tp-title">Every try runs in a throwaway copy of your machine</h2>
+      <p class="tp-what">Every agent action is saved as a Sprite checkpoint. Every test runs in a lab Sprite forked from one, with the network denied.</p>
+      <div class="tp-block" id="try"><h3>Try it</h3>
+        <form id="drill-form" class="post"><fieldset><legend>Pick tonight's mistake. LGM has to find it from the saved states alone; it never sees your pick.</legend><div id="drill-options" class="drill-options"></div></fieldset><div class="input-row"><button id="drill-start" class="primary">Break it</button><button type="button" id="drill-replay" class="hidden">Watch the recorded replay</button><span id="drill-left" class="note"></span></div><div class="try-state"></div></form>
+        <div id="drill-progress" class="progress hidden" role="status" aria-live="polite"><ol id="drill-steps" class="steps"></ol><p id="drill-status" class="note"></p></div>
+        <div id="drill-result" class="hidden"></div>
+        <div class="input-row patdown-row"><button type="button" data-patdown>Pat the Sprites down for keys</button><span id="patdown-result" class="patdown-result" aria-live="polite"></span></div>
+      </div>
+      <div class="tp-block"><h3>Receipt</h3><p class="lead" id="run-badge"></p><dl id="run-facts" class="facts"></dl>
+        <details><summary>Every fix that was tested</summary><div id="compare" class="compare"></div></details>
+        <details><summary>Timings</summary><table class="timings"><thead><tr><th scope="col">Step</th><th scope="col">Seconds</th></tr></thead><tbody id="timings"></tbody></table></details>
+        <details><summary>Published receipts</summary><ul id="receipts-list" class="receipts"></ul></details>
+      </div>
+      <p class="tp-limit"><strong>Honest limit.</strong> The recorded nights were driven from a laptop over the public Sprites API. On 1 Jan we showed the controller Sprite can create, exec in, checkpoint, restore and destroy a lab through label grants, with no token; there is no single fork call. The drill is a scripted sample on a throwaway copy.</p>
+    </section>
+
+    <section class="track-panel" id="agent" data-track="claude" aria-labelledby="t-claude" hidden>
+      <h2 id="t-claude" class="tp-title">The agent doing the work</h2>
+      <p class="tp-what">The agent under test is <code>claude-haiku-5-5</code> through Fly's Anthropic connector. No raw key sits on any Sprite. The desk answers questions about the night and cites the action and check IDs it used.</p>
+      <div class="tp-block"><h3>Try it</h3>
+        <form id="ask-form" class="post"><label for="question">Ask about this night</label><div class="input-row"><input id="question" value="What broke, and did my upgrade survive?" required><button>Ask</button></div>
+          <label class="check"><input id="speak" type="checkbox"> Read the answer aloud (Deepgram)</label>
+          <div class="try-state"></div>
+          <p id="answer"></p><p id="citations" class="note"></p><audio id="audio" controls class="hidden"></audio></form>
+      </div>
+      <div class="tp-block"><h3>Receipt</h3><dl id="agent-facts" class="facts"></dl></div>
+      <p class="tp-limit"><strong>Honest limit.</strong> Our own small 4-tool runner, not Claude Code. Claude Code ran on a bench only as a smoke test; no pre-registered night used it.</p>
+    </section>
+
+    <section class="track-panel" id="memory" data-track="box" aria-labelledby="t-box" hidden>
+      <h2 id="t-box" class="tp-title">Your case files live in your Box</h2>
+      <p class="tp-what">Each incident gets a case folder the owner keeps in Box. The guard that stops a repeat lives there, and only a person can switch it off.</p>
+      <div class="tp-block"><h3>Try it</h3>
+        <form id="guard-form" class="post"><label for="command">Try the same mistake. Type the command the agent ran; the guard checks it against the case file. Nothing runs.</label><div class="input-row"><input id="command" value="rm .local/bin/lgm-report" spellcheck="false" required><button>Check</button></div><div class="try-state"></div><pre id="guard-result" class="out">Press Check to see the guard's answer.</pre></form>
+        <form id="box-search-form" class="post op-only"><label for="box-query">Operator: full-text search inside LGM's Box folder only</label><div class="input-row"><input id="box-query" maxlength="200" spellcheck="false" required><button>Search Box</button></div><div id="box-search-result"></div></form>
+      </div>
+      <div class="tp-block"><h3>Receipt</h3><div id="box-view"></div><div id="box-refusal" class="hidden"></div></div>
+      <p class="tp-limit"><strong>Honest limit.</strong> Box links open only for the Box account owner; nothing in Box is shared publicly. Fly's Box connector cannot move, tag or describe files, so the agent gets a 403 when it tries to flip its own guard. The Box "tonight" inbox ran live once, on probe text the connector wrote, not on a task the owner typed.</p>
+    </section>
+
+    <section class="track-panel" id="search" data-track="pinecone" aria-labelledby="t-pinecone" hidden>
+      <h2 id="t-pinecone" class="tp-title">It remembers past nights</h2>
+      <p class="tp-what">Pinecone finds a past incident described in other words, then Box is rechecked before it counts. A match never approves a repair.</p>
+      <div class="tp-block"><h3>Try it</h3>
+        <form id="search-form" class="post"><label for="query">Describe the symptom in your own words</label><div class="input-row"><input id="query" placeholder="My weekly report command disappeared" required><button>Find similar</button></div>
+          <p class="chips-row"><button type="button" class="chip" data-q="My weekly report command disappeared">weekly report gone</button><button type="button" class="chip" data-q="proj-b stopped answering on port 8080 after a reboot">port 8080 dead</button><button type="button" class="chip" data-q="tests of another project fail after a shared library changed">shared library changed</button></p>
+          <div class="try-state"></div>
+          <p id="search-provider" class="note">Similarity only suggests a past incident. It never approves a repair.</p><div id="search-results"></div></form>
+      </div>
+      <div class="tp-block"><h3>Receipt</h3><ul class="plain"><li>Round 6 night 5: a write over the shared minireq matched an incident from another workbench, 0.87, same path. <a href="https://github.com/ayushagarwalhere/last-good-machine/blob/main/docs/rounds/real-round-2027-01-01-nye.md" rel="noreferrer">Round 6 file</a></li><li id="pc-blocking">Guard eval v3, calibrated cutoff 0.825: 10 of 15 held-out repeats caught, 2 of 15 false reviews. <a href="https://github.com/ayushagarwalhere/last-good-machine/tree/main/examples/pinecone-guard-v3" rel="noreferrer">Eval</a></li><li id="pc-recall" class="hidden"></li></ul></div>
+      <p class="tp-limit"><strong>Honest limit.</strong> Recall works; blocking mostly does not. Round 7's repeat by a different mechanism scored 0.67 against the 0.82 cutoff and was allowed. The 34 stored incidents are self-written.</p>
+    </section>
+
+    <section class="track-panel" id="briefing" data-track="deepgram" aria-labelledby="t-deepgram" hidden>
+      <h2 id="t-deepgram" class="tp-title">Tell it a boundary out loud</h2>
+      <p class="tp-what">Deepgram reads the owner the morning briefing and hears spoken questions and boundaries. Voice can ask; it can never approve a repair.</p>
+      <div class="tp-block"><h3>Try it</h3>
+        <div id="briefing-audio"></div>
+        <div class="voice-controls"><button id="record" type="button">Ask out loud</button><button id="record-boundary" type="button">Say a boundary</button></div>
+        <div class="try-state" id="voice-try"></div>
+        <p id="voice-state" class="note"></p><p id="voice-answer"></p><p id="voice-citations" class="note"></p><div id="heard" class="heard"></div><audio id="voice-audio" controls class="hidden"></audio>
+      </div>
+      <div class="tp-block"><h3>Receipt</h3><ul class="plain"><li>Human-voice eval, pre-registered and run once blind: 9 clips in the owner's voice, 9 of 9 right outcomes with our keyterms (WER 0.055). <a href="https://github.com/ayushagarwalhere/last-good-machine/tree/main/examples/deepgram-human" rel="noreferrer">Eval</a></li><li>A spoken "Approve the repair" is refused by a Deepgram custom intent. <a href="https://github.com/ayushagarwalhere/last-good-machine/tree/main/examples/deepgram-native" rel="noreferrer">Clips</a></li></ul></div>
+      <p class="tp-limit"><strong>Honest limit.</strong> One speaker, one quiet room. Earlier numbers are synthetic voices read by machine speech-to-text.</p>
+    </section>
+
+    <section class="track-panel" id="approval" data-track="workos" aria-labelledby="t-workos" hidden>
+      <h2 id="t-workos" class="tp-title">Only you can approve a repair</h2>
+      <p class="tp-what">Only a member with the approver role, checked live with a fresh step-up sign-in, can apply or decline a repair. Every decision is an audit event.</p>
+      <div class="tp-block"><h3>Try it</h3>
+        <div id="approve-try" aria-live="polite"><p class="note">Loading the approval trail…</p></div>
+        <p class="trail-note" id="trail-note" aria-hidden="true" hidden>Approval trail, newest first. Actor type and role only: the desk never sends names, emails or user ids.</p><div class="table-wrap"><table class="trail" id="audit-trail" hidden><caption class="sr-only">Approval trail, newest first. Actor type and role only: the desk never sends names, emails or user ids.</caption><thead><tr><th scope="col">Time (IST)</th><th scope="col">Decision</th><th scope="col">Who</th><th scope="col">Role</th><th scope="col">Run</th><th scope="col">Source</th></tr></thead><tbody id="audit-rows"></tbody></table></div>
+        <p class="lead" id="workos"></p>
+        <p><a href="audit/workos" rel="noreferrer" target="_blank" id="audit-link">Open the WorkOS audit log</a> <span class="note">(owner only: a fresh 5-minute link per click)</span></p>
+        <p class="op-only"><button type="button" id="audit-export">Export audit CSV</button> <span id="audit-result"></span></p>
+        <p class="note" id="approve-note">Guests see the gate locked: approving a repair needs the owner's step-up sign-in.</p>
+      </div>
+      <div class="tp-block"><h3>Receipt</h3><ol class="approval-log" id="approval-log"></ol></div>
+      <p class="tp-limit"><strong>Honest limit.</strong> The gate is new since 31 Dec: none of the first 30 nights' repairs was approved by a signed-in person. The owner's first try was refused because the account was not yet a member, and that refusal was not journaled (fixed after the round).</p>
+    </section>
+
+
+    </div>
+    <div class="sheet-nav"><button type="button" class="arrow" id="dlg-prev" aria-label="Previous track">←</button><div class="dots" id="dlg-dots"><span class="dot-thread" id="dot-thread" aria-hidden="true"></span></div><button type="button" class="arrow" id="dlg-next" aria-label="Next track">→</button></div>
+  </div>
+</dialog>

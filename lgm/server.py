@@ -1366,7 +1366,7 @@ class Handler(BaseHTTPRequestHandler):
     def page(self, code, message, title="Owner sign-in"):
         body = (
             '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Last Good Machine</title>'
-            '<link rel="stylesheet" href="/style.css"></head><body><main class="panel"><h1>'
+            '<link rel="stylesheet" href="/plain.css"></head><body><main class="panel"><h1>'
             + html.escape(title)
             + "</h1><p>"
             + html.escape(message)
@@ -1488,11 +1488,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.auth_get(path, parts.query)
         if path == "/audit/workos":
             return self.audit_portal()
-        files = {
-            "/": ("index.html", "text/html; charset=utf-8"),
-            "/style.css": ("style.css", "text/css; charset=utf-8"),
-            "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-        }
+        files = {"/": ("index.html", "text/html; charset=utf-8")}
         if path in files:
             file, mime = files[path]
             return self.send_static(file, mime)
@@ -1501,15 +1497,18 @@ class Handler(BaseHTTPRequestHandler):
             ".woff2": "font/woff2",
             ".txt": "text/plain; charset=utf-8",
             ".js": "text/javascript; charset=utf-8",
+            ".css": "text/css; charset=utf-8",
             ".mp4": "video/mp4",
+            ".webp": "image/webp",
+            ".jpg": "image/jpeg",
         }
         name = path.lstrip("/")
         if (
             Path(name).suffix in static
-            and re.fullmatch(r"(?:fonts/|vendor/)?[A-Za-z0-9][A-Za-z0-9._-]*", name)
+            and re.fullmatch(r"(?:fonts/|assets/|art/|art/nights/)?[A-Za-z0-9][A-Za-z0-9._-]*", name)
             and (STATIC / name).is_file()
         ):
-            # Fixed folders, no "..": replay.json, fonts, vendored scripts and their licences.
+            # Fixed folders, no "..": the built bundles (assets/), the embroidery (art/), fonts, data files.
             return self.send_static(name, static[Path(name).suffix])
         if path == "/live-receipts.json":
             receipts = STATIC / "live-receipts.json"

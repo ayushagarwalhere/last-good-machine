@@ -1,0 +1,9 @@
+<section id="forktree" class="forktree hidden" aria-labelledby="forktree-title">
+  <div class="ft-head"><h2 id="forktree-title">Every lab, in detail</h2><span class="sewn-tag ft-tag" id="ft-tag"></span></div>
+  <p class="ft-sub" id="ft-sub"></p>
+  <div class="ft-body" id="ft-body"><div class="ft-scroll" id="ft-scroll" tabindex="0" role="region" aria-label="Fork tree drawing"></div>
+  <ol class="ft-list hidden" id="ft-list" aria-label="Every lab in the drawing, by its number"></ol></div>
+  <ul class="ft-key" aria-hidden="true"><li><i class="k-bench"></i>bench (the workbench Sprite)</li><li><i class="k-bisect"></i>bisect / replay lab</li><li><i class="k-rewind"></i>rewind preview lab</li><li><i class="k-repair"></i>repair lab</li><li><i class="k-darn"></i>repair applied on the bench</li><li><b class="sw pass">✓</b><b class="sw fail">✗</b>check passed / failed (T: task, B: bystander)</li></ul>
+  <details class="ft-unplaced hidden" id="ft-unplaced-box"><summary id="ft-unplaced-sum"></summary><p id="ft-unplaced"></p></details>
+  <details class="ft-table-box"><summary>Every node as a table</summary><table id="ft-table"><caption>Every node in the fork tree, in run order</caption><thead><tr><th scope="col">Step</th><th scope="col">Forked from</th><th scope="col">Lab Sprite</th><th scope="col">Time</th><th scope="col">Result</th></tr></thead><tbody id="ft-rows"></tbody></table></details>
+</section>
