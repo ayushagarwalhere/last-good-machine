@@ -155,6 +155,7 @@ class ClaudeCodeRunner:
         self.controller = Controller(
             controller.store, ReplayBackend(controller.backend, self), controller.memory
         )
+        self.controller.owner_note = controller.owner_note
         self.run_id = self.machine = self.pending = self.final = self.session_id = None
         self.home, self.digest = "", None
 

@@ -797,6 +797,7 @@ function renderFeatures() {
   const f = features();
   text('voice-state', f.deepgram ? 'Deepgram turns your spoken question into text. Voice can ask, never approve a repair.' : 'Voice is off on this desk because Deepgram is not connected. Typed questions work.');
   $('record').disabled = busy || !f.deepgram || staticMode;
+  $('record-boundary').disabled = busy || !f.deepgram || staticMode;
 }
 function showResult(operation, result) {
   if (operation === 'sample' && result.id) selected = result.id;
@@ -823,6 +824,11 @@ function showResult(operation, result) {
   if (operation === 'box_refusal') renderRefusal(result);
   if (operation === 'ask' || operation === 'voice') {
     renderHeard(result);
+    if (result.boundary_path) {
+      const b = el('button', 'small', 'Mine'); b.disabled = !canDecide() || staticMode;
+      b.onclick = () => ownerAct('boundary', {path: result.boundary_path, owner: 'mine', request_id: result.request_id}).catch(e => showError(e));
+      $('heard').append(b);
+    }
     text('answer', (result.question ? `You asked: “${result.question}”. ` : '') + (result.answer || ''));
     text('citations', result.citations?.length ? 'Receipts: ' + result.citations.join(' · ') : '');
     const src = result.audio ? `data:${result.audio_type};base64,${result.audio}` : result.fallback_audio?.replace(/^\//, '');
@@ -852,26 +858,31 @@ const act = (operation, data = {}) => (operator ? job(operation, data) : publicC
 $('guard-form').onsubmit = e => { e.preventDefault(); act('guard', {command: $('command').value}); };
 $('search-form').onsubmit = e => { e.preventDefault(); act('search', {query: $('query').value}); };
 $('ask-form').onsubmit = e => { e.preventDefault(); act('ask', {question: $('question').value, speak: $('speak').checked}); };
-$('record').onclick = async () => {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({audio: true});
-    const recorder = new MediaRecorder(stream), chunks = [];
-    text('voice-state', 'Recording for up to 15 seconds. Click Stop when finished.');
-    const old = $('record').onclick; text('record', 'Stop recording'); $('record').onclick = () => recorder.stop();
-    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-    recorder.onstop = async () => {
-      stream.getTracks().forEach(t => t.stop()); $('record').onclick = old; text('record', 'Ask out loud');
-      try {
-        const blob = new Blob(chunks, {type: recorder.mimeType});
-        if (blob.size > 250000) throw new Error('That clip is too long. Record a shorter question.');
-        const bytes = new Uint8Array(await blob.arrayBuffer()); let binary = ''; for (const byte of bytes) binary += String.fromCharCode(byte);
-        await act('voice', {audio: btoa(binary), content_type: recorder.mimeType.split(';')[0], speak: $('speak').checked});
-      } catch (e) { showError(e); }
-      renderFeatures();
-    };
-    recorder.start(); setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, 15000);
-  } catch { notice('The microphone is not available in this browser. Typed questions work.'); buttonState(); }
-};
+// Ask out loud and Say a boundary share one MediaRecorder flow; a boundary is only read back, Mine writes it.
+function recordVoice(id, idle, extra) {
+  return async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+      const recorder = new MediaRecorder(stream), chunks = [];
+      text('voice-state', 'Recording for up to 15 seconds. Click Stop when finished.');
+      const old = $(id).onclick; text(id, 'Stop recording'); $(id).onclick = () => recorder.stop();
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop()); $(id).onclick = old; text(id, idle);
+        try {
+          const blob = new Blob(chunks, {type: recorder.mimeType});
+          if (blob.size > 250000) throw new Error('That clip is too long. Record a shorter question.');
+          const bytes = new Uint8Array(await blob.arrayBuffer()); let binary = ''; for (const byte of bytes) binary += String.fromCharCode(byte);
+          await act('voice', {audio: btoa(binary), content_type: recorder.mimeType.split(';')[0], ...extra()});
+        } catch (e) { showError(e); }
+        renderFeatures();
+      };
+      recorder.start(); setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, 15000);
+    } catch { notice('The microphone is not available in this browser. Typed questions work.'); buttonState(); }
+  };
+}
+$('record').onclick = recordVoice('record', 'Ask out loud', () => ({speak: $('speak').checked}));
+$('record-boundary').onclick = recordVoice('record-boundary', 'Say a boundary', () => ({boundary: true}));
 
 // ---------- drill ----------
 const DRILL_STEPS = ['Your mistake is queued', 'LGM records the night, then hunts the guilty action from the saved states', 'Rewinds and the darn are checked'];

@@ -478,7 +478,15 @@ class IncidentServer(ThreadingHTTPServer):
             return app.decide(run_id, data.get("choice"))
         if operation == "boundary":
             # Answer to the brief's ask-once question; typed or voice on the page goes through here too.
-            return app.answer_boundary(data.get("path"), data.get("owner"))
+            saved = app.answer_boundary(data.get("path"), data.get("owner"))
+            if data.get("request_id"):
+                # Mine pressed after a spoken readback: tie the note to the Deepgram request.
+                app.store.event(
+                    "voice",
+                    "voice_boundary_confirmed",
+                    dict(saved, request_id=str(data["request_id"])[:100], at=now()),
+                )
+            return saved
         if operation == "ask":
             return answer(self.run_record(run_id), data["question"])
         if operation == "voice":
@@ -547,11 +555,24 @@ class IncidentServer(ThreadingHTTPServer):
                 # A spoken boundary note is only read back; the owner's button writes it.
                 path = boundary_path(question, run)
                 unsure = unsure_terms(native.get("words", []), question, spoken_terms)
+                needs_confirm = bool(unsure) or path is None
+                app.store.event(
+                    "voice",
+                    "voice_boundary",
+                    {
+                        "transcript": question[:300],
+                        "request_id": native.get("request_id"),
+                        "words": native.get("words", []),
+                        "boundary_path": path,
+                        "needs_confirm": needs_confirm,
+                        "at": now(),
+                    },
+                )
                 return dict(
                     receipt_extra,
                     question=question,
                     boundary_path=path,
-                    needs_confirm=bool(unsure) or path is None,
+                    needs_confirm=needs_confirm,
                     answer=(
                         f"Did you mean {path}? Press Mine to keep the agent off it."
                         if path
@@ -993,7 +1014,15 @@ class IncidentServer(ThreadingHTTPServer):
             )
         safe = {
             k: data[k]
-            for k in ("question", "query", "command", "audio", "content_type", "speak")
+            for k in (
+                "question",
+                "query",
+                "command",
+                "audio",
+                "content_type",
+                "speak",
+                "boundary",  # read back only; Mine (owner sign-in) writes the note
+            )
             if k in data
         }
         connector = {"search": "pinecone", "voice": "deepgram"}.get(operation)
