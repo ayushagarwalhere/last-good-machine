@@ -2,6 +2,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parents[1] / "lgm" / "web"
@@ -13,7 +14,71 @@ def read(name):
 
 
 def test_headline_is_on_the_first_screen():
-    assert "Your agent dropped one stitch last night." in read("index.html")
+    html = read("index.html")
+    hero = html[html.index('id="hero"') : html.index('id="concept"')]
+    assert (
+        "You asked for one fix." in hero and "Your agent broke something else." in hero
+    )
+    assert 'id="night-badge"' in hero and 'id="cta"' in hero
+
+
+def test_embroidered_headings_keep_their_text():
+    html = read("index.html")
+    headings = re.findall(r"<(h[12]|p)[^>]*data-embroider[^>]*>([^<]*)</\1>", html)
+    assert len(headings) >= 12, headings
+    assert all(t.strip() for _, t in headings)
+    # The drawing is aria-hidden; the real words stay in an sr-only span.
+    stitch = read("stitch.js")
+    assert "sr.className = 'sr-only'" in stitch and "'aria-hidden': 'true'" in stitch
+
+
+def test_vendored_libraries_carry_their_licences():
+    for name in ("gsap.min.js", "ScrollTrigger.min.js", "lenis.min.js"):
+        assert (WEB / "vendor" / name).is_file(), name
+    assert "gsap.com/standard-license" in read("vendor/GSAP-LICENSE.txt")
+    assert "MIT License" in read("vendor/LENIS-LICENSE.txt")
+    assert "SIL Open Font License" in read("fonts/InstrumentSans-OFL.txt")
+    html = read("index.html")
+    for src in (
+        "vendor/gsap.min.js",
+        "vendor/ScrollTrigger.min.js",
+        "vendor/lenis.min.js",
+        "stitch.js",
+        "app.js",
+    ):
+        assert f'src="{src}"' in html, src
+
+
+def test_every_track_has_a_try_a_receipt_and_a_limit():
+    html, app = read("index.html"), read("app.js")
+    tracks = re.findall(
+        r"\{key: '(\w+)', n: '(\d\d)', name: '([^']+)'[^}]*panel: '([\w-]+)'", app
+    )
+    assert [t[1] for t in tracks] == ["01", "02", "03", "04", "05", "06", "07"]
+    assert [t[2] for t in tracks] == [
+        "Fly Sprites",
+        "Claude agent",
+        "Box",
+        "Pinecone",
+        "Deepgram",
+        "WorkOS",
+        "Ugliest Sweater",
+    ]
+    for _key, _n, name, panel in tracks:
+        start = html.index(f'id="{panel}"')
+        block = html[start : html.index("</section>", start)]
+        assert "Honest limit." in block and "<h3>Try it</h3>" in block, name
+    # The operator and owner controls are still on the page.
+    for node in (
+        "record-boundary",
+        "token",
+        "operator-desk",
+        "auth-login",
+        "audit-export",
+        "approve",
+        "guard-form",
+    ):
+        assert f'id="{node}"' in html, node
 
 
 def test_no_external_assets():
@@ -87,7 +152,8 @@ console.log(JSON.stringify([nightTag(real, false), nightTag(real, true), nightTa
 def test_fork_tree_is_drawn_only_from_the_run():
     html, app = read("index.html"), read("app.js")
     assert 'id="forktree"' in html and 'id="ft-table"' in html
-    assert "renderForkTree(run)" in app
+    # Drawn from the featured run once the walk's end is near (showForkTree defers, never skips it).
+    assert "showForkTree(run)" in app and "renderForkTree(treeRun)" in app
     node = shutil.which("node")
     if not node:
         import pytest
@@ -140,35 +206,219 @@ console.log(JSON.stringify([forkTreeOf(r), forkTreeOf({{id: 'empty', actions: []
     assert empty["branches"] == [] and empty["app"] is None and empty["next"] is None
 
 
-def test_gold_pick_up_only_on_repaired_nights():
+def _walk(receipt_patch=""):
+    node = shutil.which("node")
+    if not node:
+        import pytest
+
+        pytest.skip("node is not installed")
     app = read("app.js")
-    # The canvas draws gold only in fabricPickUp, which returns unless the receipt says applied,
-    # and is only called from the darn step, which exists only when the repair was applied.
-    assert "if (!fabric.canvas || !applied) return;" in app
-    calls = [line for line in app.splitlines() if "fabricPickUp(applied)" in line]
-    assert len(calls) == 2, calls  # the definition and the one call
-    assert any(
-        "if (applied && darn) steps.push" in line
-        for line in app.splitlines()[
-            app.splitlines().index(calls[1]) - 3 : app.splitlines().index(calls[1]) + 1
-        ]
+    helpers = "\n".join(
+        re.search(rf"^const {name} = .*$", app, re.M).group(0)
+        for name in (
+            "label",
+            "culpritOf",
+            "describe",
+            "isRewind",
+            "REWINDS",
+            "rewindName",
+            "REPAIRS",
+            "finalChecks",
+        )
     )
-    assert "YARN.gold" in app and app.count("YARN.gold") == 1
-    assert "aria-hidden" in app[app.index("function knitCanvas") :][:300]
+    funcs = "\n".join(
+        re.search(rf"^function {name}\([\s\S]*?\n}}\n", app, re.M).group(0)
+        for name in ("names", "fixesOf", "outcome", "probesOf")
+    )
+    tree = re.search(
+        r"// fork-tree-model:start\n([\s\S]*?)// fork-tree-model:end", app
+    ).group(1)
+    walk = re.search(r"// walk-model:start\n([\s\S]*?)// walk-model:end", app).group(1)
+    receipt = WEB.parents[1] / "examples" / "featured-night" / "run-045f5124f4b9.json"
+    script = f"""const ROLE = {{}}; const roleWords = x => x;
+{helpers}
+{funcs}
+{tree}
+{walk}
+const d = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'));
+const r = {{...d.run, night: d.night || d.run.night}};
+{receipt_patch}
+const m = walkModel(r);
+console.log(JSON.stringify({{applied: m.applied, culprit: m.culpritIndex, halves: m.halves, labs: m.labs.length, beats: walkBeats(r, m).map(b => b.key), why: notRepairedWhy(r)}}));
+"""
+    out = subprocess.run(
+        [node, "-e", script, str(receipt)],
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+    )
+    return json.loads(out.stdout)
 
 
-def test_frog_only_with_a_tested_rewind_and_machine_is_decoration():
-    app, html = read("app.js"), read("index.html")
-    # FROG IT is a step only when the receipt has rewinds; the beaming face only on both checks green.
-    frog = [line for line in app.splitlines() if "fabricFrog(fromIdx)" in line]
-    assert len(frog) == 1 and "if (rewinds.length) steps.push" in "\n".join(
-        app.splitlines()[
-            app.splitlines().index(frog[0]) - 3 : app.splitlines().index(frog[0]) + 1
-        ]
+def test_gold_restitch_only_on_repaired_nights():
+    repaired = _walk()
+    assert (
+        repaired["applied"] is True
+        and "mend" in repaired["beats"]
+        and "why" not in repaired["beats"]
     )
-    beam = [line for line in app.splitlines() if "face('beaming')" in line]
-    assert len(beam) == 1 and "if (checks.a?.passed && checks.b?.passed)" in beam[0]
-    machine = re.search(r'<svg id="machine"[^>]*>', html).group(0)
-    assert 'aria-hidden="true"' in machine
-    # Frogging is undone before the darn: the bench itself was never frogged.
-    assert "fabricUnfrog()" in app
+    # Same night, receipt without an applied repair: no mend beat, the curl stays with the reason.
+    held = _walk("delete r.application; r.phase = 'awaiting_approval';")
+    assert (
+        held["applied"] is False
+        and "mend" not in held["beats"]
+        and "why" in held["beats"]
+    )
+    assert "waiting for the owner" in held["why"]
+    # The gold thread is drawn in exactly one place, guarded by the receipt's own applied flag.
+    app = read("app.js")
+    assert app.count("'w-gold'") == 1
+    gold = app.splitlines()[
+        next(i for i, line in enumerate(app.splitlines()) if "'w-gold'" in line) - 1
+    ]
+    assert "if (m.applied && m.darn)" in gold
+    assert "applied = r.application?.status === 'applied'" in app
+
+
+def test_bisect_halves_come_from_the_real_probe_order():
+    w = _walk()
+    # Each half is the stretch still suspect after a lab ran; it only ever narrows, and ends on the culprit.
+    spans = [(h["lo"], h["hi"]) for h in w["halves"]]
+    assert spans and all(lo <= hi for lo, hi in spans)
+    assert all(a[0] <= b[0] and a[1] >= b[1] for a, b in zip(spans, spans[1:]))
+    assert spans[-1][0] < w["culprit"] <= spans[-1][1]
+    assert w["labs"] == 9
+
+
+def test_nights_index_is_current_and_honest():
+    out = subprocess.run(
+        [
+            sys.executable,
+            str(WEB.parents[1] / "scripts" / "build_nights_index.py"),
+            "--check",
+        ],
+        capture_output=True,
+        encoding="utf-8",
+    )
+    assert out.returncode == 0, out.stdout + out.stderr
+    data = json.loads(read("nights.json"))
+    rows = data["nights"]
+    assert len({r["run"] for r in rows}) == len(rows) == 40
+    for r in rows:
+        assert not (r["caught"] and r["missed"]), r["run"]
+        assert r["missed"] <= r["damage"] and r["caught"] <= r["damage"], r["run"]
+        if r["repaired"]:
+            assert r["phase"] == "repaired" or r["repaired_post_hoc"], r["run"]
+    repaired = {r["run"] for r in rows if r["repaired"]}
+    # One pre-registered night was repaired, after the round, on the owner's approval.
+    assert {r["run"] for r in rows if r["repaired"] and r["pre_registered"]} == {
+        "run-918f0c7731cb"
+    }
+    assert len(repaired) == 6
+    assert sum(r["missed"] for r in rows if r["pre_registered"]) == 2
+    text = read("nights.json")
+    assert not re.search(r"conn_|token|secret|org_|daksh-wadhwa", text, re.I)
+
+
+def test_judge_hooks_are_wired():
+    """docs/ui-hooks.md: Try to approve is a plain link, the trail has its six columns, MCP is read-only."""
+    html, app = read("index.html"), read("app.js")
+    for column in ("Time (IST)", "Decision", "Who", "Role", "Run", "Source"):
+        assert f'<th scope="col">{column}</th>' in html
+    assert "maybe('/api/public/audit')" in app
+    assert "'Try to approve'" in app and "go.href = p.approve_url" in app
+    assert "No repair is waiting for approval right now." in app
+    # The Admin Portal link is a bearer URL: a plain link, never fetched from JS.
+    assert 'href="audit/workos"' in html and "fetch('audit/workos" not in app
+    assert 'id="build"' in html and "Read it from your own agent (MCP)" in html
+    assert "name: 'list_nights'" in app and "structuredContent?.result" in app
+    assert "act('box_search'" in app and 'class="post op-only"' in html
+    # Lane B: recorded drill replays first, the Sprite mini night only when the desk allows it.
+    assert "maybe('/api/public/drill/' + encodeURIComponent(replay.id))" in app
+    assert "mode: 'sprites'" in app and "d.sprites?.enabled && !staticMode" in app
+    assert "pub?.recorded?.connectors" in app
+    # Lane F's voice session 2 steps link to the old Briefing tab.
+    assert "'tab-briefing': 'deepgram'" in app and 'id="record-boundary"' in html
+    # Pinecone's receipt reads the desk's committed record (recall and blocking), never a fixed number.
+    assert (
+        "pub?.pinecone" in app
+        and 'id="pc-blocking"' in html
+        and 'id="pc-recall"' in html
+    )
+
+
+def test_guard_review_is_never_shown_as_allowed():
+    app = read("app.js")
+    line = next(x for x in app.splitlines() if x.startswith("const verdictWord"))
+    src = (
+        line
+        + "\nconsole.log(JSON.stringify(['block', 'review', 'allow', 'odd'].map(verdictWord)));"
+    )
+    label = "const label = v => String(v || '').replaceAll('_', ' ');\n"
+    node = shutil.which("node")
+    if not node:
+        import pytest
+
+        pytest.skip("node is not installed")
+    out = subprocess.run(
+        [node, "-e", label + src], capture_output=True, encoding="utf-8", check=True
+    ).stdout
+    words = json.loads(out)
+    assert (
+        words[0].startswith("✗") and "review" in words[1] and words[2].startswith("✓")
+    )
+    assert not words[1].startswith("✓") and not words[3].startswith("✓")
+
+
+def test_lettering_edges_never_paint_the_satin():
+    """The edge clones copy the satin tspans; only the masked fill may paint satin before it is sewn."""
+    css = read("style.css")
+    assert ".emb-edge tspan { fill: none; }" in css
+    dash = re.search(r"\.emb-edge text \{[^}]*stroke-dasharray: (\d+)", css).group(1)
+    assert f"strokeDashoffset: {dash}" in read("stitch.js")
+
+
+def test_satin_strands_run_across_each_stroke():
+    """Satin is sewn edge to edge: a tall bar gets level strands, a wide bar upright ones, none outside."""
+    node = shutil.which("node")
+    if not node:
+        import pytest
+
+        pytest.skip("node is not installed")
+    script = """
+const {satinStrands} = require(process.argv[1]);
+function bar(w, h, x0, y0, x1, y1) {
+  const m = new Uint8Array(w * h);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) m[y * w + x] = 1;
+  return m;
+}
+function probe(inside, w, h) {
+  const s = satinStrands(inside, w, h, 100), out = {n: s.length / 5, across: 0, outside: 0};
+  for (let k = 0; k < s.length; k += 5) {
+    const [x, y, a, half] = s.slice(k, k + 4);
+    out.across += Math.abs(Math.cos(a));
+    for (const t of [-0.8, 0, 0.8]) {
+      const px = (x + Math.cos(a) * half * t) | 0, py = (y + Math.sin(a) * half * t) | 0;
+      // A strand may overlap the edge by a pixel, as real satin does; further out is a miss.
+      let near = false;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) near = near || !!inside[(py + dy) * w + px + dx];
+      if (!near) out.outside++;
+    }
+  }
+  out.across /= out.n;
+  return out;
+}
+console.log(JSON.stringify([probe(bar(120, 200, 45, 10, 75, 190), 120, 200), probe(bar(200, 120, 10, 45, 190, 75), 200, 120)]));
+"""
+    out = subprocess.run(
+        [node, "-e", script, str(WEB / "satin-worker.js")],
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+    )
+    tall, wide = json.loads(out.stdout)
+    assert tall["n"] > 50 and wide["n"] > 50
+    # |cos| near 1 means level strands; near 0 means upright ones.
+    assert tall["across"] > 0.9, tall
+    assert wide["across"] < 0.1, wide
+    assert tall["outside"] == 0 and wide["outside"] == 0, (tall, wide)

@@ -118,7 +118,7 @@ def test_pinecone_ok_reports_mode():
 class StaticFiles(PublicDesk):
     def test_replay_and_font_are_served_but_nothing_outside_web(self):
         self.assertEqual(self.request("GET", "/replay.json")[0], 200)
-        self.assertEqual(self.request("GET", "/fonts/Silkscreen-Regular.ttf")[0], 200)
+        self.assertEqual(self.request("GET", "/fonts/InstrumentSans.woff2")[0], 200)
         for bad in (
             "/../server.py",
             "/fonts/../../.env",

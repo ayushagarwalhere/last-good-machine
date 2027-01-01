@@ -5,6 +5,7 @@ views, rate-limited reads, and a disposable local drill. It never touches the fe
 """
 
 import base64
+import gzip
 import hashlib
 import hmac
 import html
@@ -54,6 +55,21 @@ except ImportError:  # the drill is optional; the public desk works without it
     )
 
 STATIC = Path(__file__).parent / "web"
+
+
+def accepts_gzip(header):
+    """True when an Accept-Encoding header allows gzip (a q=0 entry refuses it)."""
+    for part in (header or "").split(","):
+        name, _, params = part.partition(";")
+        if name.strip().lower() in ("gzip", "*"):
+            q = params.strip().lower()
+            try:
+                return not q.startswith("q=") or float(q[2:]) > 0
+            except ValueError:
+                return False
+    return False
+
+
 # The real 403 recorded live on the guard file, shown until this desk makes its own.
 BOX_REFUSAL_RECEIPT = (
     Path(__file__).resolve().parents[1] / "examples" / "box-refusal" / "refusal.json"
@@ -1418,11 +1434,14 @@ class Handler(BaseHTTPRequestHandler):
             header, "Bearer " + self.server.token
         )
 
-    def send(self, code, body, content_type="application/json"):
+    def send(self, code, body, content_type="application/json", encoding=None):
         if isinstance(body, (dict, list)):
             body = json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Type", content_type)
+        if encoding:
+            self.send_header("Content-Encoding", encoding)
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -1433,6 +1452,15 @@ class Handler(BaseHTTPRequestHandler):
         )
         self.end_headers()
         self.wfile.write(body)
+
+    def send_static(self, name, content_type):
+        body = (STATIC / name).read_bytes()
+        # Text compresses about 4x; fonts and video are already compressed.
+        if content_type.startswith(("text/", "application/json")) and accepts_gzip(
+            self.headers.get("Accept-Encoding")
+        ):
+            return self.send(200, gzip.compress(body, 6), content_type, "gzip")
+        return self.send(200, body, content_type)
 
     def do_GET(self):
         if not self.host_ok():
@@ -1450,22 +1478,22 @@ class Handler(BaseHTTPRequestHandler):
         }
         if path in files:
             file, mime = files[path]
-            return self.send(200, (STATIC / file).read_bytes(), mime)
+            return self.send_static(file, mime)
         static = {
             ".json": "application/json",
-            ".ttf": "font/ttf",
+            ".woff2": "font/woff2",
             ".txt": "text/plain; charset=utf-8",
+            ".js": "text/javascript; charset=utf-8",
+            ".mp4": "video/mp4",
         }
         name = path.lstrip("/")
         if (
             Path(name).suffix in static
-            and re.fullmatch(r"(?:fonts/)?[A-Za-z0-9][A-Za-z0-9._-]*", name)
+            and re.fullmatch(r"(?:fonts/|vendor/)?[A-Za-z0-9][A-Za-z0-9._-]*", name)
             and (STATIC / name).is_file()
         ):
-            # Fixed folder, no "..": replay.json, the OFL font and its licence.
-            return self.send(
-                200, (STATIC / name).read_bytes(), static[Path(name).suffix]
-            )
+            # Fixed folders, no "..": replay.json, fonts, vendored scripts and their licences.
+            return self.send_static(name, static[Path(name).suffix])
         if path == "/live-receipts.json":
             receipts = STATIC / "live-receipts.json"
             if receipts.is_file():

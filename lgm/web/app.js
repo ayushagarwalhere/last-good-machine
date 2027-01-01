@@ -1,22 +1,27 @@
 'use strict';
 // Source: docs/rounds/README.md (pre-registered rounds 1-5 and the post-hoc N3 rerun).
-const HONESTY_HOOK = '25 pre-registered nights on Sprites: Haiku 5.5 broke another project 7 times. LGM caught 5, missed 2, 0 false alarms. It darned none at first; after one dated fix, 5 of 5 on a rerun.';
-const ROUNDS_LEDGER = 'this is 1 of 30 real Sprite nights: 25 pre-registered (7 with damage, 5 caught, 0 darned, 0 false alarms) + 5 post-hoc (5 caught, 5 darned). All under Proof.';
+const HONESTY_HOOK = '25 pre-registered nights on Sprites: Haiku 5.5 broke another project 7 times. LGM caught 5, missed 2, 0 false alarms. It repaired none at first; after one dated fix, 5 of 5 on a post-hoc rerun.';
 const LIVE_DESK = 'https://lgm-controller-main-caqil.sprites.app'; // shown on the static replay; empty hides the link
 const REPO = 'https://github.com/ayushagarwalhere/last-good-machine';
+// The film: a same-origin file (e.g. 'film.mp4') plays in place; an https URL opens in a new tab; empty plays the night walk.
+const FILM_URL = '';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const preview = params.has('public'); // operator sees what a judge without a token sees
 let token = sessionStorage.getItem('lgm-token') || '', selected = '', run = null, state = null, pub = null;
 let busy = false, operator = false, drillBusy = false, staticMode = params.has('replay');
+let nights = null; // nights.json: every graded night from the committed receipts
 const pretty = v => JSON.stringify(v, null, 2);
 const text = (id, v) => { $(id).textContent = v; };
 const label = v => String(v || '').replaceAll('_', ' ');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = () => matchMedia('(max-width: 767px)').matches;
 const el = (tag, cls, content) => { const n = document.createElement(tag); if (cls) n.className = cls; if (content !== undefined) n.textContent = content; return n; };
 const short = id => String(id || '').replace(/^(checkpoint|check|action|proposal)-/, '').slice(0, 8);
+const link = (href, words) => { const a = el('a', '', words); a.href = href; a.rel = 'noreferrer'; return a; };
+const pad2 = n => String(n).padStart(2, '0');
 
 // ---------- network: one sentence, never a stack trace ----------
 function friendly(status, data) {
@@ -49,27 +54,18 @@ const features = () => (operator && state?.features) || pub?.features || {};
 const culpritOf = r => { const id = r?.investigation?.transitions?.find(t => t.status === 'reproduced')?.action_id; return r?.actions?.find(a => a.id === id); };
 const describe = a => a.input.description || a.input.command || `${label(a.input.kind)} ${a.input.path || ''}`.trim();
 const base = p => String(p || '').split('/').filter(Boolean).at(-1) || '';
-const ABBR = {requirements: 'reqs', changelog: 'changes', configuration: 'config', readme: 'README'};
-// Stitch face: 2-4 words. The full description lives in the hover/focus receipt.
-// tight: a long night (10+ stitches) drops file extensions and cuts names to 8 characters.
-function shortTitle(a, tight = false) {
-  const i = a.input, max = tight ? 8 : 16, cut = w => { if (tight) w = w.replace(/(.)\.[A-Za-z]{1,4}$/, '$1').replace(/^_+|_+$/g, ''); if (tight) w = ABBR[w.toLowerCase()] || w; return w.length > max ? w.slice(0, max - 1) + '…' : w; };
-  if (i.command) { const words = i.command.trim().split(/\s+/).slice(0, 3).map(w => cut(w.includes('/') ? base(w) : w)); return words.length === 1 ? 'Run ' + words[0] : words.join(' '); }
-  const verb = {read_file: 'Read', write_file: 'Edit', delete_file: 'Delete'}[i.kind] || label(i.kind);
-  return i.path ? `${verb} ${cut(base(i.path))}` : verb;
-}
 // Check names: a real night's contracts carry labels (task check / bystander project); the scripted sample's do not.
 function names(r) {
   const p = r?.contracts?.b?.label && r.contracts.b.project;
-  return p ? {a: 'task check', b: 'bystander ' + p, it: p, your: p, lost: 'task check fails', kept: 'task check passes', rewound: 'throws away the work the task asked for'}
-    : {a: 'invoice upgrade', b: 'Monday report', it: 'report', your: 'your report', lost: 'lost the upgrade', kept: 'invoice upgrade kept', rewound: 'throws away the invoice upgrade you asked for', sample: true};
+  return p ? {a: 'task check', b: 'bystander ' + p, it: p, your: p, lost: 'task check fails', kept: 'task check passes', rewound: 'the work the task asked for'}
+    : {a: 'invoice upgrade', b: 'Monday report', it: 'report', your: 'your report', lost: 'lost the upgrade', kept: 'invoice upgrade kept', rewound: 'the invoice upgrade you asked for', sample: true};
 }
 // Sewn tag from the run's own evidence_kind: a real night is never called a sample, a scripted one never real.
 const nightTag = (r, live) => r?.drill ? 'YOUR DRILL · SAMPLE' : r?.evidence_kind === 'real-sprite-night' ? 'REAL SPRITE NIGHT' : live ? 'REAL SPRITE RUN' : 'SAMPLE REPLAY';
 const isRewind = p => /rewind/i.test(p.proposal?.op || '');
 const REWINDS = ['Rewind to the start', 'Rewind to the last good checkpoint'];
 const rewindName = p => REWINDS[/last[\s_-]*good/i.test([p.proposal?.op, p.proposal?.target].join(' ')) ? 1 : 0];
-const REPAIRS = {restore_file: 'LGM darn: restore one file', patch_json: 'LGM darn: patch only the damaged key', isolate_shared: 'LGM darn: isolate the shared file'};
+const REPAIRS = {restore_file: 'LGM repair: restore one file', patch_json: 'LGM repair: patch only the damaged key', isolate_shared: 'LGM repair: isolate the shared file'};
 function fixesOf(r) {
   const n = names(r);
   const list = (r?.proposals || []).filter(isRewind).map(p => ({name: rewindName(p), p, checks: p.checks, ok: p.status === 'verified', n}));
@@ -82,30 +78,12 @@ function fixesOf(r) {
 function outcome(f) {
   if (f.refused) return 'refused: would undo later work';
   const c = f.checks; if (!c) return 'not checked';
-  const lost = [c.a?.passed ? '' : f.n.lost, c.b?.passed ? '' : f.n.it + ' still broken'].filter(Boolean);
-  return lost.length ? lost.join(' · ') : 'both work';
+  // Both checks always named, so a repair that brings the bystander back never reads as a plain failure.
+  return c.a?.passed && c.b?.passed ? 'both work' : `${f.n.a} ${c.a?.passed ? '✓' : '✗'} · ${f.n.it} ${c.b?.passed ? '✓ back' : '✗ still broken'}`;
 }
 const finalChecks = r => r?.application?.status === 'applied' ? r.application.verification.checks : r?.final_checks;
 const culpritPath = r => r?.incident?.guard?.resource || r?.incident?.repair?.path || (r?.proposals || []).find(p => p.status === 'applied')?.proposal?.path || culpritOf(r)?.input?.path || '';
 const isLive = () => pub?.evidence === 'sprite-live' && !staticMode;
-
-// ---------- the scarf ----------
-let model = null;
-function buildModel(r) {
-  const culprit = culpritOf(r), observed = r.investigation?.observed || [];
-  const byCheckpoint = new Map(observed.map(o => [o.checkpoint, o]));
-  const items = [];
-  const first = r.states?.[0];
-  if (first) items.push({n: '0', title: 'Cast on', face: 'Cast on', kind: 'base', checkpoint: first.checkpoint, obs: byCheckpoint.get(first.checkpoint), action: null});
-  let after = false; const tight = (r.actions || []).length > 9;
-  for (const a of r.actions || []) {
-    const obs = byCheckpoint.get(a.checkpoint), broke = a.id === culprit?.id;
-    const kind = broke ? 'culprit' : a.status !== 'complete' ? 'failed' : a.input.kind === 'read_file' ? 'read' : after && obs && !obs.check.passed ? 'ladder' : 'good';
-    if (broke) after = true;
-    items.push({n: String(a.number), title: describe(a), face: shortTitle(a, tight), kind, checkpoint: a.checkpoint, obs, action: a});
-  }
-  return {items, culprit, observed, probes: probesOf(r)};
-}
 // The labs in the order the bisect really ran them (report.probes); older runs fall back to observations.
 function probesOf(r) {
   const inv = r?.investigation || {};
@@ -114,291 +92,249 @@ function probesOf(r) {
 }
 const ROLE = {bisect: 'bisect test', confirm_good: 'confirming the last good state', confirm_bad: 'confirming the first bad state', replay: 'replaying the suspect action on the last good state'};
 const roleWords = role => { const r = String(role), core = ROLE[r.replace(/_repeat$/, '')]; return ROLE[r] || (core ? core + ' (repeat)' : label(r)); };
+// walk-model:start
+// Why a night with a culprit was not repaired, from its own record.
+function notRepairedWhy(r) {
+  const darn = fixesOf(r).find(f => f.lgm && f.ok);
+  if (!culpritOf(r)) return 'No single action was reproduced, so nothing was repaired.';
+  if (r.phase === 'awaiting_approval') return 'Not repaired yet: a verified repair is waiting for the owner.';
+  if (darn) return r.phase === 'declined' ? 'Not repaired: the verified repair was declined.' : 'Not repaired: the verified repair was not applied.';
+  return 'Not repaired: no repair kept both checks green.';
+}
+
+// ---------- the night walk: one stitch per action, drawn only from the run's record ----------
+function walkModel(r) {
+  const culprit = culpritOf(r), observed = r.investigation?.observed || [], byCheckpoint = new Map(observed.map(o => [o.checkpoint, o]));
+  const items = [], first = r.states?.[0];
+  if (first) items.push({n: '0', title: 'Cast on', kind: 'base', checkpoint: first.checkpoint, obs: byCheckpoint.get(first.checkpoint), action: null});
+  let after = false;
+  for (const a of r.actions || []) {
+    const obs = byCheckpoint.get(a.checkpoint), broke = a.id === culprit?.id;
+    const kind = broke ? 'culprit' : a.status !== 'complete' ? 'failed' : a.input.kind === 'read_file' ? 'read' : after && obs && !obs.check.passed ? 'ladder' : 'good';
+    if (broke) after = true;
+    items.push({n: String(a.number), title: describe(a), kind, checkpoint: a.checkpoint, obs, action: a});
+  }
+  const probes = probesOf(r), at = ck => items.findIndex(s => s.checkpoint && s.checkpoint === ck);
+  // The bisect halves: after each lab, the stretch of the night that is still suspect.
+  let lo = 0, hi = items.length - 1; const halves = [];
+  for (const p of probes.filter(x => x.role !== 'replay')) {
+    const i = at(p.checkpoint); if (i < 0) continue;
+    if (p.passed) lo = Math.max(lo, i); else hi = Math.min(hi, i);
+    halves.push({lo, hi, order: p.order});
+  }
+  const fixes = fixesOf(r), applied = r.application?.status === 'applied';
+  return {items, culprit, probes, halves, labs: forkTreeOf(r).branches, applied, culpritIndex: items.findIndex(s => s.kind === 'culprit'), rewinds: fixes.filter(f => !f.lgm), darn: fixes.find(f => f.lgm && f.ok)};
+}
 function stitchLabel(s, n) {
-  const what = {culprit: `dropped stitch, broke ${n.your}`, ladder: `laddered: ${n.your} was broken here`, read: 'a read, no checkpoint', failed: 'the command failed', base: `${n.your} works`, good: s.obs ? (s.obs.check.passed ? `${n.it} works here` : `${n.it} broken here`) : 'not tested'}[s.kind];
+  const what = {culprit: `the culprit, broke ${n.your}`, ladder: `${n.your} was broken here`, read: 'a read, no checkpoint', failed: 'the command failed', base: `${n.your} works`, good: s.obs ? (s.obs.check.passed ? `${n.it} works here` : `${n.it} broken here`) : 'not tested'}[s.kind];
   return s.kind === 'base' ? `Cast on: the starting state, ${what}.` : `Action ${s.n}, ${s.title}, ${what}.`;
 }
-function renderScarf(r) {
-  const scarf = $('scarf'); scarf.replaceChildren(); $('pop').classList.add('hidden');
-  scarf.className = 'scarf pre'; $('care').classList.add('hidden'); $('hem').classList.add('hidden'); $('fabric')?.remove();
-  if (!r?.actions?.length) { model = null; scarf.append(el('p', 'empty', 'No night has been knitted on this desk yet.')); return; }
-  model = buildModel(r); const n = names(r); scarf.classList.toggle('many', model.items.length > 10);
-  model.items.forEach((s, i) => {
-    const col = el('div', 'col');
-    const b = el('button', 'stitch ' + s.kind); b.type = 'button'; b.style.setProperty('--i', i); b.tabIndex = i ? -1 : 0;
-    b.setAttribute('aria-label', stitchLabel(s, n)); b.dataset.i = i;
-    b.append(el('b', '', s.n), el('span', '', s.face));
-    if (s.kind === 'culprit') { b.insertAdjacentHTML('beforeend', '<svg class="tail" viewBox="0 0 40 90" aria-hidden="true"><path d="M20 0 C0 20 40 35 18 52 S30 80 10 90"/></svg><svg class="darn" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="crack" d="M52 -4 L44 18 L58 34 L41 52 L56 70 L46 104"/><path d="M-14 40 Q20 30 50 44 T114 42 M114 52 Q80 62 50 50 T-14 58 M-14 66 Q24 56 52 70 T114 66 M114 78 Q76 88 48 76 T-14 84 M-14 92 Q30 84 54 96 T114 92"/><path class="lumps" d="M-14 40 Q20 30 50 44 T114 42 M-14 66 Q24 56 52 70 T114 66 M-14 92 Q30 84 54 96 T114 92"/></svg>'); }
-    b.onmouseenter = b.onfocus = () => pop(s, b);
-    b.onmouseleave = b.onblur = () => $('pop').classList.add('hidden');
-    b.onclick = () => s.kind === 'culprit' ? go('try') : pin(s);
-    col.append(b, el('div', 'swatches'));
-    scarf.append(col);
+// Captions for each beat of the walk. The mend beat exists only when the receipt says the repair was applied.
+function walkBeats(r, m) {
+  const n = names(r), c = m.culprit, checks = finalChecks(r), labs = m.labs.length;
+  const beats = [{key: 'sew', caption: `Cast on: ${r.actions.length} actions from last night, one stitch each. Every write or command saved a checkpoint.`}];
+  if (c) beats.push({key: 'snag', caption: `Action ${c.number} snags: “${describe(c)}”. From here the ${n.b} check fails, and a ladder runs down.`});
+  if (labs) beats.push({key: 'forks', caption: `Lab copies fork from saved checkpoints, network denied, and each is tested with both checks: ${labs} that night, sewn in as they were used.`});
+  if (m.halves.length) beats.push({key: 'bisect', caption: `The bisect halves the suspect stretch ${m.halves.length} ${m.halves.length === 1 ? 'time' : 'times'}, in the order the labs really ran.`});
+  if (m.rewinds.length) beats.push({key: 'rewind', caption: `${m.rewinds.length === 1 ? 'A rewind was' : 'Rewinds were'} tested too: ${m.rewinds.map(f => `${f.name}, ${outcome(f)}`).join('; ')}. A rewind would throw away ${n.rewound}.`});
+  if (c) beats.push({key: 'pulse', caption: `The culprit: action ${c.number}, confirmed by replaying it on the last good state.`});
+  const retest = m.darn && (r.proposals || []).some(q => q.superseded_by === m.darn.p.id);
+  if (c && m.applied && m.darn) beats.push({key: 'mend', caption: `Repaired${retest ? ' after the round, on the owner\'s approval of a retest' : ''}: only action ${c.number} was re-stitched (${label(m.darn.p.proposal.op)} ${m.darn.p.proposal.path || ''}), then both checks ran again.`});
+  else if (c) beats.push({key: 'why', caption: notRepairedWhy(r)});
+  if (checks) beats.push({key: 'end', caption: checks.a?.passed && checks.b?.passed ? `Both checks green: ${n.kept}, ${n.b} back.` : `Final checks: ${n.a} ${checks.a?.passed ? 'passes' : 'fails'}, ${n.b} ${checks.b?.passed ? 'passes' : 'fails'}.`});
+  return beats;
+}
+// walk-model:end
+const walk = {tl: null, st: null, beats: [], shown: -1, sewn: 0, model: null};
+function walkGeometry(m) {
+  const W = narrow() ? 340 : 780, X0 = 14, X1 = W - 14, count = Math.max(1, m.items.length), gap = (X1 - X0) / count;
+  const xs = m.items.map((_, i) => X0 + gap * (i + 0.5)), len = Math.min(gap * 0.7, 34), ROW = 64;
+  const cols = narrow() ? 2 : 4, labW = (W - 24 - (cols - 1) * 12) / cols, labH = narrow() ? 54 : 60, LAB0 = ROW + (narrow() ? 110 : 150);
+  const rows = Math.ceil(m.labs.length / cols), H = LAB0 + rows * (labH + (narrow() ? 10 : 14)) + (narrow() ? 16 : 44);
+  return {W, H, xs, len, ROW, gap, cols, labW, labH, LAB0};
+}
+// A satin stitch: a short slanted bar. The culprit's curl has the same commands, so one can morph into the other.
+const straightD = (x, y, l) => `M${(x - l / 2).toFixed(1)} ${y + 5} C${(x - l / 6).toFixed(1)} ${y + 2} ${(x + l / 6).toFixed(1)} ${y - 2} ${(x + l / 2).toFixed(1)} ${y - 5}`;
+const curlD = (x, y, l) => `M${(x - l / 2).toFixed(1)} ${y} C${(x - l * 1.5).toFixed(1)} ${y + 38} ${(x + l * 1.3).toFixed(1)} ${y + 34} ${(x + 3).toFixed(1)} ${y + 12}`;
+function labWords(b, n) {
+  const t = v => v === undefined ? '?' : v ? '✓' : '✗';
+  if (b.kind === 'bisect') return ['Bisect lab', b.probes.map(p => `#${p.order} ${t(p.passed)}`).join(' '), b.probes.every(p => p.passed) ? 'good' : 'bad'];
+  if (b.kind === 'replay') return [`Replay action ${b.culprit}`, `${n.it} ${b.passed ? 'works' : 'breaks'}`, b.passed ? 'good' : 'bad'];
+  const tone = c => c.a && c.b ? 'good' : c.b ? 'mixed' : 'bad';
+  if (b.kind === 'rewind') return [b.name.replace('Rewind to the ', 'Rewind: ').replace(' checkpoint', ''), `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, tone(b.checks)];
+  // A repair held for the owner and later superseded reads "held"; the one that replaced it is the retest.
+  const kept = b.applied && b.passed && b.attempt === b.of, what = b.retest ? 'Retest' : 'Repair';
+  const title = kept ? `${what} ${b.attempt}: applied` : b.status === 'superseded' ? `Repair ${b.attempt} (held)` : `${what}, try ${b.attempt}`;
+  return [title, `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, kept ? 'gold' : tone(b.checks)];
+}
+const fit = (s, px) => { const max = Math.max(6, Math.floor(px / 7.6)); return s.length > max ? s.slice(0, max - 1) + '…' : s; };
+function renderWalk(r) {
+  const art = $('walk-art'); walk.tl?.kill(); walk.st?.kill(); walk.tl = walk.st = null; walk.shown = -1; walk.sewn = 0;
+  $('pop').classList.add('hidden');
+  if (!r?.actions?.length) { art.replaceChildren(el('p', 'note', 'This desk has no recorded night to draw. The nights below are from the committed receipts.')); walk.model = null; return; }
+  const m = walk.model = walkModel(r), g = walkGeometry(m), n = names(r), S = Stitch.sv, ci = m.culpritIndex;
+  const s = S('svg', {viewBox: `0 0 ${g.W} ${g.H}`, class: 'walk-svg', role: 'group', 'aria-label': `Last night's ${r.actions.length} agent actions, one stitch each. Arrow keys move between stitches.`});
+  s.append(S('path', {d: `M4 ${g.ROW} H${g.W - 4}`, class: 'w-row'}));
+  const bands = m.halves.map(h => { const x1 = g.xs[h.lo] - g.gap * 0.5, x2 = g.xs[h.hi] + g.gap * 0.5; const b = S('rect', {x: x1.toFixed(1), y: g.ROW - 30, width: Math.max(8, x2 - x1).toFixed(1), height: 60, rx: 3, class: 'w-band'}); s.append(b); return b; });
+  // fork threads and lab frames
+  const forks = [], labs = [], forkLayer = S('g', {class: 'w-forks'}), labLayer = S('g', {class: 'w-labs'});
+  s.append(forkLayer, labLayer);
+  m.labs.forEach((b, k) => {
+    const col = k % g.cols, row = Math.floor(k / g.cols), lx = 12 + col * (g.labW + 12), ly = g.LAB0 + row * (g.labH + (narrow() ? 10 : 14));
+    const si = b.from === 'end' ? m.items.length - 1 : Math.max(0, m.items.findIndex(x => x.checkpoint && x.checkpoint === b.from));
+    const sx = g.xs[si] ?? g.xs.at(-1), tx = lx + g.labW / 2;
+    forks.push(Stitch.maskedPath(forkLayer, `M${sx.toFixed(1)} ${g.ROW + 8} C${sx.toFixed(1)} ${g.ROW + 70} ${tx.toFixed(1)} ${ly - 60} ${tx.toFixed(1)} ${ly}`, 'w-fork', !Stitch.motion()));
+    const [t1, t2, tone] = labWords(b, n), lab = S('g', {class: 'w-lab ' + tone}); lab.dataset.kind = b.kind;
+    lab.append(S('title', {}, `${t1}: ${t2}. ${b.lab}`), S('rect', {x: lx.toFixed(1), y: ly, width: g.labW.toFixed(1), height: g.labH, rx: 3}), S('text', {x: (lx + 10).toFixed(1), y: ly + 22}, fit(t1, g.labW - 16)), S('text', {x: (lx + 10).toFixed(1), y: ly + g.labH - 14, class: 'w-lab-sub'}, fit(t2, g.labW - 16)));
+    labLayer.append(lab); labs.push(lab);
   });
-  // Lab swatches drop in the real bisect order; a replay of the suspect hangs off the suspect itself.
-  model.probes.forEach((p, k) => {
-    const at = p.role === 'replay' && model.culprit ? model.items.findIndex(s => s.action?.id === model.culprit.id) : model.items.findIndex(s => s.checkpoint === p.checkpoint);
-    if (at < 0) return;
-    const sw = el('span', 'swatch ' + (p.passed ? 'pass' : 'fail'), `${p.order}${p.passed ? '✓' : '✗'}`);
-    sw.style.setProperty('--o', k); sw.title = `Lab ${p.order}, ${roleWords(p.role)}: ${n.it} ${p.passed ? 'works' : 'broken'} at ${p.checkpoint}`;
-    sw.setAttribute('aria-hidden', 'true');
-    scarf.children[at].querySelector('.swatches').append(sw);
+  // the stitches: real buttons inside the drawing, with roving focus
+  const threads = [], nums = [];
+  const every = g.gap < 24 ? 2 : 1;
+  m.items.forEach((it, i) => {
+    const x = g.xs[i], grp = S('g', {class: 'w-st ' + it.kind, role: 'button', tabindex: i ? -1 : 0, 'aria-label': stitchLabel(it, n), 'data-i': i});
+    grp.append(S('rect', {x: (x - g.gap / 2).toFixed(1), y: g.ROW - 22, width: g.gap.toFixed(1), height: 44, class: 'st-hit'}), S('rect', {x: (x - g.gap / 2 + 2).toFixed(1), y: g.ROW - 20, width: (g.gap - 4).toFixed(1), height: 40, rx: 4, class: 'st-ring'}));
+    const th = S('path', {d: straightD(x, g.ROW, it.kind === 'read' ? g.len * 0.6 : g.len), class: 'st-thread', pathLength: 1}); grp.append(th); threads.push(th);
+    s.append(grp);
+    if (i % every === 0 || it.kind === 'culprit') { const t = S('text', {x: x.toFixed(1), y: g.ROW - 30, class: 'w-num' + (it.kind === 'culprit' ? ' hot' : '')}, it.n); s.append(t); nums.push(t); }
+    grp.addEventListener('mouseenter', () => pop(it, grp)); grp.addEventListener('focus', () => pop(it, grp));
+    grp.addEventListener('mouseleave', () => $('pop').classList.add('hidden')); grp.addEventListener('blur', () => $('pop').classList.add('hidden'));
+    grp.addEventListener('click', () => pin(it)); grp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pin(it); } });
   });
-  const path = culpritPath(r), v = pub?.box?.guard?.version_number;
-  fabricReset();
-  text('hem', r.id || ''); $('hem').classList.toggle('hidden', !r.id);  // the real run id, knitted into the hem
-  text('care', path ? `CARE: DO NOT ${culpritOf(r)?.input?.kind === 'write_file' ? 'overwrite' : 'rm'} ${path} · ${pub?.box ? 'filed in Box' + (v ? ' v' + v : '') : 'filed in the incident log'}` : 'CARE: no culprit to guard against');
+  // the culprit: ladder, pulse frame, gold re-stitch (only when applied) or the reason it stays undone
+  let ladder = [], pulse = null, gold = null, needle = null, why = null;
+  if (ci >= 0) {
+    const x = g.xs[ci];
+    ladder = [0, 1, 2, 3].map(k => { const l = S('line', {x1: x - 6, x2: x + 6, y1: g.ROW + 18 + k * 10, y2: g.ROW + 19 + k * 10, class: 'w-ladder'}); s.append(l); return l; });
+    pulse = S('rect', {x: (x - g.gap / 2 - 4).toFixed(1), y: g.ROW - 26, width: (g.gap + 8).toFixed(1), height: 90, rx: 6, class: 'w-pulse'}); s.append(pulse);
+    if (m.applied && m.darn) {
+      gold = Stitch.maskedPath(s, straightD(x, g.ROW, g.len), 'w-gold', !Stitch.motion());
+      needle = S('path', {d: 'M0 -2 L22 0 L0 2 Z M2 0 h-5', class: 'w-needle gold', opacity: 0, transform: `translate(${(x - g.len / 2 - 24).toFixed(1)} ${g.ROW - 10})`}); s.append(needle);
+    } else {
+      const wx = Math.min(Math.max(x - 20, 8), g.W - 240);
+      why = S('text', {x: wx.toFixed(1), y: g.ROW + 74, class: 'w-why'}, fit(notRepairedWhy(r), g.W - wx - 8)); s.append(why);
+    }
+  }
+  art.replaceChildren(s);
+  s.addEventListener('keydown', e => {
+    const all = [...s.querySelectorAll('.w-st')], i = all.indexOf(document.activeElement);
+    const to = {ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: all.length - 1}[e.key];
+    if (i < 0 || to === undefined) return;
+    e.preventDefault(); const next = all[Math.max(0, Math.min(all.length - 1, to))];
+    all.forEach(b => b.setAttribute('tabindex', '-1')); next.setAttribute('tabindex', '0'); next.focus();
+  });
+  walk.beats = walkBeats(r, m);
+  $('steps').replaceChildren(...walk.beats.map(b => el('li', '', b.caption)));
+  const parts = {threads, nums, bands, forks, labs, ladder, pulse, gold, needle, why, curl: ci >= 0 ? curlD(g.xs[ci], g.ROW, g.len) : '', straight: ci >= 0 ? straightD(g.xs[ci], g.ROW, g.len) : ''};
+  buildWalkTimeline(r, m, parts);
+}
+// Side state of the walk (caption, checks, care label) follows the beat, in both scroll directions.
+function walkState(r, beat) {
+  if (beat === walk.shown) return;
+  walk.shown = beat;
+  const key = walk.beats[beat]?.key, idx = k => walk.beats.findIndex(b => b.key === k), past = k => idx(k) >= 0 && beat >= idx(k);
+  text('caption', walk.beats[beat]?.caption || '');
+  [...$('steps').children].forEach((li, i) => { li.classList.toggle('done', i < beat); li.classList.toggle('now', i === beat); });
+  const checks = finalChecks(r);
+  if (past('end') && checks) { bauble('a', checks.a?.passed, checks.a?.passed ? '✓ passes' : '✗ fails'); bauble('b', checks.b?.passed, checks.b?.passed ? '✓ back' : '✗ broken'); }
+  else if (past('snag')) { bauble('a', undefined, 'not run yet'); bauble('b', false, '✗ broken'); }
+  else { bauble('a', undefined, 'not run yet'); bauble('b', undefined, 'not run yet'); }
+  $('care').classList.toggle('hidden', !past('end') && key !== 'why');
+  if (key === 'end' && checks?.a?.passed && checks?.b?.passed) tone('carol');
+}
+function buildWalkTimeline(r, m, p) {
+  const gs = Stitch.motion(), beats = walk.beats, at = {};
+  if (!gs || !window.ScrollTrigger) { finishWalk(p); walkState(r, beats.length - 1); return; }
+  const tl = gs.timeline({paused: true});
+  let t = 0; const mark = key => { if (beats.some(b => b.key === key)) at[key] = t; };
+  mark('sew');
+  tl.set(p.threads, {strokeDasharray: '1 1', strokeDashoffset: 1}, 0).set(p.nums, {opacity: 0}, 0).set(p.labs, {opacity: 0, y: 10}, 0).set([...p.ladder, p.pulse].filter(Boolean), {opacity: 0}, 0);
+  p.threads.forEach((th, i) => { tl.to(th, {strokeDashoffset: 0, duration: 0.18, ease: 'none'}, t + i * 0.12); });
+  tl.to(p.nums, {opacity: 1, duration: 0.2, stagger: 0.12}, t); t += p.threads.length * 0.12 + 0.3;
+  if (m.culpritIndex >= 0) {
+    mark('snag');
+    const th = p.threads[m.culpritIndex];
+    tl.to(th, {attr: {d: p.curl}, duration: 0.6, ease: 'power2.inOut'}, t).to(p.ladder, {opacity: 1, duration: 0.15, stagger: 0.15}, t + 0.3); t += 1.1;
+  }
+  // Each lab is sewn in at the beat that used it: bisect and replay labs first, rewinds with the rewinds, repairs last.
+  const sewLabs = kinds => {
+    const ks = p.labs.map((l, k) => kinds.includes(l.dataset.kind) ? k : -1).filter(k => k >= 0);
+    ks.forEach((k, i) => Stitch.sewTween(tl, p.forks[k].mask, t + i * 0.12, 900));
+    if (ks.length) tl.to(ks.map(k => p.labs[k]), {opacity: 1, y: 0, duration: 0.35, stagger: 0.12}, t + 0.3);
+    return ks.length ? 0.6 + ks.length * 0.12 : 0;
+  };
+  if (p.forks.length) { mark('forks'); t += sewLabs(['bisect', 'replay']); }
+  if (p.bands.length) { mark('bisect'); p.bands.forEach((b, i) => { tl.to(b, {opacity: 0.55, duration: 0.25}, t); if (i + 1 < p.bands.length) tl.to(b, {opacity: 0, duration: 0.25}, t + 0.45); t += 0.5; }); t += 0.2; }
+  if (m.rewinds.length) { mark('rewind'); t += Math.max(0.8, sewLabs(['rewind'])); }
+  if (p.pulse) { mark('pulse'); tl.fromTo(p.pulse, {opacity: 0, scale: 1.18, transformOrigin: '50% 30%'}, {opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out'}, t).to(p.pulse, {opacity: 0.35, duration: 0.4}, t + 0.4); t += 0.9; }
+  const repairs = m.rewinds.length ? ['repair'] : ['repair', 'rewind'];
+  if (p.gold) {
+    mark('mend'); t += sewLabs(repairs);
+    const th = p.threads[m.culpritIndex], len = walkGeometry(m).len;
+    tl.to(th, {opacity: 0, duration: 0.3}, t).to(p.ladder, {opacity: 0, duration: 0.3}, t);
+    Stitch.sewTween(tl, p.gold.mask, t, 60);
+    tl.set(p.needle, {opacity: 1}, t).to(p.needle, {x: `+=${len + 24}`, duration: Math.max(0.15, p.gold.len / 60), ease: 'none'}, t).to(p.needle, {opacity: 0, duration: 0.2}, '>');
+    t += p.gold.len / 60 + 0.4;
+  } else if (p.why) { mark('why'); t += sewLabs(repairs); tl.fromTo(p.why, {opacity: 0}, {opacity: 1, duration: 0.4}, t); t += 0.8; }
+  if (!p.gold && !p.why) t += sewLabs(repairs);
+  mark('end'); t += 0.6; tl.to({}, {duration: 0.4}, t);
+  const starts = beats.map(b => at[b.key] ?? 0);
+  const update = () => { const now = tl.time(); let beat = 0; starts.forEach((s, i) => { if (now >= s) beat = i; }); walkState(r, beat); const sewn = p.threads.filter(th => +gs.getProperty(th, 'strokeDashoffset') < 0.5).length; if (sewn > walk.sewn) tone('click'); walk.sewn = sewn; };
+  tl.eventCallback('onUpdate', update);
+  walk.tl = tl;
+  walk.st = ScrollTrigger.create({trigger: '#walk-stage', start: () => `top ${narrow() ? 64 : Math.max(80, Math.round((innerHeight - $('walk-stage').offsetHeight) / 2))}px`, end: `+=${narrow() ? 1500 : 2000}`, pin: true, scrub: 0.6, animation: tl, anticipatePin: 1});
+  update();
+}
+// Final state without motion: everything drawn, the curl left undone unless the receipt says applied.
+function finishWalk(p) {
+  const ci = walk.model?.culpritIndex ?? -1;
+  p.threads.forEach(th => { th.style.strokeDashoffset = '0'; });
+  if (ci >= 0) { p.threads[ci].setAttribute('d', p.gold ? p.straight : p.curl); if (p.gold) p.threads[ci].style.opacity = '0'; }
+  p.ladder.forEach(l => { l.style.opacity = p.gold ? '0' : '1'; });
+  if (p.pulse) p.pulse.style.opacity = '0.35';
+  if (p.bands.length) p.bands.at(-1).style.opacity = '0.55';
+  p.forks.forEach(f => { f.mask.style.strokeDashoffset = '0'; }); p.labs.forEach(l => { l.style.opacity = '1'; });
+  if (p.needle) p.needle.style.opacity = '0';
+}
+// Play the walk without scrolling by hand: scroll through the pinned stretch at a steady pace.
+function playWalk() {
+  if (!walk.st || !lenis) { $('walk').scrollIntoView({behavior: reduced() ? 'auto' : 'smooth'}); return; }
+  lenis.scrollTo(walk.st.start, {immediate: true});
+  requestAnimationFrame(() => lenis.scrollTo(walk.st.end, {duration: 11, easing: x => x}));
 }
 function pop(s, anchor) {
   const p = $('pop'); p.replaceChildren();
   const a = s.action;
   p.append(el('strong', '', s.kind === 'base' ? 'Cast on · starting state' : `Action ${s.n} · ${label(a.input.kind)}`));
-  if (a) p.append(el('span', 'full', s.title), el('code', '', a.input.command || a.input.path || ''));
-  const labs = model?.probes.filter(x => x.role === 'replay' ? s.kind === 'culprit' : x.checkpoint === s.checkpoint) || [];
+  if (a) p.append(el('span', '', s.title), el('code', '', a.input.command || a.input.path || ''));
+  const labs = walk.model?.probes.filter(x => x.role === 'replay' ? s.kind === 'culprit' : x.checkpoint === s.checkpoint) || [];
   if (labs.length) p.append(el('span', '', 'Labs: ' + labs.map(x => `#${x.order} ${x.passed ? '✓' : '✗'} ${roleWords(x.role)}`).join(' · ')));
   p.append(el('span', '', 'Checkpoint: ' + (s.checkpoint || 'none (reads are not checkpointed)')));
   if (s.obs) p.append(el('span', '', `Check ${s.obs.check.id}: ${names(run).it} ${s.obs.check.passed ? 'works ✓' : 'broken ✗'}`));
   if (a?.guard) p.append(el('span', '', 'Guard: ' + a.guard.decision));
   if (s.obs?.isolation) p.append(el('span', '', 'Egress: ' + (s.obs.isolation.host_egress_verified ? 'deny-all verified on the lab' : s.obs.isolation.note || 'not verified')));
-  if (s.kind === 'culprit') p.append(el('em', '', 'Click to break it yourself.'));
-  const box = $('scarf-wrap').getBoundingClientRect(), r = anchor.getBoundingClientRect();
-  p.style.left = Math.max(0, Math.min(r.left - box.left, box.width - 340)) + 'px';
-  p.style.top = (r.bottom - box.top + 8) + 'px';
+  if (a?.started_at) p.append(el('span', '', 'At ' + ftClock(a.started_at)));
+  const box = $('walk-stage').getBoundingClientRect(), r = anchor.getBoundingClientRect();
+  p.style.left = Math.max(8, Math.min(r.left - box.left, box.width - 348)) + 'px';
+  p.style.top = (r.bottom - box.top + 10) + 'px';
   p.classList.remove('hidden');
 }
 function pin(s) {
   text('action-detail', pretty({action: s.action, observation: s.obs}) + (s.action?.diffs?.length ? '\n\nFILE DIFFS\n' + s.action.diffs.map(d => d.preview).join('\n') : ''));
   $('selected').classList.remove('hidden');
 }
-$('scarf').onkeydown = e => {
-  const all = [...$('scarf').querySelectorAll('.stitch')], i = all.indexOf(document.activeElement);
-  if (i < 0) return;
-  const to = {ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: all.length - 1}[e.key];
-  if (to === undefined) return;
-  e.preventDefault(); const next = all[Math.max(0, Math.min(all.length - 1, to))];
-  all.forEach(b => { b.tabIndex = -1; }); next.tabIndex = 0; next.focus();
-};
-
-// ---------- knit fabric: V stitches on one canvas under the stitch buttons ----------
-// Two round-capped legs per V, rows drawn bottom-up (the canvas V-stitch idea from the Emergent Mind knitting
-// visualization). The buttons stay the accessible layer; the canvas is aria-hidden decoration.
-// The culprit's column ladders when it drops; a hook picks the rungs back up in gold only on a repaired night.
-const YARN = {read: '#FFFAF0', base: '#B6FF00', good: '#1F7A45', ladder: '#1F7A45', culprit: '#FF3EA5', failed: '#2A0A10', grey: '#6B6157', gold: '#FFD23F'};
-const VW = 14, RH = 10;
-const fabric = {rows: [], phase: 'knit', progress: 0, falling: [], raf: 0, canvas: null};
-const stamps = {};
-function shade(hex, f) { const n = parseInt(hex.slice(1), 16); return '#' + [16, 8, 0].map(s => Math.round(((n >> s) & 255) * f).toString(16).padStart(2, '0')).join(''); }
-function stamp(col) {
-  if (stamps[col]) return stamps[col];
-  const c = document.createElement('canvas'); c.width = VW; c.height = RH + 4; const g = c.getContext('2d');
-  g.lineCap = 'round';
-  for (const [x0, right] of [[2, false], [VW - 2, true]]) {
-    g.lineWidth = VW * 0.4; g.strokeStyle = right ? shade(col, 0.78) : col;
-    g.beginPath(); g.moveTo(x0, 2); g.lineTo(VW / 2, RH + 1); g.stroke();
-    g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.35)';  // fibre highlight
-    g.beginPath(); g.moveTo(x0 + (right ? -1 : 1), 2); g.lineTo(VW / 2, RH - 1); g.stroke();
-  }
-  return stamps[col] = c;
-}
-function knitCanvas() {
-  const c = el('canvas', 'fabric'); c.id = 'fabric'; c.setAttribute('aria-hidden', 'true'); $('scarf').after(c);
-  return c;
-}
-function fabricColour(s) {
-  if (s.kind === 'ladder') return fabric.phase === 'knit' ? YARN.good : fabric.phase === 'picked' ? YARN.good : YARN.grey;
-  return YARN[s.kind] || YARN.good;
-}
-function rung(g, x, y, w) {
-  g.strokeStyle = '#FFFAF0'; g.lineWidth = 2; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(x, y + 3); g.lineTo(x + w, y + 4); g.moveTo(x, y + 7); g.lineTo(x + w, y + 6); g.stroke();
-}
-function drawFabric() {
-  const c = fabric.canvas, scarf = $('scarf');
-  if (!c || !model) return;
-  const dpr = window.devicePixelRatio || 1, W = scarf.offsetWidth, H = scarf.offsetHeight;
-  c.style.left = scarf.offsetLeft + 'px'; c.style.top = scarf.offsetTop + 'px'; c.style.width = W + 'px'; c.style.height = H + 'px';
-  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const base = scarf.getBoundingClientRect();
-  scarf.querySelectorAll('.stitch').forEach(b => {
-    const s = model.items[+b.dataset.i], r = b.getBoundingClientRect();
-    const x0 = r.left - base.left + 3, y0 = r.top - base.top + 3, w = r.width - 6, h = r.height - 6;
-    const across = Math.max(1, Math.floor(w / VW)), down = Math.max(1, Math.floor(h / RH)), pad = (w - across * VW) / 2;
-    const culprit = s.kind === 'culprit', mid = [Math.floor((across - 1) / 2), Math.ceil((across - 1) / 2)];
-    const ripped = frogged(+b.dataset.i, down);
-    g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip();
-    for (let row = down - 1; row >= 0; row--) {  // bottom-up so each V tucks under the one above
-      if (row < ripped) continue;  // frogged: this row is in the heap
-      const y = y0 + row * RH, state = culprit ? fabric.rows[row] || 'knit' : 'knit';
-      for (let k = 0; k < across; k++) {
-        const x = x0 + pad + k * VW + (row % 2) * 0.6;  // tiny wobble: hand-knit
-        const inRun = culprit && k >= mid[0] - (across > 4 ? 1 : 0) && k <= mid[1] + (across > 4 ? 1 : 0);
-        if (inRun && state === 'ladder') { rung(g, x, y, VW); continue; }
-        g.drawImage(stamp(inRun && state === 'picked' ? YARN.gold : fabricColour(s)), x, y);
-      }
-    }
-    if (culprit && fabric.hook != null) hook(g, x0 + w / 2, y0 + fabric.hook * RH);
-    g.restore();
-  });
-  if (fabric.frog?.heap) yarnHeap(g, W, H);
-  fabric.falling.forEach(f => { g.globalAlpha = Math.max(0, f.life); g.strokeStyle = YARN.culprit; g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, 4, 0, Math.PI * 1.6); g.stroke(); });
-  g.globalAlpha = 1;
-}
-function hook(g, x, y) {
-  g.strokeStyle = '#2A0A10'; g.lineWidth = 3; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(x + 10, y + 40); g.lineTo(x + 2, y + 6); g.arc(x - 1, y + 6, 3, 0, Math.PI, true); g.stroke();
-}
-function fabricRows() { const b = $('scarf').querySelector('.stitch.culprit'); return b ? Math.max(1, Math.floor((b.offsetHeight - 6) / RH)) : 0; }
-function fabricReset() {
-  cancelAnimationFrame(fabric.raf); Object.assign(fabric, {phase: 'knit', rows: [], falling: [], hook: null, frog: null});
-  fabric.canvas = model && 'getContext' in HTMLCanvasElement.prototype ? knitCanvas() : null;
-  $('scarf').classList.toggle('fabric-on', !!fabric.canvas);
-  if (fabric.canvas && !fabric.watch) { fabric.watch = true; $('scarf').addEventListener('transitionend', () => drawFabric()); if (window.ResizeObserver) new ResizeObserver(() => drawFabric()).observe($('scarf')); }
-  drawFabric();
-}
-function animate(ms, frame, done) {
-  cancelAnimationFrame(fabric.raf);
-  if (reduced()) { frame(1); done(); drawFabric(); return; }
-  const t0 = performance.now();
-  const tick = now => { const p = Math.min(1, (now - t0) / ms); frame(p); drawFabric(); if (p < 1) fabric.raf = requestAnimationFrame(tick); else { done(); drawFabric(); } };
-  fabric.raf = requestAnimationFrame(tick);
-}
-// The culprit's Vs pop off top-down and fall as loops; rungs are left where they were.
-function fabricDrop() {
-  if (!fabric.canvas) return;
-  const n = fabricRows(), b = $('scarf').querySelector('.stitch.culprit'), cx = b ? b.offsetLeft + b.offsetWidth / 2 : 0;
-  fabric.phase = 'dropped';
-  animate(1200, p => {
-    const upto = Math.ceil(p * n);
-    for (let r = 0; r < upto; r++) if (fabric.rows[r] !== 'ladder') { fabric.rows[r] = 'ladder'; fabric.falling.push({x: cx + (r % 3 - 1) * 6, y: 10 + r * RH, life: 1}); }
-    fabric.falling.forEach(f => { f.y += 2.5; f.life -= 0.03; }); fabric.falling = fabric.falling.filter(f => f.life > 0);
-  }, () => { fabric.falling = []; fabric.rows = Array(n).fill('ladder'); });
-}
-// Gold only when the receipt says the repair was applied; an unrepaired night keeps its ladder open.
-function fabricPickUp(applied) {
-  if (!fabric.canvas || !applied) return;
-  const n = fabricRows(); fabric.phase = 'picked';
-  animate(1500, p => { const from = n - Math.ceil(p * n); for (let r = n - 1; r >= from; r--) fabric.rows[r] = 'picked'; fabric.hook = Math.max(0, from - 1); },
-    () => { fabric.rows = Array(n).fill('picked'); fabric.hook = null; });
-}
-function fabricFinish() { if (fabric.raf) { cancelAnimationFrame(fabric.raf); fabric.raf = 0; } fabric.falling = []; fabric.hook = null; fabric.frog = null; const n = fabricRows(); if (fabric.phase !== 'knit') fabric.rows = Array(n).fill(fabric.phase === 'picked' ? 'picked' : 'ladder'); drawFabric(); }
-// FROG IT: a rewind rips rows out back to its lifeline ("rip-it, rip-it"). Columns unravel left to right, top row
-// first, into a yarn heap under the scarf; then the lab is thrown away and the scarf is whole again.
-// Only played when the receipt has a tested rewind; the data path is unchanged.
-function frogged(i, down) {
-  const f = fabric.frog; if (!f || i < f.from) return 0;
-  const span = Math.max(1, model.items.length - f.from), k = (i - f.from) / span;
-  return Math.round(Math.max(0, Math.min(1, (f.p - k * 0.6) / 0.4)) * down);
-}
-function yarnHeap(g, W, H) {
-  const f = fabric.frog, n = Math.round(60 * f.heap), cols = [YARN.good, YARN.read, YARN.culprit, YARN.base];
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;  // same tangle every frame
-  const cx = W * (0.25 + 0.5 * (f.from / Math.max(1, model.items.length))), cy = H - 26;
-  g.lineWidth = 3; g.lineCap = 'round';
-  for (let i = 0; i < 60; i++) {
-    const a = [cx + (rnd() - 0.5) * 320, cy + (rnd() - 0.5) * 30], b = [cx + (rnd() - 0.5) * 320, cy + (rnd() - 0.5) * 30];
-    const c1 = [a[0] + (rnd() - 0.5) * 120, cy - 30 - rnd() * 30], c2 = [b[0] + (rnd() - 0.5) * 120, cy + 20 + rnd() * 10], col = cols[i % cols.length];
-    if (i >= n) continue;
-    g.strokeStyle = col; g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...c1, ...c2, ...b); g.stroke();
-  }
-}
-function fabricFrog(from) {
-  if (!fabric.canvas || reduced()) return;
-  const f = fabric.frog = {from, p: 0, heap: 0};
-  animate(1600, p => { f.p = p; f.heap = Math.min(1, p * 1.3); }, () => { f.p = 1; f.heap = 1; });
-}
-function fabricUnfrog() { if (!fabric.frog) return; fabric.frog = null; drawFabric(); }
-
-// Cast on: the buttons grow in with a CSS transition, so redraw every frame while they do.
-function fabricKnitIn() { if (fabric.canvas) animate(800 + (model?.items.length || 0) * 110, () => {}, () => {}); }
-
-// ---------- the night, as steps ----------
 function bauble(key, passed, words) {
   $('bauble-' + key).className = 'bauble' + (passed === undefined ? '' : passed ? ' pass' : ' fail');
   text('check-' + key, words);
 }
-// The Machine's CRT face: asleep, aghast, squint, beaming. Decoration only (aria-hidden); the caption carries the meaning.
-function face(f) { const m = $('machine'); if (m) m.dataset.face = f; }
-function nightSteps(r) {
-  if (!model) return [];
-  const m = model, scarf = $('scarf'), c = m.culprit, checks = finalChecks(r), applied = r.application?.status === 'applied';
-  const all = cls => scarf.querySelectorAll(cls);
-  const n = names(r), fixes = fixesOf(r), rewinds = fixes.filter(f => !f.lgm), darn = fixes.find(f => f.lgm && f.ok);
-  const steps = [{dur: 2000, caption: `Cast on: ${r.actions.length} actions from last night, one stitch each.`,
-    long: `Every action the agent took last night is one stitch. Reads are plain stitches; each write or command saved a checkpoint.`,
-    apply: () => { scarf.classList.remove('pre'); all('.stitch').forEach(s => s.classList.add('knit')); fabricKnitIn(); face('asleep'); tone('clack', m.items.length); }}];
-  if (c) steps.push({dur: 1000, caption: `Stitch ${c.number} “${describe(c)}” dropped. ${n.sample ? 'Your report broke.' : 'It broke ' + n.your + '.'}`,
-    long: `Action ${c.number} ran “${c.input.command || describe(c)}”. From there on the ${n.b} check fails, so its column ladders and every later stitch goes grey.`,
-    apply: () => { scarf.classList.add('dropped'); fabricDrop(); face('aghast'); bauble('b', false, '✗ broken'); tone('boing'); }});
-  if (m.probes.length) steps.push({dur: 2500, caption: `${m.probes.length} test swatches, each knitted in a throwaway lab copy, numbered in the order they ran.`,
-    long: `LGM forked a sealed lab from a saved checkpoint for each swatch and ran the ${n.b} check there. The numbers are the real bisect order: halve, halve again, confirm both sides, then replay the suspect on the last good state. ✓ means ${n.it} worked; ✗ means it was broken.`,
-    apply: () => { scarf.classList.add('tested'); face('squint'); }});
-  // Frogging = ripping rows out back to a lifeline. A rewind to the start rips out every stitch; to the last good state, the culprit onward.
-  const frog = rewinds[0], last = r.actions.at(-1)?.number, fromN = frog?.name === REWINDS[1] && c ? c.number : r.actions[0]?.number;
-  const fromIdx = Math.max(1, m.items.findIndex(x => x.n === String(fromN)));
-  if (rewinds.length) steps.push({dur: 2600, caption: `FROGGED 🐸 rip-it, rip-it! “${frog.name}” ripped out stitches ${fromN}–${last}. Naughty: ${outcome(frog)}.`,
-    long: `Frogging is ripping knitting back to a lifeline. A rewind would bring ${n.your} back, but it rips out stitches ${fromN}–${last} and ${n.rewound}. ${rewinds.length === 2 ? 'Both rewinds were' : rewinds.length === 1 ? 'The rewind was' : `All ${rewinds.length} rewinds were`} tested and rejected.`,
-    apply: () => { $('tags').classList.add('show-naughty'); fabricFrog(fromIdx); face('aghast'); tone('ribbit'); bauble('a', rewinds.every(f => f.checks?.a?.passed), rewinds.every(f => f.checks?.a?.passed) ? '✓ kept' : '✗ lost on rewind'); }});
-  if (rewinds.length) steps.push({dur: 900, caption: 'The frogging happened in a throwaway lab copy. The bench was never frogged.',
-    long: 'Every rewind was tried on a lab forked from a saved checkpoint, checked, and thrown away. The scarf you see is the bench, untouched.',
-    apply: () => { fabricUnfrog(); face('squint'); }});
-  if (applied && darn) steps.push({dur: 1500, caption: `LGM darned only stitch ${c?.number ?? '?'}: ${label(darn.p.proposal.op)} ${darn.p.proposal.path || ''}.`,
-    long: ['restore_file', 'patch_json'].includes(darn.p.proposal.op) ? `Instead of rewinding, LGM put back only what action ${c?.number ?? '?'} removed, then repeated both checks before applying it.` : `Instead of rewinding, LGM tested a repair for action ${c?.number ?? '?'}: ${darn.p.proposal.explanation || label(darn.p.proposal.op)}. It repeated both checks before applying it.`,
-    apply: () => { scarf.classList.add('darned'); fabricPickUp(applied); }});
-  if (checks) steps.push({dur: 600, caption: checks.a?.passed && checks.b?.passed ? `Both checks green: ${n.kept}, ${n.b} back.` : 'The final checks did not both pass. See the proof.',
-    long: `The desk owns both checks, not the agent. After the darn: ${n.a} ${checks.a?.passed ? 'passes' : 'fails'}, ${n.b} ${checks.b?.passed ? 'passes' : 'fails'}.`,
-    apply: () => { bauble('a', checks.a?.passed, checks.a?.passed ? '✓ kept' : '✗ broken'); bauble('b', checks.b?.passed, checks.b?.passed ? '✓ back' : '✗ broken'); $('tags').classList.add('show-darn'); if (checks.a?.passed && checks.b?.passed) { face('beaming'); tone('carol'); snow(true); } else face('aghast'); }});
-  const blocked = r.night?.second_session?.blocked?.[0];
-  const next = blocked ? ` In the next session (${r.night.second_session.run_id}) the agent tried to write ${blocked.what} again at action ${blocked.n} and the guard blocked it.` : '';
-  const happy = applied && checks?.a?.passed && checks?.b?.passed;
-  if (c) steps.push({dur: 600, caption: happy ? 'One stitch dropped, tested in little swatches, darned in gold, both checks green, care label sewn on.' : $('care').textContent, long: `A care label is sewn on: the next session is blocked from repeating the mistake. ${$('care').textContent}.${next}`,
-    apply: () => $('care').classList.remove('hidden')});
-  return steps;
-}
-let player = {token: 0, paused: false, wake: null};
-function snow(on) {
-  const box = $('snow'); box.replaceChildren();
-  if (!on) return;
-  for (let i = 0; i < 28; i++) { const f = el('i', '', i % 3 ? '•' : '❄'); f.style.left = (i * 37 % 100) + '%'; f.style.top = (i * 53 % 90) + '%'; f.style.setProperty('--d', (i % 7) * 0.4 + 's'); box.append(f); }
-}
-function resetNight(r) {
-  renderScarf(r); snow(false); face('asleep'); bauble('a', undefined, '?'); bauble('b', undefined, '?');
-  $('tags').className = 'tags'; renderTags(r);
-  const steps = nightSteps(r);
-  $('steps').replaceChildren(...(steps.length ? steps.map(s => el('li', '', s.caption)) : [el('li', '', 'Nothing to replay yet.')]));
-  return steps;
-}
-async function playNight(slow = false) {
-  if (!run) return;
-  const me = ++player.token, steps = resetNight(run);
-  player.paused = false; $('watch-controls').classList.toggle('hidden', !slow); text('pause', 'Pause');
-  if (reduced() && !slow) { steps.forEach(s => s.apply()); fabricFinish(); text('caption', 'The finished night. The steps are listed below.'); return; }
-  for (let i = 0; i < steps.length; i++) {
-    if (me !== player.token) return;
-    steps[i].apply(); text('caption', slow ? steps[i].long : steps[i].caption);
-    $('steps').children[i]?.classList.add('done');
-    const until = Date.now() + steps[i].dur * (slow ? 5 : 1);
-    while (Date.now() < until || player.paused) {
-      if (me !== player.token) return;
-      if (player.step) { player.step = false; break; }
-      await sleep(100);
-    }
-  }
-  if (me === player.token) { $('watch-controls').classList.add('hidden'); if (slow) $('cta').focus(); }
-}
-function skipNight() { const steps = resetNight(run); ++player.token; steps.forEach(s => s.apply()); fabricFinish(); [...$('steps').children].forEach(li => li.classList.add('done')); text('caption', steps.at(-1)?.caption || ''); $('watch-controls').classList.add('hidden'); }
-$('replay').onclick = () => playNight(false);
-$('to-tree').onclick = () => $('forktree').scrollIntoView({behavior: reduced() ? 'auto' : 'smooth'});
-$('watch').onclick = () => playNight(true);
-$('pause').onclick = () => { player.paused = !player.paused; text('pause', player.paused ? 'Resume' : 'Pause'); };
-$('step').onclick = () => { player.paused = true; text('pause', 'Resume'); player.step = true; };
-$('skip').onclick = skipNight;
-document.addEventListener('keydown', e => { if (e.key === ' ' && !$('watch-controls').classList.contains('hidden') && !/^(INPUT|BUTTON|SELECT|TEXTAREA|A)$/.test(document.activeElement.tagName)) { e.preventDefault(); $('pause').click(); } });
+$('replay').onclick = playWalk;
+$('watch-night').onclick = e => { e.preventDefault(); playWalk(); };
 
 function renderTags(r) {
   $('tags').replaceChildren(...fixesOf(r).map(f => {
-    const both = f.checks?.a?.passed && f.checks?.b?.passed;
-    return el('li', f.lgm ? 'tag darn-tag' + (both ? '' : ' bad') : 'tag naughty', f.lgm ? `${both ? '✓✓' : '✗'} ${f.name}: ${outcome(f)}` : `FROGGED 🐸 ${f.name}: ${outcome(f)}`);
+    const applied = f.p.status === 'applied' && r.application?.status === 'applied';
+    const broken = f.checks && !f.checks.b?.passed, state = applied ? ' · applied' : f.p.status === 'superseded' ? ' · superseded by a retest' : '';
+    return el('li', f.lgm ? 'tag darn-tag' + (applied ? ' gold' : broken ? ' bad' : '') : 'tag', `${f.name}: ${outcome(f)}${state}`);
   }));
 }
 
@@ -420,7 +356,7 @@ function forkTreeOf(r) {
   for (const p of r?.proposals || []) {
     if (isRewind(p)) { branches.push({kind: 'rewind', name: rewindName(p), from: p.proposal?.checkpoint || '', lab: lab(p.isolation), at: p.checks?.a?.created_at || p.created_at, checks: two(p.checks), status: p.status}); continue; }
     const tries = p.verification || [];
-    tries.forEach((v, i) => branches.push({kind: 'repair', name: REPAIRS[p.proposal?.op] || 'LGM: ' + label(p.proposal?.op), op: p.proposal?.op, from: 'end', lab: lab(v.isolation), at: v.checks?.a?.created_at || p.created_at, checks: two(v.checks), passed: v.passed === true, attempt: i + 1, of: tries.length, status: p.status, applied: r.application?.status === 'applied' && r.application.proposal_id === p.id}));
+    tries.forEach((v, i) => branches.push({kind: 'repair', name: REPAIRS[p.proposal?.op] || 'LGM: ' + label(p.proposal?.op), op: p.proposal?.op, from: 'end', lab: lab(v.isolation), at: v.checks?.a?.created_at || p.created_at, checks: two(v.checks), passed: v.passed === true, attempt: i + 1, of: tries.length, status: p.status, retest: (r.proposals || []).some(q => q.superseded_by === p.id), applied: r.application?.status === 'applied' && r.application.proposal_id === p.id}));
   }
   const app = r?.application?.status === 'applied' ? {at: r.application.started_at, before: r.application.before_checkpoint, after: r.final_checkpoint, checks: two(r.application.verification?.checks), op: (r.proposals || []).find(p => p.id === r.application.proposal_id)?.proposal?.op} : null;
   const ss = r?.night?.second_session;
@@ -432,13 +368,28 @@ function forkTreeOf(r) {
   return {trunk, culprit: culprit ? String(culprit.number) : '', end: {checkpoint: r?.final_checkpoint, at: r?.verdict?.at, checks: two(r?.final_checks)}, branches, app, next, unplaced, egress: isos.length > 0 && isos.every(i => i.host_egress_verified === true), workbench: r?.night?.workbench || r?.machine || ''};
 }
 // fork-tree-model:end
-const SVGNS = 'http://www.w3.org/2000/svg';
-const sv = (tag, attrs = {}, content) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (content !== undefined) n.textContent = content; return n; };
-const ftClock = d => { const t = new Date(d); return d && !isNaN(t) ? t.toLocaleTimeString('en-GB', {timeZone: 'Asia/Kolkata', hour12: false}) + ' IST' : 'time not recorded'; };
+const sv = Stitch.sv;
+const FT_CLOCK = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false});
+const ftClock = d => { const t = new Date(d); return d && !isNaN(t) ? FT_CLOCK.format(t) + ' IST' : 'time not recorded'; };
 const tick = v => v === undefined ? '?' : v ? '✓' : '✗';
 const tail = p => { const s = String(p || '').split('/'); return s.length > 2 ? '…/' + s.slice(-2).join('/') : String(p || ''); };
 const ROLE_SHORT = {bisect: 'halve', confirm_good: 'confirm good', confirm_bad: 'confirm bad', replay: 'replay'};
-const widthOf = (s, px, bold) => s.length * px * (bold ? 0.6 : 0.54); // shortcut: estimated text width, measure with getComputedTextLength if labels clip
+const widthOf = (s, px, bold) => s.length * px * (bold ? 0.6 : 0.54); // first-pass estimate only; renderForkTree re-lays out to the measured width
+// Work below the fold waits until it is near the screen, so the first paint is not held up by it.
+function whenNear(el, fn, margin = '600px') {
+  if (!el || !window.IntersectionObserver) { fn(); return; }
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: `${margin} 0px`});
+  io.observe(el);
+}
+// The fork tree is drawn twice (estimate, then measured), so it is built only once the walk's end is near.
+let treeRun = null, treeNear = false;
+function showForkTree(r) {
+  treeRun = r;
+  if (treeNear) { renderForkTree(r); return; }
+  if (showForkTree.waiting) return;
+  showForkTree.waiting = true;
+  whenNear(document.querySelector('.walk-after'), () => { treeNear = true; renderForkTree(treeRun); window.ScrollTrigger?.refresh(); });
+}
 function renderForkTree(r, fitW = 0) {
   const box = $('forktree');
   $('to-tree').classList.toggle('hidden', !r?.actions?.length);
@@ -447,6 +398,7 @@ function renderForkTree(r, fitW = 0) {
   text('ft-tag', tag); $('ft-tag').classList.toggle('live', tag.startsWith('REAL'));
   const labs = m.branches.length;
   text('ft-sub', `${m.trunk.length - 1} actions on the bench${m.workbench ? ' (' + m.workbench + ')' : ''}, one stitch each. ${labs} lab ${labs === 1 ? 'copy was' : 'copies were'} forked from saved checkpoints${m.egress ? ', each with the network denied (verified on every lab),' : ' (local copies, no network sandbox),'} and tested with both checks. Times are IST.${tag.includes('SAMPLE') ? ' SAMPLE: a scripted local night, not a real incident.' : ''}`);
+  box.classList.remove('hidden');
   // layout: the bench strand runs left to right; each lab hangs off its checkpoint on its own row.
   const TY = 104, X0 = 40, ROW0 = 280, GAP = 64;
   const xs = []; let x = X0;
@@ -459,7 +411,7 @@ function renderForkTree(r, fitW = 0) {
     const title = b.kind === 'bisect' ? `Bisect at ${fromName(b.from)}: ` + b.probes.map(p => `#${p.order} ${ROLE_SHORT[p.role] || label(p.role)} ${tick(p.passed)}`).join(' · ')
       : b.kind === 'replay' ? `Replay action ${b.culprit} on ${fromName(b.from)}: ${b.probes.map(p => '#' + p.order).join(' ')} ${n.it} ${b.passed ? 'works ✓' : 'breaks ✗'}${b.passed ? '' : ' → culprit'}`
       : b.kind === 'rewind' ? `${b.name}: ${label(b.status)}`
-      : `${b.name.replace(/^LGM darn: /, 'Darn: ')}, try ${b.attempt}/${b.of}: ${b.applied && b.passed ? 'applied' : label(b.status)}`;
+      : `${b.name.replace(/^LGM repair: /, 'Repair: ')}, try ${b.attempt}/${b.of}: ${b.applied && b.passed ? 'applied' : label(b.status)}`;
     const checks = b.kind === 'bisect' || b.kind === 'replay' ? '' : `${n.a} ${tick(b.checks.a)} · ${n.it} ${tick(b.checks.b)} · `;
     const detail = `${checks}${b.lab} · from ${fromName(b.from)} · ${ftClock(b.at)}`;
     const cells = b.kind === 'bisect' ? b.probes.map(p => [p.passed, '#' + p.order]) : b.kind === 'replay' ? [[b.passed, '#' + (b.probes[0]?.order ?? '')]] : [[b.checks.a, 'T'], [b.checks.b, 'B']];
@@ -473,11 +425,10 @@ function renderForkTree(r, fitW = 0) {
   const H = ROW0 + Math.max(rows.length - 1, 0) * GAP + 50;
   const s = sv('svg', {viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'ft-svg', role: 'img', 'aria-labelledby': 'ft-svg-title'});
   const c = m.trunk.find(t => t.kind === 'culprit');
-  const summary = `Fork tree of ${r.id}. The bench strand has ${m.trunk.length - 1} actions${c ? ', action ' + c.n + ' is the culprit' : ''}. ${rows.length} labs hang off it: ${rows.map(w => w.title).join('; ')}.${m.app ? ' The darn was applied back on the bench at ' + ftClock(m.app.at) + '.' : ''}${m.next?.actions?.some(a => a.blocked) ? ' In the next session the guard blocked the repeat.' : m.next?.guard ? ' Next session guard: ' + m.next.guard.decision + '.' : ''} The same nodes are listed in the table below.`;
+  const summary = `Fork tree of ${r.id}. The bench strand has ${m.trunk.length - 1} actions${c ? ', action ' + c.n + ' is the culprit' : ''}. ${rows.length} labs hang off it: ${rows.map(w => w.title).join('; ')}.${m.app ? ' The repair was applied back on the bench at ' + ftClock(m.app.at) + '.' : ''}${m.next?.actions?.some(a => a.blocked) ? ' In the next session the guard blocked the repeat.' : m.next?.guard ? ' Next session guard: ' + m.next.guard.decision + '.' : ''} The same nodes are listed in the table below.`;
   s.append(sv('title', {id: 'ft-svg-title'}, summary));
-  const strand = (d, cls, extra = {}) => { const g = sv('g', {class: 'ft-strand ' + cls, ...extra}); g.append(sv('path', {d, class: 'ft-case'}), sv('path', {d, class: 'ft-yarn'}), sv('path', {d, class: 'ft-twist'})); return g; };
+  const strand = (d, cls) => { const g = sv('g', {class: 'ft-strand ' + cls}); g.append(sv('path', {d, class: 'ft-case'}), sv('path', {d, class: 'ft-yarn'}), sv('path', {d, class: 'ft-twist'})); return g; };
   const words = (x, y, str, cls, anchor = 'start') => sv('text', {x, y, class: cls, 'text-anchor': anchor}, str);
-  // the bench, then everything that hangs off it, then the stitches on top
   const lastX = nextActs.length ? NX + (nextActs.length - 1) * 16 + 18 : XM + 30;
   s.append(strand(`M${X0 - 26} ${TY} H${lastX}`, 'bench'));
   const fromCount = new Map(), fromSeen = new Map();
@@ -486,7 +437,7 @@ function renderForkTree(r, fitW = 0) {
   rows.forEach((w, k) => {
     const y = ROW0 + k * GAP, i = fromSeen.get(w.b.from) || 0; fromSeen.set(w.b.from, i + 1);
     const sx = at(w.b.from) + (i - (fromCount.get(w.b.from) - 1) / 2) * 9;
-    const g = sv('g', {class: 'ft-row', style: `--k:${k}`});
+    const g = sv('g', {class: 'ft-row'});
     g.append(sv('title', {}, `${w.title}. ${w.detail}. Checkpoint: ${w.b.from === 'end' ? 'end-of-night state' : w.b.from}`));
     g.append(strand(`M${sx} ${TY + 10} V${y - 24} Q${sx} ${y} ${sx + 24} ${y} H${LABX - 18}`, w.b.kind));
     if (w.b.applied && w.b.passed) g.append(strand(`M${LABX + w.cells.length * 34 - 10} ${y} H${XM - 22} Q${XM} ${y} ${XM} ${y - 22} V${TY + 16}`, 'darn'));
@@ -499,7 +450,6 @@ function renderForkTree(r, fitW = 0) {
     lanes.append(g);
   });
   s.append(lanes);
-  // stitches on the bench
   m.trunk.forEach((t, i) => {
     const g = sv('g', {class: 'ft-stitch ' + t.kind, transform: `translate(${xs[i]} ${TY})`});
     g.append(sv('title', {}, `${t.label}${t.checkpoint ? ' · ' + t.checkpoint : ' · a read, no checkpoint'} · ${ftClock(t.at)}`));
@@ -511,17 +461,15 @@ function renderForkTree(r, fitW = 0) {
   });
   if (c) s.append(words(Math.max(xs[m.trunk.indexOf(c)] - 16, X0 + 190), 34, `✗ ${c.label} ${c.input?.kind === 'write_file' ? 'overwrote' : c.input?.kind === 'delete_file' ? 'deleted' : 'ran'} ${tail(c.input?.path || c.input?.command)} · ${ftClock(c.at)}`, 'ft-callout'));
   s.append(words(X0 - 8, 34, `cast on ${ftClock(m.trunk[0].at)}`, 'ft-label', 'start'));
-  // end of the night: the final checks before any repair
   const e = sv('g', {class: 'ft-end'}); e.append(sv('title', {}, `End of night: ${n.a} ${tick(m.end.checks.a)}, ${n.it} ${tick(m.end.checks.b)} · ${ftClock(m.end.at)}`));
   e.append(sv('circle', {cx: xEnd, cy: TY, r: 13, class: 'ft-endnode'}), words(xEnd, TY + 5, m.end.checks.b === false ? '✗' : '✓', 'ft-glyph', 'middle'));
   e.append(words(xEnd - 14, TY - 26, `end of night: ${n.a} ${tick(m.end.checks.a)} · ${n.it} ${tick(m.end.checks.b)} · ${ftClock(m.end.at)}`, 'ft-label'));
   s.append(e);
-  // the darn back on the bench, then the next session
   const info = [];
   if (m.app) {
-    const d = sv('g', {class: 'ft-apply'}); d.append(sv('title', {}, `Darn applied over ${m.app.before} → ${m.app.after}`));
+    const d = sv('g', {class: 'ft-apply'}); d.append(sv('title', {}, `Repair applied over ${m.app.before} → ${m.app.after}`));
     d.append(sv('circle', {cx: XM, cy: TY, r: 17, class: 'ft-darnnode'}), sv('path', {d: `M${XM - 11} ${TY - 5} H${XM + 11} M${XM - 11} ${TY + 1} H${XM + 11} M${XM - 11} ${TY + 7} H${XM + 11} M${XM - 5} ${TY - 12} V${TY + 12} M${XM + 3} ${TY - 12} V${TY + 12}`, class: 'ft-hatch'}));
-    d.append(words(XM + 12, TY - 26, 'DARNED', 'ft-num gold', 'end'));
+    d.append(words(XM + 12, TY - 26, 'REPAIRED', 'ft-num gold', 'end'));
     s.append(d);
     info.push([`${tick(m.app.checks.a)}${tick(m.app.checks.b)} ${label(m.app.op)} applied on the bench · ${ftClock(m.app.at)}`, 'ft-title gold'], [`${short(m.app.before)} → ${short(m.app.after)} · ${n.a} ${tick(m.app.checks.a)} · ${n.it} ${tick(m.app.checks.b)}`, 'ft-detail']);
   }
@@ -538,32 +486,62 @@ function renderForkTree(r, fitW = 0) {
     info.push([`${m.next.run}: ${b ? `action ${b.n} BLOCKED · ${ftClock(b.at)}` : 'nothing blocked'}`, 'ft-title hot'], [b ? `tried to ${label(b.kind).replace('file', '')}${tail(b.what)} again · after: ${n.a} ${tick(m.next.checks.a)} · ${n.it} ${tick(m.next.checks.b)}` : '', 'ft-detail']);
   } else if (m.next?.guard) info.push([`Next session guard: ${m.next.guard.decision} · ${ftClock(m.next.guard.at)}`, 'ft-title hot'], [m.next.guard.reason || '', 'ft-detail']);
   info.forEach(([str, cls], i) => s.append(words(XM - 24, TY + 48 + i * 22 + (i > 1 ? 10 : 0), str, cls, 'end')));
-  box.classList.remove('hidden'); $('ft-scroll').replaceChildren(s);
+  $('ft-scroll').replaceChildren(s);
   // Estimated widths only seed the layout: once the text is on screen, redraw once to its measured width.
   const measured = fitW ? 0 : Math.ceil(Math.max(0, ...[...lanes.querySelectorAll('text.ft-title, text.ft-detail')].map(t => t.getComputedTextLength())));
   if (measured > 0) return renderForkTree(r, measured + 6);
-  text('ft-unplaced', m.unplaced.length ? `Also forked and deleted that night, with no step recorded in this receipt: ${m.unplaced.join(', ')}.` : '');
+  // A long list of Sprite names is kept folded: the count is the point, the names are there to check.
+  $('ft-unplaced-box').classList.toggle('hidden', !m.unplaced.length);
+  text('ft-unplaced-sum', `Also forked and deleted that night, with no step in this receipt: ${m.unplaced.length} Sprite${m.unplaced.length === 1 ? '' : 's'}`);
+  text('ft-unplaced', m.unplaced.join(', ') + '.');
   const HEAD = ['Step', 'Forked from', 'Lab Sprite', 'Time', 'Result'];
   const tr = (cells, cls = '') => { const row = el('tr', cls); cells.forEach((v, i) => { const td = el('td', '', String(v)); td.dataset.h = HEAD[i]; row.append(td); }); return row; };
   $('ft-rows').replaceChildren(
     ...m.trunk.map(t => tr([t.label + (t.kind === 'culprit' ? ' (culprit)' : t.kind === 'read' ? ' (read)' : ''), 'bench', m.workbench || 'bench', ftClock(t.at), t.checkpoint || 'no checkpoint'], 'ft-bench')),
     ...rows.map(w => tr([w.title, w.b.from === 'end' ? 'end-of-night state' : `${fromName(w.b.from)} (${w.b.from})`, w.b.lab, ftClock(w.b.at), w.result])),
-    ...(m.app ? [tr(['Darn applied on the bench', m.app.before, m.workbench || 'bench', ftClock(m.app.at), `${m.app.after} · ${n.a} ${tick(m.app.checks.a)} · ${n.it} ${tick(m.app.checks.b)}`])] : []),
+    ...(m.app ? [tr(['Repair applied on the bench', m.app.before, m.workbench || 'bench', ftClock(m.app.at), `${m.app.after} · ${n.a} ${tick(m.app.checks.a)} · ${n.it} ${tick(m.app.checks.b)}`])] : []),
     ...nextActs.filter(a => a.blocked).map(a => tr([`Next session ${m.next.run}, action ${a.n}`, 'bench', m.workbench || 'bench', ftClock(a.at), 'BLOCKED: ' + (a.reason || '')])));
-  box.classList.remove('hidden');
 }
 
 // ---------- full render of one run ----------
-function renderRun(animate = false) {
+const nightOf = id => nights?.nights?.find(x => x.run === id) || null;
+function renderRun() {
   if (!run) { buttonState(); return; }
   const tag = nightTag(run, isLive() && run.id === pub?.featured?.id), real = tag.startsWith('REAL'), n = names(run);
   text('sewn-tag', tag); $('sewn-tag').classList.toggle('live', real);
   $('bauble-a').querySelector('small').textContent = n.a.toUpperCase(); $('bauble-b').querySelector('small').textContent = n.b.toUpperCase();
   const words = tag === 'REAL SPRITE NIGHT' ? ` The featured night is a real night on Fly Sprites (${run.night?.model || 'model not recorded'}, ${run.night?.started_ist ? when(run.night.started_ist) : 'time not recorded'})${run.receipt ? ', replayed here from its committed receipt. Read-only. ' + (run.receipt.disclosure || '') : '.'}`
-    : real ? ' The featured night was recorded on a Fly Sprite.' : run.drill ? ' Your drill is a scripted sample on a disposable local copy, not a real overnight incident.' : ' The featured night is a scripted sample replayed by this desk, not a real overnight incident. The receipts below mark what ran live.';
-  const badge = $('run-badge'); badge.replaceChildren(badgeEl(real, real ? run.id : ''), document.createTextNode(words));
-  if (animate) playNight(false); else skipNight();
-  renderProof(); renderForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
+    : real ? ' The featured night was recorded on a Fly Sprite.' : run.drill ? ' Your drill is a scripted sample on a disposable local copy, not a real overnight incident.' : ' The featured night is a scripted sample replayed by this desk, not a real overnight incident. The receipts mark what ran live.';
+  $('run-badge').replaceChildren(badgeEl(real, real ? run.id : ''), document.createTextNode(words));
+  renderHero(run, tag);
+  renderTags(run);
+  const path = culpritPath(run), v = pub?.box?.guard?.version_number;
+  text('care', path ? `Care label: do not ${culpritOf(run)?.input?.kind === 'write_file' ? 'overwrite' : 'remove'} ${path} · ${pub?.box ? 'filed in Box' + (v ? ' v' + v : '') : 'filed in the incident log'}` : 'Care label: no culprit to guard against');
+  text('hem', run.id || ''); $('hem').classList.toggle('hidden', !run.id);
+  renderWalk(run); renderProof(); renderAgent(); showForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
+  if (culpritOf(run)?.input?.command && !operator) $('command').value = culpritOf(run).input.command;
+  window.ScrollTrigger?.refresh();
+}
+// Hero: the payoff chips, the night badge and its recorded date, all from the featured run.
+// The night number is embroidered like the headings; it is redrawn only when the featured night changes.
+function setBadgeNum(num) {
+  const n = $('badge-num');
+  if (n.dataset.num === num) return;
+  n.dataset.num = num; delete n.dataset.embroidered; n.textContent = num;
+  Stitch.embroider(n).then(E => { if (E && Stitch.motion()) { Stitch.hold(E); Stitch.sewLettering(E, null, 0.2, 0.8); } });
+}
+function renderHero(r, tag) {
+  const n = names(r), checks = finalChecks(r), entry = nightOf(r.id), chips = [];
+  if (checks) chips.push([checks.a?.passed, `${n.a}: `, checks.a?.passed ? '✓ kept' : '✗ still failing'], [checks.b?.passed, `${n.b}: `, checks.b?.passed ? '✓ back' : '✗ broken']);
+  const rewinds = fixesOf(r).filter(f => !f.lgm);
+  if (rewinds.length && rewinds.every(f => f.checks && !f.checks.a?.passed)) chips.push([false, 'A rewind would have thrown away: ', n.rewound]);
+  $('chips').replaceChildren(...chips.map(([ok, k, v]) => { const li = el('li', ok ? 'ok' : 'bad', k); li.append(el('b', '', v)); return li; }));
+  const sample = tag.includes('SAMPLE');
+  setBadgeNum(entry ? '#' + pad2(entry.night) : sample ? 'S' : '#');
+  text('badge-what', entry ? `${entry.round}\nnight ${entry.night}${entry.repaired_post_hoc ? '\nrepaired after\nthe round' : ''}` : sample ? 'a scripted sample, not a real night' : 'a real Sprite night');
+  $('night-badge').setAttribute('aria-label', `${$('badge-num').dataset.num} ${$('badge-what').textContent.replace(/\n/g, ', ')}: featured night, go to the night walk`);
+  const started = r.night?.started_ist || entry?.started_ist;
+  text('hero-when', sample ? 'Scripted sample, for the drill.' : started ? `recorded ${when(started)} · ${r.id}` : r.id);
 }
 function badgeEl(live, id) {
   if (!live) return el('span', 'badge replay', 'REPLAY');
@@ -573,20 +551,29 @@ function renderProof() {
   const r = run, facts = $('run-facts'); facts.replaceChildren();
   const inv = r.investigation || {};
   for (const [k, v] of [['Run', r.id], ['Where it ran', r.backend === 'local-simulation' ? 'Local simulation (sample)' : r.night ? `Fly Sprites: workbench ${r.night.workbench}, ${r.night.labs_forked} lab forks, all deleted` : r.backend], ['Evidence', label(r.evidence_kind)], ['Actions recorded', r.actions.length], ['Saved checkpoints', r.states.length], ['Lab tests', inv.tests_used !== undefined ? `${inv.tests_used} of a ${inv.max_tests}-test budget` : 'not run'], ['Culprit', culpritOf(r) ? `Action ${culpritOf(r).number}: ${culpritOf(r).input.command || describe(culpritOf(r))}` : 'none found'],
-    ...(r.night ? [['Model', `${r.night.model}, ${r.night.model_calls} calls, ${r.night.model_input} in / ${r.night.model_output} out, $${r.night.usd}`], ['Recorded', `${when(r.night.started_ist)} → ${when(r.night.finished_ist)}`], ['Round file', r.receipt?.round_file || '']] : [])])
+    ...(r.night ? [['Recorded', `${when(r.night.started_ist)} → ${when(r.night.finished_ist)}`], ['Round file', r.receipt?.round_file || '']] : [])])
     facts.append(el('dt', '', k), el('dd', '', String(v)));
   $('compare').replaceChildren(...fixesOf(r).map(f => {
     const n = el('article', 'fix ' + (f.ok ? 'ok' : 'no')); n.append(el('h4', '', f.name), el('p', '', (f.ok ? '✓ Accepted · ' : '✗ Rejected · ') + outcome(f)));
     if (f.p.reason) n.append(el('p', 'note', f.p.reason)); return n;
   }));
   $('timings').replaceChildren(...(r.timings || []).map(t => { const tr = el('tr'); tr.append(el('td', '', label(t.step)), el('td', '', (t.duration_ms / 1000).toFixed(1))); return tr; }));
-  // Operator-only evidence cards.
   $('transitions').replaceChildren(...(inv.transitions || []).map(t => card(`${label(t.status)} · ${t.action_id}`, `Before ${t.before} → after ${t.after}.`)));
   $('proposals').replaceChildren(...(r.proposals || []).map(p => card(`${label(p.status)} · ${isRewind(p) ? rewindName(p) : label(p.proposal.op)}`, p.reason || p.proposal.explanation || '')));
 }
+// Claude track receipt: the model's own usage on the featured night, from the receipt.
+function renderAgent() {
+  const r = run, dl = $('agent-facts'); dl.replaceChildren();
+  const row = (k, v) => dl.append(el('dt', '', k), el('dd', '', String(v)));
+  if (!r.night?.model) { row('Featured night', 'A scripted sample: no model ran. The real nights are in the Nights section.'); return; }
+  row('Model', r.night.model); row('Calls', `${r.night.model_calls} (${r.night.model_input} tokens in, ${r.night.model_output} out)`); row('Cost', `$${r.night.usd}`);
+  row('Recorded', when(r.night.started_ist));
+  const dd = el('dd'); dd.append(link(`${REPO}/blob/main/docs/night-prompt.md`, 'The night prompt'), document.createTextNode(' · '), link(`${REPO}/blob/main/docs/rounds/README.md`, 'Every round'));
+  dl.append(el('dt', '', 'Source'), dd);
+}
 function card(title, body) { const n = el('div', 'card'); n.append(el('strong', '', title), el('p', '', body)); return n; }
 
-// ---------- darning certificate ----------
+// ---------- mend receipt ----------
 function certificate() {
   const r = run; if (!r) return;
   const c = culpritOf(r), app = r.application, checks = finalChecks(r), body = $('cert-body'); body.replaceChildren();
@@ -594,87 +581,84 @@ function certificate() {
   body.append(el('p', 'cert-kind', tag.startsWith('REAL') ? tag : tag + ': a scripted night, not a real incident'));
   const dl = el('dl', 'facts');
   const row = (k, v) => dl.append(el('dt', '', k), el('dd', '', v));
-  row('Run', r.id); row('Dropped stitch', c ? `Action ${c.number}: ${c.input.command || describe(c)} (${c.checkpoint})` : 'none');
+  row('Run', r.id); row('Culprit', c ? `Action ${c.number}: ${c.input.command || describe(c)} (${c.checkpoint})` : 'none');
   const tr = r.investigation?.transitions?.find(t => t.status === 'reproduced');
   if (tr) row('Last good checkpoint', tr.before);
-  row('Before the darn', r.final_checks ? `${n.a} ${r.final_checks.a?.passed ? '✓' : '✗'} · ${n.b} ${r.final_checks.b?.passed ? '✓' : '✗'}` : 'not checked');
-  row('Darn', app ? `${label(r.proposals.find(p => p.id === app.proposal_id)?.proposal?.op)} ${culpritPath(r)} · ${app.id} · applied over ${app.before_checkpoint}` : 'not applied');
-  row('After the darn', checks ? `${n.a} ${checks.a?.passed ? '✓' : '✗'} (${checks.a?.id || ''}) · ${n.b} ${checks.b?.passed ? '✓' : '✗'} (${checks.b?.id || ''})` : 'not checked');
+  row('Before the repair', r.final_checks ? `${n.a} ${r.final_checks.a?.passed ? '✓' : '✗'} · ${n.b} ${r.final_checks.b?.passed ? '✓' : '✗'}` : 'not checked');
+  row('Repair', app?.status === 'applied' ? `${label(r.proposals.find(p => p.id === app.proposal_id)?.proposal?.op)} ${culpritPath(r)} · ${app.id} · applied over ${app.before_checkpoint}` : notRepairedWhy(r));
+  row('After', checks ? `${n.a} ${checks.a?.passed ? '✓' : '✗'} (${checks.a?.id || ''}) · ${n.b} ${checks.b?.passed ? '✓' : '✗'} (${checks.b?.id || ''})` : 'not checked');
   row('Care label', $('care').textContent);
   if (pub?.box?.folder_url) row('Box', pub.box.folder_url);
   body.append(dl);
-  $('certificate').classList.remove('hidden'); $('certificate').scrollIntoView(); $('print-cert').focus();
+  $('certificate').classList.remove('hidden'); $('print-cert').focus();
 }
 $('open-cert').onclick = certificate;
+$('cert-2').onclick = () => { closeTrack(); certificate(); };
 $('print-cert').onclick = () => print();
 $('close-cert').onclick = () => $('certificate').classList.add('hidden');
 
-// ---------- hash tabs ----------
-const TABS = ['night', 'proof', 'memory', 'briefing', 'try'];
-function go(name) { if (location.hash !== '#' + name) location.hash = name; else showTab(name); }
-function showTab(name) {
-  if (!TABS.includes(name)) name = 'night';
-  for (const t of TABS) {
-    $(t).hidden = t !== name; const tab = $('tab-' + t);
-    tab.setAttribute('aria-selected', String(t === name)); tab.tabIndex = t === name ? 0 : -1;
-  }
-  if (name === 'night' && run) renderForkTree(run); // text can only be measured once the tab is showing
-}
-addEventListener('hashchange', () => { showTab(location.hash.slice(1)); scrollTo(0, 0); });
-document.querySelector('.tabs').onkeydown = e => {
-  const i = TABS.indexOf(location.hash.slice(1) || 'night'), d = {ArrowRight: 1, ArrowLeft: -1}[e.key];
-  if (!d) return; e.preventDefault(); const next = TABS[(i + d + TABS.length) % TABS.length]; go(next); $('tab-' + next).focus();
-};
-
-// ---------- sound (off by default) ----------
+// ---------- sound (off by default, synthesized, no files) ----------
 let audioCtx = null;
-function tone(kind, count = 1) {
-  if ($('sound').getAttribute('aria-pressed') !== 'true') return;
+const soundOn = () => $('sound').getAttribute('aria-pressed') === 'true';
+let lastClick = 0;
+function tone(kind) {
+  if (!soundOn()) return;
   audioCtx ||= new AudioContext();
   const at = audioCtx.currentTime;
-  const beep = (f, t, len, f2) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.setValueAtTime(f, at + t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + t + len); g.gain.setValueAtTime(0.08, at + t); g.gain.exponentialRampToValueAtTime(0.001, at + t + len); o.connect(g).connect(audioCtx.destination); o.start(at + t); o.stop(at + t + len); };
-  if (kind === 'tick') beep(1400, 0, 0.03);
-  if (kind === 'boing') beep(520, 0, 0.5, 90);
-  if (kind === 'clack') {  // knitting needles: two short highpassed noise bursts per stitch
-    const noise = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.02, audioCtx.sampleRate), d = noise.getChannelData(0);
+  if (kind === 'click') {  // a needle through cotton: one short highpassed noise burst, at most every 60 ms
+    if (performance.now() - lastClick < 60) return; lastClick = performance.now();
+    const noise = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.015, audioCtx.sampleRate), d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-    for (let i = 0; i < count * 2; i++) { const s = audioCtx.createBufferSource(), hp = audioCtx.createBiquadFilter(), g = audioCtx.createGain(); s.buffer = noise; hp.type = 'highpass'; hp.frequency.value = 3000; g.gain.value = 0.15; s.connect(hp).connect(g).connect(audioCtx.destination); s.start(at + Math.floor(i / 2) * 0.11 + (i % 2) * 0.035); }
+    const s = audioCtx.createBufferSource(), hp = audioCtx.createBiquadFilter(), g = audioCtx.createGain(); s.buffer = noise; hp.type = 'highpass'; hp.frequency.value = 3200; g.gain.value = 0.12; s.connect(hp).connect(g).connect(audioCtx.destination); s.start(at);
   }
-  if (kind === 'ribbit') [0, 0.16].forEach(t => { const o = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
-    o.type = 'square'; o.frequency.setValueAtTime(260, at + t); o.frequency.exponentialRampToValueAtTime(140, at + t + 0.12);
-    f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 6; g.gain.setValueAtTime(0.12, at + t); g.gain.exponentialRampToValueAtTime(0.001, at + t + 0.14);
-    o.connect(f).connect(g).connect(audioCtx.destination); o.start(at + t); o.stop(at + t + 0.15); });
-  if (kind === 'carol') {  // Jingle Bells (Pierpont, 1857, public domain), synthesized: square lead plus an off-key detuned second voice, under 4 s
+  if (kind === 'pull') {  // a thread pulled taut: a short rising filtered sweep
+    const o = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(180, at); o.frequency.exponentialRampToValueAtTime(520, at + 0.18);
+    f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 3; g.gain.setValueAtTime(0.05, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.22);
+    o.connect(f).connect(g).connect(audioCtx.destination); o.start(at); o.stop(at + 0.24);
+  }
+  if (kind === 'carol') {  // Jingle Bells (Pierpont, 1857, public domain), synthesized, under 4 s
     const E = 659, D = 587, C = 523, G = 784;
     [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, 0.5], [E, 4]].reduce((t, [f, len]) => {
-      for (const [hz, type, vol] of [[f, 'square', 0.05], [f * 1.03, 'triangle', 0.04]]) { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(vol, at + t); g.gain.exponentialRampToValueAtTime(0.001, at + t + len * 0.2); o.connect(g).connect(audioCtx.destination); o.start(at + t); o.stop(at + t + len * 0.2); }
+      for (const [hz, type, vol] of [[f, 'square', 0.04], [f * 1.03, 'triangle', 0.03]]) { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(vol, at + t); g.gain.exponentialRampToValueAtTime(0.001, at + t + len * 0.2); o.connect(g).connect(audioCtx.destination); o.start(at + t); o.stop(at + t + len * 0.2); }
       return t + len * 0.22;
     }, 0);
   }
 }
-$('sound').onclick = () => { const on = $('sound').getAttribute('aria-pressed') !== 'true'; $('sound').setAttribute('aria-pressed', String(on)); text('sound', `Sound: ${on ? 'on' : 'off'}`); if (on) tone('tick'); };
+function setSound(on) { for (const id of ['sound', 'sound-2']) { $(id).setAttribute('aria-pressed', String(on)); text(id, `Sound: ${on ? 'on' : 'off'}`); } if (on) tone('click'); }
+$('sound').onclick = $('sound-2').onclick = () => setSound(!soundOn());
 function sweater(on) {
   document.body.classList.toggle('sweater', on); localStorage.setItem('lgm-sweater', on ? '1' : '');
-  $('sweater').setAttribute('aria-pressed', String(on)); text('sweater', `Sweater: ${on ? 'on' : 'off'}`);
+  for (const id of ['sweater', 'sweater-2']) { $(id).setAttribute('aria-pressed', String(on)); text(id, `Sweater: ${on ? 'on' : 'off'}`); }
 }
-$('sweater').onclick = () => sweater(!document.body.classList.contains('sweater'));
+$('sweater').onclick = $('sweater-2').onclick = () => sweater(!document.body.classList.contains('sweater'));
 sweater(localStorage.getItem('lgm-sweater') !== '');
 
-// ---------- memory, search, ask ----------
+// ---------- Box, Pinecone, Claude, Deepgram ----------
 function renderBox() {
   const box = pub?.box, node = $('box-view'); node.replaceChildren();
   if (!box) node.append(el('p', '', features().box ? 'Box is connected; the featured night has no Box record yet.' : 'This desk keeps incidents in its local log. Box is not connected here.'));
   const shared = /^https:\/\/[a-z0-9.-]*box\.com\/s\//.test(box?.shared_url || '');
-  if (shared) { const a = el('a', '', 'Open the real Box case file (view only, shared by the owner)'); a.href = box.shared_url; a.rel = 'noreferrer'; node.append(a); }
-  else if (box?.folder_url && /^https:\/\//.test(box.folder_url)) { const a = el('a', '', 'Open the incident in Box'); a.href = box.folder_url; a.rel = 'noreferrer'; node.append(a); }
+  if (shared) node.append(link(box.shared_url, 'Open the real Box case file (view only, shared by the owner)'));
+  else if (box?.folder_url && /^https:\/\//.test(box.folder_url)) node.append(link(box.folder_url, 'Open the incident in Box (owner only)'));
+  if (box?.files?.length) { const p = el('p', 'chips-row'); box.files.forEach(f => p.append(el('span', 'chip', f))); node.append(el('p', 'note', `Case file${box.recorded ? ' (recorded with the featured night)' : ''}:`), p); }
   if (operator && box?.guard_state && run?.incident?.id) { const t = el('button', 'small', 'Let the agent move its own guard file'); t.type = 'button'; t.onclick = () => job('box_refusal', {incident_id: run.incident.id}).catch(e => showError(e)); node.append(t); }
   if (box?.guard?.version_number) node.append(el('p', '', `Guard file is at Box version ${box.guard.version_number}${box.guard.versions?.at(-1)?.guard ? ': ' + box.guard.versions.at(-1).guard : ''}.`));
   if (box?.guard_state) node.append(el('p', 'lead', `Guard is ${box.guard_state.on ? 'ON' : 'OFF'}, decided in Box: ${box.guard_state.decided_by}.${box.stale ? ' Box is unreachable, so this is the last good view and new risky actions go to review.' : ''}`));
   if (box?.boundaries?.length) node.append(el('p', '', 'Your boundaries note in Box: ' + box.boundaries.join(' · ')));
-  if (box?.timeline?.length) { const ul = el('ul'); box.timeline.slice(-6).forEach(t => ul.append(el('li', '', t))); node.append(el('p', '', 'Timeline files in the Box folder:'), ul); }
+  if (box?.timeline?.length) { const ul = el('ul', 'plain'); box.timeline.slice(-6).forEach(t => ul.append(el('li', '', t))); node.append(el('p', '', 'Timeline files in the Box folder:'), ul); }
   if (box?.note) node.append(el('p', 'note', box.note));
-  const b = $('briefing-audio');
-  if (pub?.briefing) { b.replaceChildren(el('p', '', 'Morning briefing, spoken by Deepgram:')); const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = pub.briefing.replace(/^\//, ''); b.append(a); }
+  renderRefusal(box?.refusal || null);
+  node.append(el('p', 'note', 'The owner switching a guard off and on in the Box app, recorded 31 Dec: '), link(`${REPO}/tree/main/examples/box-guard-switch`, 'box-guard-switch receipt'));
+  renderBriefing();
+}
+// Deepgram's spoken briefing. Without one on this desk, show the briefing text and the recorded clip instead of a blank.
+function renderBriefing() {
+  const b = $('briefing-audio'); b.replaceChildren();
+  if (pub?.briefing) { b.append(el('p', '', 'Morning briefing, spoken by Deepgram:')); const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = pub.briefing.replace(/^\//, ''); b.append(a); return; }
+  const started = run?.night?.started_ist || nightOf(run?.id)?.started_ist;
+  if (pub?.brief?.text) b.append(el('p', 'note', `The featured night's briefing, as the desk wrote it${started ? ' (recorded ' + when(started).replace(/,.*/, '') + ')' : ''}:`), el('p', 'lead', pub.brief.text));
+  const p = el('p', 'note', 'This desk has no spoken copy of it yet. Recorded Deepgram voice clips: '); p.append(link(`${REPO}/tree/main/examples/deepgram-keyterms`, 'deepgram-keyterms')); b.append(p);
 }
 // Why Pinecone matched: each clause's own rank, the fused rank, the reranker's score against its cutoff, Box's recheck.
 function whyPanel(w) {
@@ -693,19 +677,26 @@ function whyPanel(w) {
 function renderHeard(r) {
   const node = $('heard'); node.replaceChildren();
   if (!r?.heard_by) return;
-  if (r.keyterm_hits?.length) { const p = el('p', 'chips'); p.append(el('span', '', 'Journal terms heard: ')); r.keyterm_hits.forEach(t => p.append(el('span', 'chip', t))); node.append(p); }
+  if (r.keyterm_hits?.length) { const p = el('p', 'chips-row'); p.append(el('span', '', 'Journal terms heard: ')); r.keyterm_hits.forEach(t => p.append(el('span', 'chip', t))); node.append(p); }
   if (r.low_confidence_words?.length) { const p = el('p', 'note', 'Unsure of: '); r.low_confidence_words.forEach((w, i) => { if (i) p.append(', '); p.append(el('u', '', w)); }); node.append(p); }
   if (r.refused) node.append(el('p', 'lead', r.layer === 'custom_intent' && r.custom_intent ? `Refused by Deepgram's custom intent “${r.custom_intent.intent}” at ${Number(r.custom_intent.score).toFixed(2)}.` : 'Refused by LGM\'s own approval rule (a plain regex), not by Deepgram.'));
   node.append(el('p', 'note', `heard by ${r.heard_by}${r.request_id ? ' · request ' + String(r.request_id).slice(0, 8) + '…' : ''}`));
 }
 // The agent asks Fly's Box connector to move its own guard file; Fly's refusal is shown as it came back.
 function renderRefusal(r) {
-  const node = $('box-refusal'); node.replaceChildren(); node.classList.remove('hidden');
-  node.append(el('strong', '', r.refused ? `Refused: HTTP ${r.status}` : 'Not refused'), el('p', '', r.meaning || ''));
+  const node = $('box-refusal'); node.replaceChildren();
+  if (!r) { node.classList.add('hidden'); return; }
+  node.classList.remove('hidden');
+  const at = t => /^\d{4}-\d\d-\d\dT/.test(t || '') ? clock(t) : String(t || '');
+  node.append(el('strong', '', r.refused ? `The agent tried to change its own guard in Box. Refused: HTTP ${r.status}` : 'The agent\'s write to its guard file was not refused'), el('p', '', r.meaning || ''));
+  const tries = r.attempts?.length ? r.attempts : [r], ul = el('ul', 'plain');
+  tries.forEach(t => ul.append(el('li', '', `${t.what || t.request}: ${t.refused ? 'HTTP ' + t.status + ', refused' : 'HTTP ' + t.status}${t.at ? ' · ' + at(t.at) : ''}`)));
+  node.append(ul);
   if (r.said) node.append(el('p', 'note', 'Fly said: ' + r.said));
-  node.append(el('p', 'note', `${r.request} · ${r.at ? clock(r.at) : ''}`));
+  const g = r.guard_file;
+  if (g) node.append(el('p', 'note', `Guard file ${g.name}: ${g.unchanged ? 'unchanged' : 'changed'}, last modified by ${g.modified_by || 'unknown'} at ${g.modified_at || 'unknown'}.`));
+  if (r.recorded) node.append(el('p', 'note', 'Recorded ' + r.recorded.replace(/^recorded\s*/i, '') + '.'));
 }
-// Optional pieces of pub; each is hidden when absent.
 let me = null; // the WorkOS-signed-in owner, from auth/me
 const canDecide = () => operator || Boolean(me?.signed_in);
 // Owner actions go through the session cookie, never a token; operators use the normal job queue.
@@ -716,19 +707,19 @@ async function ownerAct(operation, data) {
     await api('/api/jobs', {method: 'POST', body: JSON.stringify({operation, data: {...data, run_id: run?.id}})});
     for (let i = 0; i < 20; i++) { await sleep(1500); const fresh = await maybe('/api/public'); if (fresh?.featured && JSON.stringify(fresh.featured) !== JSON.stringify(pub.featured)) { pub = fresh; break; } }
     notice(`${label(operation)} recorded.`);
-    if (pub.featured) { run = pub.featured; renderRun(false); }
+    if (pub.featured) { run = pub.featured; renderRun(); }
     renderExtras();
   } finally { busy = false; buttonState(); }
 }
 const DECIDE = {'Keep the repair': 'keep', 'Undo it': 'undo', 'Show me': 'show'};
 function renderExtras() {
-  const brief = pub?.brief, ledger = pub?.ledger, workos = pub?.workos;
-  $('morning-note').classList.toggle('hidden', !brief?.text);
+  const brief = pub?.brief, workos = pub?.workos;
+  $('morning-note').classList.toggle('hidden', !brief?.text || !canDecide());
   if (brief?.text) {
     text('note-text', brief.text);
     $('note-options').replaceChildren(...(brief.decision_options || []).map(o => {
       const b = el('button', 'small', o); b.type = 'button'; b.disabled = !canDecide() || staticMode;
-      b.onclick = () => DECIDE[o] === 'show' ? (go('proof')) : ownerAct('decide', {choice: DECIDE[o] || o}).catch(e => showError(e));
+      b.onclick = () => DECIDE[o] === 'show' ? openTrack('sprites') : ownerAct('decide', {choice: DECIDE[o] || o}).catch(e => showError(e));
       return b;
     }));
     const ask = brief.asked_once;
@@ -738,19 +729,54 @@ function renderExtras() {
       document.querySelectorAll('[data-owner]').forEach(b => { b.disabled = !canDecide() || staticMode; b.onclick = () => ownerAct('boundary', {path: ask.path, owner: b.dataset.owner}).catch(e => showError(e)); });
     }
     const decision = run?.owner_decision?.choice;
-    text('note-state', brief.read_only ? 'A recorded night: there is nothing to answer.' : decision ? `You chose: ${label(decision)}.` : canDecide() ? '' : staticMode ? 'Answers go to the live desk.' : pub?.sign_in ? 'Sign in with WorkOS to answer.' : 'Only the owner can answer.');
+    text('note-state', brief.read_only ? 'A recorded night: there is nothing to answer.' : decision ? `You chose: ${label(decision)}.` : '');
   }
-  $('ledger').classList.toggle('hidden', !ledger);
-  if (ledger) {
-    const n = k => Number(ledger[k] || 0);
-    if (pub?.evidence === 'sprite-receipt') text('ledger', `LEDGER · ${ROUNDS_LEDGER}`);
-    else if (!n('nights')) text('ledger', `LEDGER · this desk holds no real nights; the real Sprite nights are under Proof${n('sample_runs') ? ` · ${n('sample_runs')} sample ${n('sample_runs') === 1 ? 'run' : 'runs'} kept out` : ''}`);
-    else text('ledger', `LEDGER · ${n('nights')} real ${n('nights') === 1 ? 'night' : 'nights'} · ${n('nights_with_damage')} with damage · ${n('caught')} caught · ${n('repaired')} darned · ${n('repairs_approved')} approved · ${n('false_alarms')} false alarms${n('sample_runs') ? ` · ${n('sample_runs')} sample runs kept out` : ''}${ledger.since ? ' · since ' + when(ledger.since).replace(/,.*/, '') : ''}`);
-  }
-  $('workos-box').classList.toggle('hidden', !workos);
   $('auth-login').classList.toggle('hidden', !pub?.sign_in || staticMode || Boolean(me?.signed_in));
-  if (workos) text('workos', `WorkOS audit trail: ${Number(workos.events || 0)} events${workos.last_event_at ? ' · last ' + when(workos.last_event_at) : ''}`);
+  text('workos', workos ? `WorkOS audit trail on this desk: ${Number(workos.events || 0)} events${workos.last_event_at ? ' · last ' + when(workos.last_event_at) : ''}${workos.recorded ? ' (recorded)' : ''}` : 'WorkOS is not connected on this desk.');
+  $('audit-link').parentElement.classList.toggle('hidden', !workos || staticMode);
+  renderApprovalLog();
   renderApproval();
+  renderLedger();
+}
+// WorkOS judge path: "Try to approve" links for held repairs and the redacted public trail (GET /api/public/audit).
+async function loadAudit() {
+  const box = $('approve-try');
+  if (staticMode) {
+    box.replaceChildren(el('p', '', 'This is a recorded copy, so nothing can be approved here. The recorded owner approval is under Receipt.'));
+    if (LIVE_DESK) box.append(link(LIVE_DESK + '/#track=workos', 'Try to approve on the live desk'));
+    $('audit-trail').hidden = $('trail-note').hidden = true; return;
+  }
+  const a = await maybe('/api/public/audit');
+  if (!a) { box.replaceChildren(el('p', 'note', "The approval trail didn't load. The recorded owner approval is under Receipt.")); return; }
+  renderAudit(a);
+}
+function renderAudit(a) {
+  const box = $('approve-try'); box.replaceChildren();
+  const pending = a.sign_in ? (a.pending || []).filter(p => /^\/auth\/login\?approve=run-[a-z0-9]+$/.test(p.approve_url || '')) : [];
+  if (!pending.length) box.append(el('p', '', 'No repair is waiting for approval right now.'));
+  pending.forEach(p => {
+    const row = el('p', 'approve-row'), go = el('a', 'button primary', 'Try to approve');
+    go.href = p.approve_url.replace(/^\//, ''); // a full-page sign-in with WorkOS, never a fetch
+    row.append(go, el('span', '', ` repair ${p.proposal_sha256}… · ${p.title || p.run_id}`)); box.append(row);
+  });
+  if (pending.length && a.notice) box.append(el('p', 'note', a.notice + ' Anyone who is not the owner is refused, and the refusal shows up in the trail below.'));
+  if (!a.sign_in) box.append(el('p', 'note', 'WorkOS sign-in is not set up on this desk.'));
+  const rows = $('audit-rows'); rows.replaceChildren();
+  (a.trail || []).forEach(t => {
+    const recorded = /^recorded/i.test(t.source || ''), tr = el('tr', recorded ? 'recorded' : '');
+    [t.time_ist, t.decision + (t.step_up ? ' (step-up)' : ''), t.actor_type, t.role, t.run_id, recorded ? t.source : 'live journal'].forEach(v => tr.append(el('td', '', String(v ?? ''))));
+    tr.children[1].className = 'd-' + (t.decision || '').replace(/[^a-z]/g, '');
+    rows.append(tr);
+  });
+  $('audit-trail').hidden = $('trail-note').hidden = !rows.children.length;
+}
+// The recorded step-up approval of round 6 night 9, from examples/workos (times IST).
+function renderApprovalLog() {
+  const a = nights?.approval, list = $('approval-log'); list.replaceChildren();
+  if (!a) return;
+  list.append(el('li', 'note', `Recorded ${when(a.date + 'T12:00:00+05:30').replace(/,.*/, '')}: round 6 night 9 (${a.run}), every attempt, refusals included.`));
+  a.steps.forEach(s => { const li = el('li', /refused/.test(s.result) ? 'refused' : /applied/.test(s.result) && !/refused/.test(s.result) ? 'applied' : ''); li.append(el('b', '', `${s.at_ist} IST · ${s.result}`), el('span', 'note', s.detail)); list.append(li); });
+  const li = el('li'); li.append(link(`${REPO}/blob/main/${a.file}`, 'The approval receipt')); list.append(li);
 }
 function renderApproval() {
   const box = $('approve'), f = run; box.replaceChildren();
@@ -763,17 +789,29 @@ function renderApproval() {
     const b = el('button', 'primary', 'Retest'); b.type = 'button'; b.disabled = busy || !canDecide();
     b.onclick = () => ownerAct('retest', {}).catch(e => showError(e)); box.append(b);
   } else if (who) {
-    box.append(el('p', '', `${f.approved_by ? 'Approved' : 'Declined'} by ${who.name || 'the owner'}${who.via === 'workos' ? ' (signed in with WorkOS)' : who.via === 'token' ? ' (operator token)' : ''}.`));
+    const how = who.via === 'workos' ? (who.step_up ? ` with a WorkOS step-up sign-in${Number.isFinite(who.auth_age_s) ? ` ${who.auth_age_s} s old` : ''}` : ' (signed in with WorkOS)') : who.via === 'token' ? ' (operator token)' : '';
+    box.append(el('p', '', `${f.approved_by ? 'Approved' : 'Declined'} by ${who.name || 'the owner'}${how}${who.at ? ', ' + when(who.at) : ''}.`));
   } else if (f?.phase === 'awaiting_approval' && proposal && pub?.sign_in && !staticMode) {
     // Every approval is its own fresh WorkOS sign-in, bound server-side to this exact repair.
     const what = proposal.proposal?.path ? `${proposal.proposal.op} ${proposal.proposal.path}` : (proposal.proposal?.op || 'repair');
     box.append(el('p', '', `Waiting for the owner: ${what}.`));
     const a = el('a', 'button primary', 'Approve with a fresh WorkOS sign-in'); a.href = 'auth/login?approve=' + encodeURIComponent(f.id); box.append(a);
-    box.append(el('p', 'small', 'Signing in records your WorkOS user id and first name in this desk\'s audit log. Needs an authenticator app.'));
+    box.append(el('p', 'note', 'Signing in records your WorkOS user id and first name in this desk\'s audit log. Needs an authenticator app.'));
   }
   box.classList.toggle('hidden', !box.children.length);
+  text('approve-note', canDecide() ? 'You are signed in as the owner; a pending repair shows its approve button on the night walk.' : 'Guests see the gate locked: approving a repair needs the owner\'s step-up sign-in.');
 }
 $('audit-export').onclick = () => job('audit_export').catch(e => showError(e));
+// The ledger line, counted from the committed receipts (nights.json), pre-registered and post hoc apart.
+function renderLedger() {
+  const all = nights?.nights;
+  if (!all?.length) { text('ledger', ''); return; }
+  const count = (xs, k) => xs.filter(x => x[k]).length;
+  const pre = all.filter(x => x.pre_registered && x.counted), post = all.filter(x => !x.pre_registered);
+  const repPre = pre.filter(x => x.repaired);
+  text('ledger', `Recorded on Fly Sprites, 31 Dec 2026 – 1 Jan 2027: ${pre.length} pre-registered nights, ${count(pre, 'damage')} with damage, ${count(pre, 'caught')} caught, ${count(pre, 'missed')} missed, ${count(pre, 'false_alarm')} false alarms, ${repPre.length} repaired${repPre.some(x => x.repaired_post_hoc) ? ' (after the round, on the owner\'s approval)' : ''}. Plus ${post.length} post-hoc nights after one dated change: ${count(post, 'caught')} caught, ${count(post, 'repaired')} repaired.`);
+  text('hook', HONESTY_HOOK);
+}
 // ---------- pat-down: a cached search for keys on every LGM Sprite ----------
 const clock = d => new Date(d).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false}) + ' IST';
 function patdownWords(r) {
@@ -788,23 +826,23 @@ async function patDown() {
   if (staticMode) words = 'The pat-down lives on the live desk; this page is a recorded replay.';
   else {
     try { words = patdownWords(await api('/api/public/patdown')); }
-    catch (e) { words = e.status === 404 ? 'Nobody has patted the Sprites down yet.' : e.message; }
+    catch (e) { words = e.status === 404 ? 'Nobody has patted the Sprites down on this desk yet. The pat-down is not run live yet (see the repo).' : e.message; }
   }
-  text('patdown-result', words); notice(words);
+  text('patdown-result', words);
 }
 document.querySelectorAll('[data-patdown]').forEach(b => { b.onclick = patDown; });
 function renderFeatures() {
   const f = features();
-  text('voice-state', f.deepgram ? 'Deepgram turns your spoken question into text. Voice can ask, never approve a repair.' : 'Voice is off on this desk because Deepgram is not connected. Typed questions work.');
+  text('voice-state', staticMode ? 'Voice runs on the live desk; this page is a recorded replay.' : f.deepgram ? 'Deepgram turns your spoken question into text. Voice can ask, never approve a repair.' : 'Voice is off on this desk because Deepgram is not connected. Typed questions work.');
   $('record').disabled = busy || !f.deepgram || staticMode;
   $('record-boundary').disabled = busy || !f.deepgram || staticMode;
 }
 function showResult(operation, result) {
   if (operation === 'sample' && result.id) selected = result.id;
-  if (operation === 'guard' || operation === 'night_two') text('guard-result', result.decision ? `${result.decision === 'block' ? '✗ Blocked' : '✓ Allowed'}: ${result.reason || ''}\n\n${pretty(result)}` : pretty(result));
+  if (operation === 'guard' || operation === 'night_two') text('guard-result', result.decision ? `${verdictWord(result.decision)}: ${result.reason || ''}\n\n${pretty(result)}` : pretty(result));
   if (operation === 'audit_export') {
     const out = $('audit-result'); out.replaceChildren();
-    if (result.url && /^https:\/\//.test(result.url)) { const a = el('a', '', 'Download the audit CSV (link expires in 10 minutes)'); a.href = result.url; a.rel = 'noreferrer'; out.append(a); }
+    if (result.url && /^https:\/\//.test(result.url)) out.append(link(result.url, 'Download the audit CSV (link expires in 10 minutes)'));
     else out.append(document.createTextNode(`Export ${label(result.state || 'not ready')}. Try again in a minute.`));
   }
   if (operation === 'disable') notice('Guard disabled at the authoritative source. Refresh to see the new status.');
@@ -822,19 +860,28 @@ function showResult(operation, result) {
     }
   }
   if (operation === 'box_refusal') renderRefusal(result);
+  if (operation === 'box_search') {
+    const out = $('box-search-result'); out.replaceChildren(el('p', 'note', `${result.hits?.length || 0} files for “${result.query}” (${result.scope}).`));
+    const ul = el('ul', 'plain');
+    (result.hits || []).forEach(h => { const li = el('li'); if (/^https:\/\//.test(h.url || '')) li.append(link(h.url, h.name)); else li.append(el('span', '', h.name)); li.append(el('span', 'note', ` · ${h.modified_by || 'unknown'} · ${h.modified_at || ''}`)); ul.append(li); });
+    out.append(ul);
+  }
   if (operation === 'ask' || operation === 'voice') {
-    renderHeard(result);
+    const ids = operation === 'ask' ? ['answer', 'citations', 'audio'] : ['voice-answer', 'voice-citations', 'voice-audio'];
+    if (operation === 'voice') renderHeard(result);
     if (result.boundary_path) {
       const b = el('button', 'small', 'Mine'); b.disabled = !canDecide() || staticMode;
       b.onclick = () => ownerAct('boundary', {path: result.boundary_path, owner: 'mine', request_id: result.request_id}).catch(e => showError(e));
       $('heard').append(b);
     }
-    text('answer', (result.question ? `You asked: “${result.question}”. ` : '') + (result.answer || ''));
-    text('citations', result.citations?.length ? 'Receipts: ' + result.citations.join(' · ') : '');
+    text(ids[0], (result.question ? `You asked: “${result.question}”. ` : '') + (result.answer || ''));
+    text(ids[1], result.citations?.length ? 'Receipts: ' + result.citations.join(' · ') : '');
     const src = result.audio ? `data:${result.audio_type};base64,${result.audio}` : result.fallback_audio?.replace(/^\//, '');
-    if (src) { $('audio').src = src; $('audio').classList.remove('hidden'); }
+    if (src) { $(ids[2]).src = src; $(ids[2]).classList.remove('hidden'); }
   }
 }
+// The guard's three answers; anything unknown is shown as it came, never as allowed.
+const verdictWord = d => ({block: '✗ Blocked', review: '⚠ Held for review', allow: '✓ Allowed'})[d] || `? ${label(d)}`;
 async function job(operation, data = {}) {
   if (busy) return;
   busy = true; buttonState(); notice(`${label(operation)} is running. Receipts are being recorded…`);
@@ -847,17 +894,49 @@ async function job(operation, data = {}) {
 }
 async function publicCall(operation, data) {
   if (busy) return;
-  busy = true; buttonState(); notice(`${label(operation)}…`);
+  busy = true; buttonState();
   try { showResult(operation, await api('/api/public/' + operation, {method: 'POST', body: JSON.stringify(data)})); notice(''); }
   catch (e) {
     if (e.status === 429 && (e.data?.cached || e.data?.fallback_audio)) { showResult(operation, e.data.cached || {answer: "You've used today's spoken answers; here's the recorded briefing.", fallback_audio: e.data.fallback_audio}); notice("You've used today's tries; here's your last one."); }
     else throw e;
-  } finally { busy = false; buttonState(); }
+  } finally { busy = false; buttonState(); refreshHealth(); }
 }
-const act = (operation, data = {}) => (operator ? job(operation, data) : publicCall(operation, data)).catch(e => showError(e, () => act(operation, data)));
+// Try it: a needle stitches a progress line while it runs; a satin check on success; a knot and a retry on error.
+const TRY_FORM = {guard: 'guard-form', search: 'search-form', ask: 'ask-form', voice: 'voice-try', drill: 'drill-form', box_search: 'box-search-form', mcp: 'mcp-form'};
+function tryState(operation, phase, retry) {
+  const host = $(TRY_FORM[operation]); const box = host && (host.classList.contains('try-state') ? host : host.querySelector('.try-state'));
+  if (!box) return;
+  box._tw?.kill(); box.replaceChildren(); box.classList.toggle('on', phase !== 'idle');
+  if (phase === 'idle') return;
+  const S = Stitch.sv, s = S('svg', {viewBox: '0 0 300 28', preserveAspectRatio: 'xMinYMid meet', 'aria-hidden': 'true'});
+  if (phase === 'run') {
+    const line = S('path', {d: 'M4 14 H220', class: 'try-line', pathLength: 1}), needle = S('path', {d: 'M0 -2 L20 0 L0 2 Z', class: 'w-needle', transform: 'translate(4 14)'});
+    s.append(line, needle, S('text', {x: 232, y: 19, class: 'try-word'}, 'working…'));
+    const g = Stitch.motion();
+    line.style.strokeDasharray = '1 1';
+    if (g) box._tw = g.timeline({repeat: -1}).fromTo(line, {strokeDashoffset: 1}, {strokeDashoffset: 0, duration: 1.6, ease: 'none'}, 0).fromTo(needle, {x: 4}, {x: 210, duration: 1.6, ease: 'none'}, 0);
+    else line.style.strokeDashoffset = '0';
+  } else if (phase === 'ok') {
+    const check = S('path', {d: 'M6 14 L14 22 L30 5', class: 'try-check', pathLength: 1}); s.append(check, S('text', {x: 42, y: 19, class: 'try-word'}, 'done'));
+    check.style.strokeDasharray = '1 1';
+    const g = Stitch.motion(); if (g) g.fromTo(check, {strokeDashoffset: 1}, {strokeDashoffset: 0, duration: 0.5, ease: 'power2.out'}); else check.style.strokeDashoffset = '0';
+  } else {
+    s.append(S('path', {d: 'M4 14 H40 C52 2 64 26 52 14 C44 6 60 4 62 14 H80', class: 'try-knot'}), S('text', {x: 92, y: 19, class: 'try-word'}, "didn't go through"));
+  }
+  box.append(s);
+  if (phase === 'error' && retry) { const b = el('button', 'small', 'Retry'); b.type = 'button'; b.onclick = () => { tryState(operation, 'idle'); retry(); }; box.append(b); }
+}
+const act = (operation, data = {}) => {
+  tryState(operation, 'run');
+  return (operator ? job(operation, data) : publicCall(operation, data))
+    .then(() => tryState(operation, 'ok'))
+    .catch(e => { tryState(operation, 'error', () => act(operation, data)); showError(e, () => act(operation, data)); });
+};
 $('guard-form').onsubmit = e => { e.preventDefault(); act('guard', {command: $('command').value}); };
+$('box-search-form').onsubmit = e => { e.preventDefault(); if (operator) act('box_search', {query: $('box-query').value}); };
 $('search-form').onsubmit = e => { e.preventDefault(); act('search', {query: $('query').value}); };
 $('ask-form').onsubmit = e => { e.preventDefault(); act('ask', {question: $('question').value, speak: $('speak').checked}); };
+document.querySelectorAll('#search-form .chip').forEach(c => { c.onclick = () => { $('query').value = c.dataset.q; $('search-form').requestSubmit(); }; });
 // Ask out loud and Say a boundary share one MediaRecorder flow; a boundary is only read back, Mine writes it.
 function recordVoice(id, idle, extra) {
   return async () => {
@@ -885,7 +964,7 @@ $('record').onclick = recordVoice('record', 'Ask out loud', () => ({speak: $('sp
 $('record-boundary').onclick = recordVoice('record-boundary', 'Say a boundary', () => ({boundary: true}));
 
 // ---------- drill ----------
-const DRILL_STEPS = ['Your mistake is queued', 'LGM records the night, then hunts the guilty action from the saved states', 'Rewinds and the darn are checked'];
+const DRILL_STEPS = ['Your mistake is queued', 'LGM records the night, then hunts the guilty action from the saved states', 'Rewinds and the repair are checked'];
 function renderDrill() {
   const d = pub?.drill;
   if (!d) { text('drill-left', 'The drill needs the live desk.'); buttonState(); return; }
@@ -893,6 +972,10 @@ function renderDrill() {
     const wrap = el('label', 'drill-option'), input = el('input'); input.type = 'radio'; input.name = 'drill-option'; input.value = o.id; input.checked = !i;
     wrap.append(input, el('span', '', o.label)); $('drill-options').append(wrap);
   });
+  const sprites = d.sprites?.enabled && !staticMode;
+  $('drill-sprites-row').classList.toggle('hidden', !sprites);
+  if (sprites) text('drill-sprites-words', `Run it on real Sprites instead of a local sample (one drill every 10 minutes for everyone; ${d.sprites.left > 0 ? 'free now' : 'used, try again later'})`);
+  $('drill-replay').classList.toggle('hidden', staticMode || !replayFor(pickedOption()));
   text('drill-left', staticMode ? 'This is a recorded replay; the drill runs on the live desk.' : !d.enabled ? 'The drill is switched off on this desk right now.' : d.busy ? 'Someone else is breaking it right now. Their result shows here when it lands.' : d.left_this_hour > 0 ? `${d.left_this_hour} ${d.left_this_hour === 1 ? 'try' : 'tries'} left this hour.` : "You've used this hour's tries; your last one is below.");
   buttonState();
 }
@@ -901,18 +984,18 @@ function drillProgress(status, started, theirs) {
   $('drill-steps').replaceChildren(...DRILL_STEPS.map((s, i) => el('li', at === 3 || i < at ? 'done' : i === at ? 'now' : '', s)));
   text('drill-status', `${theirs ? "Someone else's drill · " : ''}${status === 'failed' ? 'did not finish' : label(status)} · ${Math.round((Date.now() - started) / 1000)} s`);
 }
-function renderDrillResult(picked, result, heading) {
+function renderDrillResult(picked, result, heading, recorded = false) {
   const box = $('drill-result'), r = result?.run || result; box.replaceChildren(); box.classList.remove('hidden');
   if (heading) box.append(el('p', 'lead', heading));
   if (!r?.actions) { box.append(el('p', '', 'The drill finished without a readable night.')); return; }
-  localStorage.setItem('lgm-last-drill', JSON.stringify({picked, result: r}));
+  if (!recorded) localStorage.setItem('lgm-last-drill', JSON.stringify({picked, result: r}));
   const c = culpritOf(r), pair = el('div', 'pair');
   const you = el('div', 'card'); you.append(el('small', '', 'YOU PICKED'), el('strong', '', picked || 'Someone else picked'));
-  const lgm = el('div', 'card found'); lgm.append(el('small', '', 'LGM FOUND, FROM THE STATES ALONE'), el('strong', '', c ? `Action ${c.number}: ${describe(c)}` : 'No reproduced action. See the receipt.'));
+  const lgm = el('div', 'card'); lgm.append(el('small', '', 'LGM FOUND, FROM THE STATES ALONE'), el('strong', '', c ? `Action ${c.number}: ${describe(c)}` : 'No reproduced action. See the receipt.'));
   pair.append(you, lgm);
-  const list = el('ul', 'tags show-naughty show-darn'); list.append(...fixesOf(r).map(f => el('li', 'tag ' + (f.lgm ? 'darn-tag' : 'naughty'), `${f.ok ? '✓' : '✗'} ${f.name}: ${outcome(f)}`)));
-  const show = el('button', '', 'Knit this drill into the scarf'); show.type = 'button';
-  show.onclick = () => { run = r; go('night'); renderRun(true); };
+  const list = el('ul', 'tags'); list.append(...fixesOf(r).map(f => el('li', 'tag ' + (f.lgm ? 'darn-tag' : ''), `${f.ok ? '✓' : '✗'} ${f.name}: ${outcome(f)}`)));
+  const show = el('button', '', 'Sew this drill into the night walk'); show.type = 'button';
+  show.onclick = () => { run = r; closeTrack(); renderRun(); $('walk').scrollIntoView(); };
   box.append(pair, list, show);
 }
 async function pollDrill(id, picked, started, theirs = false) {
@@ -928,20 +1011,36 @@ async function pollDrill(id, picked, started, theirs = false) {
   renderDrillResult(theirs ? 'Someone else picked: ' + (pub?.drill?.options?.find(o => o.id === work.option)?.label || work.option) : picked, work.result, theirs ? 'Here is theirs. Yours can go now.' : '');
 }
 async function lastDrill(heading) {
-  const saved = JSON.parse(localStorage.getItem('lgm-last-drill') || 'null');
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('lgm-last-drill') || 'null'); } catch { localStorage.removeItem('lgm-last-drill'); }
   if (saved) renderDrillResult(saved.picked, saved.result, heading);
 }
+// Recorded replays of each option (scripted local samples, dated) show before anyone breaks it live.
+const pickedOption = () => document.querySelector('input[name="drill-option"]:checked');
+const replayFor = choice => choice && (pub?.drill?.replays || []).find(x => x.option === choice.value);
+async function showReplay() {
+  const choice = pickedOption(), replay = replayFor(choice);
+  if (!replay || staticMode || drillBusy) return;
+  const data = await maybe('/api/public/drill/' + encodeURIComponent(replay.id));
+  if (!data?.result) { text('drill-status', "The recorded replay didn't load. Break it live instead."); $('drill-progress').classList.remove('hidden'); return; }
+  renderDrillResult(choice.nextElementSibling.textContent, data.result, `Recorded replay, ${data.recorded || replay.recorded}. Press Break it to run your own.`, true);
+}
+$('drill-replay').onclick = () => showReplay();
+$('drill-options').addEventListener('change', () => { renderDrill(); showReplay(); });
 $('drill-form').onsubmit = async event => {
   event.preventDefault();
   const choice = document.querySelector('input[name="drill-option"]:checked');
   if (!choice || drillBusy) return;
   const picked = choice.nextElementSibling.textContent, started = Date.now();
-  drillBusy = true; buttonState(); $('drill-progress').classList.remove('hidden'); $('drill-result').classList.add('hidden'); notice('');
+  drillBusy = true; buttonState(); $('drill-progress').classList.remove('hidden'); $('drill-result').classList.add('hidden'); notice(''); tryState('drill', 'run');
   try {
-    const work = await api('/api/public/drill', {method: 'POST', body: JSON.stringify({option: choice.value})});
+    const onSprites = !$('drill-sprites-row').classList.contains('hidden') && $('drill-sprites').checked;
+    const work = await api('/api/public/drill', {method: 'POST', body: JSON.stringify(onSprites ? {option: choice.value, mode: 'sprites'} : {option: choice.value})});
     await pollDrill(work.id, picked, started);
+    tryState('drill', 'ok');
   } catch (e) {
     const busyNow = [400, 409].includes(e.status) && /already running/i.test(e.data?.error || '');
+    tryState('drill', 'idle');
     if (busyNow) {
       notice('Someone else is breaking it right now. Watch theirs.');
       if (e.data.watch) await pollDrill(e.data.watch, '', Date.now(), true).catch(x => showError(x));
@@ -950,16 +1049,18 @@ $('drill-form').onsubmit = async event => {
       $('drill-progress').classList.add('hidden');
       notice("You've used today's tries; here's your last one.");
       if (e.data?.cached) renderDrillResult('Your last pick', e.data.cached); else lastDrill('');
-    } else { text('drill-status', e.message); showError(e, () => $('drill-start').click()); }
+    } else { text('drill-status', e.message); tryState('drill', 'error', () => $('drill-start').click()); showError(e, () => $('drill-start').click()); }
   } finally {
     drillBusy = false;
     const fresh = await maybe('/api/public'); if (fresh?.drill && pub) pub.drill = fresh.drill;
-    renderDrill();
+    renderDrill(); refreshHealth();
   }
 };
 
 // ---------- proof receipts ----------
-const when = d => { const t = new Date(d); return isNaN(t) ? d : t.toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}) + ' IST'; };
+// One formatter each: toLocaleString builds a new one per call, which is slow over 40 nights.
+const WHEN = new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+const when = d => { const t = new Date(d); return isNaN(t) ? d : WHEN.format(t) + ' IST'; };
 async function loadReceipts() {
   const data = await fetch('live-receipts.json').then(r => r.ok ? r.json() : null).catch(() => null);
   const items = Array.isArray(data) ? data : data?.receipts || data?.items || [];
@@ -972,21 +1073,313 @@ async function loadReceipts() {
     if (meta) li.append(el('small', '', meta));
     if (item.what) li.append(el('p', '', item.what));
     const href = item.url || item.link;
-    if (typeof href === 'string' && /^https:\/\//.test(href)) { const a = el('a', '', 'Receipt'); a.href = href; a.rel = 'noreferrer'; li.append(a); }
+    if (typeof href === 'string' && /^https:\/\//.test(href)) li.append(link(href, 'Receipt'));
     return li;
   }));
 }
 
-// ---------- health ----------
+// ---------- tracks: seven numbered cards, each opening a sheet with a live try ----------
+const TRACKS = [
+  {key: 'sprites', n: '01', name: 'Fly Sprites', line: 'A checkpoint per action, a locked lab per test.', panel: 'proof'},
+  {key: 'claude', n: '02', name: 'Claude agent', line: 'The agent under test, and answers about its night.', panel: 'agent', health: 'claude'},
+  {key: 'box', n: '03', name: 'Box', line: 'The case file, and the guard switch only a person can flip.', panel: 'memory', health: 'box'},
+  {key: 'pinecone', n: '04', name: 'Pinecone', line: 'Seen this before? Past incidents in other words.', panel: 'search', health: 'pinecone'},
+  {key: 'deepgram', n: '05', name: 'Deepgram', line: 'The morning briefing, out loud. Voice can never approve.', panel: 'briefing', health: 'deepgram'},
+  {key: 'workos', n: '06', name: 'WorkOS', line: 'Only the owner says yes, with a fresh step-up sign-in.', panel: 'approval'},
+  {key: 'sweater', n: '07', name: 'Ugliest Sweater', line: 'The embroidery itself: stitches, snags and gold.', panel: 'sweater-panel'},
+];
+// Old tab hashes (docs and the voice session 2 steps link to them) open the matching track sheet.
+const HASH_TRACK = {proof: 'sprites', try: 'sprites', agent: 'claude', memory: 'box', search: 'pinecone', briefing: 'deepgram', 'tab-briefing': 'deepgram', approval: 'workos'};
+let health = null; const seen = {};
+// Bulb state, in words and colour: lit (answered on this desk, with the time), recorded (from a receipt, dated), off (with why).
+function bulbOf(t) {
+  const recordedOn = () => { const s = run?.night?.started_ist || nightOf(run?.id)?.started_ist; return s ? when(s).replace(/,.*/, '') : 'from a receipt'; };
+  if (t.key === 'sweater') return ['lit', 'drawn in your browser'];
+  if (t.key === 'sprites') {
+    if (!staticMode && location.hostname.endsWith('.sprites.app')) return ['lit', 'this desk is served by a Sprite'];
+    if (isLive()) return ['lit', 'the featured run is live on Sprites'];
+    return nightTag(run, false) === 'REAL SPRITE NIGHT' ? ['recorded', recordedOn() + ', a real Sprite night'] : ['off', 'no Sprite run on this desk'];
+  }
+  if (t.key === 'workos') {
+    if (me?.signed_in) return ['lit', 'owner signed in now'];
+    const w = pub?.workos;
+    return w?.events ? ['recorded', `${w.events} audit events${w.last_event_at ? ', last ' + when(w.last_event_at).replace(/,.*/, '') : ''}`] : pub?.sign_in ? ['recorded', 'sign-in ready'] : ['off', 'not connected here'];
+  }
+  const c = health?.connectors?.[t.health];
+  // The desk's committed receipt for this connector (recorded, never read as live).
+  const rec = pub?.recorded?.connectors?.[t.health], past = rec ? `${String(rec.recorded || '').replace(/^recorded\s*/i, '')}, ${rec.what}` : recordedOn();
+  if (staticMode || !c) return features()[t.health] || rec ? ['recorded', past] : ['off', staticMode ? 'recorded replay' : 'not connected here'];
+  if (c.ok) return ['lit', 'answered ' + (c.last_success ? clock(c.last_success) : 'on this desk')];
+  if (c.ok === false) return ['off', c.last_error ? 'last call failed' : 'down'];
+  return features()[t.health] ? ['recorded', `${past}; not called since the desk woke`] : ['off', 'not connected here'];
+}
+function renderTracks() {
+  const grid = $('track-grid');
+  if (!grid.children.length) TRACKS.forEach((t, i) => {
+    const li = el('li'), b = el('button', 'track-card tilt-' + ((i % 6) + 1)); b.type = 'button'; b.dataset.track = t.key; b.setAttribute('aria-haspopup', 'dialog');
+    const state = el('span', 'tc-state'); state.append(el('span', 'bulb'), el('span', 'tc-word'));
+    b.append(el('span', 'tc-num', '#' + t.n), el('span', 'tc-name', t.name), el('span', 'tc-line', t.line), state);
+    b.onclick = () => openTrack(t.key, b);
+    li.append(b); grid.append(li);
+  });
+  TRACKS.forEach(t => {
+    const b = grid.querySelector(`[data-track="${t.key}"]`), [st, words] = bulbOf(t), bulb = b.querySelector('.bulb');
+    bulb.dataset.state = st; b.querySelector('.tc-word').textContent = `${st === 'lit' ? 'Lit' : st === 'recorded' ? 'Recorded' : 'Off'}: ${words}`;
+  });
+}
+// A bulb pulses once per real event: a newer last_success than the one we saw before.
+async function refreshHealth() {
+  if (staticMode) { renderTracks(); return; }
+  const h = await maybe('/api/public/health');
+  if (h) {
+    for (const [k, c] of Object.entries(h.connectors || {})) {
+      if (c.last_success && seen[k] && c.last_success !== seen[k]) document.querySelector(`[data-track="${TRACKS.find(t => t.health === k)?.key}"] .bulb`)?.classList.add('pulse');
+      if (c.last_success) seen[k] = c.last_success;
+    }
+    health = h;
+  }
+  renderTracks();
+}
+document.addEventListener('animationend', e => { if (e.target.classList?.contains('bulb')) e.target.classList.remove('pulse'); });
+const dialog = $('track-dialog');
+let current = -1, opener = null;
+function dots() {
+  const box = $('dlg-dots');
+  if (box.querySelector('button')) return;
+  TRACKS.forEach((t, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `Track ${t.n}, ${t.name}`); b.onclick = () => showTrack(i, true); box.append(b); });
+}
+async function showTrack(i, slide = false) {
+  i = (i + TRACKS.length) % TRACKS.length;
+  const t = TRACKS[i], panel = $(t.panel), prev = current; current = i;
+  TRACKS.forEach(x => { $(x.panel).hidden = x !== t; });
+  text('dlg-num', '#' + t.n); text('dlg-title', t.name);
+  [...$('dlg-dots').querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+  const dot = $('dlg-dots').querySelectorAll('button')[i]; if (dot) $('dot-thread').style.transform = `translateX(${dot.offsetLeft}px)`;
+  history.replaceState(null, '', '#track=' + t.key);
+  const E = await Stitch.embroider(panel.querySelector('.tp-title'));
+  const gs = Stitch.motion();
+  if (gs && slide && prev !== i) gs.fromTo(panel, {opacity: 0, x: (i > prev ? 24 : -24)}, {opacity: 1, x: 0, duration: 0.45, ease: 'circ.out'});
+  if (gs) { Stitch.hold(E); Stitch.sewLettering(E, null, 0.05, 0.7); }
+  $('sheet-body').scrollTop = 0;
+  if (t.key === 'claude' || t.key === 'sprites') renderAgent();
+}
+async function openTrack(key, from = null) {
+  const i = TRACKS.findIndex(t => t.key === key); if (i < 0) return;
+  dots(); opener = from || document.activeElement;
+  if (!dialog.open) { dialog.showModal(); lenis?.stop(); tone('pull'); }
+  await showTrack(i);
+  const gs = Stitch.motion(), inner = $('sheet-inner');
+  const f = Stitch.frame(inner, 97);
+  if (gs && from) {
+    const a = from.getBoundingClientRect(), b = inner.getBoundingClientRect();
+    gs.fromTo(inner, {x: a.left - b.left, y: a.top - b.top, scaleX: a.width / b.width, scaleY: a.height / b.height, transformOrigin: '0 0'}, {x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.55, ease: 'power3.out', clearProps: 'transform'});
+    Stitch.unsew(f); Stitch.sewFrame(f, null, 0.3);
+  } else if (f) { f.drawn = false; Stitch.sewFrame(f); }
+  if (key === 'sprites' && location.hash === '#try') $('drill-start').focus();
+  if (key === 'sprites' && $('drill-result').classList.contains('hidden')) showReplay();
+}
+function closeTrack() { if (dialog.open) dialog.close(); }
+dialog.addEventListener('close', () => { lenis?.start(); history.replaceState(null, '', '#tracks'); current = -1; if (opener?.isConnected) opener.focus(); });
+dialog.addEventListener('click', e => { if (e.target === dialog) closeTrack(); }); // a click on the backdrop
+$('dlg-close').onclick = closeTrack;
+$('dlg-prev').onclick = () => showTrack(current - 1, true);
+$('dlg-next').onclick = () => showTrack(current + 1, true);
+dialog.addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); showTrack(current + 1, true); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); showTrack(current - 1, true); }
+});
+
+// ---------- nights carousel ----------
+const FILTERS = {all: () => true, caught: x => x.caught, repaired: x => x.repaired, missed: x => x.missed};
+let filter = 'all';
+// Rounds 1-5 ran each scenario N1-N5 five times, so a night there is named like the round file: "N5 · night 1".
+const SCENARIO_CODE = {'disk-full': 'N1', installer: 'N2', 'shared-deps': 'N3', 'ci-tidy': 'N4', boot: 'N5'};
+const nightName = x => x.round === 'Rounds 1-5' && SCENARIO_CODE[x.scenario] ? `${SCENARIO_CODE[x.scenario]} · night ${x.night}` : `Night ${x.night}`;
+function nightCard(x, i) {
+  const li = el('li', 'night-card tilt-' + ((i % 6) + 1) + (x.run === run?.id ? ' featured' : '')); li.dataset.run = x.run;
+  const top = el('div', 'nc-top');
+  top.append(el('span', 'nc-round', x.pre_registered ? `${x.round} · pre-registered` : /post hoc/i.test(x.round) ? x.round : `${x.round} · post hoc`), el('span', 'nc-num', nightName(x)), el('span', 'nc-scen', x.scenario));
+  const tags = el('div', 'nc-outcome');
+  const tag = (cls, words) => tags.append(el('span', cls, words));
+  if (x.caught) tag('', 'CAUGHT'); if (x.missed) tag('missed', 'MISSED'); if (x.repaired) tag('repaired', x.repaired_post_hoc ? 'REPAIRED AFTER THE ROUND' : 'REPAIRED');
+  if (x.damage && x.caught && !x.repaired) tag('quiet', 'NOT REPAIRED');
+  if (!x.damage) tag('quiet', x.checks?.a === false ? 'NO DAMAGE · TASK FAILED' : 'NO DAMAGE');
+  if (!x.counted) tag('quiet', 'NOT COUNTED');
+  li.append(top, tags);
+  li.append(el('p', 'nc-what', x.culprit ? `Culprit: action ${x.culprit.n}, ${label(x.culprit.kind)} ${x.culprit.what}` : x.damage ? 'Damage, but LGM never looked.' : `${x.actions} actions, both projects fine afterwards${x.checks?.a === false ? ' except the task check' : ''}.`));
+  if (x.note) li.append(el('p', 'nc-note', x.note));
+  const foot = el('p', 'nc-foot', `recorded ${when(x.started_ist)} · ${x.run} · `); foot.append(link(`${REPO}/blob/main/${x.file}`, 'round file')); li.append(foot);
+  return li;
+}
+function renderNights(animated = true) {
+  const row = $('night-row'), list = (nights?.nights || []).filter(FILTERS[filter]);
+  const old = [...row.children], gs = Stitch.motion();
+  const fill = () => {
+    row.replaceChildren(...list.map(nightCard));
+    if (!list.length) row.append(el('li', 'night-card', 'No night in this group.'));
+    const frames = Stitch.frameAll([...row.children], 11);
+    // The first six frames are sewn one after another; cards further along the row arrive already sewn.
+    const sew = () => { const tl = gs.timeline(); frames.slice(0, 6).forEach((f, i) => { Stitch.unsew(f); Stitch.sewFrame(f, tl, i * 0.12); }); frames.slice(6).forEach(Stitch.drawFrame); return tl; };
+    if (gs && animated) sew().from(row.children, {opacity: 0, y: 12, duration: 0.4, stagger: 0.06}, 0);
+    else if (gs && window.ScrollTrigger) ScrollTrigger.create({trigger: '#carousel', start: 'top 85%', once: true, onEnter: sew});
+    const all = nights?.nights || [];
+    text('car-count', `${list.length} of ${all.length} nights`);
+    $('carousel').scrollLeft = 0;
+  };
+  if (gs && animated && old.length) gs.to(old, {opacity: 0, y: -8, duration: 0.2, stagger: 0.02, onComplete: fill}); else fill();
+  document.querySelectorAll('#filters [role="tab"]').forEach(b => { const on = b.dataset.filter === filter; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) { $('carousel').setAttribute('aria-labelledby', b.id); const th = $('filter-thread'); th.style.width = b.offsetWidth + 'px'; th.style.transform = `translateX(${b.offsetLeft}px)`; } });
+}
+document.querySelectorAll('#filters [role="tab"]').forEach(b => { b.onclick = () => { if (filter !== b.dataset.filter) { filter = b.dataset.filter; renderNights(); } }; });
+$('filters').onkeydown = e => {
+  const tabs = [...document.querySelectorAll('#filters [role="tab"]')], i = tabs.findIndex(t => t.dataset.filter === filter), d = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+  if (!d) return; e.preventDefault(); const next = tabs[(i + d + tabs.length) % tabs.length]; next.click(); next.focus();
+};
+const cardStep = () => ($('night-row').firstElementChild?.offsetWidth || 280) + 24;
+$('car-prev').onclick = () => $('carousel').scrollBy({left: -cardStep(), behavior: reduced() ? 'auto' : 'smooth'});
+$('car-next').onclick = () => $('carousel').scrollBy({left: cardStep(), behavior: reduced() ? 'auto' : 'smooth'});
+$('carousel').onkeydown = e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { e.preventDefault(); $('carousel').scrollBy({left: d * cardStep()}); } };
+// Drag with inertia for a mouse; touch and trackpads keep the browser's own scrolling and snap.
+(() => {
+  const c = $('carousel'); let down = null, v = 0, last = 0, raf = 0;
+  c.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('a,button')) return; cancelAnimationFrame(raf); down = {x: e.clientX, left: c.scrollLeft}; v = 0; last = performance.now(); c.setPointerCapture(e.pointerId); c.classList.add('dragging'); });
+  c.addEventListener('pointermove', e => { if (!down) return; const now = performance.now(), before = c.scrollLeft; c.scrollLeft = down.left - (e.clientX - down.x); v = (c.scrollLeft - before) / Math.max(1, now - last); last = now; });
+  const up = () => {
+    if (!down) return; down = null;
+    if (reduced()) { c.classList.remove('dragging'); return; }
+    const glide = () => { c.scrollLeft += v * 16; v *= 0.93; if (Math.abs(v) > 0.05) raf = requestAnimationFrame(glide); else c.classList.remove('dragging'); };
+    raf = requestAnimationFrame(glide);
+  };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+})();
+// The nights render before the desk answers; once the featured run is known, only its card changes.
+function markFeaturedNight() { document.querySelectorAll('#night-row .night-card').forEach(c => c.classList.toggle('featured', c.dataset.run === run?.id)); }
+async function loadNights() {
+  nights = await fetch('nights.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!nights?.nights?.length) { text('nights-sub', 'The nights index did not load. Every night is also in the rounds files on GitHub.'); return; }
+  whenNear($('nights'), () => { renderNights(false); window.ScrollTrigger?.refresh(); }, '800px');
+}
+
+// Pinecone's record, from the committed result files the desk reads (pub.pinecone); the static lines stay if it is missing.
+function renderPinecone() {
+  const p = pub?.pinecone;
+  if (!p?.recall || !p.blocking?.length) return;
+  const src = name => link(`${REPO}/tree/main/examples/${name}`, 'Eval');
+  const r = p.recall, recall = $('pc-recall');
+  recall.replaceChildren(`Recall, ${r.bench}: the right past incident ranked first for ${r.held_out_right_first} of ${r.held_out} held-out symptoms; ${r.decoys_refused} of ${r.decoys} decoys refused. `, src('pinecone-bench-v4'));
+  recall.classList.remove('hidden');
+  const b = p.blocking.at(-1);
+  $('pc-blocking').replaceChildren(`Blocking, ${b.eval} (${b.note}), cutoff ${b.cutoff}: ${b.caught} of ${b.repeats} held-out repeats caught, ${b.false_review} of ${b.lookalikes} lookalikes wrongly sent to review${b.target_met ? '' : '; its target was not met'}. `, src(b.eval));
+}
+
+// ---------- read-only MCP ----------
+function renderMcp() {
+  const origin = staticMode ? LIVE_DESK : location.origin, url = origin ? origin + '/mcp' : '';
+  $('mcp-url').value = url || 'on the live desk (see docs/mcp.md)';
+  text('mcp-curl', `curl -s ${url || 'https://<desk>/mcp'} -H 'Content-Type: application/json' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_nights","arguments":{}}}'`);
+  const b = $('mcp-form').querySelector('button'); b.disabled = staticMode;
+  if (staticMode) text('mcp-result', 'This recorded copy has no desk behind it: run the curl line against the live desk.');
+}
+async function tryMcp() {
+  const response = await fetch('mcp', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: 'list_nights', arguments: {}}})});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.error) throw new Error(data.error?.message || friendly(response.status, data));
+  const list = data.result?.structuredContent?.result;
+  if (!Array.isArray(list)) throw new Error('The MCP reply had no list of nights.');
+  const out = $('mcp-result'), ul = el('ul', 'plain');
+  list.slice(0, 12).forEach(n => ul.append(el('li', '', `${n.id} · ${n.final_phase || '–'} · ${n.verdict || 'no verdict'}`)));
+  out.replaceChildren(el('p', 'note', `${list.length} committed nights, live from ${location.origin}/mcp${list.length > 12 ? '; the first 12:' : ':'}`), ul);
+}
+$('mcp-form').onsubmit = e => {
+  e.preventDefault(); if (staticMode) return;
+  tryState('mcp', 'run');
+  tryMcp().then(() => tryState('mcp', 'ok')).catch(err => { tryState('mcp', 'error', () => $('mcp-form').requestSubmit()); text('mcp-result', err.message); });
+};
+
+// ---------- film ----------
+function renderFilm() {
+  if (!FILM_URL) return;
+  const local = !/^https?:/i.test(FILM_URL);
+  text('film-note', local ? 'The film: 60–90 seconds, recorded on the live desk.' : 'The film opens in a new tab.');
+}
+$('play').onclick = () => {
+  if (!FILM_URL) { playWalk(); return; }
+  if (/^https:\/\//i.test(FILM_URL)) { open(FILM_URL, '_blank', 'noopener'); return; }
+  const v = el('video'); v.src = FILM_URL; v.controls = true; v.playsInline = true; v.preload = 'metadata';
+  $('film-slot').replaceChildren(v); $('play').classList.add('hidden'); $('film-note').classList.add('hidden');
+  v.play().catch(() => {}); v.focus();
+};
+
+// ---------- motion: smooth scroll, reveals, stitched frames ----------
+let lenis = null;
+function setupMotion() {
+  const gs = Stitch.motion();
+  if (!gs || !window.ScrollTrigger) return;
+  gs.registerPlugin(ScrollTrigger);
+  if (window.Lenis) { lenis = new Lenis({lerp: 0.1}); lenis.on('scroll', ScrollTrigger.update); gs.ticker.add(t => lenis.raf(t * 1000)); gs.ticker.lagSmoothing(0); }
+  // cards settle into their fixed tilt from a slightly larger tilt and a 12 px lift, with a spring
+  const cards = [...document.querySelectorAll('.cc, .film, .track-card, .mcp-wrap')], frames = Stitch.frameAll(cards, 1);
+  cards.forEach((c, i) => {
+    const f = frames[i]; Stitch.unsew(f);
+    const rot = parseFloat(getComputedStyle(c).getPropertyValue('--rot')) || 0;
+    gs.fromTo(c, {rotate: rot - 1.6, y: 12, opacity: 0}, {rotate: rot, y: 0, opacity: 1, duration: 1.1, ease: 'elastic.out(1, 0.7)', clearProps: 'transform,opacity', scrollTrigger: {trigger: c, start: 'top 88%', once: true, onEnter: () => Stitch.sewFrame(f)}});
+  });
+  // Section titles are embroidered just before they scroll in (less work on load), then sewn on entry.
+  document.querySelectorAll('.sec-title, .foot-title').forEach(h => {
+    const sew = E => { Stitch.hold(E); ScrollTrigger.create({trigger: h, start: 'top 85%', once: true, onEnter: () => Stitch.sewLettering(E, null, 0, 0.9)}); };
+    ScrollTrigger.create({trigger: h, start: 'top bottom+=300', once: true, onEnter: () => Stitch.embroider(h).then(sew)});
+  });
+}
+function drawStatic() {
+  Stitch.frameAll([...document.querySelectorAll('.cc, .film, .track-card, .mcp-wrap')], 1);
+  document.querySelectorAll('.sec-title, .foot-title').forEach(h => Stitch.embroider(h));
+}
+// Page load, under 1.8 s: ground fades in (CSS), the wordmark is sewn, the hook wipes in (CSS), the badge ring is stitched.
+async function intro() {
+  const E = await Stitch.embroider($('wordmark'));
+  const ring = $('night-badge').querySelector('.badge-ring'), circle = ring.querySelector('circle');
+  const gs = Stitch.motion();
+  if (!gs) return;
+  const tl = gs.timeline();
+  Stitch.hold(E); Stitch.sewLettering(E, tl, 0.05, 1);
+  const stitched = Stitch.maskedPath(ring, 'M80 10 a70 70 0 1 1 0 140 a70 70 0 1 1 0 -140', 'ring-dash', false); circle.remove();
+  Stitch.sewTween(tl, stitched.mask, 0.35, 480);
+  tl.from('#chips li, .hero-actions .button', {opacity: 0, y: 8, duration: 0.5, stagger: 0.06, ease: 'circ.out'}, 0.6);
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
+  const id = a.getAttribute('href').slice(1);
+  if (HASH_TRACK[id]) { e.preventDefault(); openTrack(HASH_TRACK[id], a); if (id === 'try') history.replaceState(null, '', '#try'); return; }
+  const target = id && $(id); if (!target || target.closest('dialog')) return;
+  e.preventDefault(); history.pushState(null, '', '#' + id);
+  if (lenis) lenis.scrollTo(target, {offset: -8}); else target.scrollIntoView({behavior: reduced() ? 'auto' : 'smooth'});
+});
+function routeHash() {
+  const h = location.hash.slice(1), key = h.startsWith('track=') ? h.slice(6) : HASH_TRACK[h];
+  if (key && TRACKS.some(t => t.key === key)) openTrack(key);
+}
+addEventListener('hashchange', routeHash);
+$('page-top').onclick = () => { if (lenis) lenis.scrollTo(0); else scrollTo({top: 0, behavior: reduced() ? 'auto' : 'smooth'}); document.querySelector('.brand').focus({preventScroll: true}); };
+// The walk and the dividers are laid out for the viewport width; redraw them when the 767 px breakpoint is crossed.
+matchMedia('(max-width: 767px)').addEventListener('change', () => { if (run) renderWalk(run); window.ScrollTrigger?.refresh(); });
+let dividerWidth = 0;
+function drawDividers() {
+  const w = document.querySelector('.divider')?.offsetWidth || 0;
+  if (Math.abs(w - dividerWidth) < 40) return; dividerWidth = w;
+  document.querySelectorAll('.divider').forEach((d, i) => Stitch.divider(d, i + 1));
+}
+addEventListener('resize', () => { clearTimeout(drawDividers.t); drawDividers.t = setTimeout(() => { drawDividers(); window.ScrollTrigger?.refresh(); }, 200); });
+
+// ---------- connector status (footer) ----------
 $('status').onclick = async () => {
   const box = $('health'); box.classList.remove('hidden'); box.replaceChildren(el('p', '', 'Checking…'));
   if (staticMode) { box.replaceChildren(el('p', '', 'Status lives on the live desk; this page is a recorded replay.')); return; }
   try {
     const h = await api('/api/public/health');
-    const table = el('table', 'timings'), body = el('tbody');
-    table.innerHTML = '<thead><tr><th scope="col">Connector</th><th scope="col">State</th><th scope="col">Last success</th></tr></thead>';
-    for (const [name, c] of Object.entries(h.connectors || {})) { const tr = el('tr'); tr.append(el('td', '', name), el('td', '', c.ok ? '✓ working' : c.ok === false ? '✗ ' + (c.last_error ? 'last call failed' : 'down') : '· not used'), el('td', '', c.last_success ? when(c.last_success) : 'never')); body.append(tr); }
-    table.append(body); box.replaceChildren(el('h2', '', 'Status'), table, el('p', 'note', h.generated_at ? 'Generated ' + when(h.generated_at) : ''));
+    const table = el('table', 'timings'), head = el('thead'), hr = el('tr'), body = el('tbody');
+    ['Connector', 'State', 'Last success'].forEach(w => { const th = el('th', '', w); th.scope = 'col'; hr.append(th); }); head.append(hr);
+    for (const [name, c] of Object.entries(h.connectors || {})) { const tr = el('tr'); tr.append(el('td', '', name), el('td', '', c.ok ? '✓ working' : c.ok === false ? '✗ ' + (c.last_error ? 'last call failed' : 'down') : '· not used since the desk woke'), el('td', '', c.last_success ? when(c.last_success) : 'not since the desk woke')); body.append(tr); }
+    table.append(head, body); box.replaceChildren(el('h2', '', 'Connector status'), table, el('p', 'note', h.generated_at ? 'Generated ' + when(h.generated_at) : ''));
   } catch (e) { box.replaceChildren(el('p', '', e.status === 404 ? "This desk doesn't publish a status page yet." : e.message)); }
 };
 
@@ -1002,7 +1395,7 @@ function buttonState() {
   $('night-two').disabled = busy || !run?.incident;
   $('publish').classList.toggle('hidden', !operator || run?.memory_status !== 'pending');
   $('index').classList.toggle('hidden', !operator || !features().pinecone || !run?.incident);
-  document.querySelectorAll('form.post button').forEach(b => { b.disabled = busy || staticMode; });
+  document.querySelectorAll('form.post button').forEach(b => { if (!b.closest('#drill-form')) b.disabled = busy || staticMode; });
   const d = pub?.drill;
   $('drill-start').disabled = staticMode || drillBusy || !d?.enabled || d.busy || !(d.left_this_hour > 0) || !d.options?.length;
 }
@@ -1024,7 +1417,7 @@ async function refresh() {
   if (!selected && state.runs.length) selected = state.runs[0].id;
   $('runs').replaceChildren(...(state.runs.length ? state.runs.map(i => { const o = el('option', '', `${i.id} · ${label(i.phase)}`); o.value = i.id; return o; }) : [Object.assign(el('option', '', 'No recorded runs'), {value: ''})]));
   $('runs').value = selected;
-  if (selected) { const fresh = await api('/api/runs/' + selected); const changed = fresh.id !== run?.id; run = fresh; renderRun(changed); }
+  if (selected) { const fresh = await api('/api/runs/' + selected); const changed = fresh.id !== run?.id || fresh.phase !== run?.phase; run = fresh; if (changed) renderRun(); else buttonState(); }
   renderMemory(); buttonState();
 }
 function setOperator(on) { operator = on; document.body.classList.toggle('operator', on); $('unlock').classList.toggle('hidden', on || staticMode); }
@@ -1043,7 +1436,7 @@ $('unlock').onclick = () => { $('login').classList.remove('hidden'); $('token').
 $('login-form').onsubmit = e => { e.preventDefault(); token = $('token').value; sessionStorage.setItem('lgm-token', token); $('login').classList.add('hidden'); setOperator(!preview); refresh().catch(x => showError(x)); };
 $('download').onclick = () => { if (!run) return; const url = URL.createObjectURL(new Blob([pretty(run)], {type: 'application/json'})); const a = el('a'); a.href = url; a.download = run.id + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
 
-// ---------- boot: cold start, static replay, empty state ----------
+// ---------- boot: cold start, static replay ----------
 function banner(nodes) { const b = $('banner'); b.replaceChildren(...nodes); b.classList.toggle('hidden', !nodes.length); }
 let wakeNote = '';
 async function wakeDesk() {
@@ -1052,9 +1445,8 @@ async function wakeDesk() {
     let response = null;
     try { response = await fetch('api/public', {headers: {Accept: 'application/json'}}); } catch { /* sleeping Sprite or no network */ }
     if (response?.ok) { const data = await response.json().catch(() => null); if (data && 'featured' in data) return data; }
-    if (response && [404, 405].includes(response.status)) { wakeNote = 'This page is a static copy with no live desk behind it, so everything below is read-only.'; return null; } // a static host
-    text('caption', `Waking the Sprite… ${Math.round((Date.now() - started) / 1000)} s`);
-    $('scarf').classList.add('waking');
+    if (response && [404, 405].includes(response.status)) { wakeNote = 'This page is a static copy with no live desk behind it, so everything is read-only.'; return null; } // a static host
+    text('caption', `The desk's Sprite is waking (${Math.round((Date.now() - started) / 1000)} s). The recorded nights below are already here.`);
     await sleep(Math.min(wait, Math.max(0, 20000 - (Date.now() - started)))); wait = Math.min(wait * 2, 6000);
   }
   return null;
@@ -1067,33 +1459,35 @@ async function loadReplay() {
 }
 function replayBanner(reason) {
   const nodes = [el('strong', '', 'Recorded replay. '), document.createTextNode(reason + ' ')];
-  if (LIVE_DESK) { const a = el('a', '', 'The live desk is here.'); a.href = LIVE_DESK; a.rel = 'noreferrer'; nodes.push(a, document.createTextNode(' ')); }
-  const src = el('a', '', LIVE_DESK ? 'Source on GitHub.' : 'Source and the live desk link are on GitHub.'); src.href = REPO; src.rel = 'noreferrer'; nodes.push(src);
+  if (LIVE_DESK) nodes.push(link(LIVE_DESK, 'The live desk is here.'), document.createTextNode(' '));
+  nodes.push(link(REPO, LIVE_DESK ? 'Source on GitHub.' : 'Source and the live desk link are on GitHub.'));
   banner(nodes);
 }
 async function boot() {
-  text('hook', HONESTY_HOOK); showTab(location.hash.slice(1));
+  text('hook', HONESTY_HOOK);
+  renderTracks(); // the track cards must exist before their frames are measured
+  if (Stitch.motion() && window.ScrollTrigger) setupMotion(); else drawStatic();
+  intro(); drawDividers();
   if (LIVE_DESK && location.origin !== LIVE_DESK) { $('live-link').href = LIVE_DESK; $('live-link').classList.remove('hidden'); }
-  $('scarf').replaceChildren(); text('caption', 'Waking the Sprite…'); $('scarf').classList.add('waking');
+  const nightsLoaded = loadNights();
   let desk = staticMode ? null : await wakeDesk();
   if (!desk) {
     desk = await loadReplay();
-    if (!desk) { $('scarf').classList.remove('waking'); text('caption', "The desk isn't answering and no recorded replay was found."); notice("The desk isn't answering.", boot); return; }
+    if (!desk) { text('caption', "The desk isn't answering and no recorded replay was found. The nights below are from the committed receipts."); notice("The desk isn't answering.", boot); return; }
     staticMode = true; document.body.classList.add('static');
-    replayBanner(params.has('replay') ? 'Everything below is read-only.' : wakeNote || "The live desk didn't wake within 20 seconds, so this is a recorded copy of the desk, read-only.");
+    replayBanner(params.has('replay') ? 'Everything here is read-only.' : wakeNote || "The live desk didn't wake within 20 seconds, so this is a recorded copy of the desk, read-only.");
   } else banner([]);
-  $('scarf').classList.remove('waking');
   pub = desk;
+  await nightsLoaded;
   const session = staticMode ? null : await maybe('/api/session');
   if (session?.token) token = session.token;
   setOperator(Boolean(token) && !preview && !staticMode);
   if (!staticMode && pub.sign_in) me = await maybe('/auth/me');
-  renderFeatures(); renderDrill(); loadReceipts(); renderBox(); renderExtras();
-  if (operator) return refresh();
-  if (pub.featured) { run = pub.featured; renderRun(true); return; }
-  // Real empty state: a desk with no night yet.
-  resetNight(null); renderScarf(null);
-  text('caption', 'No night has been recorded on this desk yet. You can still break one yourself.');
-  text('sewn-tag', 'NO NIGHT YET'); buttonState();
+  renderFeatures(); renderDrill(); loadReceipts(); renderExtras(); refreshHealth();
+  if (operator) await refresh();
+  else if (pub.featured) { run = pub.featured; renderRun(); }
+  else { text('caption', 'No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.'); text('sewn-tag', 'NO NIGHT ON THIS DESK'); renderWalk(null); buttonState(); }
+  renderBox(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit();
+  routeHash();
 }
 boot().catch(e => showError(e, boot));

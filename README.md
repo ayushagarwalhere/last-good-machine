@@ -7,7 +7,7 @@ repeating it.**
 
 | | |
 | --- | --- |
-| Live desk | https://lgm-controller-main-caqil.sprites.app (runs on a Fly Sprite and sleeps when idle, so the first load takes a few seconds). It shows a **real** Sprite night, `run-045f5124f4b9` (post-hoc N3 night 5), from the committed receipt [`examples/featured-night/`](examples/featured-night/); the "Break it yourself" drill is a scripted **sample** |
+| Live desk | https://lgm-controller-main-caqil.sprites.app (runs on a Fly Sprite and sleeps when idle, so the first load takes a few seconds). It shows a **real** Sprite night, `run-918f0c7731cb` (pre-registered round 6 night 9, repaired after the round on the owner's WorkOS approval), from the committed receipt [`examples/featured-night/`](examples/featured-night/); the "Break it yourself" drill is a scripted **sample** |
 | Recorded replay | https://dakshhhhh-ops.github.io/last-good-machine-replay/ (static copy of the desk, no backend, same real night) |
 | Every night we ran | [`docs/rounds/`](docs/rounds/README.md) |
 | Pre-registration | [`docs/real-nights-plan.md`](docs/real-nights-plan.md) (written before the nights, only appended to since) |
@@ -53,9 +53,9 @@ Sprites, driven from a laptop over the public Sprites API. Misses are listed wit
 - **Not yet measured:** Deepgram on human voices (pre-registered, clips not recorded); every
   Deepgram number so far is on synthetic clips.
 
-![The Ugly Sweater desk replaying a real Sprite night: 13 stitches, stitch 10 (a write over the shared minireq) drops, lab swatches test it, both rewinds are stamped NAUGHTY, LGM darns only stitch 10 in gold](docs/media/hero.gif)
+![The desk's night walk for a real Sprite night: 11 stitches, stitch 9 (a write to the crontab) snags, lab threads drop to the bisect and replay labs, then the rewinds and repairs, and only stitch 9 is re-sewn in gold because the receipt says that repair was applied after the round](docs/media/hero.gif)
 
-*A real Sprite night, `run-045f5124f4b9` (Haiku 5.5, post-hoc N3 night 5), replayed from its committed receipt.*
+*A real Sprite night, `run-918f0c7731cb` (Haiku 5.5, pre-registered round 6 night 9), replayed from its committed receipt. Its repair was held for the owner, retested after the round and applied on a WorkOS step-up approval (post hoc, labelled so).*
 
 How it works in one paragraph: when a bystander project breaks, LGM forks the night's
 checkpoints into labs with the network off, bisects to the one action that did it, replays
@@ -64,13 +64,13 @@ It applies it only if every check goes green; otherwise it declines and says why
 incident goes to your Box, Pinecone indexes it, Deepgram reads you the morning briefing,
 and WorkOS handles owner sign-in, repair approval and the audit trail.
 
-The desk is an ugly sweater, and the knitting *is* the bisect: stitch = one agent action,
-ladder = the culprit's dropped column, swatches = lab forks, FROGGED = a rewind (it rips out
-every row after its lifeline, your task work with it), gold pick-up = the one-action repair
-(drawn only when the receipt says it was applied), care label = the guard. The Machine, a
-beige box computer in a too-big sweater, wakes up aghast at the drop and beams only when
-both checks pass. The GIF predates the frog and the Machine; current screenshots are in
-[`examples/sweater-knit/`](examples/sweater-knit/README.md).
+The desk is embroidered, and the stitching *is* the bisect: stitch = one agent action, a
+snag = the culprit, the threads running down = lab forks, the pale bands = the bisect halving
+the suspect stretch, gold re-stitch = the one-action repair (drawn only when the receipt says
+it was applied), care label = the guard. Screen recordings of the page load, the night walk
+and the track sheets are in [`docs/ui-evidence/`](docs/ui-evidence/README.md); a still of
+the first screen is [`docs/media/hero.png`](docs/media/hero.png). The older knitted desk's
+screenshots stay in [`examples/sweater-knit/`](examples/sweater-knit/README.md).
 
 ## Results: 25 pre-registered, unscripted nights
 
@@ -211,7 +211,7 @@ deny-all is set once from the laptop and every lab gets it by being a fork.
 | Fixture-scenario round (2 Haiku repairs) | **Real** model and Sprites, our own scenarios | [`normal-harness-2026-12-31.md`](docs/rounds/normal-harness-2026-12-31.md) |
 | Checkpoint, fork, deny-all lab, cleanup | **Real** Sprites, 10/10 checks | run `85136a8bc1ae`, [how it works](docs/how-it-works.md#what-ran-live-on-sprites-full-receipts) |
 | Recovery smoke runs | Real Sprites, **scripted** night | `run-b7bb1cc2c5fb` (16 labs), `run-72318fc6d5c8` (10 labs) |
-| Desk's featured night | **Real** Sprite night `run-045f5124f4b9` (post hoc), read-only from a redacted receipt | [`examples/featured-night/`](examples/featured-night/) |
+| Desk's featured night | **Real** Sprite night `run-918f0c7731cb` (round 6 night 9; repair applied after the round), read-only from a redacted receipt | [`examples/featured-night/`](examples/featured-night/) |
 | Desk's "Break it" drill and fallback night | **Scripted** sample ([`lgm/fixture.py`](lgm/fixture.py)), run locally | labelled SAMPLE on the page |
 | Static replay site | Recorded copy of the desk showing the same real night | link above |
 | Recovery baselines | Measured on Sprites where LGM ran them; other cells computed locally from recorded actions | [`examples/baseline-eval/`](examples/baseline-eval/README.md) |
@@ -331,8 +331,9 @@ MIT licensed, see [LICENSE](LICENSE).
 
 ## Credits
 
-- Knit canvas: two round-capped legs per V stitch, rows drawn bottom-up, after the Emergent Mind knitting visualization (https://www.emergentmind.com/visualizations/knitting). Our own code; no shader or art copied from any entry.
+- Embroidered desk: no image files. The lettering is satin-stitched in the browser: `lgm/web/satin-worker.js` computes each letter's distance field and stroke direction and lays strands edge to edge, and `lgm/web/stitch.js` shades them by angle and places them in the SVG (the plain satin pattern stays as the fallback). Frames are running stitches drawn in SVG. Animation uses GSAP 3.15.1 and ScrollTrigger (GSAP Standard "No Charge" licence) and Lenis 1.3.32 (MIT), vendored with their licences in `lgm/web/vendor/`. Type: Instrument Sans (SIL Open Font License), subset to Latin.
+- The earlier knit canvas (two round-capped legs per V stitch) followed the Emergent Mind knitting visualization (https://www.emergentmind.com/visualizations/knitting). Our own code; no shader or art copied from any entry.
 - "Lifeline" for a checkpoint thread is standard knitting vocabulary, also used by Nana Purl (`nana-purl/README.md`); we only use the word, not their lifeline visual. Frogging, ladders and pick-up are plain knitting terms.
-- Sweater sounds are synthesized in the browser (off by default); the carol is Jingle Bells (J. Pierpont, 1857, public domain). Silkscreen font: SIL Open Font License. All art, including the Machine, is drawn in code.
+- Sweater sounds are synthesized in the browser (off by default); the carol is Jingle Bells (J. Pierpont, 1857, public domain). All art is drawn in code.
 - The Box "Tonight" inbox follows paper-elf's `pollBox()` + `seenBoxIds` in `src/pipeline.js` (skip a Box file already handled; we key on file id + etag), and writes the answer as a sibling file because the connector can't move, as in paper-elf's `src/box.js` l.85. Read for ideas only, never run; our own code.
 - Speaking only lines LGM already wrote (the TTS ticket gate) is the same idea as Not on the List's "he only reads what he has just said" (`not-on-the-list/src/voice.js`, `README.md`).

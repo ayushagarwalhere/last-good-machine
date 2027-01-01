@@ -4,8 +4,9 @@
 set -eu
 out=${1:?usage: build_replay_site.sh OUT_DIR}
 web=$(dirname "$0")/../lgm/web
-mkdir -p "$out/fonts"
-cp "$web/index.html" "$web/app.js" "$web/style.css" "$web/replay.json" "$web/live-receipts.json" "$out/"
+mkdir -p "$out/fonts" "$out/vendor"
+cp "$web/index.html" "$web/app.js" "$web/style.css" "$web/stitch.js" "$web/satin-worker.js" "$web/nights.json" "$web/replay.json" "$web/live-receipts.json" "$out/"
 cp "$web/fonts/"* "$out/fonts/"
+cp "$web/vendor/"* "$out/vendor/"
 touch "$out/.nojekyll"
 echo "replay site in $out"
