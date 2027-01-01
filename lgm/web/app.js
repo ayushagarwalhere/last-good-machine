@@ -1515,7 +1515,7 @@ async function boot() {
 function tonightLine(t) {
   if (!t) return '';
   const last = t.last_night ? ` Last: ${t.last_night.run_id}, ${label(t.last_night.phase)}, ${t.last_night.finished_ist}.` : '';
-  const bench = t.running ? 'a night is running now.' : t.bench === 'held' && t.held_run ? `the bench is held by ${t.held_run.id} (${label(t.held_run.phase)}) until the owner approves or declines it${t.task_waiting ? '; a new task is waiting' : ''}.` : t.blocked && t.task_waiting ? `a new task is waiting: ${t.blocked}.` : 'the bench is free.';
+  const bench = t.running || t.bench === 'busy' ? 'a night is using the bench now.' : t.bench === 'held' && t.held_run ? `the bench is held by ${t.held_run.id} (${label(t.held_run.phase)}) until the owner approves or declines it${t.task_waiting ? '; a new task is waiting' : ''}.` : t.blocked ? `${t.task_waiting ? 'a new task is waiting: ' : ''}${t.blocked}.` : 'the bench is free.';
   return `Owner-governed nights from Box (not pre-registered), checked ${t.checked_ist}: ${bench}${last}`;
 }
 function renderTonight() {

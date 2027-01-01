@@ -626,7 +626,18 @@ def owner_night(
                 blocked=None,
                 running=True,
             )
-            run, _ = seed_night(app, scenario, "owner-governed-night", environment_id)
+            try:
+                run, _ = seed_night(
+                    app, scenario, "owner-governed-night", environment_id
+                )
+            except Exception as error:  # claimed but never started: say so on the desk
+                owner_status(
+                    status_path,
+                    bench="free",
+                    task_waiting=False,
+                    blocked=f"the claimed task did not start ({type(error).__name__}); save task.txt again to retry",
+                )
+                raise
             record = app.store.get("run", run["id"])
             record.update(
                 title=f"Owner-governed night ({scenario} workbench, task from Box)",

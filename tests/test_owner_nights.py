@@ -183,6 +183,13 @@ class Night(unittest.TestCase):
         self.assertEqual(self.claims, [])
         self.assertEqual(self.app.store.list("run"), [])
 
+    def test_a_claimed_task_that_fails_to_start_is_said_on_the_desk(self):
+        self.created.side_effect = RuntimeError("restore failed")
+        with self.assertRaises(RuntimeError):
+            self.poll()
+        self.assertEqual(self.claims, ["1"])
+        self.assertIn("did not start", self.state()["blocked"])
+
     def test_a_busy_bench_waits_for_the_next_poll(self):
         lock = self.app.store.root / "bench.lock"
         with automation.bench_lock(lock, "voice session 2"):
