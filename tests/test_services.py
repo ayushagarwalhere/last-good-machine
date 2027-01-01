@@ -1,6 +1,7 @@
 """HTTP access control, controller memory, model loop, and connector boundaries."""
 
 import base64
+import hashlib
 import http.client
 import json
 import tempfile
@@ -113,13 +114,25 @@ class FakeBox:
     def __init__(self):
         self.items, self.versions, self.next = {"7": []}, {}, 100
 
+    def sha1(self, file_id):
+        """What Box lists for a file: the sha1 of its current version (None for folders)."""
+        data = self.versions.get(file_id)
+        return hashlib.sha1(data[-1]).hexdigest() if data else None
+
     def new_id(self):
         self.next += 1
         return str(self.next)
 
     def json(self, query, connection, method, path, payload=None, headers=None):
         if method == "GET" and "/items?" in path:
-            return {"entries": self.items[path.split("/")[3]]}
+            return {
+                "entries": [
+                    dict(e, sha1=self.sha1(e["id"])) if self.sha1(e["id"]) else e
+                    for e in self.items[path.split("/")[3]]
+                ]
+            }
+        if method == "GET" and path.endswith("?fields=sha1"):
+            return {"sha1": self.sha1(path.split("/")[3].split("?")[0])}
         if method == "POST" and path == "/2.0/folders":
             folder = {"id": self.new_id(), "name": payload["name"], "type": "folder"}
             self.items[payload["parent"]["id"]].append(folder)

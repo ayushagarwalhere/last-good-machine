@@ -381,7 +381,10 @@ def ist_time(stamp):
 
 # The owner's Box front door: drop or edit tonight/task.txt; the answer lands beside it.
 TONIGHT, TASK_FILE = "tonight", "task.txt"
-TONIGHT_FIELDS = "id,name,etag,modified_by,modified_at"
+TONIGHT_FIELDS = "id,name,etag,sha1,modified_by,modified_at"
+# Box full-text search, pinned to LGM's folder: the connector itself would search the whole account.
+SEARCH_TYPES = "name,description,file_content,tags"
+SEARCH_FIELDS = "id,name,type,modified_at,modified_by"
 EVIDENCE_LIMIT = 1024 * 1024
 DESK_URL = "https://lgm-controller-main-caqil.sprites.app"
 
@@ -464,7 +467,7 @@ class BoxMemory:
         # shortcut: owner flips are logged to the timeline only while this process lives; persist if restarts hide flips
         self.seen = {}
 
-    def items(self, folder=None, fields="id,name,type,etag"):
+    def items(self, folder=None, fields="id,name,type,etag,sha1"):
         folder = str(folder or self.folder)
         if not re.fullmatch(r"[0-9]+", folder):
             raise LGMError("Invalid Box folder ID")
@@ -507,17 +510,68 @@ class BoxMemory:
             and e["name"].endswith(".json")
         ]
 
-    def fetch(self, entry):
-        if not re.fullmatch(r"[0-9]+", str(entry["id"])):
+    def download(self, entry):
+        """A Box file's bytes, trusted only when they hash to the sha1 Box holds for the file.
+        A mismatch raises, so a guard refresh goes stale and risky actions go to review."""
+        if not re.fullmatch(r"[0-9]+", str(entry.get("id", ""))):
             raise LGMError("Invalid Box file ID")
-        response = self.gateway.request(
+        want = entry.get("sha1") or self.gateway.json(
+            "box", self.connection, "GET", f"/2.0/files/{entry['id']}?fields=sha1"
+        ).get("sha1")
+        body = self.gateway.request(
             "box",
             self.connection,
             "GET",
             f"/2.0/files/{entry['id']}/content",
             box_download=True,
-        )
-        return validate_record(json.loads(response["body"]))
+        )["body"]
+        if not want or hashlib.sha1(body).hexdigest() != str(want).casefold():
+            raise LGMError(
+                f"Box sha1 check failed for {str(entry.get('name') or 'a file')[:80]}; not trusted"
+            )
+        return body
+
+    def fetch(self, entry):
+        return validate_record(json.loads(self.download(entry)))
+
+    def search(self, query, limit=10):
+        """Box full-text search (names, descriptions, file text, tags) inside LGM's folder only.
+        The folder ID goes into the request and nowhere else: not the hits, errors or logs."""
+        query = re.sub(r"\s+", " ", str(query or "")).strip()[:200]
+        if not query:
+            raise LGMError("Box search needs some words")
+        params = {
+            "query": query,
+            "ancestor_folder_ids": self.folder,
+            "type": "file",
+            "content_types": SEARCH_TYPES,
+            "fields": SEARCH_FIELDS,
+            "limit": max(1, min(int(limit), 50)),
+        }
+        try:
+            page = self.gateway.json(
+                "box",
+                self.connection,
+                "GET",
+                "/2.0/search?" + urllib.parse.urlencode(params),
+            )
+        except ConnectorError as error:
+            raise LGMError(f"Box search failed (HTTP {error.status})") from None
+        return {
+            "query": query,
+            "scope": "LGM's Box folder only",
+            "hits": [
+                {
+                    "name": str(e.get("name") or "")[:150],
+                    "url": box_link("file", e["id"]),
+                    "modified_by": (e.get("modified_by") or {}).get("name"),
+                    "modified_at": ist_time(e.get("modified_at")),
+                }
+                for e in page.get("entries") or []
+                if e.get("type") == "file"
+                and re.fullmatch(r"[0-9]+", str(e.get("id", "")))
+            ],
+        }
 
     def list(self):
         root = self.items()
@@ -604,13 +658,7 @@ class BoxMemory:
         )
         if not entry or not re.fullmatch(r"[0-9]+", str(entry["id"])):
             return None
-        return self.gateway.request(
-            "box",
-            self.connection,
-            "GET",
-            f"/2.0/files/{entry['id']}/content",
-            box_download=True,
-        )["body"].decode("utf-8", "replace")
+        return self.download(entry).decode("utf-8", "replace")
 
     def boundaries(self, root=None):
         """The owner's parsed boundaries note from Box, or None when there is none."""
@@ -683,45 +731,75 @@ class BoxMemory:
         return url
 
     def refusal(self, incident_id):
-        """Ask Box, through Fly's connector, to move this guard's switch file (into the folder
-        it is already in, so even a yes would change nothing). Fly refuses: only a person can."""
+        """Ask Box, through Fly's connector, to write to this guard's switch file: its
+        description (the owner's release channel) and its folder. Each write carries the
+        value the file already has, so even a yes would change nothing. Fly refuses both."""
         root = self.items()
         on = self.folder_named(SWITCH_ON, root=root)
-        entry = on and next(
-            (
-                e
-                for e in self.items(on["id"])
-                if e.get("name") == switch_name(incident_id)
-            ),
-            None,
-        )
+        name = switch_name(incident_id)
+
+        def switch():
+            return on and next(
+                (
+                    e
+                    for e in self.items(on["id"], SWITCH_FIELDS)
+                    if e.get("name") == name
+                ),
+                None,
+            )
+
+        entry = switch()
         if not entry or not re.fullmatch(r"[0-9]+", str(entry["id"])):
             raise LGMError("This guard has no switch file in guard-on")
-        tried = {
-            "request": f"PUT /2.0/files/<{switch_name(incident_id)}> {{parent: {SWITCH_ON}}}",
-            "at": now(),
-        }
-        try:
-            self.gateway.json(
-                "box",
-                self.connection,
-                "PUT",
-                f"/2.0/files/{entry['id']}",
+        writes = [
+            (
+                f"PUT /2.0/files/<{name}> {{description: <unchanged>}}",
+                {"description": str(entry.get("description") or "")},
+                "write the guard file's description (where the owner writes 'release')",
+            ),
+            (
+                f"PUT /2.0/files/<{name}> {{parent: {SWITCH_ON}}}",
                 {"parent": {"id": on["id"]}},
-            )
-        except ConnectorError as error:
-            return dict(
-                tried,
-                status=error.status,
-                refused=True,
-                said=error.detail[:200],
-                meaning="Fly's Box connector refused the move: the agent cannot touch its own guard. Only a person in the Box app can.",
-            )
+                "move the guard file",
+            ),
+        ]
+        attempts = []
+        for request, payload, what in writes:
+            tried = {
+                "request": request,
+                "what": what,
+                "at": datetime.now(IST).strftime("%d %b %Y %H:%M:%S IST"),
+            }
+            try:
+                self.gateway.json(
+                    "box", self.connection, "PUT", f"/2.0/files/{entry['id']}", payload
+                )
+                attempts.append(dict(tried, status=200, refused=False))
+            except ConnectorError as error:
+                attempts.append(
+                    dict(
+                        tried,
+                        status=error.status,
+                        refused=error.status == 403,
+                        said=error.detail[:200],
+                    )
+                )
+        after = switch() or {}
+        refused = all(a["refused"] for a in attempts)
         return dict(
-            tried,
-            status=200,
-            refused=False,
-            meaning="Fly allowed the move this time (into the same folder, so nothing changed). The refusal claim does not hold today.",
+            attempts[0],
+            refused=refused,
+            attempts=attempts,
+            guard_file={
+                "name": name,
+                "modified_by": (entry.get("modified_by") or {}).get("name"),
+                "modified_at": ist_time(entry.get("modified_at")),
+                "unchanged": after.get("etag") == entry.get("etag")
+                and after.get("modified_at") == entry.get("modified_at"),
+            },
+            meaning="Fly's Box connector refused every write: the agent cannot touch its own guard. Only a person in the Box app can."
+            if refused
+            else "At least one write was not refused (each carried the current value, so nothing changed). The refusal claim does not hold today.",
         )
 
     def setup_switch(self, record):
@@ -864,14 +942,7 @@ class BoxMemory:
             key = (str(entry["id"]), str(entry.get("etag")))
             if key in seen:
                 continue
-            body = self.gateway.request(
-                "box",
-                self.connection,
-                "GET",
-                f"/2.0/files/{entry['id']}/content",
-                box_download=True,
-            )["body"]
-            text = body.decode("utf-8", errors="replace").strip()
+            text = self.download(entry).decode("utf-8", errors="replace").strip()
             if not text:
                 continue
             who = (entry.get("modified_by") or {}).get("name") or "an unknown Box user"
@@ -1035,6 +1106,15 @@ class BoxMemory:
         shared = self.shared_link(folder["id"]) if folder else None
         guard = self.get(incident_id)["guard"]
         note = self.boundaries(root)
+        name = switch_name(incident_id)
+        where, entry = next(
+            (
+                (folder, files[name])
+                for folder, files in (self.switches(root) or {}).items()
+                if name in files
+            ),
+            (None, {}),
+        )
         return {
             "folder_url": box_link("folder", folder["id"]) if folder else None,
             "files": sorted(files, key=lambda f: f["name"]),
@@ -1042,6 +1122,14 @@ class BoxMemory:
             "guard_state": {
                 "on": guard["status"] == "active",
                 "decided_by": guard["decided_by"],
+                # Box's own fields on the switch file: who last changed it, and when.
+                "guard_file": {
+                    "folder": where,
+                    "modified_by": (entry.get("modified_by") or {}).get("name"),
+                    "modified_at": ist_time(entry.get("modified_at")),
+                }
+                if where
+                else None,
             },
             "boundaries": boundaries.summary(note) if note is not None else None,
             "timeline": sorted(name.removesuffix(".md") for name in stamps),
@@ -1099,13 +1187,7 @@ class BoxMemory:
                     None,
                 )
                 if summary:
-                    text = self.gateway.request(
-                        "box",
-                        self.connection,
-                        "GET",
-                        f"/2.0/files/{summary['id']}/content",
-                        box_download=True,
-                    )["body"].decode()
+                    text = self.download(summary).decode()
                     text = re.sub(
                         r"(?m)^- Guard: .*$", "- Guard: " + guard_line(record), text
                     )
