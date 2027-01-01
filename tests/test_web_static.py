@@ -364,7 +364,10 @@ def test_judge_hooks_are_wired():
     assert "mode: 'sprites'" not in app and "drill-sprites" not in html
     # Owner-governed phone nights: labelled, and a held bench is said out loud.
     assert 'id="tonight-line"' in html and "renderTonight();" in app
-    assert "(not pre-registered)" in app and "until the owner approves or declines it" in app
+    assert (
+        "(not pre-registered)" in app
+        and "until the owner approves or declines it" in app
+    )
     assert "pub?.recorded?.connectors" in app
     # Lane F's voice session 2 steps link to the old Briefing tab.
     assert "'tab-briefing': 'deepgram'" in app and 'id="record-boundary"' in html

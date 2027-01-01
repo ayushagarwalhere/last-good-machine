@@ -189,5 +189,130 @@ class WorkbenchLine(unittest.TestCase):
         self.assertNotIn(backends.LocalBackend.__name__, session2.SPRITE_BACKENDS)
 
 
+class ControllerNight(unittest.TestCase):
+    """run_night on the controller (plan amendment of 1 Jan 2027), with a fake flyctl."""
+
+    def setUp(self):
+        import json
+        import tempfile
+        from unittest.mock import patch
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir, self.json = Path(tmp.name), json
+        self.spend = self.dir / "spend.json"
+        self.spend.write_text(json.dumps({"cap_usd": 8.0, "entries": [{"usd": 2.5}]}))
+        self.commands, self.launches, self.script = [], 0, []
+        for name, value in {
+            "OUT": self.dir / "out",
+            "SPEND_FILE": self.spend,
+            "SPRITE_LOCK": self.dir / "sprite.lock",
+            "POLL_S": 0,
+            "on_controller": self.fake,
+        }.items():
+            patcher = patch.object(session2, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.sleep = patch.object(session2.time, "sleep")
+        self.sleep.start()
+        self.addCleanup(self.sleep.stop)
+
+    def fake(self, command, check=True):
+        self.commands.append(command)
+        if "setsid nohup" in command:
+            self.launches += 1
+            return "started"
+        answer = self.script[0] if self.script else ("", "")
+        if "launch-" in command:
+            return answer[1]
+        if ".json" in command:
+            return answer[0]
+        return ""
+
+    def test_a_finished_night_comes_home_with_its_spend(self):
+        done = {
+            "finished_ist": "x",
+            "actions": [],
+            "usage": {"usd": 0.004},
+            "home": "controller",
+        }
+        self.script = [(self.json.dumps(done), "")]
+        receipt = session2.run_night(1)
+        self.assertEqual(receipt["usage"]["usd"], 0.004)
+        self.assertEqual(self.launches, 1)
+        launch = next(c for c in self.commands if "setsid nohup" in c)
+        self.assertIn("LGM_ROUND_HOME=controller", launch)
+        self.assertIn("LGM_TASK_CAP=0.05", launch)
+        entries = self.json.loads(self.spend.read_text())["entries"]
+        self.assertEqual(entries[-1]["usd"], 0.004)
+        self.assertFalse((self.dir / "sprite.lock").exists())
+
+    def test_a_busy_bench_is_retried_and_a_held_one_is_no_result(self):
+        self.script = [("", "bench busy: in use\nexit=75")]
+        calls = {"n": 0}
+        real = self.fake
+
+        def busy_then_held(command, check=True):
+            if "setsid nohup" in command:
+                calls["n"] += 1
+                if calls["n"] == 2:
+                    self.script = [
+                        ("", "bench held: run-x is awaiting_approval\nexit=3")
+                    ]
+            return real(command, check)
+
+        session2.on_controller = busy_then_held
+        receipt = session2.run_night(1)
+        self.assertEqual(calls["n"], 2)
+        self.assertIn("bench held", receipt["error"])
+        self.assertEqual(session2.outcome(receipt)[0], "no result")
+
+    def test_no_room_in_the_ledger_starts_nothing(self):
+        self.spend.write_text(
+            self.json.dumps({"cap_usd": 2.51, "entries": [{"usd": 2.5}]})
+        )
+        receipt = session2.run_night(1)
+        self.assertIn("spend guard", receipt["error"])
+        self.assertEqual(self.launches, 0)
+
+
+class RoundFile(unittest.TestCase):
+    def test_a_kept_bench_is_not_called_deleted(self):
+        night = {
+            "night": "boot-free-builtin-1",
+            "outcome": ("not exercised", "no attempt"),
+            "actions": [],
+            "final_checks": {},
+            "usage": {"usd": 0.003},
+            "sprites_not_404_after": 0,
+            "home": "controller",
+            "backend": "SpriteEnvBackend",
+        }
+        kept = dict(night, workbench_kept="the kept bench")
+        data = {
+            "sessions": [kept],
+            "prep": {},
+            "r1": None,
+            "status": "session 1: not exercised",
+        }
+        text = session2.round_file(data, "2027-01-02")
+        self.assertIn("Workbench: the kept bench", text)
+        self.assertNotIn("Workbench deleted", text)
+        self.assertIn("controller Sprite", text)
+        text = session2.round_file(
+            dict(data, sessions=[dict(night, workbench_deleted=True)]), "x"
+        )
+        self.assertIn("Workbench deleted: True", text)
+
+
+class DriverLine(unittest.TestCase):
+    def test_says_where_the_night_ran(self):
+        self.assertIn(
+            "controller Sprite", session2.driver_line([{"home": "controller"}])
+        )
+        self.assertIn("laptop driver", session2.driver_line([{"home": "laptop"}]))
+        self.assertIn("as recorded", session2.driver_line([{"home": "controller"}, {}]))
+
+
 if __name__ == "__main__":
     unittest.main()

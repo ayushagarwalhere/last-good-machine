@@ -223,6 +223,10 @@ def build_parser():
         "bench-init",
         help="on the controller: take the kept bench's clean base checkpoint (once)",
     )
+    cloud_actions.add_parser(
+        "bench-status",
+        help="on the controller: is the kept bench free, running a night, or held?",
+    )
     patdown = cloud_actions.add_parser(
         "pat-down",
         help="count key-shaped strings on each LGM Sprite; caches counts for the site",
@@ -409,6 +413,7 @@ def main():
                     args.receipts or args.log.parent / "nights",
                     float(settings.get("LGM_OWNER_NIGHT_CAP_USD", OWNER_CAP_USD)),
                     settings.get("LGM_OWNER_NIGHT", OWNER_NIGHT),
+                    settings.get("LGM_OWNER_NIGHT_ENV") or None,
                 )
             except Exception as error:  # unattended: always leave a log line
                 code, log_it = 2, True
@@ -601,6 +606,13 @@ def main():
                 if app.backend.kind != "sprites-experimental":
                     raise LGMError("Cloud deletion requires cloud mode")
                 own = getattr(app.backend, "sweep_own_labs", None)
+                if args.action == "bench-status":
+                    if own is None:
+                        raise LGMError("bench-status runs on the controller Sprite")
+                    from .automation import bench_status
+
+                    emit(bench_status(app))
+                    return 0
                 if args.action == "bench-init":
                     if own is None:
                         raise LGMError("bench-init runs on the controller Sprite")

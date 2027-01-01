@@ -73,7 +73,7 @@ class Night(unittest.TestCase):
             store=store,
             claude=FakeModel(),
             tonight_task=self.tonight_task,
-            tonight_answer=self.answers.append,
+            tonight_answer=lambda run_id, stamp: self.answers.append(run_id),
         )
         self.spend = self.dir / "owner-nights-spend.json"
         self.spend.write_text(json.dumps({"cap_usd": 0.20, "entries": []}))
@@ -86,10 +86,10 @@ class Night(unittest.TestCase):
             self.inbox.pop(0)
         return task
 
-    def poll(self):
+    def poll(self, **kw):
         with patch("lgm.agent.Runner", FinishingRunner):
             return automation.owner_night(
-                self.app, self.spend, self.status, self.dir / "nights"
+                self.app, self.spend, self.status, self.dir / "nights", **kw
             )
 
     def state(self):
@@ -152,6 +152,24 @@ class Night(unittest.TestCase):
         self.app.controller.decline(held["id"], "owner: decline")
         self.assertTrue(self.poll()[2])
         self.assertEqual(self.claims, ["1"])
+
+    def test_the_night_runs_in_the_owners_machine_environment(self):
+        # So a guard recorded for that machine (and the owner's Box switch on it) governs it.
+        self.poll(environment_id="env-736fa12f80137c3bea07ffa5")
+        (run,) = self.app.store.list("run")
+        self.assertEqual(run["environment_id"], "env-736fa12f80137c3bea07ffa5")
+        with self.assertRaises(LGMError):
+            self.poll(environment_id="../x")
+
+    def test_bench_status_says_free_busy_or_held(self):
+        status = automation.bench_status(self.app)
+        self.assertEqual((status["busy"], status["held_run"]), (None, None))
+        with automation.bench_lock(self.app.store.root / "bench.lock", "a night"):
+            self.assertIn("in use by", automation.bench_status(self.app)["busy"])
+        held, _ = automation.seed_night(self.app, "boot")
+        self.assertEqual(
+            automation.bench_status(self.app)["held_run"]["id"], held["id"]
+        )
 
     def test_spend_cap_and_missing_ledger_block_before_any_claim(self):
         self.spend.write_text(json.dumps({"cap_usd": 0.06, "entries": [{"usd": 0.03}]}))

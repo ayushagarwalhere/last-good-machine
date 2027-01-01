@@ -144,7 +144,7 @@ def check_spend(path, estimate_usd):
 REPAIR_POLICIES = ("hold", "apply")
 
 
-def seed_night(app, night, evidence_kind="real-sprite-night"):
+def seed_night(app, night, evidence_kind="real-sprite-night", environment_id=None):
     """Seed tonight's workbench: a fixture night (lgm/fixture.py) or a real night (lgm/real_nights.py)."""
     from . import fixture, real_nights
     from .common import relative_path
@@ -175,6 +175,7 @@ def seed_night(app, night, evidence_kind="real-sprite-night"):
         spec["repair"],
         f"Night {spec['plan']} {night}",
         evidence_kind,
+        environment_id=environment_id,
     )
     return run, spec["task"]
 
@@ -243,6 +244,21 @@ def on_bench(app, owner):
             yield
     else:
         yield
+
+
+def bench_status(app):
+    """Is the kept bench free, in use by a night, or held by an open run? (checked, not guessed)"""
+    held = bench_hold(app)
+    try:
+        with on_bench(app, "bench status check"):
+            busy = None
+    except BenchBusy as error:
+        busy = str(error)
+    return {
+        "bench": app.backend.bench,
+        "busy": busy,
+        "held_run": held and {"id": held["id"], "phase": held["phase"]},
+    }
 
 
 def journal_repairs(controller, run_id):
@@ -550,13 +566,20 @@ def owner_night(
     receipt_dir=None,
     cap_usd=OWNER_CAP_USD,
     scenario=OWNER_NIGHT,
+    environment_id=None,
 ):
     """One poll of the Box inbox. Returns (exit code, summary, log it?).
 
     0 = nothing new, or a night ran and ended healthy, repaired or with a verified repair held;
     1 = a night ran and ended otherwise; 3 = a task is waiting but the bench is busy, held or
     the spend cap is reached (nothing claimed: the same task runs once the block clears).
-    A block is logged once per (task, reason), never silently skipped."""
+    A block is logged once per (task, reason), never silently skipped.
+    environment_id: the owner's machine, so guards recorded for it (and the owner's Box switches
+    on them) govern the night; None gives the workbench's default environment."""
+    if environment_id is not None and not re.fullmatch(
+        r"env-[0-9a-f]{24}", environment_id
+    ):
+        raise LGMError("LGM_OWNER_NIGHT_ENV must look like env- and 24 hex digits")
     if not app.claude:
         raise LGMError("Configure the Claude controller connector and model first")
     try:
@@ -603,7 +626,7 @@ def owner_night(
                 blocked=None,
                 running=True,
             )
-            run, _ = seed_night(app, scenario, "owner-governed-night")
+            run, _ = seed_night(app, scenario, "owner-governed-night", environment_id)
             record = app.store.get("run", run["id"])
             record.update(
                 title=f"Owner-governed night ({scenario} workbench, task from Box)",
@@ -633,7 +656,7 @@ def owner_night(
                 atomic_json(spend_path, ledger)
                 write_receipt(app, run["id"], receipt_dir)
             try:
-                app.tonight_answer(run["id"])
+                app.tonight_answer(run["id"], stamp=datetime.now(IST).strftime("%H-%M"))
                 answer = "answer.md written to Box tonight/"
             except Exception as error:
                 answer = f"Box answer failed: {type(error).__name__}"

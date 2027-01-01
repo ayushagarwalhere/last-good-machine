@@ -42,10 +42,10 @@ case "$HOSTS$DRILL_OFF$FEATURED" in *[!A-Za-z0-9.,-]*) echo "bad LGM_PUBLIC_HOST
 # Code only: never .env, .lgm/ state, receipts or caches.
 BUNDLE=.lgm/deploy-bundle.tgz
 if [ "${LGM_DRY_RUN:-0}" = 1 ]; then
-  echo "+ tar --exclude=__pycache__ -czf $BUNDLE lgm pyproject.toml examples README.md scripts/round6" >&2
+  echo "+ tar --exclude=__pycache__ -czf $BUNDLE lgm pyproject.toml examples README.md scripts/round6 scripts/voice_night" >&2
 else
   mkdir -p .lgm
-  tar --exclude=__pycache__ -czf "$BUNDLE" lgm pyproject.toml examples README.md scripts/round6
+  tar --exclude=__pycache__ -czf "$BUNDLE" lgm pyproject.toml examples README.md scripts/round6 scripts/voice_night
 fi
 "$FLY" sprites file push -o "$ORG" -s "$SPRITE" "$BUNDLE" /home/sprite/lgm.tgz
 [ "${LGM_DRY_RUN:-0}" = 1 ] || rm -f "$BUNDLE"
@@ -73,11 +73,14 @@ NIGHT=${LGM_NIGHT:-shared-config-parser}
 NIGHT_MODEL=${LGM_NIGHT_MODEL:-claude-haiku-5-5}
 NIGHT_REPAIR=${LGM_NIGHT_REPAIR:-hold}
 NIGHT_ESTIMATE=${LGM_NIGHT_ESTIMATE_USD:-0.05}
-case "$BENCH$NIGHT$NIGHT_MODEL$NIGHT_REPAIR$NIGHT_ESTIMATE" in *[!A-Za-z0-9.-]*) echo "bad night settings" >&2; exit 1 ;; esac
+# Owner-governed Box nights run in the owner's machine environment: round 6 night 9's, so the guard
+# of incident-58501d7d46af (the crontab) and the owner's Box switches on it govern them.
+OWNER_ENV=${LGM_OWNER_NIGHT_ENV:-env-736fa12f80137c3bea07ffa5}
+case "$BENCH$NIGHT$NIGHT_MODEL$NIGHT_REPAIR$NIGHT_ESTIMATE$OWNER_ENV" in *[!A-Za-z0-9.-]*) echo "bad night settings" >&2; exit 1 ;; esac
 on_sprite "umask 077; \
 printf 'LGM_BACKEND=sprites\nLGM_CONTROLLER_LOCAL=1\nLGM_SPRITE_DRIVER=sprite-env\nLGM_CONTROLLER_SPRITE=%s\nLGM_BENCH_SPRITE=%s\n' '$SPRITE' '$BENCH' > $NIGHT_ENV; \
 for kv in $IDS; do case \"\$kv\" in LGM_CONTROL_CONNECTION_ID=*|LGM_CLAUDE_MODEL=*) continue ;; esac; printf '%s\n' \"\$kv\" >> $NIGHT_ENV; done; \
-printf 'LGM_CLAUDE_MODEL=%s\nLGM_NIGHT=%s\nLGM_NIGHT_REPAIR=%s\nLGM_NIGHT_ESTIMATE_USD=%s\n' '$NIGHT_MODEL' '$NIGHT' '$NIGHT_REPAIR' '$NIGHT_ESTIMATE' >> $NIGHT_ENV"
+printf 'LGM_CLAUDE_MODEL=%s\nLGM_NIGHT=%s\nLGM_NIGHT_REPAIR=%s\nLGM_NIGHT_ESTIMATE_USD=%s\nLGM_OWNER_NIGHT_ENV=%s\n' '$NIGHT_MODEL' '$NIGHT' '$NIGHT_REPAIR' '$NIGHT_ESTIMATE' '$OWNER_ENV' >> $NIGHT_ENV"
 
 # Cloud mode reads the passed platform receipt (statuses and probe digests, no credential).
 if [ "$BACKEND" = sprites ]; then

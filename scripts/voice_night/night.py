@@ -1,6 +1,8 @@
 """Voice-started session, one N5 `boot` session (examples/deepgram-voice-night/PREREG.md). cwd = repo.
 python scripts/voice_night/night.py boot 1 builtin
-Voice session 2 (docs/rounds/voice-session-2-plan.md): night boot-free, LGM_TASK_CAP=0.05, LGM_NIGHTS_OUT=.lgm/voice2.
+Voice session 2 (docs/rounds/voice-session-2-plan.md): night boot-free, LGM_TASK_CAP=0.05. Since the amendment
+of 1 Jan 2027 it runs ON the controller Sprite (LGM_ROUND_HOME=controller, started by session2.py): the kept
+bench under the nights' bench lock, refusing while another night holds the bench (exit 75 busy, 3 held).
 
 Copied from scripts/round6/night.py. Changes only: round "voice", cap $0.10, Pinecone settings
 removed in common_drv.make_app (Pinecone retrieval OFF, as pre-registered), fresh state dir.
@@ -56,6 +58,21 @@ if spent + ESTIMATE > float(spend.get("cap_usd", 5.0)) or cost(ledger["calls"]) 
 
 app = make_app("state", ",".join(night["prefixes"]))  # one state: the morning desk sees every night
 assert app.claude and app.claude.model == "claude-haiku-5-5"
+BENCH = getattr(app.backend, "bench", None)  # controller home: one kept bench shared by every night
+if BENCH:
+    from lgm.automation import BenchBusy, bench_hold, on_bench
+
+    bench_guard = on_bench(app, f"voice session {TAG}")  # kept referenced: held until this process exits
+    try:
+        bench_guard.__enter__()
+    except BenchBusy as error:
+        print("bench busy:", error, flush=True)
+        sys.exit(75)
+    held = bench_hold(app)
+    if held:  # create() would restore the bench over another night's evidence
+        print(f"bench held: {held['id']} is {held['phase']}; approve or decline it first", flush=True)
+        sys.exit(3)
+resources_before = {r["name"] for r in app.store.list("cloud-resource")}
 tap = Tap(app.backend.api, log)
 original = app.claude.message
 session = {"kind": "runner"}
@@ -270,15 +287,22 @@ finally:
                         "output_tokens": sum(c["output_tokens"] for c in mine), "usd": round(cost(mine), 5)}
     if receipt.get("run_id"):
         receipt["timeline"] = timeline(receipt["run_id"]) + (timeline(receipt["second_session"]["run_id"]) if receipt.get("second_session") else [])
+    if machine and machine == BENCH:
+        receipt["workbench_kept"] = "the kept bench: the next night restores it to its clean base checkpoint"
     if machine and receipt.get("held_for_owner"):
         receipt["workbench_kept_for_owner"] = machine
-    elif machine:
+    elif machine and machine != BENCH:
         try:
             app.backend.delete_owned(machine); receipt["workbench_deleted"] = True
         except Exception as error:
             receipt["workbench_delete_error"] = repr(error)
     status = {}
     for r in app.store.list("cloud-resource"):
+        if BENCH:
+            # Only labs this session forked; delete_owned marks one deleted after the platform answered 404/410.
+            if r["name"] not in resources_before and r["name"] != BENCH:
+                status[r["name"]] = 404 if r.get("status") == "deleted" else r.get("status")
+            continue
         try:
             app.backend.api.request("GET", "/sprites/" + r["name"]); status[r["name"]] = 200
         except Exception as error:

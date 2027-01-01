@@ -164,6 +164,10 @@ HELP = {
         "on the controller: lock down the kept bench Sprite and take its base checkpoint",
         ["lgm cloud bench-init --env-file /home/sprite/lgm-night.env"],
     ),
+    "lgm cloud bench-status": (
+        "on the controller: is the kept bench free, running a night, or held by an open run?",
+        ["lgm cloud bench-status --env-file /home/sprite/lgm-night.env"],
+    ),
     "lgm cloud automation": (
         "Sprites automations on the controller: the scheduled night and the owner's Box nights",
         [
