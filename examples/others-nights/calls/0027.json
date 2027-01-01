@@ -1,0 +1,186 @@
+{
+ "seq": 27,
+ "at": "2027-01-01T16:26:28+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "5ed00c80cbb09bf8a3356db27db308da7f7d60dfd4a99b169140a665a3ddffda",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] Desktop update deleted Code tab sessions and wiped plugins/GitHub connector \u2014 not just hidden, session data itself is gone. Desktop update deletes Code tab sessions and wipes plugins/connector data permanently",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1233,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-66835",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.52034813
+     },
+     {
+      "rank": 1,
+      "score": 21.938293
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78659",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.57662284
+     },
+     {
+      "rank": 2,
+      "score": 20.699842
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94628",
+    0.031,
+    [
+     {
+      "rank": 5,
+      "score": 0.4775445
+     },
+     {
+      "rank": 4,
+      "score": 18.820187
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-63082",
+    0.0303,
+    [
+     {
+      "rank": 4,
+      "score": 0.48102129
+     },
+     {
+      "rank": 8,
+      "score": 14.202081
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-69140",
+    0.0301,
+    [
+     {
+      "rank": 7,
+      "score": 0.44604474
+     },
+     {
+      "rank": 6,
+      "score": 15.725541
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95295",
+    0.0298,
+    [
+     {
+      "rank": 3,
+      "score": 0.4891555
+     },
+     {
+      "rank": 12,
+      "score": 12.970634
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-48334",
+    0.0286,
+    [
+     {
+      "rank": 11,
+      "score": 0.42148164
+     },
+     {
+      "rank": 9,
+      "score": 14.131971
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-27222",
+    0.0286,
+    [
+     {
+      "rank": 9,
+      "score": 0.43246913
+     },
+     {
+      "rank": 11,
+      "score": 13.86932
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-35367",
+    0.0284,
+    [
+     {
+      "rank": 8,
+      "score": 0.4439556
+     },
+     {
+      "rank": 13,
+      "score": 12.833555
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93713",
+    0.0281,
+    [
+     {
+      "rank": 22,
+      "score": 0.39116085
+     },
+     {
+      "rank": 3,
+      "score": 20.67419
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5312,
+   "embed_total_tokens": 43
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "seq": 95,
+ "at": "2027-01-01T16:27:55+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ef1eef5e35b4717e4f2df5b1114b16d4b9ad7ef4467feaa53c9ddf042570631f",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Codex Cloud: environment setup fails before shell with ENOSPC; original task cannot resume. Cloud task blocked by storage exhaustion before shell start; cannot resume or access local work.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1256,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-48113",
+    0.3909,
+    null
+   ],
+   [
+    "gh-codex-21196",
+    0.3623,
+    null
+   ],
+   [
+    "gh-claude-code-73294",
+    0.3382,
+    null
+   ],
+   [
+    "gh-claude-code-91676",
+    0.3357,
+    null
+   ],
+   [
+    "gh-claude-code-95295",
+    0.3344,
+    null
+   ],
+   [
+    "gh-codex-33003",
+    0.3311,
+    null
+   ],
+   [
+    "gh-claude-code-30099",
+    0.331,
+    null
+   ],
+   [
+    "gh-codex-12519",
+    0.3309,
+    null
+   ],
+   [
+    "gh-claude-code-96628",
+    0.3215,
+    null
+   ],
+   [
+    "gh-claude-code-40321",
+    0.3189,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4967,
+   "embed_total_tokens": 39
+  }
+ }
+}

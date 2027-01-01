@@ -1,0 +1,91 @@
+{
+ "seq": 133,
+ "at": "2027-01-01T16:28:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f7a9fa0d55e65749c9c281c6a29e8b5a59b35157c97eb838a87638fcb189b875",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Codex Cloud desktop stuck connecting to an existing environment. Codex Cloud desktop fails to connect to existing environment, stuck on connection screen.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1183,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-95295",
+    0.4092,
+    null
+   ],
+   [
+    "gh-codex-48113",
+    0.3915,
+    null
+   ],
+   [
+    "gh-codex-36663",
+    0.3781,
+    null
+   ],
+   [
+    "gh-codex-33003",
+    0.3616,
+    null
+   ],
+   [
+    "gh-codex-12519",
+    0.3608,
+    null
+   ],
+   [
+    "gh-claude-code-94637",
+    0.3542,
+    null
+   ],
+   [
+    "gh-gemini-cli-18624",
+    0.3096,
+    null
+   ],
+   [
+    "gh-claude-code-55418",
+    0.3043,
+    null
+   ],
+   [
+    "gh-claude-code-63082",
+    0.3038,
+    null
+   ],
+   [
+    "gh-claude-code-29502",
+    0.3034,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4873,
+   "embed_total_tokens": 30
+  }
+ }
+}

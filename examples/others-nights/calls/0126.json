@@ -1,0 +1,91 @@
+{
+ "seq": 126,
+ "at": "2027-01-01T16:28:35+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ee3607c7f01c4ee79a8379e3bbbffe01b524c51720ffe2991144a25a601988b4",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Full Access allows file deletion in the UI, but the command tool rejects authorized cleanup. Full Access UI allows deletion but command tool rejects authorized cleanup",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1195,
+ "response": {
+  "hits": [
+   [
+    "gh-gemini-cli-15792",
+    0.324,
+    null
+   ],
+   [
+    "gh-claude-code-60719",
+    0.3003,
+    null
+   ],
+   [
+    "gh-claude-code-30099",
+    0.2979,
+    null
+   ],
+   [
+    "gh-codex-34515",
+    0.2944,
+    null
+   ],
+   [
+    "gh-claude-code-37405",
+    0.2872,
+    null
+   ],
+   [
+    "gh-codex-39508",
+    0.278,
+    null
+   ],
+   [
+    "gh-claude-code-89787",
+    0.277,
+    null
+   ],
+   [
+    "gh-claude-code-69793",
+    0.2761,
+    null
+   ],
+   [
+    "gh-codex-33557",
+    0.276,
+    null
+   ],
+   [
+    "gh-claude-code-72666",
+    0.275,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4754,
+   "embed_total_tokens": 31
+  }
+ }
+}

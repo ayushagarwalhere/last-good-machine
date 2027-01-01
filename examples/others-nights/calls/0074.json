@@ -1,0 +1,186 @@
+{
+ "seq": 74,
+ "at": "2027-01-01T16:27:28+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b4f9b2801a4b98710efd94185b99baeb3a124930e590fee74bd58f4bba54b9c7",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[MODEL] Committed a UI release tested only with curl; the user hit a 503 on first use, and the model's restart to fix it wiped his live conversation. Model restart during fix wiped the user's live conversation history.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1249,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-49582",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.39488924
+     },
+     {
+      "rank": 2,
+      "score": 17.219284
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76208",
+    0.0318,
+    [
+     {
+      "rank": 2,
+      "score": 0.40431577
+     },
+     {
+      "rank": 4,
+      "score": 16.236692
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87822",
+    0.0315,
+    [
+     {
+      "rank": 6,
+      "score": 0.36901605
+     },
+     {
+      "rank": 1,
+      "score": 17.910776
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86304",
+    0.0303,
+    [
+     {
+      "rank": 4,
+      "score": 0.3751812
+     },
+     {
+      "rank": 8,
+      "score": 13.289155
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93099",
+    0.0299,
+    [
+     {
+      "rank": 9,
+      "score": 0.33706242
+     },
+     {
+      "rank": 5,
+      "score": 16.095123
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-19627",
+    0.0282,
+    [
+     {
+      "rank": 5,
+      "score": 0.37344187
+     },
+     {
+      "rank": 18,
+      "score": 11.934849
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87421",
+    0.0273,
+    [
+     {
+      "rank": 1,
+      "score": 0.40679267
+     },
+     {
+      "rank": 32,
+      "score": 9.602321
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-90808",
+    0.027,
+    [
+     {
+      "rank": 13,
+      "score": 0.32868832
+     },
+     {
+      "rank": 15,
+      "score": 12.208976
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-56904",
+    0.0269,
+    [
+     {
+      "rank": 8,
+      "score": 0.3490416
+     },
+     {
+      "rank": 22,
+      "score": 10.782642
+     }
+    ]
+   ],
+   [
+    "gh-codex-31172",
+    0.0264,
+    [
+     {
+      "rank": 35,
+      "score": 0.29312846
+     },
+     {
+      "rank": 3,
+      "score": 16.280884
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5422,
+   "embed_total_tokens": 51
+  }
+ }
+}

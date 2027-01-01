@@ -1,0 +1,186 @@
+{
+ "seq": 41,
+ "at": "2027-01-01T16:26:46+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3a78caeb4485d0ca4ae42894ded2634a43ea8d3b96d7dd9fb4fc33729c04f8b2",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] Claude Desktop Code tab permanently deletes CLI session transcripts during Desktop handoff. Desktop app permanently deletes CLI session transcripts during handoff",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1300,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-78659",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.6018245
+     },
+     {
+      "rank": 1,
+      "score": 17.133123
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-69140",
+    0.032,
+    [
+     {
+      "rank": 2,
+      "score": 0.5804081
+     },
+     {
+      "rank": 3,
+      "score": 13.381609
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-63082",
+    0.031,
+    [
+     {
+      "rank": 4,
+      "score": 0.5422206
+     },
+     {
+      "rank": 5,
+      "score": 12.854703
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93713",
+    0.0308,
+    [
+     {
+      "rank": 8,
+      "score": 0.52128816
+     },
+     {
+      "rank": 2,
+      "score": 14.183113
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54047",
+    0.0308,
+    [
+     {
+      "rank": 6,
+      "score": 0.5244828
+     },
+     {
+      "rank": 4,
+      "score": 12.998679
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-58361",
+    0.029,
+    [
+     {
+      "rank": 11,
+      "score": 0.48296112
+     },
+     {
+      "rank": 7,
+      "score": 11.487365
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-66835",
+    0.0284,
+    [
+     {
+      "rank": 9,
+      "score": 0.49577963
+     },
+     {
+      "rank": 12,
+      "score": 10.376098
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-56649",
+    0.0284,
+    [
+     {
+      "rank": 3,
+      "score": 0.55578226
+     },
+     {
+      "rank": 20,
+      "score": 8.8546295
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93287",
+    0.028,
+    [
+     {
+      "rank": 18,
+      "score": 0.41694072
+     },
+     {
+      "rank": 6,
+      "score": 11.753592
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86201",
+    0.0277,
+    [
+     {
+      "rank": 5,
+      "score": 0.5348309
+     },
+     {
+      "rank": 21,
+      "score": 8.440565
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5395,
+   "embed_total_tokens": 30
+  }
+ }
+}

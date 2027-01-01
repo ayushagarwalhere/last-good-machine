@@ -1,0 +1,186 @@
+{
+ "seq": 54,
+ "at": "2027-01-01T16:27:03+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "dc211e293b50399b4ab9959a1e0af9c353d48f19282ca31691355a2d49edb5bf",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] An unreadable .claude.json is silently replaced by a fresh config, and a run as root makes it unreadable for its owner: all settings lost. Running as root silently replaces unreadable config with fresh one, losing all settings for the original owner.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1285,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-88307",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.5923748
+     },
+     {
+      "rank": 2,
+      "score": 22.629995
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86201",
+    0.0306,
+    [
+     {
+      "rank": 3,
+      "score": 0.50412136
+     },
+     {
+      "rank": 8,
+      "score": 17.683102
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-29165",
+    0.0306,
+    [
+     {
+      "rank": 4,
+      "score": 0.49521148
+     },
+     {
+      "rank": 7,
+      "score": 18.539555
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-60407",
+    0.0302,
+    [
+     {
+      "rank": 2,
+      "score": 0.5329745
+     },
+     {
+      "rank": 11,
+      "score": 16.738453
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78437",
+    0.0302,
+    [
+     {
+      "rank": 10,
+      "score": 0.42433974
+     },
+     {
+      "rank": 3,
+      "score": 21.108747
+     }
+    ]
+   ],
+   [
+    "gh-codex-41597",
+    0.0277,
+    [
+     {
+      "rank": 21,
+      "score": 0.36475214
+     },
+     {
+      "rank": 5,
+      "score": 19.488354
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40568",
+    0.0274,
+    [
+     {
+      "rank": 12,
+      "score": 0.40422717
+     },
+     {
+      "rank": 14,
+      "score": 16.271297
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-29153",
+    0.0273,
+    [
+     {
+      "rank": 7,
+      "score": 0.45389274
+     },
+     {
+      "rank": 21,
+      "score": 13.760525
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-50027",
+    0.0245,
+    [
+     {
+      "rank": 9,
+      "score": 0.42775077
+     },
+     {
+      "rank": 40,
+      "score": 9.296093
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-72666",
+    0.0233,
+    [
+     {
+      "rank": 63,
+      "score": 0.29459396
+     },
+     {
+      "rank": 6,
+      "score": 19.2984
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5328,
+   "embed_total_tokens": 58
+  }
+ }
+}

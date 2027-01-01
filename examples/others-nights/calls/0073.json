@@ -1,0 +1,186 @@
+{
+ "seq": 73,
+ "at": "2027-01-01T16:27:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9a4be804a3de07bccf908a81c02f0df79ff66a8efb168ac01bc0063d41523576",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[MODEL] Subagent told not to touch the main repo ran sparse-checkout + reset --hard on it: failed cd, no set -e, '| tail' swallowed the worktree-add failure. Subagent ran sparse-checkout and reset --hard on the main repo despite instructions not to touch it.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1222,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-33850",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.47748077
+     },
+     {
+      "rank": 2,
+      "score": 16.565199
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54912",
+    0.0305,
+    [
+     {
+      "rank": 6,
+      "score": 0.43855017
+     },
+     {
+      "rank": 5,
+      "score": 12.783231
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-34849",
+    0.0303,
+    [
+     {
+      "rank": 12,
+      "score": 0.39566135
+     },
+     {
+      "rank": 1,
+      "score": 29.709476
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-97660",
+    0.0296,
+    [
+     {
+      "rank": 7,
+      "score": 0.4285724
+     },
+     {
+      "rank": 8,
+      "score": 11.227762
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-52064",
+    0.0296,
+    [
+     {
+      "rank": 3,
+      "score": 0.47277912
+     },
+     {
+      "rank": 13,
+      "score": 10.090031
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-39394",
+    0.0278,
+    [
+     {
+      "rank": 14,
+      "score": 0.39413399
+     },
+     {
+      "rank": 10,
+      "score": 10.753017
+     }
+    ]
+   ],
+   [
+    "gh-codex-40995",
+    0.027,
+    [
+     {
+      "rank": 1,
+      "score": 0.4794172
+     },
+     {
+      "rank": 34,
+      "score": 7.7660384
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64056",
+    0.0257,
+    [
+     {
+      "rank": 16,
+      "score": 0.3914336
+     },
+     {
+      "rank": 20,
+      "score": 9.107548
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-84660",
+    0.0251,
+    [
+     {
+      "rank": 4,
+      "score": 0.4575953
+     },
+     {
+      "rank": 45,
+      "score": 6.7023444
+     }
+    ]
+   ],
+   [
+    "gh-codex-29933",
+    0.0242,
+    [
+     {
+      "rank": 57,
+      "score": 0.30603456
+     },
+     {
+      "rank": 4,
+      "score": 14.225459
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5161,
+   "embed_total_tokens": 65
+  }
+ }
+}

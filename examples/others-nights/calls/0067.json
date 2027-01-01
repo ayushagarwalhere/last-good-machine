@@ -1,0 +1,186 @@
+{
+ "seq": 67,
+ "at": "2027-01-01T16:27:19+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "2bb9fa279d07bb12785287bd45ec785491ddd3a344210e741f3306ea94b0b651",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] Remote Control worker start rewrote a 200 MB local transcript with the shorter cloud copy (history-suppression cause: migration), losing a week of session history. Remote control worker rewrote 200MB local transcript with 1.3MB cloud copy, losing week of history",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1210,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-90164",
+    0.032,
+    [
+     {
+      "rank": 1,
+      "score": 0.39397746
+     },
+     {
+      "rank": 4,
+      "score": 12.8299055
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-97797",
+    0.032,
+    [
+     {
+      "rank": 4,
+      "score": 0.37871686
+     },
+     {
+      "rank": 1,
+      "score": 17.356071
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76829",
+    0.0306,
+    [
+     {
+      "rank": 3,
+      "score": 0.3826466
+     },
+     {
+      "rank": 8,
+      "score": 11.742701
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-29502",
+    0.0301,
+    [
+     {
+      "rank": 6,
+      "score": 0.36434668
+     },
+     {
+      "rank": 7,
+      "score": 11.856611
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-73294",
+    0.0289,
+    [
+     {
+      "rank": 5,
+      "score": 0.36768252
+     },
+     {
+      "rank": 14,
+      "score": 10.527298
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-61852",
+    0.0288,
+    [
+     {
+      "rank": 7,
+      "score": 0.3568497
+     },
+     {
+      "rank": 12,
+      "score": 10.966934
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-56649",
+    0.0288,
+    [
+     {
+      "rank": 9,
+      "score": 0.35375136
+     },
+     {
+      "rank": 10,
+      "score": 11.571602
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64082",
+    0.0287,
+    [
+     {
+      "rank": 15,
+      "score": 0.33697367
+     },
+     {
+      "rank": 5,
+      "score": 12.517522
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-56934",
+    0.0273,
+    [
+     {
+      "rank": 18,
+      "score": 0.33242884
+     },
+     {
+      "rank": 9,
+      "score": 11.585615
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86201",
+    0.0263,
+    [
+     {
+      "rank": 2,
+      "score": 0.38832533
+     },
+     {
+      "rank": 38,
+      "score": 7.7435136
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5419,
+   "embed_total_tokens": 61
+  }
+ }
+}

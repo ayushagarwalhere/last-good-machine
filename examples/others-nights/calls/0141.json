@@ -1,0 +1,91 @@
+{
+ "seq": 141,
+ "at": "2027-01-01T16:28:55+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "bd26ae04bbb05c5ab7b307099e386571aeee645345ce86440fb5567b039f82e1",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Windows ChatGPT/Codex desktop crashes immediately on launch \u2014 26.1215.2850.0. Windows desktop app crashes immediately on launch without error message.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1274,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-36663",
+    0.428,
+    null
+   ],
+   [
+    "gh-codex-33003",
+    0.3745,
+    null
+   ],
+   [
+    "gh-claude-code-69140",
+    0.3623,
+    null
+   ],
+   [
+    "gh-codex-9345",
+    0.3593,
+    null
+   ],
+   [
+    "gh-claude-code-78659",
+    0.3516,
+    null
+   ],
+   [
+    "gh-claude-code-63082",
+    0.3463,
+    null
+   ],
+   [
+    "gh-claude-code-76604",
+    0.341,
+    null
+   ],
+   [
+    "gh-claude-code-29502",
+    0.3403,
+    null
+   ],
+   [
+    "gh-claude-code-58361",
+    0.3348,
+    null
+   ],
+   [
+    "gh-claude-code-86326",
+    0.3198,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5147,
+   "embed_total_tokens": 38
+  }
+ }
+}

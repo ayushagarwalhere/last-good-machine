@@ -1,0 +1,186 @@
+{
+ "seq": 23,
+ "at": "2027-01-01T16:26:23+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "fda54fa16c2081f3f6fcafe49a3fba729279b264629fd9bc7152d1665d9e7f7d",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] PowerShell tool: model-defined helper function silently shadowed by built-in alias (rd \u2192 Remove-Item), permanently deleting user files. PowerShell alias shadowing caused model's helper function to invoke destructive Remove-Item, deleting user files.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1237,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-97660",
+    0.0311,
+    [
+     {
+      "rank": 1,
+      "score": 0.3861633
+     },
+     {
+      "rank": 8,
+      "score": 8.919946
+     }
+    ]
+   ],
+   [
+    "gh-codex-32684",
+    0.0289,
+    [
+     {
+      "rank": 3,
+      "score": 0.36536413
+     },
+     {
+      "rank": 17,
+      "score": 8.022627
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-88346",
+    0.0286,
+    [
+     {
+      "rank": 17,
+      "score": 0.320098
+     },
+     {
+      "rank": 4,
+      "score": 9.577814
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-65229",
+    0.0282,
+    [
+     {
+      "rank": 9,
+      "score": 0.33526203
+     },
+     {
+      "rank": 13,
+      "score": 8.388043
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93658",
+    0.0276,
+    [
+     {
+      "rank": 29,
+      "score": 0.2946768
+     },
+     {
+      "rank": 1,
+      "score": 13.996776
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-90163",
+    0.0273,
+    [
+     {
+      "rank": 22,
+      "score": 0.30355185
+     },
+     {
+      "rank": 6,
+      "score": 9.084942
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-88126",
+    0.0267,
+    [
+     {
+      "rank": 16,
+      "score": 0.3214973
+     },
+     {
+      "rank": 14,
+      "score": 8.3560505
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86667",
+    0.0264,
+    [
+     {
+      "rank": 12,
+      "score": 0.3271753
+     },
+     {
+      "rank": 20,
+      "score": 7.4089155
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-43771",
+    0.0261,
+    [
+     {
+      "rank": 40,
+      "score": 0.27924654
+     },
+     {
+      "rank": 2,
+      "score": 10.958976
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87981",
+    0.0256,
+    [
+     {
+      "rank": 8,
+      "score": 0.33592632
+     },
+     {
+      "rank": 32,
+      "score": 6.432165
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5351,
+   "embed_total_tokens": 52
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 20,
+ "at": "2027-01-01T16:26:19+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9cb708925509db26785e31de86ac3cbbd917cafa93d609edd02f6257552dde87",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] Session transcripts (.jsonl) silently lost for one project under 2.1.296, breaking /resume. Session transcripts silently disappeared for one project, breaking resume functionality; not reproducible on later version.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1161,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-56649",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.5482352
+     },
+     {
+      "rank": 1,
+      "score": 20.9819
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-69140",
+    0.0312,
+    [
+     {
+      "rank": 4,
+      "score": 0.50966537
+     },
+     {
+      "rank": 4,
+      "score": 14.609097
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54907",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.5017774
+     },
+     {
+      "rank": 3,
+      "score": 16.37036
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76829",
+    0.031,
+    [
+     {
+      "rank": 3,
+      "score": 0.5132548
+     },
+     {
+      "rank": 6,
+      "score": 13.197142
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86201",
+    0.0309,
+    [
+     {
+      "rank": 1,
+      "score": 0.5674494
+     },
+     {
+      "rank": 9,
+      "score": 11.739576
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-73294",
+    0.0308,
+    [
+     {
+      "rank": 8,
+      "score": 0.46210694
+     },
+     {
+      "rank": 2,
+      "score": 17.49162
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86991",
+    0.0308,
+    [
+     {
+      "rank": 5,
+      "score": 0.50181454
+     },
+     {
+      "rank": 5,
+      "score": 14.553755
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93713",
+    0.0283,
+    [
+     {
+      "rank": 15,
+      "score": 0.41191733
+     },
+     {
+      "rank": 7,
+      "score": 12.925154
+     }
+    ]
+   ],
+   [
+    "gh-codex-21196",
+    0.0282,
+    [
+     {
+      "rank": 12,
+      "score": 0.4399393
+     },
+     {
+      "rank": 10,
+      "score": 11.666723
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-58361",
+    0.0279,
+    [
+     {
+      "rank": 7,
+      "score": 0.4685793
+     },
+     {
+      "rank": 17,
+      "score": 10.104552
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5470,
+   "embed_total_tokens": 48
+  }
+ }
+}

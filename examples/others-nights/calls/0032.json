@@ -1,0 +1,186 @@
+{
+ "seq": 32,
+ "at": "2027-01-01T16:26:34+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "521b9df303371704a109ab5706a8211e9c47d94bff36f5af907627914abb16e8",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Potential authorization boundary failure leading to destructive out-of-scope filesystem deletion. Agent deletes files outside project scope during restructuring",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1300,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-36667",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.42626208
+     },
+     {
+      "rank": 1,
+      "score": 22.947603
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40321",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.43361118
+     },
+     {
+      "rank": 3,
+      "score": 10.905676
+     }
+    ]
+   ],
+   [
+    "gh-codex-38312",
+    0.0301,
+    [
+     {
+      "rank": 6,
+      "score": 0.39413643
+     },
+     {
+      "rank": 7,
+      "score": 9.801522
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87360",
+    0.0299,
+    [
+     {
+      "rank": 5,
+      "score": 0.39626336
+     },
+     {
+      "rank": 9,
+      "score": 9.5685625
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-18764",
+    0.0298,
+    [
+     {
+      "rank": 13,
+      "score": 0.35163546
+     },
+     {
+      "rank": 2,
+      "score": 11.6066885
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40568",
+    0.0295,
+    [
+     {
+      "rank": 4,
+      "score": 0.39907882
+     },
+     {
+      "rank": 12,
+      "score": 9.109046
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-53900",
+    0.0288,
+    [
+     {
+      "rank": 16,
+      "score": 0.341436
+     },
+     {
+      "rank": 4,
+      "score": 10.885496
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-27397",
+    0.0286,
+    [
+     {
+      "rank": 10,
+      "score": 0.37073815
+     },
+     {
+      "rank": 10,
+      "score": 9.438065
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87981",
+    0.0275,
+    [
+     {
+      "rank": 21,
+      "score": 0.33264703
+     },
+     {
+      "rank": 6,
+      "score": 10.184187
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-15792",
+    0.0269,
+    [
+     {
+      "rank": 22,
+      "score": 0.33215135
+     },
+     {
+      "rank": 8,
+      "score": 9.576922
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5302,
+   "embed_total_tokens": 25
+  }
+ }
+}

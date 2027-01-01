@@ -1,0 +1,91 @@
+{
+ "seq": 98,
+ "at": "2027-01-01T16:27:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7410f2d69b428cc47919530aaedb056b792112461f3538acc482cd67b952e8c1",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[Bug] Agent Deleted VPS Source Code and Git Repo During VCS Root Move. Agent deleted VPS source code and git repository when asked to move VCS root.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1204,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-43591",
+    0.5044,
+    null
+   ],
+   [
+    "gh-claude-code-40321",
+    0.4836,
+    null
+   ],
+   [
+    "gh-codex-12519",
+    0.4836,
+    null
+   ],
+   [
+    "gh-codex-40995",
+    0.4815,
+    null
+   ],
+   [
+    "gh-gemini-cli-19729",
+    0.479,
+    null
+   ],
+   [
+    "gh-claude-code-40568",
+    0.479,
+    null
+   ],
+   [
+    "gh-claude-code-40850",
+    0.4498,
+    null
+   ],
+   [
+    "gh-claude-code-93287",
+    0.4496,
+    null
+   ],
+   [
+    "gh-claude-code-33850",
+    0.4417,
+    null
+   ],
+   [
+    "gh-claude-code-95426",
+    0.4412,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4752,
+   "embed_total_tokens": 38
+  }
+ }
+}

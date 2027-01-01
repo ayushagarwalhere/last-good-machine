@@ -1,0 +1,91 @@
+{
+ "seq": 105,
+ "at": "2027-01-01T16:28:08+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6f411fbf57cc173f81ac43752533eab7116eac7167258a37638e78a185be689c",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[BUG] Regression (2.1.289 \u2192 2.1.292): remote-control bridged session no longer writes local transcript, so local --resume restores a stale conversation. Remote control bridged session stops writing local transcript, restoring stale conversation on resume",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1286,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-73294",
+    0.4147,
+    null
+   ],
+   [
+    "gh-claude-code-56649",
+    0.4053,
+    null
+   ],
+   [
+    "gh-claude-code-56934",
+    0.3788,
+    null
+   ],
+   [
+    "gh-claude-code-68534",
+    0.3772,
+    null
+   ],
+   [
+    "gh-claude-code-91632",
+    0.3724,
+    null
+   ],
+   [
+    "gh-claude-code-49582",
+    0.3699,
+    null
+   ],
+   [
+    "gh-claude-code-86201",
+    0.366,
+    null
+   ],
+   [
+    "gh-claude-code-69140",
+    0.3583,
+    null
+   ],
+   [
+    "gh-claude-code-96628",
+    0.3558,
+    null
+   ],
+   [
+    "gh-claude-code-64135",
+    0.353,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5496,
+   "embed_total_tokens": 56
+  }
+ }
+}

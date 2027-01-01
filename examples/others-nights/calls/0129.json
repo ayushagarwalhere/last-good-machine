@@ -1,0 +1,91 @@
+{
+ "seq": 129,
+ "at": "2027-01-01T16:28:39+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7e624a4c1fc5195798d230ecc0c1312697e89a2ed7f8cac52955d18c1ce44bd6",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[BUG] Desktop app rejects UNC paths for its own private dirs (PLANT_UNC): Claude Code binary updates and session saving permanently broken on domain PCs with AppData Folder Redirection. Desktop app fails on UNC paths from Folder Redirection, breaking updates and session saving.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1662,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-63082",
+    0.4309,
+    null
+   ],
+   [
+    "gh-claude-code-66835",
+    0.4188,
+    null
+   ],
+   [
+    "gh-claude-code-78659",
+    0.399,
+    null
+   ],
+   [
+    "gh-claude-code-29502",
+    0.3961,
+    null
+   ],
+   [
+    "gh-claude-code-32188",
+    0.3944,
+    null
+   ],
+   [
+    "gh-claude-code-69140",
+    0.3905,
+    null
+   ],
+   [
+    "gh-claude-code-29153",
+    0.3847,
+    null
+   ],
+   [
+    "gh-gemini-cli-27222",
+    0.3839,
+    null
+   ],
+   [
+    "gh-claude-code-35682",
+    0.3748,
+    null
+   ],
+   [
+    "gh-claude-code-36339",
+    0.3733,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5088,
+   "embed_total_tokens": 58
+  }
+ }
+}

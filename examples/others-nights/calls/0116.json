@@ -1,0 +1,91 @@
+{
+ "seq": 116,
+ "at": "2027-01-01T16:28:22+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ab62d50d41dd514a9888c7108f446d1e696452caab2d37dc7dce7b87b56df765",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "tui: diff_render::render_change_with_preview syntax-highlights entire added/deleted files for a 3-line preview. TUI syntax-highlights entire files for a three-line preview, causing performance waste.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1236,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-93482",
+    0.327,
+    null
+   ],
+   [
+    "gh-gemini-cli-27222",
+    0.3092,
+    null
+   ],
+   [
+    "gh-claude-code-59567",
+    0.3061,
+    null
+   ],
+   [
+    "gh-claude-code-58023",
+    0.3051,
+    null
+   ],
+   [
+    "gh-claude-code-66435",
+    0.2956,
+    null
+   ],
+   [
+    "gh-claude-code-35862",
+    0.2905,
+    null
+   ],
+   [
+    "gh-gemini-cli-25868",
+    0.2899,
+    null
+   ],
+   [
+    "gh-gemini-cli-29307",
+    0.2888,
+    null
+   ],
+   [
+    "gh-codex-34515",
+    0.2886,
+    null
+   ],
+   [
+    "gh-codex-21196",
+    0.2862,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5082,
+   "embed_total_tokens": 45
+  }
+ }
+}

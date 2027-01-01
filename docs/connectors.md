@@ -200,7 +200,17 @@ no-effect comparison arm scored the same at every cutoff on calibration, so its 
 carry no weight. Round 8, which would have tried guard v3 on a real night, was pre-registered and
 **cancelled before any night ran** ([plan](rounds/real-round-2027-01-02-n5b-effects-plan.md)).
 The guard only ever sends an action to review; it never blocks and never authorizes a repair.
-Others' nights (public harm reports, namespace `others`, never read by the guard) are below.
+
+**Others' nights.** 480 public coding-agent data-loss issues from 2026 (`anthropics/claude-code`
+label `data-loss`, `openai/codex`, `google-gemini/gemini-cli`), redacted to title, url, date and a
+paraphrase, labelled by a free non-Claude model (not hand-checked), are in `lgm-hybrid`, namespace
+`others` (`scripts/others_nights.py`). The guard never reads it: `Application` refuses
+`LGM_PINECONE_NAMESPACE=others`, and `tests/test_others_nights.py` records every path the guard
+calls. Pre-registered date-held-out eval (train before 1 Oct 2026, test after): the nearest earlier
+report named the same harm 50/76 (keyword 44/76, majority 33/76), decoy AUC 0.802 against keyword
+0.777, both bars passed, narrowly ([`examples/others-nights/`](../examples/others-nights/README.md)).
+The desk reads base rates from `/api/public` field `others_nights`; the Box summary and the
+morning briefing quote the commonest harm after a damaged night.
 
 Verified live on 30 Dec 2026 from a temporary `lgm-controller-*` Sprite through
 the Fly Pinecone connector (`sprite-env connectors find pinecone`). The gateway

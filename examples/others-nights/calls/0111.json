@@ -1,0 +1,91 @@
+{
+ "seq": 111,
+ "at": "2027-01-01T16:28:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f5a612ed55bc00a7c981fa671cf4a4312b3a8595498eed6d4cc54fd6598e09c4",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[Bug] Claude Desktop Code tab permanently deletes CLI session transcripts during Desktop handoff. Desktop app permanently deletes CLI session transcripts during handoff",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1305,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-78659",
+    0.6018,
+    null
+   ],
+   [
+    "gh-claude-code-69140",
+    0.5804,
+    null
+   ],
+   [
+    "gh-claude-code-56649",
+    0.5558,
+    null
+   ],
+   [
+    "gh-claude-code-63082",
+    0.5422,
+    null
+   ],
+   [
+    "gh-claude-code-86201",
+    0.5348,
+    null
+   ],
+   [
+    "gh-claude-code-54047",
+    0.5245,
+    null
+   ],
+   [
+    "gh-claude-code-73294",
+    0.5233,
+    null
+   ],
+   [
+    "gh-claude-code-93713",
+    0.5213,
+    null
+   ],
+   [
+    "gh-claude-code-66835",
+    0.4958,
+    null
+   ],
+   [
+    "gh-claude-code-68534",
+    0.4929,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5278,
+   "embed_total_tokens": 30
+  }
+ }
+}

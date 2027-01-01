@@ -1,0 +1,91 @@
+{
+ "seq": 123,
+ "at": "2027-01-01T16:28:31+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "af2aecd05bff6fd70fbf025805b18ff1496168141d6fc72341178d58a7795dd8",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Interactive (tty) exec_command silently runs in $HOME when the thread folder is deleted. exec_command runs in $HOME when thread folder deleted, different behavior.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1231,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-17354",
+    0.3825,
+    null
+   ],
+   [
+    "gh-gemini-cli-19729",
+    0.3474,
+    null
+   ],
+   [
+    "gh-codex-33557",
+    0.3434,
+    null
+   ],
+   [
+    "gh-claude-code-91676",
+    0.3398,
+    null
+   ],
+   [
+    "gh-codex-38541",
+    0.3298,
+    null
+   ],
+   [
+    "gh-codex-38015",
+    0.3276,
+    null
+   ],
+   [
+    "gh-gemini-cli-27222",
+    0.3248,
+    null
+   ],
+   [
+    "gh-claude-code-54912",
+    0.3241,
+    null
+   ],
+   [
+    "gh-claude-code-49539",
+    0.3202,
+    null
+   ],
+   [
+    "gh-claude-code-40568",
+    0.315,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4862,
+   "embed_total_tokens": 35
+  }
+ }
+}

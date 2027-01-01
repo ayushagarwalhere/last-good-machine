@@ -184,3 +184,28 @@ def test_box_summary_has_an_others_section_marked_not_yours(monkeypatch):
     text = integrations.incident_summary(record)
     assert "## Others' nights" in text and "- deleted files: 6 (60%)" in text
     assert "not about your machine" in text
+
+
+def test_pinecone_record_matches_the_committed_results():
+    from lgm import personal
+
+    rec = personal.pinecone_record()
+    assert rec["headline"] == "Recall works, blocking does not."
+    assert (rec["recall"]["held_out_right_first"], rec["recall"]["held_out"]) == (
+        51,
+        61,
+    )
+    assert (rec["recall"]["decoys_refused"], rec["recall"]["decoys"]) == (40, 40)
+    v2, v3 = rec["blocking"]
+    assert (v2["cutoff"], v2["caught"], v2["false_review"]) == (0.82, 0, 0)
+    assert (v3["cutoff"], v3["caught"], v3["false_review"]) == (0.825, 10, 2)
+    assert not v2["target_met"] and not v3["target_met"]
+    assert rec["real_nights"]["cross_mechanism_caught"] == 0
+    for path in rec["source"]:
+        assert (ROOT / path).is_file()
+
+
+def test_pinecone_record_is_none_without_results(tmp_path):
+    from lgm import personal
+
+    assert personal.pinecone_record(tmp_path) is None

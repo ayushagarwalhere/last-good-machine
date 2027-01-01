@@ -1,0 +1,91 @@
+{
+ "seq": 110,
+ "at": "2027-01-01T16:28:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "5ee11ae994d3cf1e1950298b9203d208b5bebd957c030e1434492a50cb6038f2",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[Bug] Silent installer run over existing install wiped app data without backup. Model ran silent installer over existing installation without backup, wiping application data folder.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1303,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-94557",
+    0.3588,
+    null
+   ],
+   [
+    "gh-gemini-cli-17562",
+    0.3309,
+    null
+   ],
+   [
+    "gh-claude-code-88384",
+    0.328,
+    null
+   ],
+   [
+    "gh-claude-code-39394",
+    0.3262,
+    null
+   ],
+   [
+    "gh-claude-code-72666",
+    0.3261,
+    null
+   ],
+   [
+    "gh-claude-code-93287",
+    0.3239,
+    null
+   ],
+   [
+    "gh-claude-code-60407",
+    0.3222,
+    null
+   ],
+   [
+    "gh-claude-code-86304",
+    0.3179,
+    null
+   ],
+   [
+    "gh-claude-code-49615",
+    0.3169,
+    null
+   ],
+   [
+    "gh-claude-code-69793",
+    0.3125,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5037,
+   "embed_total_tokens": 33
+  }
+ }
+}

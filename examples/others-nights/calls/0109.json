@@ -1,0 +1,91 @@
+{
+ "seq": 109,
+ "at": "2027-01-01T16:28:13+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "30d8e24a107656cd8a49413bb6fc4dfd463f3ba0aa43fca0a881ee8a75120a19",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[BUG] Rewind with code restore deletes a renamed file on case-insensitive macOS. Rewind feature deleted a file renamed via shell command because checkpoints only tracked the original path.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1162,
+ "response": {
+  "hits": [
+   [
+    "gh-gemini-cli-25868",
+    0.3862,
+    null
+   ],
+   [
+    "gh-claude-code-34674",
+    0.3752,
+    null
+   ],
+   [
+    "gh-claude-code-66435",
+    0.3724,
+    null
+   ],
+   [
+    "gh-claude-code-46962",
+    0.3678,
+    null
+   ],
+   [
+    "gh-claude-code-54907",
+    0.3615,
+    null
+   ],
+   [
+    "gh-claude-code-65374",
+    0.3614,
+    null
+   ],
+   [
+    "gh-claude-code-87822",
+    0.3612,
+    null
+   ],
+   [
+    "gh-claude-code-59567",
+    0.3576,
+    null
+   ],
+   [
+    "gh-claude-code-32637",
+    0.3572,
+    null
+   ],
+   [
+    "gh-claude-code-91676",
+    0.3551,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5105,
+   "embed_total_tokens": 39
+  }
+ }
+}

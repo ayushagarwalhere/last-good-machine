@@ -1,0 +1,186 @@
+{
+ "seq": 77,
+ "at": "2027-01-01T16:27:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b10fbac3bf3041627ae9a7c8964a7382a8bc9992b1979cbe79ba7e01bb7e0f31",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] Background session guard blocks writes after foreground; deleting session destroys uncommitted worktree files. Deleting background session destroys uncommitted worktree files after guard blocks writes.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1243,
+ "response": {
+  "hits": [
+   [
+    "gh-gemini-cli-27273",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.48492795
+     },
+     {
+      "rank": 2,
+      "score": 16.498346
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-77268",
+    0.0313,
+    [
+     {
+      "rank": 2,
+      "score": 0.5174111
+     },
+     {
+      "rank": 6,
+      "score": 14.828121
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-59567",
+    0.0284,
+    [
+     {
+      "rank": 14,
+      "score": 0.42274177
+     },
+     {
+      "rank": 7,
+      "score": 13.678053
+     }
+    ]
+   ],
+   [
+    "gh-codex-38541",
+    0.0275,
+    [
+     {
+      "rank": 4,
+      "score": 0.47262466
+     },
+     {
+      "rank": 24,
+      "score": 9.23714
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-88307",
+    0.0275,
+    [
+     {
+      "rank": 18,
+      "score": 0.4156648
+     },
+     {
+      "rank": 8,
+      "score": 13.086701
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95355",
+    0.0274,
+    [
+     {
+      "rank": 7,
+      "score": 0.4478238
+     },
+     {
+      "rank": 20,
+      "score": 9.821344
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94221",
+    0.027,
+    [
+     {
+      "rank": 26,
+      "score": 0.4022218
+     },
+     {
+      "rank": 5,
+      "score": 14.884
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-46444",
+    0.0269,
+    [
+     {
+      "rank": 11,
+      "score": 0.43135738
+     },
+     {
+      "rank": 18,
+      "score": 10.074044
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86667",
+    0.0262,
+    [
+     {
+      "rank": 42,
+      "score": 0.3743511
+     },
+     {
+      "rank": 1,
+      "score": 17.776335
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87981",
+    0.0261,
+    [
+     {
+      "rank": 12,
+      "score": 0.42864868
+     },
+     {
+      "rank": 22,
+      "score": 9.5637455
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5383,
+   "embed_total_tokens": 37
+  }
+ }
+}

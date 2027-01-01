@@ -1,0 +1,186 @@
+{
+ "seq": 68,
+ "at": "2027-01-01T16:27:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8eddf0d9028cf9b413f4233809001a59566602748c35545da6485a46e821a14f",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "git-utils: failed reverse patch overwrites the user's existing staged version. Failed reverse patch replaced staged git changes with working-tree content, losing the original staged version.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1252,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-18535",
+    0.032,
+    [
+     {
+      "rank": 4,
+      "score": 0.43058306
+     },
+     {
+      "rank": 1,
+      "score": 15.666826
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86304",
+    0.032,
+    [
+     {
+      "rank": 2,
+      "score": 0.4590345
+     },
+     {
+      "rank": 3,
+      "score": 14.611865
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-39394",
+    0.0286,
+    [
+     {
+      "rank": 17,
+      "score": 0.3857779
+     },
+     {
+      "rank": 4,
+      "score": 13.660788
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-75164",
+    0.0284,
+    [
+     {
+      "rank": 10,
+      "score": 0.4070316
+     },
+     {
+      "rank": 11,
+      "score": 11.090585
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76868",
+    0.0274,
+    [
+     {
+      "rank": 16,
+      "score": 0.3891794
+     },
+     {
+      "rank": 10,
+      "score": 11.649974
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-84660",
+    0.0274,
+    [
+     {
+      "rank": 5,
+      "score": 0.42634192
+     },
+     {
+      "rank": 23,
+      "score": 9.351372
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-90943",
+    0.0266,
+    [
+     {
+      "rank": 3,
+      "score": 0.43335402
+     },
+     {
+      "rank": 33,
+      "score": 8.073548
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-19729",
+    0.0265,
+    [
+     {
+      "rank": 12,
+      "score": 0.3997502
+     },
+     {
+      "rank": 19,
+      "score": 10.029444
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-50846",
+    0.0259,
+    [
+     {
+      "rank": 35,
+      "score": 0.34227931
+     },
+     {
+      "rank": 5,
+      "score": 12.611847
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-33850",
+    0.0258,
+    [
+     {
+      "rank": 6,
+      "score": 0.4215464
+     },
+     {
+      "rank": 34,
+      "score": 8.067149
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5239,
+   "embed_total_tokens": 36
+  }
+ }
+}

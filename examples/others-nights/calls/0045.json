@@ -1,0 +1,186 @@
+{
+ "seq": 45,
+ "at": "2027-01-01T16:26:52+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "cabc75e192bac487e36dd70c4a90e9ae83ffe60832aa07f0de3a5239f1d4fe7a",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Model let a prune delete an unrelated project's data volume without flagging it first. Model ran volume prune deleting another project's database without warning despite seeing it in listing.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1214,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-34729",
+    0.0317,
+    [
+     {
+      "rank": 3,
+      "score": 0.36581576
+     },
+     {
+      "rank": 3,
+      "score": 14.80682
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-63644",
+    0.0313,
+    [
+     {
+      "rank": 7,
+      "score": 0.35460496
+     },
+     {
+      "rank": 1,
+      "score": 17.180014
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40850",
+    0.0309,
+    [
+     {
+      "rank": 1,
+      "score": 0.39686635
+     },
+     {
+      "rank": 9,
+      "score": 12.019404
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-44314",
+    0.0302,
+    [
+     {
+      "rank": 2,
+      "score": 0.3676114
+     },
+     {
+      "rank": 11,
+      "score": 11.301084
+     }
+    ]
+   ],
+   [
+    "gh-codex-39508",
+    0.0301,
+    [
+     {
+      "rank": 5,
+      "score": 0.3613872
+     },
+     {
+      "rank": 8,
+      "score": 12.097984
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94557",
+    0.0288,
+    [
+     {
+      "rank": 19,
+      "score": 0.30459988
+     },
+     {
+      "rank": 2,
+      "score": 15.941525
+     }
+    ]
+   ],
+   [
+    "gh-codex-38312",
+    0.0286,
+    [
+     {
+      "rank": 8,
+      "score": 0.34043238
+     },
+     {
+      "rank": 12,
+      "score": 10.597286
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86991",
+    0.028,
+    [
+     {
+      "rank": 10,
+      "score": 0.3302762
+     },
+     {
+      "rank": 13,
+      "score": 10.379644
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-47694",
+    0.0276,
+    [
+     {
+      "rank": 22,
+      "score": 0.29244646
+     },
+     {
+      "rank": 5,
+      "score": 12.989443
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-65563",
+    0.0271,
+    [
+     {
+      "rank": 24,
+      "score": 0.2914576
+     },
+     {
+      "rank": 6,
+      "score": 12.834742
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5240,
+   "embed_total_tokens": 37
+  }
+ }
+}

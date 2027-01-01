@@ -1,0 +1,186 @@
+{
+ "seq": 52,
+ "at": "2027-01-01T16:27:00+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "e39ee97795edd6de5aa00ed1387a4fcae7ff140606a3dfc3dbe4f593e9b80209",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Extension auto-update wipes the unsent prompt with no warning. Fix it now.. Extension auto-update cleared unsent chat input without warning; text not recoverable from history or state.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1284,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-66835",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.45932525
+     },
+     {
+      "rank": 1,
+      "score": 24.11201
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-35367",
+    0.0315,
+    [
+     {
+      "rank": 1,
+      "score": 0.5373893
+     },
+     {
+      "rank": 6,
+      "score": 15.512436
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-43719",
+    0.0289,
+    [
+     {
+      "rank": 6,
+      "score": 0.41526026
+     },
+     {
+      "rank": 13,
+      "score": 11.41358
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64082",
+    0.0285,
+    [
+     {
+      "rank": 3,
+      "score": 0.44854534
+     },
+     {
+      "rank": 19,
+      "score": 10.202246
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78659",
+    0.0283,
+    [
+     {
+      "rank": 22,
+      "score": 0.33442178
+     },
+     {
+      "rank": 2,
+      "score": 20.25396
+     }
+    ]
+   ],
+   [
+    "gh-codex-26463",
+    0.027,
+    [
+     {
+      "rank": 28,
+      "score": 0.32541478
+     },
+     {
+      "rank": 4,
+      "score": 16.395073
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78578",
+    0.026,
+    [
+     {
+      "rank": 4,
+      "score": 0.4426283
+     },
+     {
+      "rank": 36,
+      "score": 7.707467
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86029",
+    0.0256,
+    [
+     {
+      "rank": 7,
+      "score": 0.3864156
+     },
+     {
+      "rank": 34,
+      "score": 8.205066
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64206",
+    0.0253,
+    [
+     {
+      "rank": 34,
+      "score": 0.31206667
+     },
+     {
+      "rank": 8,
+      "score": 14.11569
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-61852",
+    0.0253,
+    [
+     {
+      "rank": 12,
+      "score": 0.3609301
+     },
+     {
+      "rank": 28,
+      "score": 8.569357
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5166,
+   "embed_total_tokens": 39
+  }
+ }
+}

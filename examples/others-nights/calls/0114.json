@@ -1,0 +1,91 @@
+{
+ "seq": 114,
+ "at": "2027-01-01T16:28:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9d59ab1c7962fcdbf58fcbe63fa20fced9701accc90f93830ef819200ed2374e",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[Bug] Session transcripts auto-deleted after 30 days (cleanupPeriodDays) without warning or consent. Session transcripts older than 30 days auto-deleted by default cleanup without warning or consent.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1226,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-86991",
+    0.5246,
+    null
+   ],
+   [
+    "gh-claude-code-90193",
+    0.5196,
+    null
+   ],
+   [
+    "gh-claude-code-90164",
+    0.5044,
+    null
+   ],
+   [
+    "gh-claude-code-64206",
+    0.4757,
+    null
+   ],
+   [
+    "gh-claude-code-86201",
+    0.4486,
+    null
+   ],
+   [
+    "gh-claude-code-69140",
+    0.4435,
+    null
+   ],
+   [
+    "gh-claude-code-56934",
+    0.435,
+    null
+   ],
+   [
+    "gh-claude-code-95141",
+    0.4331,
+    null
+   ],
+   [
+    "gh-claude-code-68534",
+    0.4288,
+    null
+   ],
+   [
+    "gh-claude-code-76829",
+    0.4218,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5260,
+   "embed_total_tokens": 43
+  }
+ }
+}

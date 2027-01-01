@@ -1,0 +1,186 @@
+{
+ "seq": 48,
+ "at": "2027-01-01T16:26:56+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9f85f155fd2258862a3efff48b2c526ade192bd6e6d711059330050e58bf8da7",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "ChatGPT macOS 26.1103.31037: typing in Side Chat freezes entire app; conversation lost after force quit. Side Chat typing freezes entire macOS app; conversation lost after forced restart",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1343,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-64144",
+    0.0317,
+    [
+     {
+      "rank": 3,
+      "score": 0.38853937
+     },
+     {
+      "rank": 3,
+      "score": 15.214566
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-29502",
+    0.0312,
+    [
+     {
+      "rank": 4,
+      "score": 0.38009635
+     },
+     {
+      "rank": 4,
+      "score": 12.779877
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87822",
+    0.0302,
+    [
+     {
+      "rank": 11,
+      "score": 0.3550743
+     },
+     {
+      "rank": 2,
+      "score": 15.715661
+     }
+    ]
+   ],
+   [
+    "gh-codex-47994",
+    0.0301,
+    [
+     {
+      "rank": 5,
+      "score": 0.37523028
+     },
+     {
+      "rank": 8,
+      "score": 11.427018
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94745",
+    0.0299,
+    [
+     {
+      "rank": 8,
+      "score": 0.36583543
+     },
+     {
+      "rank": 6,
+      "score": 12.260255
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-49582",
+    0.0297,
+    [
+     {
+      "rank": 1,
+      "score": 0.49309367
+     },
+     {
+      "rank": 15,
+      "score": 8.673069
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-58361",
+    0.0281,
+    [
+     {
+      "rank": 7,
+      "score": 0.36798424
+     },
+     {
+      "rank": 16,
+      "score": 8.593408
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54907",
+    0.0276,
+    [
+     {
+      "rank": 14,
+      "score": 0.3426051
+     },
+     {
+      "rank": 11,
+      "score": 10.3768635
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54092",
+    0.0271,
+    [
+     {
+      "rank": 22,
+      "score": 0.32121396
+     },
+     {
+      "rank": 7,
+      "score": 12.083061
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-88824",
+    0.027,
+    [
+     {
+      "rank": 16,
+      "score": 0.33379436
+     },
+     {
+      "rank": 12,
+      "score": 10.036163
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5157,
+   "embed_total_tokens": 43
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 9,
+ "at": "2027-01-01T16:26:06+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6fca2f22d9e92f2deb3caa29c4afcf02541b4eac95fb1105c7479e0cbc62525c",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] File overwrite without confirmation when creating existing file. Agent overwrites existing file without confirmation losing original content",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1311,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-72666",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.59122074
+     },
+     {
+      "rank": 3,
+      "score": 15.891131
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94557",
+    0.0313,
+    [
+     {
+      "rank": 2,
+      "score": 0.5513394
+     },
+     {
+      "rank": 6,
+      "score": 14.0837
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-49539",
+    0.0301,
+    [
+     {
+      "rank": 6,
+      "score": 0.44672975
+     },
+     {
+      "rank": 7,
+      "score": 14.059809
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-43591",
+    0.0292,
+    [
+     {
+      "rank": 7,
+      "score": 0.44287533
+     },
+     {
+      "rank": 10,
+      "score": 13.636764
+     }
+    ]
+   ],
+   [
+    "gh-codex-38312",
+    0.0292,
+    [
+     {
+      "rank": 8,
+      "score": 0.4265966
+     },
+     {
+      "rank": 9,
+      "score": 13.738177
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-50846",
+    0.0288,
+    [
+     {
+      "rank": 16,
+      "score": 0.39282566
+     },
+     {
+      "rank": 4,
+      "score": 15.66018
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40807",
+    0.0285,
+    [
+     {
+      "rank": 3,
+      "score": 0.4653106
+     },
+     {
+      "rank": 19,
+      "score": 9.899877
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-60719",
+    0.0284,
+    [
+     {
+      "rank": 4,
+      "score": 0.449952
+     },
+     {
+      "rank": 18,
+      "score": 9.930144
+     }
+    ]
+   ],
+   [
+    "gh-codex-41597",
+    0.0279,
+    [
+     {
+      "rank": 20,
+      "score": 0.38701534
+     },
+     {
+      "rank": 5,
+      "score": 15.345838
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-18764",
+    0.0275,
+    [
+     {
+      "rank": 28,
+      "score": 0.37589288
+     },
+     {
+      "rank": 2,
+      "score": 16.594273
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5163,
+   "embed_total_tokens": 25
+  }
+ }
+}

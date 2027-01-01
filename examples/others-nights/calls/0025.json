@@ -1,0 +1,186 @@
+{
+ "seq": 25,
+ "at": "2027-01-01T16:26:25+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3cdd519cd7e3d425f7b78416abc1a29b690c0331ba9cd7e1e325c33b6c2c6732",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] Bash `find $T -type f -delete` with unset T deletes entire git checkout. Unset variable in find command causes deletion of entire git checkout.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1227,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-91676",
+    0.0323,
+    [
+     {
+      "rank": 3,
+      "score": 0.43938774
+     },
+     {
+      "rank": 1,
+      "score": 19.255148
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-92791",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.457744
+     },
+     {
+      "rank": 2,
+      "score": 16.743467
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-46962",
+    0.0313,
+    [
+     {
+      "rank": 5,
+      "score": 0.43596926
+     },
+     {
+      "rank": 3,
+      "score": 15.7625885
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54036",
+    0.031,
+    [
+     {
+      "rank": 4,
+      "score": 0.43898663
+     },
+     {
+      "rank": 5,
+      "score": 14.2327
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-97660",
+    0.0301,
+    [
+     {
+      "rank": 9,
+      "score": 0.40035906
+     },
+     {
+      "rank": 4,
+      "score": 14.304684
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-39394",
+    0.0294,
+    [
+     {
+      "rank": 10,
+      "score": 0.3950039
+     },
+     {
+      "rank": 6,
+      "score": 13.421856
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-90943",
+    0.0294,
+    [
+     {
+      "rank": 6,
+      "score": 0.4257731
+     },
+     {
+      "rank": 10,
+      "score": 9.758404
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-19729",
+    0.0286,
+    [
+     {
+      "rank": 1,
+      "score": 0.46507278
+     },
+     {
+      "rank": 22,
+      "score": 8.1552925
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40568",
+    0.0267,
+    [
+     {
+      "rank": 19,
+      "score": 0.3667938
+     },
+     {
+      "rank": 11,
+      "score": 9.635685
+     }
+    ]
+   ],
+   [
+    "gh-codex-12519",
+    0.0259,
+    [
+     {
+      "rank": 29,
+      "score": 0.3392631
+     },
+     {
+      "rank": 8,
+      "score": 11.361483
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5102,
+   "embed_total_tokens": 38
+  }
+ }
+}

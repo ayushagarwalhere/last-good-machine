@@ -1,0 +1,91 @@
+{
+ "seq": 107,
+ "at": "2027-01-01T16:28:11+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7965da0c734751721efb3aa2dde276a2bf3e58a7904ad1cbbfa8c837ef71317c",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[MODEL] Committed a UI release tested only with curl; the user hit a 503 on first use, and the model's restart to fix it wiped his live conversation. Model restart during fix wiped the user's live conversation history.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1288,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-87421",
+    0.4068,
+    null
+   ],
+   [
+    "gh-claude-code-76208",
+    0.4043,
+    null
+   ],
+   [
+    "gh-claude-code-49582",
+    0.3949,
+    null
+   ],
+   [
+    "gh-claude-code-86304",
+    0.3752,
+    null
+   ],
+   [
+    "gh-gemini-cli-19627",
+    0.3734,
+    null
+   ],
+   [
+    "gh-claude-code-87822",
+    0.369,
+    null
+   ],
+   [
+    "gh-claude-code-84660",
+    0.3597,
+    null
+   ],
+   [
+    "gh-claude-code-56904",
+    0.349,
+    null
+   ],
+   [
+    "gh-claude-code-93099",
+    0.3371,
+    null
+   ],
+   [
+    "gh-claude-code-96628",
+    0.3357,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5481,
+   "embed_total_tokens": 51
+  }
+ }
+}

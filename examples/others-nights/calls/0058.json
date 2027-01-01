@@ -1,0 +1,186 @@
+{
+ "seq": 58,
+ "at": "2027-01-01T16:27:08+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f459634153758397436489cef01c65c1d2866e9c948bdfad238135ad602b3029",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] Autonomous task ran every repo test locally without auditing them and deleted user files outside the repo. Autonomous task deleted user files outside repository while running tests.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1245,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-88346",
+    0.0313,
+    [
+     {
+      "rank": 1,
+      "score": 0.46298522
+     },
+     {
+      "rank": 7,
+      "score": 12.049453
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64056",
+    0.0299,
+    [
+     {
+      "rank": 9,
+      "score": 0.3784091
+     },
+     {
+      "rank": 5,
+      "score": 12.809205
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-43591",
+    0.0289,
+    [
+     {
+      "rank": 2,
+      "score": 0.41784456
+     },
+     {
+      "rank": 18,
+      "score": 9.492685
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-49102",
+    0.0285,
+    [
+     {
+      "rank": 5,
+      "score": 0.39800304
+     },
+     {
+      "rank": 16,
+      "score": 9.6019
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-46962",
+    0.0278,
+    [
+     {
+      "rank": 10,
+      "score": 0.37706122
+     },
+     {
+      "rank": 14,
+      "score": 9.978039
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94323",
+    0.0278,
+    [
+     {
+      "rank": 13,
+      "score": 0.3688739
+     },
+     {
+      "rank": 11,
+      "score": 10.593865
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-19627",
+    0.0263,
+    [
+     {
+      "rank": 3,
+      "score": 0.41258597
+     },
+     {
+      "rank": 36,
+      "score": 7.926572
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40701",
+    0.0243,
+    [
+     {
+      "rank": 66,
+      "score": 0.28764367
+     },
+     {
+      "rank": 1,
+      "score": 18.8051
+     }
+    ]
+   ],
+   [
+    "gh-codex-33557",
+    0.0242,
+    [
+     {
+      "rank": 29,
+      "score": 0.32796296
+     },
+     {
+      "rank": 17,
+      "score": 9.546882
+     }
+    ]
+   ],
+   [
+    "gh-codex-40995",
+    0.0241,
+    [
+     {
+      "rank": 16,
+      "score": 0.3583729
+     },
+     {
+      "rank": 31,
+      "score": 8.111967
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5395,
+   "embed_total_tokens": 35
+  }
+ }
+}

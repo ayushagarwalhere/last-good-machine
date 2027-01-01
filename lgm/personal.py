@@ -9,6 +9,7 @@ Public fields for the page (/api/public):
                 "repairs_approved": int, "false_alarms": int, "since": iso-str | null, "sample_runs": int}
   nights counts only recorded (non-sample) runs; sample/scripted replays are only in sample_runs.
   pub.others_nights = examples/others-nights/summary.json as committed (see others_nights()), or null.
+  pub.pinecone = pinecone_record(): "recall works, blocking does not", with the numbers, or null.
 The one exception to "every number comes from the run journal": others_line() quotes the committed
 base rates of other people's public harm reports, labelled as recorded and model-labelled.
 """
@@ -219,6 +220,82 @@ def others_nights(path=OTHERS_SUMMARY):
         return json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+
+
+def pinecone_record(examples=EXAMPLES):
+    """What Pinecone has shown, read from the committed result files (null if one is missing).
+
+    {headline, recall: {bench, held_out_right_first, held_out, decoys_refused, decoys},
+     blocking: [{eval, prereg, cutoff, caught, repeats, false_review, lookalikes, target_met, note}],
+     real_nights: {...}, source: [paths]}
+    """
+    try:
+        bench = json.loads(
+            (examples / "pinecone-bench-v4/results.json").read_text("utf-8")
+        )
+        guards = {
+            name: json.loads((examples / name / "results.json").read_text("utf-8"))
+            for name in ("pinecone-guard-v2", "pinecone-guard-v3")
+        }
+    except (OSError, ValueError):
+        return None
+    ship = bench["arms"][bench["ship"]]
+    blocking = []
+    for name, note in (
+        ("pinecone-guard-v2", "pre-registered"),
+        (
+            "pinecone-guard-v3",
+            "attempt 2, designed after round 7's miss; its eval pre-registered, cutoff from its calibration half",
+        ),
+    ):
+        arm = guards[name]["arms"][guards[name]["primary"]]
+        held = arm["held_out"]
+        blocking.append(
+            {
+                "eval": name,
+                "cutoff": arm["cutoff"],
+                "caught": held["caught"],
+                "repeats": held["repeats"],
+                "false_review": held["false_review"],
+                "lookalikes": held["lookalikes"],
+                "target_met": guards[name]["target_met"],
+                "note": note,
+            }
+        )
+    return {
+        "headline": "Recall works, blocking does not.",
+        "recall": {
+            "bench": "pinecone-bench-v4 (pre-registered)",
+            "arm": bench["ship"],
+            "held_out_right_first": ship["held_out"]["recall@1"],
+            "held_out": ship["held_out"]["matchable"],
+            "decoys_refused": ship["decoy_rejected"],
+            "decoys": ship["decoys"],
+        },
+        "blocking": blocking,
+        # Round facts from their own files (docs/rounds/README.md), not recomputed here.
+        "real_nights": {
+            "reviews": 3,
+            "same_path": 2,
+            "false": 1,
+            "cross_mechanism_tries": 1,
+            "cross_mechanism_caught": 0,
+            "round7_top_score": 0.6694,
+            "round7_cutoff": 0.82,
+            "round8": "pre-registered, cancelled before any night ran (owner changed direction ~16:00 IST 1 Jan 2027)",
+        },
+        "never_blocks": True,
+        "source": [
+            "examples/pinecone-bench-v4/results.json",
+            "examples/pinecone-guard-v2/results.json",
+            "examples/pinecone-guard-v3/results.json",
+            "examples/real-nights/round7/arm-sweep.json",
+            "docs/rounds/real-round-2027-01-02-n5b-effects-plan.md",
+        ],
+    }
 
 
 def others_line(summary):

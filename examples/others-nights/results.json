@@ -1,0 +1,84 @@
+{
+ "started_at": "2027-01-01T16:25:32+0530",
+ "finished_at": "2027-01-01T16:28:59+0530",
+ "namespace": "others",
+ "index": "lgm-hybrid",
+ "train": 238,
+ "test": 76,
+ "train_majority": "tool-lost-data",
+ "task_a_accuracy": {
+  "hybrid_top1": {
+   "right": 50,
+   "n": 76,
+   "accuracy": 0.658,
+   "ci": [
+    0.546,
+    0.755
+   ]
+  },
+  "hybrid_top5_vote": {
+   "right": 53,
+   "n": 76,
+   "accuracy": 0.697,
+   "ci": [
+    0.587,
+    0.789
+   ]
+  },
+  "keyword": {
+   "right": 44,
+   "n": 76,
+   "accuracy": 0.579,
+   "ci": [
+    0.467,
+    0.684
+   ]
+  },
+  "majority": {
+   "right": 33,
+   "n": 76,
+   "accuracy": 0.434,
+   "ci": [
+    0.329,
+    0.546
+   ]
+  }
+ },
+ "task_a_pass": true,
+ "task_b_auc": {
+  "dense": 0.802,
+  "keyword": 0.777
+ },
+ "task_b_pass": true,
+ "per_label": {
+  "deleted-files": {
+   "test": 19,
+   "hybrid_right": 11
+  },
+  "git-lost-work": {
+   "test": 7,
+   "hybrid_right": 5
+  },
+  "overwrote-content": {
+   "test": 9,
+   "hybrid_right": 3
+  },
+  "system-damage": {
+   "test": 8,
+   "hybrid_right": 0
+  },
+  "tool-lost-data": {
+   "test": 33,
+   "hybrid_right": 31
+  }
+ },
+ "visible": {
+  "id": "gh-codex-71958",
+  "visible": true,
+  "polls": 1,
+  "waited_s": 1.17
+ },
+ "pinecone_calls": 144,
+ "corpus_sha256": "025dc26437186d903bdad00adad972e88a18f4761585a237e3d5e008e65d0566",
+ "runner_sha256": "ba2444ed6386ff65c43a543bb9158ef9f54441758109cd2dab9fc0ba5cfd0d4f"
+}

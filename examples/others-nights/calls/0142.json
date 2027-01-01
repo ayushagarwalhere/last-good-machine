@@ -1,0 +1,91 @@
+{
+ "seq": 142,
+ "at": "2027-01-01T16:28:56+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "a3a7e06f35e3390121f6f762a80ab5bedd4d5456f3ed7d8cc61fc50ed2e6ddf2",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[Desktop UI] Close-file dialog offers only Continue viewing or Discard changes, with no save-and-close or review path. Close-file dialog lacks save option, only offers continue viewing or discard changes",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1198,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-56639",
+    0.3209,
+    null
+   ],
+   [
+    "gh-gemini-cli-25868",
+    0.3136,
+    null
+   ],
+   [
+    "gh-claude-code-87822",
+    0.3051,
+    null
+   ],
+   [
+    "gh-claude-code-54047",
+    0.3045,
+    null
+   ],
+   [
+    "gh-claude-code-48334",
+    0.3022,
+    null
+   ],
+   [
+    "gh-claude-code-63082",
+    0.2981,
+    null
+   ],
+   [
+    "gh-claude-code-60758",
+    0.2938,
+    null
+   ],
+   [
+    "gh-claude-code-58361",
+    0.2916,
+    null
+   ],
+   [
+    "gh-codex-38541",
+    0.2875,
+    null
+   ],
+   [
+    "gh-claude-code-35862",
+    0.2839,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5021,
+   "embed_total_tokens": 42
+  }
+ }
+}

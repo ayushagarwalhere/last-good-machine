@@ -1,0 +1,186 @@
+{
+ "seq": 46,
+ "at": "2027-01-01T16:26:53+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "cf274bc7da416899fee5aa99c8074519f0f84851d467e5d865178891cbf2c530",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Codex Cloud] Active task loses executor and working directory around environment republish. Running cloud task lost executor and working directory during environment republish; checkpoint survived but recent work missing.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1304,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-48113",
+    0.0315,
+    [
+     {
+      "rank": 3,
+      "score": 0.3844671
+     },
+     {
+      "rank": 4,
+      "score": 12.9596615
+     }
+    ]
+   ],
+   [
+    "gh-codex-33003",
+    0.0311,
+    [
+     {
+      "rank": 1,
+      "score": 0.44163758
+     },
+     {
+      "rank": 8,
+      "score": 11.063703
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95295",
+    0.0308,
+    [
+     {
+      "rank": 7,
+      "score": 0.37006384
+     },
+     {
+      "rank": 3,
+      "score": 13.418731
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94628",
+    0.028,
+    [
+     {
+      "rank": 19,
+      "score": 0.3331352
+     },
+     {
+      "rank": 5,
+      "score": 12.749744
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-88691",
+    0.0277,
+    [
+     {
+      "rank": 5,
+      "score": 0.3722663
+     },
+     {
+      "rank": 21,
+      "score": 8.646709
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-91711",
+    0.027,
+    [
+     {
+      "rank": 34,
+      "score": 0.31288463
+     },
+     {
+      "rank": 1,
+      "score": 14.912447
+     }
+    ]
+   ],
+   [
+    "gh-codex-38076",
+    0.0267,
+    [
+     {
+      "rank": 18,
+      "score": 0.33460763
+     },
+     {
+      "rank": 12,
+      "score": 10.41861
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-92791",
+    0.0263,
+    [
+     {
+      "rank": 11,
+      "score": 0.36541155
+     },
+     {
+      "rank": 22,
+      "score": 8.580816
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-29502",
+    0.026,
+    [
+     {
+      "rank": 9,
+      "score": 0.3672542
+     },
+     {
+      "rank": 27,
+      "score": 7.8074737
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86201",
+    0.0257,
+    [
+     {
+      "rank": 8,
+      "score": 0.3682375
+     },
+     {
+      "rank": 31,
+      "score": 6.867944
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5239,
+   "embed_total_tokens": 40
+  }
+ }
+}

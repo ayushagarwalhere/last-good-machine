@@ -712,6 +712,8 @@ class IncidentServer(ThreadingHTTPServer):
             "ledger": self.ledger(),
             # Other people's public harm reports: base rates + the date-held-out eval (lgm/personal.py).
             "others_nights": personal.others_nights(),
+            # Pinecone's record in one object: recall works, blocking does not (lgm/personal.py).
+            "pinecone": personal.pinecone_record(),
             "features": {
                 "box": getattr(self.app.authority, "kind", "").startswith("box"),
                 **features,

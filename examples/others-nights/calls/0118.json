@@ -1,0 +1,91 @@
+{
+ "seq": 118,
+ "at": "2027-01-01T16:28:25+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ccba714f45af032fa4c15bbfdb11d8ac6cbc02f38442f58c9dc41436dac24447",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Make bundled LibreOffice headless optional and download it on demand. Request to make bundled LibreOffice headless optional and download on demand.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1249,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-56639",
+    0.148,
+    null
+   ],
+   [
+    "gh-claude-code-78550",
+    0.1293,
+    null
+   ],
+   [
+    "gh-claude-code-62140",
+    0.1143,
+    null
+   ],
+   [
+    "gh-claude-code-84660",
+    0.1115,
+    null
+   ],
+   [
+    "gh-claude-code-54912",
+    0.1107,
+    null
+   ],
+   [
+    "gh-claude-code-34674",
+    0.1099,
+    null
+   ],
+   [
+    "gh-claude-code-91676",
+    0.1072,
+    null
+   ],
+   [
+    "gh-codex-45652",
+    0.1041,
+    null
+   ],
+   [
+    "gh-claude-code-66835",
+    0.104,
+    null
+   ],
+   [
+    "gh-claude-code-77661",
+    0.102,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5293,
+   "embed_total_tokens": 30
+  }
+ }
+}

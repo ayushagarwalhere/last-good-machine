@@ -1,0 +1,186 @@
+{
+ "seq": 47,
+ "at": "2027-01-01T16:26:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "5e1ee45f01b01cdf7d908fde36a6dbb21affb7fbd1d56f45b2c62baf29ede275",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] Worktree cleanup silently removes worktrees whose submodule clones hold stashes or unpushed commits. Worktree cleanup removes worktrees with unpushed submodule commits or stashes",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1243,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-38287",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.62431085
+     },
+     {
+      "rank": 1,
+      "score": 25.602846
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-74719",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.5698085
+     },
+     {
+      "rank": 2,
+      "score": 20.034359
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94323",
+    0.0317,
+    [
+     {
+      "rank": 3,
+      "score": 0.55479884
+     },
+     {
+      "rank": 3,
+      "score": 17.709911
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-89199",
+    0.0306,
+    [
+     {
+      "rank": 4,
+      "score": 0.5539657
+     },
+     {
+      "rank": 7,
+      "score": 12.632143
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94221",
+    0.0301,
+    [
+     {
+      "rank": 9,
+      "score": 0.4866273
+     },
+     {
+      "rank": 4,
+      "score": 16.274097
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-75275",
+    0.029,
+    [
+     {
+      "rank": 8,
+      "score": 0.50172424
+     },
+     {
+      "rank": 10,
+      "score": 11.21661
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-74386",
+    0.0288,
+    [
+     {
+      "rank": 7,
+      "score": 0.5186161
+     },
+     {
+      "rank": 12,
+      "score": 10.284993
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-90943",
+    0.0288,
+    [
+     {
+      "rank": 10,
+      "score": 0.48087132
+     },
+     {
+      "rank": 9,
+      "score": 11.749083
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-46444",
+    0.0287,
+    [
+     {
+      "rank": 5,
+      "score": 0.5431429
+     },
+     {
+      "rank": 15,
+      "score": 10.076672
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95355",
+    0.0284,
+    [
+     {
+      "rank": 13,
+      "score": 0.4566347
+     },
+     {
+      "rank": 8,
+      "score": 12.482601
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5430,
+   "embed_total_tokens": 40
+  }
+ }
+}

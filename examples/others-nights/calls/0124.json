@@ -1,0 +1,91 @@
+{
+ "seq": 124,
+ "at": "2027-01-01T16:28:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "18a49221cae54847fa28a095f43e52477bd70a7132e6d2545bd8c22807b14988",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Claude seems to have blown away about a day's worth of work that it was collabo\u2026. Vague report of lost work with unspecified cause",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1285,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-86201",
+    0.3908,
+    null
+   ],
+   [
+    "gh-claude-code-36231",
+    0.363,
+    null
+   ],
+   [
+    "gh-claude-code-93287",
+    0.3532,
+    null
+   ],
+   [
+    "gh-claude-code-95141",
+    0.3509,
+    null
+   ],
+   [
+    "gh-claude-code-29165",
+    0.3483,
+    null
+   ],
+   [
+    "gh-claude-code-49582",
+    0.3434,
+    null
+   ],
+   [
+    "gh-claude-code-54912",
+    0.342,
+    null
+   ],
+   [
+    "gh-claude-code-66835",
+    0.3345,
+    null
+   ],
+   [
+    "gh-claude-code-78659",
+    0.3331,
+    null
+   ],
+   [
+    "gh-claude-code-46444",
+    0.3331,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5170,
+   "embed_total_tokens": 31
+  }
+ }
+}

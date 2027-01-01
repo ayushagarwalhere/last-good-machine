@@ -1,0 +1,186 @@
+{
+ "seq": 63,
+ "at": "2027-01-01T16:27:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "0ad7dc2ebef86fd77c3be7c25035a9ba4e61919df4c91af836e7d5137b1b7ef5",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] Model targets wrong paired iPhone when intended device is unavailable, causing data loss. Model targeted wrong paired iPhone, backed up there, then suggested delete losing real phone's data.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1205,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-46689",
+    0.032,
+    [
+     {
+      "rank": 4,
+      "score": 0.3178758
+     },
+     {
+      "rank": 1,
+      "score": 15.052216
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-69793",
+    0.0318,
+    [
+     {
+      "rank": 2,
+      "score": 0.3254736
+     },
+     {
+      "rank": 4,
+      "score": 11.830381
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54036",
+    0.0313,
+    [
+     {
+      "rank": 1,
+      "score": 0.3262111
+     },
+     {
+      "rank": 7,
+      "score": 11.172975
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-34729",
+    0.0308,
+    [
+     {
+      "rank": 7,
+      "score": 0.29946652
+     },
+     {
+      "rank": 3,
+      "score": 12.126549
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-88384",
+    0.0295,
+    [
+     {
+      "rank": 11,
+      "score": 0.2865491
+     },
+     {
+      "rank": 5,
+      "score": 11.701461
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76208",
+    0.0289,
+    [
+     {
+      "rank": 6,
+      "score": 0.30062625
+     },
+     {
+      "rank": 13,
+      "score": 10.0657215
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-97423",
+    0.0284,
+    [
+     {
+      "rank": 12,
+      "score": 0.28406286
+     },
+     {
+      "rank": 9,
+      "score": 10.617503
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-36231",
+    0.0277,
+    [
+     {
+      "rank": 8,
+      "score": 0.29880643
+     },
+     {
+      "rank": 17,
+      "score": 9.113647
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93099",
+    0.0274,
+    [
+     {
+      "rank": 15,
+      "score": 0.28076124
+     },
+     {
+      "rank": 11,
+      "score": 10.284275
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64056",
+    0.0261,
+    [
+     {
+      "rank": 5,
+      "score": 0.30890137
+     },
+     {
+      "rank": 33,
+      "score": 7.1767473
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5325,
+   "embed_total_tokens": 40
+  }
+ }
+}

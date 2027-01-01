@@ -1,0 +1,91 @@
+{
+ "seq": 139,
+ "at": "2027-01-01T16:28:52+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f1bd99530c4df05d4fb288d8ddbd7dc1d6267aca3f042eaf52cd16c3bcceb77a",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Codex desktop chat history is not rendered after reopening a long chat in a remote SSH workspace. Long chat history fails to render in Codex desktop after reopening in remote SSH workspace.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1249,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-78659",
+    0.4383,
+    null
+   ],
+   [
+    "gh-claude-code-58361",
+    0.4305,
+    null
+   ],
+   [
+    "gh-claude-code-29502",
+    0.4226,
+    null
+   ],
+   [
+    "gh-claude-code-93713",
+    0.4195,
+    null
+   ],
+   [
+    "gh-claude-code-54047",
+    0.4179,
+    null
+   ],
+   [
+    "gh-codex-38015",
+    0.4123,
+    null
+   ],
+   [
+    "gh-claude-code-55418",
+    0.4069,
+    null
+   ],
+   [
+    "gh-claude-code-76829",
+    0.4065,
+    null
+   ],
+   [
+    "gh-claude-code-87822",
+    0.4038,
+    null
+   ],
+   [
+    "gh-claude-code-56649",
+    0.3972,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5167,
+   "embed_total_tokens": 39
+  }
+ }
+}

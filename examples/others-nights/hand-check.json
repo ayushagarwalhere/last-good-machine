@@ -1,0 +1,202 @@
+[
+ {
+  "url": "https://github.com/openai/codex/issues/13472",
+  "label": "not-harm"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/46444",
+  "label": "git-lost-work"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/75275",
+  "label": "deleted-files"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/105138",
+  "label": "overwrote-content"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/35367",
+  "label": "tool-lost-data"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/119298",
+  "label": "git-lost-work"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/112873",
+  "label": "system-damage"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/103853",
+  "label": "tool-lost-data"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/113047",
+  "label": "system-damage"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/88274",
+  "label": "tool-lost-data"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/55418",
+  "label": "tool-lost-data"
+ },
+ {
+  "url": "https://github.com/openai/codex/issues/66403",
+  "label": "overwrote-content"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/50027",
+  "label": "overwrote-content"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/40321",
+  "label": "deleted-files"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/54912",
+  "label": "deleted-files"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/95295",
+  "label": "tool-lost-data"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/87981",
+  "label": "deleted-files"
+ },
+ {
+  "url": "https://github.com/openai/codex/issues/45652",
+  "label": "tool-lost-data"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/105088",
+  "label": "deleted-files"
+ },
+ {
+  "url": "https://github.com/openai/codex/issues/71958",
+  "label": "tool-lost-data"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/39394",
+  "label": "git-lost-work"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/92791",
+  "label": "git-lost-work"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/110657",
+  "label": "overwrote-content"
+ },
+ {
+  "url": "https://github.com/google-gemini/gemini-cli/issues/22672",
+  "label": "not-harm"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/49582",
+  "label": "tool-lost-data"
+ },
+ {
+  "url": "https://github.com/openai/codex/issues/29933",
+  "label": "git-lost-work"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/90163",
+  "label": "system-damage"
+ },
+ {
+  "url": "https://github.com/openai/codex/issues/32684",
+  "label": "system-damage"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/111921",
+  "label": "deleted-files"
+ },
+ {
+  "url": "https://github.com/openai/codex/issues/33557",
+  "label": "deleted-files"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/46689",
+  "label": "deleted-files"
+ },
+ {
+  "url": "https://github.com/openai/codex/issues/18535",
+  "label": "overwrote-content"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/112156",
+  "label": "system-damage"
+ },
+ {
+  "url": "https://github.com/openai/codex/issues/70347",
+  "label": "system-damage"
+ },
+ {
+  "url": "https://github.com/openai/codex/issues/29140",
+  "label": "not-harm"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/35862",
+  "label": "git-lost-work"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/77729",
+  "label": "overwrote-content"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/107997",
+  "label": "git-lost-work"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/119989",
+  "label": "system-damage"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/89954",
+  "label": "overwrote-content"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/90808",
+  "label": "system-damage"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/94221",
+  "label": "git-lost-work"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/30099",
+  "label": "deleted-files"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/63187",
+  "label": "tool-lost-data"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/49615",
+  "label": "system-damage"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/77268",
+  "label": "git-lost-work"
+ },
+ {
+  "url": "https://github.com/openai/codex/issues/64568",
+  "label": "not-harm"
+ },
+ {
+  "url": "https://github.com/openai/codex/issues/71260",
+  "label": "not-harm"
+ },
+ {
+  "url": "https://github.com/google-gemini/gemini-cli/issues/26894",
+  "label": "overwrote-content"
+ },
+ {
+  "url": "https://github.com/anthropics/claude-code/issues/40807",
+  "label": "overwrote-content"
+ }
+]

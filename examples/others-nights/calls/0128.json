@@ -1,0 +1,91 @@
+{
+ "seq": 128,
+ "at": "2027-01-01T16:28:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "965475f8de43018335cb62b55f20589f41de732d65d24e24754e2ba7a4c5b9dd",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[macOS] Active chat dictation stops when switching to a Codex browser window. Dictation stops when switching to a Codex browser window on macOS.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1278,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-16819",
+    0.4371,
+    null
+   ],
+   [
+    "gh-claude-code-49582",
+    0.4313,
+    null
+   ],
+   [
+    "gh-codex-38076",
+    0.3973,
+    null
+   ],
+   [
+    "gh-claude-code-64144",
+    0.3793,
+    null
+   ],
+   [
+    "gh-codex-26463",
+    0.3778,
+    null
+   ],
+   [
+    "gh-codex-33003",
+    0.3683,
+    null
+   ],
+   [
+    "gh-claude-code-76829",
+    0.3507,
+    null
+   ],
+   [
+    "gh-claude-code-54907",
+    0.3462,
+    null
+   ],
+   [
+    "gh-claude-code-78550",
+    0.3384,
+    null
+   ],
+   [
+    "gh-codex-36663",
+    0.3275,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4972,
+   "embed_total_tokens": 35
+  }
+ }
+}

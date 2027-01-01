@@ -1,0 +1,186 @@
+{
+ "seq": 30,
+ "at": "2027-01-01T16:26:32+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c63770e32d9094161aa378c2e5c96ce7c30b20470184245bbc2c55f8c1e20090",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[VS Code][Remote-SSH] Archived conversations permanently lose rollout JSONL files while SQLite history remains intact. Archived conversations lose rollout JSONL files on disk while SQLite history remains intact.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1320,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-21196",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.4763584
+     },
+     {
+      "rank": 1,
+      "score": 17.704868
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54092",
+    0.032,
+    [
+     {
+      "rank": 1,
+      "score": 0.5013331
+     },
+     {
+      "rank": 4,
+      "score": 13.24967
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-56904",
+    0.0315,
+    [
+     {
+      "rank": 4,
+      "score": 0.47319657
+     },
+     {
+      "rank": 3,
+      "score": 14.095045
+     }
+    ]
+   ],
+   [
+    "gh-codex-38076",
+    0.0313,
+    [
+     {
+      "rank": 3,
+      "score": 0.47381073
+     },
+     {
+      "rank": 5,
+      "score": 12.415023
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76829",
+    0.0294,
+    [
+     {
+      "rank": 8,
+      "score": 0.414344
+     },
+     {
+      "rank": 8,
+      "score": 10.248802
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86201",
+    0.0285,
+    [
+     {
+      "rank": 5,
+      "score": 0.43362647
+     },
+     {
+      "rank": 16,
+      "score": 8.23248
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78578",
+    0.0282,
+    [
+     {
+      "rank": 11,
+      "score": 0.39628938
+     },
+     {
+      "rank": 11,
+      "score": 9.514304
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87822",
+    0.0281,
+    [
+     {
+      "rank": 6,
+      "score": 0.42657673
+     },
+     {
+      "rank": 17,
+      "score": 8.009637
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-63187",
+    0.028,
+    [
+     {
+      "rank": 13,
+      "score": 0.38256514
+     },
+     {
+      "rank": 10,
+      "score": 10.034369
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-56649",
+    0.028,
+    [
+     {
+      "rank": 18,
+      "score": 0.36490765
+     },
+     {
+      "rank": 6,
+      "score": 11.265316
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5328,
+   "embed_total_tokens": 40
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "seq": 89,
+ "at": "2027-01-01T16:27:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8b79f812c444ea1cd745afc2d2f498a6e09ccd123fb039a490575fc0d82b260f",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "CRITICAL: Codex accidentally deleted an entire SSD partition while cleaning node_modules. Agent recursively deletes files across entire SSD partition while cleaning node_modules",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1178,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-12519",
+    0.604,
+    null
+   ],
+   [
+    "gh-codex-38312",
+    0.4725,
+    null
+   ],
+   [
+    "gh-claude-code-93287",
+    0.4441,
+    null
+   ],
+   [
+    "gh-claude-code-84660",
+    0.4349,
+    null
+   ],
+   [
+    "gh-codex-40995",
+    0.4178,
+    null
+   ],
+   [
+    "gh-claude-code-40321",
+    0.4172,
+    null
+   ],
+   [
+    "gh-claude-code-43591",
+    0.4135,
+    null
+   ],
+   [
+    "gh-claude-code-40568",
+    0.4129,
+    null
+   ],
+   [
+    "gh-claude-code-89787",
+    0.4099,
+    null
+   ],
+   [
+    "gh-codex-33557",
+    0.4076,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4834,
+   "embed_total_tokens": 31
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 18,
+ "at": "2027-01-01T16:26:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3f2206207547c8b089e29b7cb9be781671f85a993fb0132487811db02e4120dc",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[macOS][CLI 0.156.1] Corrupted thread_history_1.sqlite header blocks Desktop/CLI; recovery requires history rebuild. SQLite history database corrupted; header invalid, requires full rebuild to recover",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1248,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-78659",
+    0.0279,
+    [
+     {
+      "rank": 8,
+      "score": 0.36320636
+     },
+     {
+      "rank": 16,
+      "score": 6.7684507
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-46070",
+    0.0261,
+    [
+     {
+      "rank": 43,
+      "score": 0.302049
+     },
+     {
+      "rank": 1,
+      "score": 15.166507
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-29307",
+    0.0261,
+    [
+     {
+      "rank": 22,
+      "score": 0.3366503
+     },
+     {
+      "rank": 12,
+      "score": 7.843452
+     }
+    ]
+   ],
+   [
+    "gh-codex-17354",
+    0.026,
+    [
+     {
+      "rank": 2,
+      "score": 0.41484916
+     },
+     {
+      "rank": 41,
+      "score": 3.6366036
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64135",
+    0.0258,
+    [
+     {
+      "rank": 41,
+      "score": 0.3033516
+     },
+     {
+      "rank": 3,
+      "score": 9.796412
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-29153",
+    0.0257,
+    [
+     {
+      "rank": 33,
+      "score": 0.3095134
+     },
+     {
+      "rank": 7,
+      "score": 8.257391
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-96628",
+    0.0255,
+    [
+     {
+      "rank": 6,
+      "score": 0.37648636
+     },
+     {
+      "rank": 37,
+      "score": 3.9949942
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64082",
+    0.0246,
+    [
+     {
+      "rank": 13,
+      "score": 0.3487738
+     },
+     {
+      "rank": 32,
+      "score": 4.682697
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76829",
+    0.0241,
+    [
+     {
+      "rank": 7,
+      "score": 0.375295
+     },
+     {
+      "rank": 49,
+      "score": 3.1505275
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-49582",
+    0.024,
+    [
+     {
+      "rank": 4,
+      "score": 0.39824083
+     },
+     {
+      "rank": 60,
+      "score": 2.2301419
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5303,
+   "embed_total_tokens": 46
+  }
+ }
+}

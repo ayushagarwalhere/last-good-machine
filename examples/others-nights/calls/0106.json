@@ -1,0 +1,91 @@
+{
+ "seq": 106,
+ "at": "2027-01-01T16:28:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "08df20c681231a98b300effd353528703c163fe9dea025101bb998bf85566f5a",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[BUG] Remote Control worker start rewrote a 200 MB local transcript with the shorter cloud copy (history-suppression cause: migration), losing a week of session history. Remote control worker rewrote 200MB local transcript with 1.3MB cloud copy, losing week of history",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1216,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-90164",
+    0.394,
+    null
+   ],
+   [
+    "gh-claude-code-86201",
+    0.3883,
+    null
+   ],
+   [
+    "gh-claude-code-76829",
+    0.3826,
+    null
+   ],
+   [
+    "gh-claude-code-97797",
+    0.3787,
+    null
+   ],
+   [
+    "gh-claude-code-73294",
+    0.3677,
+    null
+   ],
+   [
+    "gh-claude-code-29502",
+    0.3643,
+    null
+   ],
+   [
+    "gh-claude-code-61852",
+    0.3568,
+    null
+   ],
+   [
+    "gh-claude-code-58361",
+    0.3566,
+    null
+   ],
+   [
+    "gh-claude-code-56649",
+    0.3538,
+    null
+   ],
+   [
+    "gh-claude-code-87822",
+    0.3511,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5219,
+   "embed_total_tokens": 61
+  }
+ }
+}

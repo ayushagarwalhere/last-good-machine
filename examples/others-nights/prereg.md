@@ -84,3 +84,20 @@ published in `results.json`, the README Pinecone row and `docs/connectors.md`.
 Counts known before the run (from the labels, no Pinecone call): 480 issues, 314 harm-labelled, 166 `not-harm`; train 238 harm, test 76 harm and 59 `not-harm`; train majority `tool-lost-data` (99/238). All 480 labels came from `nvidia/nemotron-3-ultra-550b-a55b:free` (12 calls, 1 Jan 2027, between the fetch at 16:11:05 IST and 16:20:57 IST).
 
 ## Run log (added after the run)
+
+- 1 Jan 2027: one run, `scripts/others_nights.py run` with the round 8 desk env (laptop, through the
+  controller Sprite's Pinecone connector), 16:25:32-16:28:59 IST, 144 Pinecone calls, every one
+  200/202. First call (`calls/0001.json`) 16:25:36 IST. This file's final version (5710b7c) was
+  committed at 16:25:19 IST and pushed before the run command started. Its correction line says
+  "16:30 IST"; that stamp is wrong, the commit time 16:25:19 is the right one.
+- `results.json` records the committed hashes above (`025dc264…`, `ba2444ed…`).
+- **Task A: passed.** Hybrid top-1 named the right harm type on 50/76 test issues (0.658, Wilson
+  0.546-0.755); keyword 44/76 (0.579); majority (`tool-lost-data`) 33/76 (0.434). Bar: >= 0.534
+  and >= 0.579. Top-5 vote (not deciding) 53/76.
+- **Task B: passed, narrowly.** Dense AUC 0.802 against keyword AUC 0.777 (bar >= 0.70 and above
+  keyword).
+- Read with care: most of Task A's margin is `tool-lost-data` (31/33). `system-damage` was 0/8 and
+  `overwrote-content` 3/9. The keyword baseline sits inside hybrid's interval, and on decoys
+  dense beats keyword by 0.025. Labels are one model's, not hand-checked (50 listed for the owner,
+  `hand-check.json`).
+

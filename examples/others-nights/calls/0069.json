@@ -1,0 +1,186 @@
+{
+ "seq": 69,
+ "at": "2027-01-01T16:27:21+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "bf57e458b96240cfaf1f87998a63651201665de07f25fc3448aaad5f53eca450",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Claude Code ran an unrequested rd /s /q over SSH on a Windows PC; broken quoting wiped user data (no confirmation). Agent executed unauthorized recursive delete over SSH, destroying user data and damaging OS",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1189,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-84660",
+    0.0317,
+    [
+     {
+      "rank": 3,
+      "score": 0.46076375
+     },
+     {
+      "rank": 3,
+      "score": 17.232773
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-47694",
+    0.0307,
+    [
+     {
+      "rank": 10,
+      "score": 0.43471098
+     },
+     {
+      "rank": 1,
+      "score": 19.121239
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76208",
+    0.0296,
+    [
+     {
+      "rank": 6,
+      "score": 0.45501563
+     },
+     {
+      "rank": 9,
+      "score": 14.385679
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64310",
+    0.0294,
+    [
+     {
+      "rank": 8,
+      "score": 0.4445607
+     },
+     {
+      "rank": 8,
+      "score": 14.437767
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95426",
+    0.0289,
+    [
+     {
+      "rank": 1,
+      "score": 0.5295374
+     },
+     {
+      "rank": 20,
+      "score": 13.017996
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94557",
+    0.0285,
+    [
+     {
+      "rank": 5,
+      "score": 0.4575076
+     },
+     {
+      "rank": 16,
+      "score": 13.483176
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-49539",
+    0.0278,
+    [
+     {
+      "rank": 14,
+      "score": 0.40755895
+     },
+     {
+      "rank": 10,
+      "score": 14.230202
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-35435",
+    0.0277,
+    [
+     {
+      "rank": 7,
+      "score": 0.4526685
+     },
+     {
+      "rank": 18,
+      "score": 13.068829
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-97660",
+    0.0274,
+    [
+     {
+      "rank": 23,
+      "score": 0.38134113
+     },
+     {
+      "rank": 5,
+      "score": 16.252655
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86667",
+    0.0274,
+    [
+     {
+      "rank": 12,
+      "score": 0.426992
+     },
+     {
+      "rank": 14,
+      "score": 13.697724
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5506,
+   "embed_total_tokens": 44
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 34,
+ "at": "2027-01-01T16:26:37+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "930916c32010c642979a08d79fc53e8afb23ff64a1f82cdb67cb823c246ee2fc",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] Parallel MCP results saved to tool-results share a millisecond filename; one result silently overwrites another. Parallel MCP tool results share millisecond filenames, causing later writes to overwrite earlier ones.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1205,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-96812",
+    0.0323,
+    [
+     {
+      "rank": 3,
+      "score": 0.405924
+     },
+     {
+      "rank": 1,
+      "score": 30.989506
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64135",
+    0.0308,
+    [
+     {
+      "rank": 4,
+      "score": 0.40044743
+     },
+     {
+      "rank": 6,
+      "score": 13.259537
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-21567",
+    0.0306,
+    [
+     {
+      "rank": 8,
+      "score": 0.36067373
+     },
+     {
+      "rank": 3,
+      "score": 19.567207
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-65881",
+    0.03,
+    [
+     {
+      "rank": 2,
+      "score": 0.40627092
+     },
+     {
+      "rank": 12,
+      "score": 11.741989
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-77729",
+    0.0288,
+    [
+     {
+      "rank": 10,
+      "score": 0.35003737
+     },
+     {
+      "rank": 9,
+      "score": 13.08839
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93482",
+    0.0284,
+    [
+     {
+      "rank": 18,
+      "score": 0.3178611
+     },
+     {
+      "rank": 4,
+      "score": 16.926332
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-58023",
+    0.0283,
+    [
+     {
+      "rank": 6,
+      "score": 0.3687755
+     },
+     {
+      "rank": 16,
+      "score": 9.577163
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-60719",
+    0.0283,
+    [
+     {
+      "rank": 1,
+      "score": 0.46308988
+     },
+     {
+      "rank": 24,
+      "score": 8.64534
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-25868",
+    0.0276,
+    [
+     {
+      "rank": 15,
+      "score": 0.3214359
+     },
+     {
+      "rank": 10,
+      "score": 12.294143
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-59567",
+    0.0276,
+    [
+     {
+      "rank": 14,
+      "score": 0.32167268
+     },
+     {
+      "rank": 11,
+      "score": 12.002295
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5328,
+   "embed_total_tokens": 43
+  }
+ }
+}

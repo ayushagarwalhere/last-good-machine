@@ -1,0 +1,186 @@
+{
+ "seq": 37,
+ "at": "2027-01-01T16:26:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ebeb3449c8842d6aba2ce20186a83fa7a1efe6233c46514bd3db92bce2922de9",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Desktop app silently deletes session transcripts after 30 days even with 'Archive inactive sessions: Never'. App deletes session transcripts despite never-archive setting",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1273,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-58361",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.56376934
+     },
+     {
+      "rank": 1,
+      "score": 20.673395
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54047",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.53131354
+     },
+     {
+      "rank": 2,
+      "score": 18.190277
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-69140",
+    0.0313,
+    [
+     {
+      "rank": 5,
+      "score": 0.50403255
+     },
+     {
+      "rank": 3,
+      "score": 17.607891
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-90164",
+    0.0312,
+    [
+     {
+      "rank": 4,
+      "score": 0.5167753
+     },
+     {
+      "rank": 4,
+      "score": 17.314287
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93713",
+    0.0307,
+    [
+     {
+      "rank": 1,
+      "score": 0.57879424
+     },
+     {
+      "rank": 10,
+      "score": 13.584258
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-48334",
+    0.0299,
+    [
+     {
+      "rank": 9,
+      "score": 0.40713608
+     },
+     {
+      "rank": 5,
+      "score": 16.212269
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-63082",
+    0.0294,
+    [
+     {
+      "rank": 8,
+      "score": 0.41646463
+     },
+     {
+      "rank": 8,
+      "score": 13.947063
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86326",
+    0.0288,
+    [
+     {
+      "rank": 10,
+      "score": 0.406151
+     },
+     {
+      "rank": 9,
+      "score": 13.92481
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86991",
+    0.0278,
+    [
+     {
+      "rank": 19,
+      "score": 0.36235443
+     },
+     {
+      "rank": 6,
+      "score": 14.767653
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94628",
+    0.0276,
+    [
+     {
+      "rank": 11,
+      "score": 0.40177342
+     },
+     {
+      "rank": 14,
+      "score": 12.397632
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5365,
+   "embed_total_tokens": 30
+  }
+ }
+}

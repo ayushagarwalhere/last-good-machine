@@ -1,0 +1,91 @@
+{
+ "seq": 86,
+ "at": "2027-01-01T16:27:43+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "fca70ccf72d8ed768d77666812eb4bd249974f00557916f1e5cb3b6261f8500b",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[MODEL][CRITICAL] Cowork deleted ~275 GB from C:\\ during scoped cleanup[MODEL]. Agent deletes 275 GB from system drive during scoped cleanup",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1311,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-12519",
+    0.4455,
+    null
+   ],
+   [
+    "gh-gemini-cli-15792",
+    0.4431,
+    null
+   ],
+   [
+    "gh-gemini-cli-19627",
+    0.4177,
+    null
+   ],
+   [
+    "gh-claude-code-40850",
+    0.4115,
+    null
+   ],
+   [
+    "gh-gemini-cli-27397",
+    0.4097,
+    null
+   ],
+   [
+    "gh-claude-code-89787",
+    0.4095,
+    null
+   ],
+   [
+    "gh-claude-code-97660",
+    0.4067,
+    null
+   ],
+   [
+    "gh-claude-code-47497",
+    0.4009,
+    null
+   ],
+   [
+    "gh-claude-code-88346",
+    0.3992,
+    null
+   ],
+   [
+    "gh-claude-code-43591",
+    0.3966,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5102,
+   "embed_total_tokens": 35
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 24,
+ "at": "2027-01-01T16:26:24+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3395d00eac47a091868d398ed070ecd1c77d8745bf686411e91fd60b4fd770fb",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] Agent Deleted VPS Source Code and Git Repo During VCS Root Move. Agent deleted VPS source code and git repository when asked to move VCS root.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1218,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-40321",
+    0.0317,
+    [
+     {
+      "rank": 3,
+      "score": 0.48351753
+     },
+     {
+      "rank": 3,
+      "score": 21.230467
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40568",
+    0.0313,
+    [
+     {
+      "rank": 6,
+      "score": 0.4787543
+     },
+     {
+      "rank": 2,
+      "score": 23.538826
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-46689",
+    0.0305,
+    [
+     {
+      "rank": 11,
+      "score": 0.43969765
+     },
+     {
+      "rank": 1,
+      "score": 32.23866
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95426",
+    0.0299,
+    [
+     {
+      "rank": 10,
+      "score": 0.44114232
+     },
+     {
+      "rank": 4,
+      "score": 19.681555
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40850",
+    0.0294,
+    [
+     {
+      "rank": 7,
+      "score": 0.4497306
+     },
+     {
+      "rank": 9,
+      "score": 14.696224
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-49539",
+    0.0283,
+    [
+     {
+      "rank": 15,
+      "score": 0.40861404
+     },
+     {
+      "rank": 7,
+      "score": 15.583801
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-46070",
+    0.0282,
+    [
+     {
+      "rank": 18,
+      "score": 0.40438357
+     },
+     {
+      "rank": 5,
+      "score": 18.08043
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93287",
+    0.028,
+    [
+     {
+      "rank": 8,
+      "score": 0.44962806
+     },
+     {
+      "rank": 15,
+      "score": 12.954652
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-19729",
+    0.0279,
+    [
+     {
+      "rank": 5,
+      "score": 0.47904
+     },
+     {
+      "rank": 20,
+      "score": 11.739855
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-43591",
+    0.0278,
+    [
+     {
+      "rank": 1,
+      "score": 0.50451064
+     },
+     {
+      "rank": 28,
+      "score": 10.362045
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5039,
+   "embed_total_tokens": 38
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "seq": 121,
+ "at": "2027-01-01T16:28:29+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8900318b7416d7fe7b2ab92fbfe94d4b2d299b0ab5b6aceaf17949c896dfea21",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[Windows] Canceled turn-diff captures leave over 774 GiB of tmp_pack_* files in the repository. Canceled turn-diff captures leave 774 GiB of temporary pack files in repository",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1217,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-30214",
+    0.3911,
+    null
+   ],
+   [
+    "gh-claude-code-75275",
+    0.3635,
+    null
+   ],
+   [
+    "gh-claude-code-35862",
+    0.3481,
+    null
+   ],
+   [
+    "gh-codex-33557",
+    0.3347,
+    null
+   ],
+   [
+    "gh-claude-code-94323",
+    0.3132,
+    null
+   ],
+   [
+    "gh-claude-code-43591",
+    0.3073,
+    null
+   ],
+   [
+    "gh-codex-21196",
+    0.2894,
+    null
+   ],
+   [
+    "gh-claude-code-97797",
+    0.2799,
+    null
+   ],
+   [
+    "gh-codex-36982",
+    0.2777,
+    null
+   ],
+   [
+    "gh-codex-40995",
+    0.2759,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4955,
+   "embed_total_tokens": 44
+  }
+ }
+}

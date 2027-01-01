@@ -1,0 +1,186 @@
+{
+ "seq": 16,
+ "at": "2027-01-01T16:26:14+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "57b664270ee0f3cd414a194c8c5f5c79c60c658fce26cef01dc10dc435b107df",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "DELETES MY WORK DELETED MY CONVOS WTF I NEED 6 MONTHS CREDITS TO MY ACCOUNT NOW GIVE TO ME NOW. User reports tool deleted their work and conversations entirely.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1185,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-61952",
+    0.0318,
+    [
+     {
+      "rank": 4,
+      "score": 0.35942468
+     },
+     {
+      "rank": 2,
+      "score": 15.478682
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-61852",
+    0.0315,
+    [
+     {
+      "rank": 1,
+      "score": 0.38160875
+     },
+     {
+      "rank": 6,
+      "score": 13.458798
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94745",
+    0.0304,
+    [
+     {
+      "rank": 2,
+      "score": 0.37881485
+     },
+     {
+      "rank": 10,
+      "score": 12.027219
+     }
+    ]
+   ],
+   [
+    "gh-codex-12519",
+    0.0301,
+    [
+     {
+      "rank": 6,
+      "score": 0.34331632
+     },
+     {
+      "rank": 7,
+      "score": 13.174414
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95141",
+    0.0284,
+    [
+     {
+      "rank": 5,
+      "score": 0.3508934
+     },
+     {
+      "rank": 17,
+      "score": 10.270899
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-66835",
+    0.027,
+    [
+     {
+      "rank": 14,
+      "score": 0.313518
+     },
+     {
+      "rank": 14,
+      "score": 10.488702
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93287",
+    0.0268,
+    [
+     {
+      "rank": 36,
+      "score": 0.2657824
+     },
+     {
+      "rank": 1,
+      "score": 16.188389
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54092",
+    0.026,
+    [
+     {
+      "rank": 13,
+      "score": 0.3138704
+     },
+     {
+      "rank": 21,
+      "score": 9.5317335
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93583",
+    0.0254,
+    [
+     {
+      "rank": 15,
+      "score": 0.31237197
+     },
+     {
+      "rank": 23,
+      "score": 9.26392
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64206",
+    0.0253,
+    [
+     {
+      "rank": 11,
+      "score": 0.32259783
+     },
+     {
+      "rank": 29,
+      "score": 8.5545435
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5147,
+   "embed_total_tokens": 44
+  }
+ }
+}

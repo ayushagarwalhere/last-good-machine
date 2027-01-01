@@ -1,0 +1,91 @@
+{
+ "seq": 90,
+ "at": "2027-01-01T16:27:49+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "157ac5a3b9f26cf1aaccafafaee9ff73eaf8913ea13464f265f7ffe021a5607f",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[BUG] An unreadable .claude.json is silently replaced by a fresh config, and a run as root makes it unreadable for its owner: all settings lost. Running as root silently replaces unreadable config with fresh one, losing all settings for the original owner.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1177,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-88307",
+    0.5924,
+    null
+   ],
+   [
+    "gh-claude-code-60407",
+    0.533,
+    null
+   ],
+   [
+    "gh-claude-code-86201",
+    0.5041,
+    null
+   ],
+   [
+    "gh-claude-code-29165",
+    0.4952,
+    null
+   ],
+   [
+    "gh-claude-code-66835",
+    0.4639,
+    null
+   ],
+   [
+    "gh-claude-code-56649",
+    0.4549,
+    null
+   ],
+   [
+    "gh-claude-code-29153",
+    0.4539,
+    null
+   ],
+   [
+    "gh-claude-code-73294",
+    0.4289,
+    null
+   ],
+   [
+    "gh-claude-code-50027",
+    0.4278,
+    null
+   ],
+   [
+    "gh-claude-code-78437",
+    0.4243,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5261,
+   "embed_total_tokens": 58
+  }
+ }
+}

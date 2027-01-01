@@ -1,0 +1,91 @@
+{
+ "seq": 117,
+ "at": "2027-01-01T16:28:24+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "2af11c0e473e35d2934f1673a1c853b5302ee1f835bc613446db68cfb82dc551",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Windows: Codex App crashes with \"Peer closed MessagePort connection\" after sending messages. Windows app crashes with MessagePort connection error after sending messages",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1185,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-29502",
+    0.3691,
+    null
+   ],
+   [
+    "gh-codex-33003",
+    0.3581,
+    null
+   ],
+   [
+    "gh-claude-code-49582",
+    0.3479,
+    null
+   ],
+   [
+    "gh-claude-code-86029",
+    0.3431,
+    null
+   ],
+   [
+    "gh-codex-9345",
+    0.3338,
+    null
+   ],
+   [
+    "gh-claude-code-64144",
+    0.3216,
+    null
+   ],
+   [
+    "gh-claude-code-35682",
+    0.3172,
+    null
+   ],
+   [
+    "gh-claude-code-86326",
+    0.3141,
+    null
+   ],
+   [
+    "gh-codex-38752",
+    0.3052,
+    null
+   ],
+   [
+    "gh-codex-26463",
+    0.3045,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4877,
+   "embed_total_tokens": 32
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 33,
+ "at": "2027-01-01T16:26:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "750e1f4d79ecc951e9ce2cf9f75a729998d3bd334e45fc334cd5cb17006e57eb",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] Silent installer run over existing install wiped app data without backup. Model ran silent installer over existing installation without backup, wiping application data folder.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1261,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-88384",
+    0.0315,
+    [
+     {
+      "rank": 3,
+      "score": 0.3281142
+     },
+     {
+      "rank": 4,
+      "score": 17.302485
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-60407",
+    0.0313,
+    [
+     {
+      "rank": 7,
+      "score": 0.32220834
+     },
+     {
+      "rank": 1,
+      "score": 24.645973
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93287",
+    0.0313,
+    [
+     {
+      "rank": 6,
+      "score": 0.32383665
+     },
+     {
+      "rank": 2,
+      "score": 23.324057
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-49615",
+    0.0304,
+    [
+     {
+      "rank": 9,
+      "score": 0.3167791
+     },
+     {
+      "rank": 3,
+      "score": 17.923206
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-39394",
+    0.0273,
+    [
+     {
+      "rank": 4,
+      "score": 0.32625836
+     },
+     {
+      "rank": 26,
+      "score": 8.753351
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94628",
+    0.0272,
+    [
+     {
+      "rank": 16,
+      "score": 0.3042265
+     },
+     {
+      "rank": 11,
+      "score": 11.307968
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-29307",
+    0.0271,
+    [
+     {
+      "rank": 18,
+      "score": 0.30374122
+     },
+     {
+      "rank": 10,
+      "score": 11.670866
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76402",
+    0.0269,
+    [
+     {
+      "rank": 27,
+      "score": 0.28794065
+     },
+     {
+      "rank": 5,
+      "score": 13.460915
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86304",
+    0.0259,
+    [
+     {
+      "rank": 8,
+      "score": 0.31782255
+     },
+     {
+      "rank": 29,
+      "score": 8.460131
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-27222",
+    0.0254,
+    [
+     {
+      "rank": 23,
+      "score": 0.2905388
+     },
+     {
+      "rank": 15,
+      "score": 10.414292
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5169,
+   "embed_total_tokens": 33
+  }
+ }
+}

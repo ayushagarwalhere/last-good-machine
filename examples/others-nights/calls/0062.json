@@ -1,0 +1,186 @@
+{
+ "seq": 62,
+ "at": "2027-01-01T16:27:13+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "fea2dd7808511afada0035f0952c13b8cce1049556a04472e31ca81a7eb2de0d",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Unattended overnight batch job without memory or time limits exhausted commit memory and corrupted the Windows system volume. Unattended overnight agent run exhausted memory and corrupted the Windows system volume.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1164,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-64135",
+    0.0303,
+    [
+     {
+      "rank": 5,
+      "score": 0.3045401
+     },
+     {
+      "rank": 7,
+      "score": 8.62164
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86667",
+    0.0293,
+    [
+     {
+      "rank": 4,
+      "score": 0.30694926
+     },
+     {
+      "rank": 13,
+      "score": 7.9088798
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-63644",
+    0.0293,
+    [
+     {
+      "rank": 16,
+      "score": 0.2773137
+     },
+     {
+      "rank": 2,
+      "score": 10.186399
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-31281",
+    0.0267,
+    [
+     {
+      "rank": 19,
+      "score": 0.27394167
+     },
+     {
+      "rank": 11,
+      "score": 7.937747
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-18764",
+    0.0263,
+    [
+     {
+      "rank": 8,
+      "score": 0.29208645
+     },
+     {
+      "rank": 26,
+      "score": 6.632475
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94323",
+    0.0255,
+    [
+     {
+      "rank": 21,
+      "score": 0.26669502
+     },
+     {
+      "rank": 16,
+      "score": 7.6645803
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-77661",
+    0.0241,
+    [
+     {
+      "rank": 26,
+      "score": 0.2595497
+     },
+     {
+      "rank": 20,
+      "score": 7.349565
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78437",
+    0.0241,
+    [
+     {
+      "rank": 58,
+      "score": 0.22253352
+     },
+     {
+      "rank": 4,
+      "score": 10.001827
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94557",
+    0.0241,
+    [
+     {
+      "rank": 11,
+      "score": 0.28701293
+     },
+     {
+      "rank": 40,
+      "score": 4.977
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-35682",
+    0.0239,
+    [
+     {
+      "rank": 73,
+      "score": 0.21127667
+     },
+     {
+      "rank": 1,
+      "score": 10.892129
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5488,
+   "embed_total_tokens": 37
+  }
+ }
+}

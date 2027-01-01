@@ -1,0 +1,91 @@
+{
+ "seq": 134,
+ "at": "2027-01-01T16:28:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f749f16f8b184dc61972958d17cda5d3dfb7a1a497f80558fe47eb38b8db3298",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[macOS / web] After moving a standalone chat, its menu shows the destination project but the web and desktop sidebars do not. Moving standalone chat shows destination in menu but not in sidebars.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1200,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-38015",
+    0.3827,
+    null
+   ],
+   [
+    "gh-claude-code-78812",
+    0.3749,
+    null
+   ],
+   [
+    "gh-codex-36663",
+    0.3652,
+    null
+   ],
+   [
+    "gh-claude-code-94628",
+    0.3518,
+    null
+   ],
+   [
+    "gh-claude-code-49582",
+    0.343,
+    null
+   ],
+   [
+    "gh-claude-code-54047",
+    0.3235,
+    null
+   ],
+   [
+    "gh-claude-code-58361",
+    0.3185,
+    null
+   ],
+   [
+    "gh-claude-code-93713",
+    0.3144,
+    null
+   ],
+   [
+    "gh-claude-code-29502",
+    0.3107,
+    null
+   ],
+   [
+    "gh-claude-code-69140",
+    0.3106,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5091,
+   "embed_total_tokens": 44
+  }
+ }
+}

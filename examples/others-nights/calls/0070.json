@@ -1,0 +1,186 @@
+{
+ "seq": 70,
+ "at": "2027-01-01T16:27:23+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "fc347aa065f0f4381f1d623487318857bbc29c9c4524c041a3f6fefc28255cec",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Scheduled task run hid all earlier history of the chat it fired into (hours of user messages lost). Scheduled task run hid all prior chat history, losing hours of messages across devices.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1241,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-29502",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.42546216
+     },
+     {
+      "rank": 2,
+      "score": 15.0212755
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93713",
+    0.0301,
+    [
+     {
+      "rank": 4,
+      "score": 0.39876986
+     },
+     {
+      "rank": 9,
+      "score": 12.631283
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76829",
+    0.0301,
+    [
+     {
+      "rank": 13,
+      "score": 0.3368041
+     },
+     {
+      "rank": 1,
+      "score": 17.647945
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-32188",
+    0.0297,
+    [
+     {
+      "rank": 11,
+      "score": 0.36261806
+     },
+     {
+      "rank": 4,
+      "score": 14.8040695
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-49582",
+    0.029,
+    [
+     {
+      "rank": 12,
+      "score": 0.33687085
+     },
+     {
+      "rank": 6,
+      "score": 14.6322155
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-61852",
+    0.029,
+    [
+     {
+      "rank": 3,
+      "score": 0.4037822
+     },
+     {
+      "rank": 16,
+      "score": 10.565884
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94745",
+    0.0278,
+    [
+     {
+      "rank": 6,
+      "score": 0.383205
+     },
+     {
+      "rank": 19,
+      "score": 9.473023
+     }
+    ]
+   ],
+   [
+    "gh-codex-31172",
+    0.0276,
+    [
+     {
+      "rank": 15,
+      "score": 0.3313568
+     },
+     {
+      "rank": 10,
+      "score": 12.130095
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95477",
+    0.0276,
+    [
+     {
+      "rank": 5,
+      "score": 0.38515
+     },
+     {
+      "rank": 22,
+      "score": 9.09353
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87822",
+    0.0268,
+    [
+     {
+      "rank": 10,
+      "score": 0.36651
+     },
+     {
+      "rank": 20,
+      "score": 9.461906
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5224,
+   "embed_total_tokens": 39
+  }
+ }
+}

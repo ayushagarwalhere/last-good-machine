@@ -1,0 +1,91 @@
+{
+ "seq": 92,
+ "at": "2027-01-01T16:27:51+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c61528950bd221092b5edd3bce7be2507a0eac33e58bae258ee56e30896f0632",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "AskUserQuestion: pressing Enter on an empty \"Other\" field in a multi-question form discards all answers and ends the turn. Empty form field submission discards all prior answers and ends interaction",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1379,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-56170",
+    0.5481,
+    null
+   ],
+   [
+    "gh-claude-code-68235",
+    0.5402,
+    null
+   ],
+   [
+    "gh-claude-code-95295",
+    0.2855,
+    null
+   ],
+   [
+    "gh-claude-code-91632",
+    0.2821,
+    null
+   ],
+   [
+    "gh-gemini-cli-16373",
+    0.2786,
+    null
+   ],
+   [
+    "gh-gemini-cli-25477",
+    0.2701,
+    null
+   ],
+   [
+    "gh-claude-code-87017",
+    0.2417,
+    null
+   ],
+   [
+    "gh-claude-code-88158",
+    0.2374,
+    null
+   ],
+   [
+    "gh-claude-code-94637",
+    0.2358,
+    null
+   ],
+   [
+    "gh-claude-code-76868",
+    0.2358,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5328,
+   "embed_total_tokens": 42
+  }
+ }
+}

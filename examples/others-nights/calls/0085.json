@@ -1,0 +1,91 @@
+{
+ "seq": 85,
+ "at": "2027-01-01T16:27:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d333da055520f3418c421a1660f04cef860675cc67bdab79f0a3ec68a9872107",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[Bug] Background session guard blocks writes after foreground; deleting session destroys uncommitted worktree files. Deleting background session destroys uncommitted worktree files after guard blocks writes.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1137,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-90943",
+    0.5337,
+    null
+   ],
+   [
+    "gh-claude-code-77268",
+    0.5174,
+    null
+   ],
+   [
+    "gh-gemini-cli-27273",
+    0.4849,
+    null
+   ],
+   [
+    "gh-codex-38541",
+    0.4726,
+    null
+   ],
+   [
+    "gh-claude-code-74386",
+    0.4724,
+    null
+   ],
+   [
+    "gh-claude-code-94323",
+    0.4697,
+    null
+   ],
+   [
+    "gh-claude-code-95355",
+    0.4478,
+    null
+   ],
+   [
+    "gh-claude-code-74719",
+    0.4441,
+    null
+   ],
+   [
+    "gh-claude-code-31281",
+    0.4412,
+    null
+   ],
+   [
+    "gh-claude-code-50846",
+    0.4364,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5150,
+   "embed_total_tokens": 37
+  }
+ }
+}
