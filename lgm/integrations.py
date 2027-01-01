@@ -467,6 +467,11 @@ def tonight_answer_text(run, brief, desk=DESK_URL):
         "",
         f"Task: {run.get('task_source') or 'not from Box'}.",
         "",
+        *(
+            [run["governance"][:1].upper() + run["governance"][1:] + ".", ""]
+            if run.get("governance")
+            else []
+        ),
         "## What happened",
         brief,
         "",

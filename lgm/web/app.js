@@ -991,9 +991,6 @@ function renderDrill() {
     const wrap = el('label', 'drill-option'), input = el('input'); input.type = 'radio'; input.name = 'drill-option'; input.value = o.id; input.checked = !i;
     wrap.append(input, el('span', '', o.label)); $('drill-options').append(wrap);
   });
-  const sprites = d.sprites?.enabled && !staticMode;
-  $('drill-sprites-row').classList.toggle('hidden', !sprites);
-  if (sprites) text('drill-sprites-words', `Run it on real Sprites instead of a local sample (one drill every 10 minutes for everyone; ${d.sprites.left > 0 ? 'free now' : 'used, try again later'})`);
   $('drill-replay').classList.toggle('hidden', staticMode || !replayFor(pickedOption()));
   text('drill-left', staticMode ? 'This is a recorded replay; the drill runs on the live desk.' : !d.enabled ? 'The drill is switched off on this desk right now.' : d.busy ? 'Someone else is breaking it right now. Their result shows here when it lands.' : d.left_this_hour > 0 ? `${d.left_this_hour} ${d.left_this_hour === 1 ? 'try' : 'tries'} left this hour.` : "You've used this hour's tries; your last one is below.");
   buttonState();
@@ -1053,8 +1050,7 @@ $('drill-form').onsubmit = async event => {
   const picked = choice.nextElementSibling.textContent, started = Date.now();
   drillBusy = true; buttonState(); $('drill-progress').classList.remove('hidden'); $('drill-result').classList.add('hidden'); notice(''); tryState('drill', 'run');
   try {
-    const onSprites = !$('drill-sprites-row').classList.contains('hidden') && $('drill-sprites').checked;
-    const work = await api('/api/public/drill', {method: 'POST', body: JSON.stringify(onSprites ? {option: choice.value, mode: 'sprites'} : {option: choice.value})});
+    const work = await api('/api/public/drill', {method: 'POST', body: JSON.stringify({option: choice.value})});
     await pollDrill(work.id, picked, started);
     tryState('drill', 'ok');
   } catch (e) {
@@ -1512,7 +1508,18 @@ async function boot() {
   else if (pub.featured) { run = pub.featured; renderRun(); }
   else { text('caption', 'No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.'); text('sewn-tag', 'NO NIGHT ON THIS DESK'); renderWalk(null); buttonState(); }
   await sleep(0); // the walk is one task, the track sheets below the fold another
-  renderBox(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit();
+  renderBox(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit(); renderTonight();
   routeHash();
+}
+// The owner's phone nights (Box tonight/task.txt): owner-governed, never a pre-registered round.
+function tonightLine(t) {
+  if (!t) return '';
+  const last = t.last_night ? ` Last: ${t.last_night.run_id}, ${label(t.last_night.phase)}, ${t.last_night.finished_ist}.` : '';
+  const bench = t.running || t.bench === 'busy' ? 'a night is using the bench now.' : t.bench === 'held' && t.held_run ? `the bench is held by ${t.held_run.id} (${label(t.held_run.phase)}) until the owner approves or declines it${t.task_waiting ? '; a new task is waiting' : ''}.` : t.blocked ? `${t.task_waiting ? 'a new task is waiting: ' : ''}${t.blocked}.` : 'the bench is free.';
+  return `Owner-governed nights from Box (not pre-registered), checked ${t.checked_ist}: ${bench}${last}`;
+}
+function renderTonight() {
+  const line = tonightLine(pub?.tonight);
+  $('tonight-line').classList.toggle('hidden', !line); text('tonight-line', line);
 }
 boot().catch(e => showError(e, boot));

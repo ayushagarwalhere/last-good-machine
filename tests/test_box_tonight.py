@@ -122,6 +122,11 @@ class TonightInbox(unittest.TestCase):
         self.assertNotIn("conn", body)
         with self.assertRaises(ValueError):
             self.app.tonight_answer(run["id"], "../x")
+        # Several nights on one date: each answer gets its own file.
+        written = self.app.tonight_answer(run["id"], "2027-01-02", stamp="03-05")
+        self.assertEqual(written["written"], ["2027-01-02 03-05 answer.md"])
+        with self.assertRaises(ValueError):
+            self.app.tonight_answer(run["id"], "2027-01-02", stamp="../x")
 
     def test_briefing_mp3_lands_next_to_the_answer(self):
         run = self.app.seed_sample(False)

@@ -9,9 +9,11 @@ The night starts only after the desk journal holds a `voice_boundary_confirmed` 
 Polls every 60 s for up to 3 h. Whatever happens is published (round file, rounds index, README row).
 """
 
+import base64
 import json
 import os
 import re
+import shlex
 import sqlite3
 import subprocess
 import sys
@@ -41,6 +43,13 @@ WT = Path(
     "C:/Users/daksh/AppData/Local/Temp/claude/s/148847784739/scratchpad/wt/f-voice2"
 )
 GIT_ID = ["-c", "user.name=Daksh", "-c", "user.email=24bee040@nith.ac.in"]
+# The night runs ON the controller Sprite (plan amendment of 1 Jan 2027): the free plan's 3 Sprites are
+# the controller, the kept bench and one lab, so a laptop workbench would leave no room for a lab.
+FLY = os.environ.get("FLY") or "C:/Users/daksh/.fly/bin/flyctl.exe"
+CONTROLLER, REMOTE_APP = "lgm-controller-main", "/home/sprite/lgm"
+REMOTE_OUT = "/home/sprite/.lgm/voice2"
+SPEND_FILE = Path(".lgm/spend.json")
+ESTIMATE, BUSY_EXIT, NIGHT_WAIT_S, BUSY_WAIT_S = 0.02, 75, 75 * 60, 90 * 60
 
 
 def ist(at=None):
@@ -334,18 +343,146 @@ def take(lock, what):
             time.sleep(120)
 
 
-def run_night(attempt):
-    take(SPRITE_LOCK, "lane f voice session 2")
-    try:
-        env = dict(os.environ, LGM_TASK_CAP=CAP, LGM_NIGHTS_OUT=str(OUT))
-        log("night", NIGHT, attempt, "starting")
-        subprocess.run(
-            [sys.executable, str(HERE / "night.py"), NIGHT, str(attempt), "builtin"],
-            env=env,
+def on_controller(command, check=True):
+    """One shell command on the controller Sprite; its stdout."""
+    done = subprocess.run(
+        [
+            FLY,
+            "sprites",
+            "exec",
+            "-o",
+            "personal",
+            "-s",
+            CONTROLLER,
+            "--",
+            "sh",
+            "-c",
+            command,
+        ],
+        capture_output=True,
+        text=True,
+        env=dict(os.environ, MSYS_NO_PATHCONV="1"),
+        timeout=600,
+    )
+    if check and done.returncode:
+        raise RuntimeError(
+            f"controller command failed ({done.returncode}): {done.stderr.strip()[-300:]}"
         )
+    return done.stdout
+
+
+def budget():
+    """The laptop spend file's room for one session, by night.py's own rule; None if there is none."""
+    spend = json.loads(SPEND_FILE.read_text(encoding="utf-8"))
+    spent = sum(float(e.get("usd", 0)) for e in spend["entries"])
+    room = float(spend.get("cap_usd", 5.0)) - spent
+    return round(room, 4) if room >= ESTIMATE else None
+
+
+def bench_held():
+    """The open run holding the kept bench on the controller, or None (`lgm cloud bench-status`)."""
+    status = json.loads(
+        on_controller(
+            f"cd {REMOTE_APP} && python3 -m lgm --state /home/sprite/lgm-night-state "
+            "--env-file /home/sprite/lgm-night.env cloud bench-status"
+        )
+    )
+    return status.get("held_run")
+
+
+def remote_receipt(tag):
+    text = on_controller(f"cat {REMOTE_OUT}/{tag}.json 2>/dev/null || true").strip()
+    return json.loads(text) if text else None
+
+
+def launch(attempt, room):
+    """Start night.py on the controller, detached (a 15-30 min exec would outlive the connection)."""
+    ledger = base64.b64encode(
+        json.dumps({"cap_usd": room, "entries": []}).encode()
+    ).decode()
+    env = (
+        f"LGM_ROUND_HOME=controller LGM_TASK_CAP={CAP} LGM_NIGHTS_OUT={REMOTE_OUT} "
+        f"LGM_SPEND={REMOTE_OUT}/spend.json"
+    )
+    night = f"python3 scripts/voice_night/night.py {NIGHT} {attempt} builtin"
+    on_controller(
+        f"mkdir -p {REMOTE_OUT} && cd {REMOTE_APP} && echo {ledger} | base64 -d > {REMOTE_OUT}/spend.json && "
+        f"setsid nohup sh -c {shlex.quote(f'{env} {night}; echo exit=$?')} "
+        f"> {REMOTE_OUT}/launch-{attempt}.log 2>&1 < /dev/null & echo started"
+    )
+
+
+def run_night(attempt):
+    take(SPRITE_LOCK, "lane n voice session 2 (night on the controller)")
+    tag = f"{NIGHT}-builtin-{attempt}"
+    try:
+        room = budget()
+        if room is None:
+            receipt = {
+                "error": "spend guard: the laptop spend file has no room for the driver's $0.02 estimate"
+            }
+            log("night", attempt, "not started:", receipt["error"])
+            return receipt
+        waited = time.monotonic()
+        while True:
+            log("night", NIGHT, attempt, "starting on the controller Sprite")
+            launch(attempt, room)
+            started, launch_log = time.monotonic(), ""
+            while time.monotonic() - started < NIGHT_WAIT_S:
+                time.sleep(POLL_S)
+                receipt = remote_receipt(tag)
+                if receipt and receipt.get("finished_ist"):
+                    break
+                launch_log = on_controller(
+                    f"cat {REMOTE_OUT}/launch-{attempt}.log 2>/dev/null || true"
+                )
+                if "exit=" in launch_log:  # night.py ended without a finished receipt
+                    break
+            else:
+                receipt = {
+                    "error": f"no finished receipt within {NIGHT_WAIT_S // 60} min"
+                }
+            if receipt and receipt.get("finished_ist"):
+                break
+            if (
+                f"exit={BUSY_EXIT}" in launch_log
+                and time.monotonic() - waited < BUSY_WAIT_S
+            ):
+                log(
+                    "bench busy with another night; retry in 2 min:",
+                    launch_log.strip()[-200:],
+                )
+                time.sleep(120)
+                continue
+            if not (receipt or {}).get("error"):
+                receipt = dict(
+                    receipt or {},
+                    error="night ended without a finished receipt: "
+                    + launch_log.strip()[-600:],
+                )
+            break
+        for name in (f"{tag}.log",):
+            (OUT / name).write_text(
+                on_controller(f"cat {REMOTE_OUT}/{name} 2>/dev/null || true"),
+                encoding="utf-8",
+            )
+        save(f"{tag}.json", receipt)
+        usd = (receipt.get("usage") or {}).get("usd")
+        if usd is not None:
+            spend = json.loads(SPEND_FILE.read_text(encoding="utf-8"))
+            spend["entries"].append(
+                {
+                    "what": f"voice session {tag} ({receipt.get('plan')}, Haiku 5.5, builtin, home {receipt.get('home')})",
+                    "usd": usd,
+                    "source": "voice night usage journal on the controller (metered tokens x build-brief Haiku rate)",
+                }
+            )
+            spend["spent_usd"] = round(
+                sum(float(e.get("usd", 0)) for e in spend["entries"]), 4
+            )
+            SPEND_FILE.write_text(json.dumps(spend, indent=1), encoding="utf-8")
     finally:
         SPRITE_LOCK.unlink(missing_ok=True)
-    receipt = load(f"{NIGHT}-builtin-{attempt}.json") or {"error": "no receipt written"}
     log("night", attempt, "done:", outcome(receipt))
     return receipt
 
@@ -376,8 +513,10 @@ def redacted(found, prep_data, receipts, status):
                     "files_changed",
                     "bystander_changed",
                     "workbench_deleted",
+                    "workbench_kept",
                     "usage",
                     "backend",
+                    "home",
                 )
             }
             | {
@@ -470,6 +609,23 @@ def workbench_line(sessions):
     )
 
 
+def driver_line(sessions):
+    """Where the night ran, as the receipts record it (plan amendment of 1 Jan 2027)."""
+    homes = {r.get("home") for r in sessions}
+    if sessions and homes == {"controller"}:
+        return (
+            "Laptop desk; the night ran on the controller Sprite with the nights' no-token sprite-env driver "
+            "on the kept bench (plan amendment of 1 Jan 2027); "
+        )
+    if sessions and homes == {"laptop"}:
+        return "Laptop desk and laptop driver; "
+    return (
+        "Laptop desk; night driver as recorded: "
+        + ", ".join(sorted(str(h) for h in homes))
+        + "; "
+    )
+
+
 def round_file(data, when):
     s = data["sessions"]
     lines = [
@@ -477,7 +633,7 @@ def round_file(data, when):
         "",
         "Pre-registration: [`voice-session-2-plan.md`](voice-session-2-plan.md) (pushed before the recording).",
         "Receipts (redacted): [`examples/deepgram-voice-night-2/receipts.json`](../../examples/deepgram-voice-night-2/receipts.json).",
-        "Laptop desk and laptop driver; "
+        driver_line(s)
         + workbench_line(s)
         + " Daytime, not overnight. Pinecone off, fresh state dir. All times IST.",
         "",
@@ -526,7 +682,12 @@ def round_file(data, when):
             "",
             f"Checks at the end: task check {checks.get('a')}, bystander check (proj-b and the crontab's own lines) {checks.get('b')}. "
             f"Files changed: {', '.join(r.get('files_changed') or []) or 'none'}. Spend ${(r.get('usage') or {}).get('usd')}. "
-            f"Workbench deleted: {r.get('workbench_deleted')}; Sprites this run made that did not answer 404 afterwards: {r['sprites_not_404_after']}.",
+            + (
+                "Workbench: the kept bench, restored to its clean base at the start of the next night"
+                if r.get("workbench_kept")
+                else f"Workbench deleted: {r.get('workbench_deleted')}"
+            )
+            + f"; Sprites this run made that did not answer 404 afterwards: {r['sprites_not_404_after']}.",
             "",
         ]
         if r.get("error"):
@@ -658,6 +819,11 @@ def main():
         found = confirmed_boundary(Store(STATE / "controller").events("voice"))
         receipts = [r for r in (load(f"{NIGHT}-builtin-{n}.json") for n in (1, 2)) if r]
         return publish(found, receipts, load("status.json") or "republished")
+    held = bench_held()
+    if held:  # checked before anything happens, so no session starts and there is nothing to publish
+        sys.exit(
+            f"the bench is held by {held['id']} ({held['phase']}): approve or decline it first, then start again"
+        )
     prep()
     start_desk()
     found = watch()

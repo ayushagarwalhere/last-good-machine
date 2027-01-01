@@ -115,6 +115,7 @@
 <section id="nights" class="section" aria-labelledby="nights-title">
   <h2 id="nights-title" class="sec-title" data-embroider>Nights</h2>
   <p class="sec-sub" id="nights-sub">Every graded night, from the committed receipts. Misses sit next to the hits.</p>
+  <p class="note hidden" id="tonight-line" role="status"></p>
   <div class="filters" role="tablist" aria-label="Filter nights" id="filters">
     <button role="tab" type="button" id="f-all" data-filter="all" aria-selected="true" aria-controls="carousel">ALL</button><button role="tab" type="button" id="f-caught" data-filter="caught" aria-selected="false" aria-controls="carousel" tabindex="-1">CAUGHT</button><button role="tab" type="button" id="f-repaired" data-filter="repaired" aria-selected="false" aria-controls="carousel" tabindex="-1">REPAIRED</button><button role="tab" type="button" id="f-missed" data-filter="missed" aria-selected="false" aria-controls="carousel" tabindex="-1">MISSED</button>
     <span class="filter-thread" id="filter-thread" aria-hidden="true"></span>
@@ -135,7 +136,7 @@
       <h2 id="t-sprites" class="tp-title" data-embroider>Fly Sprites</h2>
       <p class="tp-what">Every agent action is saved as a Sprite checkpoint. Every test runs in a lab Sprite forked from one, with the network denied.</p>
       <div class="tp-block" id="try"><h3>Try it</h3>
-        <form id="drill-form" class="post"><fieldset><legend>Pick tonight's mistake. LGM has to find it from the saved states alone; it never sees your pick.</legend><div id="drill-options" class="drill-options"></div></fieldset><label class="drill-sprites hidden" id="drill-sprites-row"><input type="checkbox" id="drill-sprites"> <span id="drill-sprites-words">Run it on real Sprites</span></label><div class="input-row"><button id="drill-start" class="primary">Break it</button><button type="button" id="drill-replay" class="hidden">Watch the recorded replay</button><span id="drill-left" class="note"></span></div><div class="try-state"></div></form>
+        <form id="drill-form" class="post"><fieldset><legend>Pick tonight's mistake. LGM has to find it from the saved states alone; it never sees your pick.</legend><div id="drill-options" class="drill-options"></div></fieldset><div class="input-row"><button id="drill-start" class="primary">Break it</button><button type="button" id="drill-replay" class="hidden">Watch the recorded replay</button><span id="drill-left" class="note"></span></div><div class="try-state"></div></form>
         <div id="drill-progress" class="progress hidden" role="status" aria-live="polite"><ol id="drill-steps" class="steps"></ol><p id="drill-status" class="note"></p></div>
         <div id="drill-result" class="hidden"></div>
         <div class="input-row patdown-row"><button type="button" data-patdown>Pat the Sprites down for keys</button><span id="patdown-result" class="patdown-result" aria-live="polite"></span></div>

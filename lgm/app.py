@@ -542,14 +542,18 @@ class Application:
             self.controller.save(run)
         return task
 
-    def tonight_answer(self, run_id, date=None):
-        """After the night: tonight/<date> answer.md (+ <date> briefing.mp3 if one was spoken)."""
+    def tonight_answer(self, run_id, date=None, stamp=None):
+        """After the night: tonight/<date> answer.md (+ <date> briefing.mp3 if one was spoken).
+        stamp (HH-MM) names one night of several on the same date: <date> <stamp> answer.md."""
         if not isinstance(self.authority, BoxMemory):
             raise LGMError("The Tonight inbox needs Box memory (LGM_BOX_FOLDER_ID)")
         run = self.store.get("run", run_id)
         date = date or datetime.now(IST).strftime("%Y-%m-%d")
         # A date and nothing else goes into the Box file name (ValueError otherwise).
         datetime.strptime(date, "%Y-%m-%d")
+        if stamp is not None:
+            datetime.strptime(stamp, "%H-%M")
+            date = f"{date} {stamp}"
         text = tonight_answer_text(
             run, self.brief(run)["text"], self.settings.get("LGM_DESK_URL", DESK_URL)
         )

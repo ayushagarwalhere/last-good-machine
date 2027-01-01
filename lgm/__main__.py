@@ -122,6 +122,7 @@ def build_parser():
         "apply",
         "retest",
         "night-two",
+        "decline",
         "publish",
         "seed",
         "agent",
@@ -136,6 +137,8 @@ def build_parser():
             command.add_argument("--proposal", type=Path)
         if name == "apply":
             command.add_argument("proposal_id")
+        if name == "decline":
+            command.add_argument("--reason", required=True)
         if name == "agent":
             source = command.add_mutually_exclusive_group(required=True)
             source.add_argument("--task")
@@ -220,6 +223,10 @@ def build_parser():
         "bench-init",
         help="on the controller: take the kept bench's clean base checkpoint (once)",
     )
+    cloud_actions.add_parser(
+        "bench-status",
+        help="on the controller: is the kept bench free, running a night, or held?",
+    )
     patdown = cloud_actions.add_parser(
         "pat-down",
         help="count key-shaped strings on each LGM Sprite; caches counts for the site",
@@ -230,7 +237,13 @@ def build_parser():
     automation = cloud_actions.add_parser(
         "automation", help="nightly Sprites automation on the controller"
     )
-    automation.add_argument("op", choices=("install", "status", "run"))
+    automation.add_argument("op", choices=("install", "status", "run", "disable"))
+    automation.add_argument(
+        "--name",
+        choices=("night", "owner-nights"),
+        default="night",
+        help="night: the scheduled round night; owner-nights: poll Box tonight/task.txt",
+    )
     automation.add_argument(
         "--sprite", help="default: LGM_CONTROLLER_SPRITE or lgm-controller-main"
     )
@@ -238,13 +251,24 @@ def build_parser():
         "--dry-run", action="store_true", help="print the request, send nothing"
     )
     automation.add_argument(
-        "--cron", default="30 1 * * *", help="five-field cron, Asia/Kolkata (install)"
+        "--cron",
+        help="five-field cron, Asia/Kolkata (default: 30 1 * * * for night, */5 * * * * for owner-nights)",
     )
     night = commands.add_parser("night", help="one full night, end to end, no prompts")
     night.add_argument("--unattended", action="store_true", required=True)
     night.add_argument("--night", help="default: LGM_NIGHT or shared-config")
     night.add_argument("--log", type=Path, default=Path(".lgm/night.log"))
     night.add_argument("--spend", type=Path, default=Path(".lgm/spend.json"))
+    night.add_argument(
+        "--task-from-box",
+        action="store_true",
+        help="owner-governed: run the owner's new Box tonight/task.txt, if any (LGM_OWNER_NIGHT workbench)",
+    )
+    night.add_argument(
+        "--status",
+        type=Path,
+        help="owner nights' desk status file (default: owner-nights.json next to --log)",
+    )
     night.add_argument(
         "--scripted",
         action="store_true",
@@ -361,13 +385,44 @@ def main():
             api = None if args.dry_run else Sprites(settings["SPRITES_TOKEN"])
             live_status = args.op == "status" and not args.dry_run
             emit(
-                desk_status(api, sprite)
+                desk_status(api, sprite, args.name)
                 if live_status
-                else manage(api, args.op, sprite, args.dry_run, args.cron)
+                else manage(api, args.op, sprite, args.dry_run, args.cron, args.name)
             )
             return 0
         from .app import Application
 
+        if args.command == "night" and args.task_from_box:
+            from .automation import (
+                OWNER,
+                OWNER_CAP_USD,
+                OWNER_NIGHT,
+                owner_night,
+                write_log,
+            )
+
+            if args.scripted or args.night:
+                raise LGMError(
+                    "--task-from-box takes the task from Box: no --night or --scripted"
+                )
+            try:
+                code, summary, log_it = owner_night(
+                    Application(args.state, settings),
+                    args.spend,
+                    args.status or args.log.parent / "owner-nights.json",
+                    args.receipts or args.log.parent / "nights",
+                    float(settings.get("LGM_OWNER_NIGHT_CAP_USD", OWNER_CAP_USD)),
+                    settings.get("LGM_OWNER_NIGHT", OWNER_NIGHT),
+                    settings.get("LGM_OWNER_NIGHT_ENV") or None,
+                )
+            except Exception as error:  # unattended: always leave a log line
+                code, log_it = 2, True
+                detail = error.code if isinstance(error, PlatformError) else str(error)
+                summary = "failed: " + type(error).__name__ + ": " + detail[:300]
+            if log_it:
+                write_log(args.log, OWNER, code, summary)
+            print("LGM owner night:", summary)
+            return code
         if args.command == "night":
             from .automation import run_night, write_log
 
@@ -464,6 +519,8 @@ def main():
             )
         elif command == "apply":
             emit(c.apply(args.run_id, args.proposal_id))
+        elif command == "decline":
+            emit(c.decline(args.run_id, args.reason))
         elif command == "retest":
             emit(c.retest(args.run_id))
         elif command == "night-two":
@@ -549,6 +606,13 @@ def main():
                 if app.backend.kind != "sprites-experimental":
                     raise LGMError("Cloud deletion requires cloud mode")
                 own = getattr(app.backend, "sweep_own_labs", None)
+                if args.action == "bench-status":
+                    if own is None:
+                        raise LGMError("bench-status runs on the controller Sprite")
+                    from .automation import bench_status
+
+                    emit(bench_status(app))
+                    return 0
                 if args.action == "bench-init":
                     if own is None:
                         raise LGMError("bench-init runs on the controller Sprite")

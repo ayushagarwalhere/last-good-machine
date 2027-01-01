@@ -115,7 +115,7 @@ class RedactionAndHosts(PublicDesk):
         )
         self.assertEqual(
             set(data["drill"]),
-            {"enabled", "busy", "options", "left_this_hour", "replays", "sprites"},
+            {"enabled", "busy", "options", "left_this_hour", "replays"},
         )
         self.assertIsNone(data["recorded"])
 
@@ -652,59 +652,15 @@ class SeededDesk(PublicDesk):
         self.assertIn("scripted local sample, not a Sprite night", replay["recorded"])
         self.assertEqual(replay["result"]["phase"], "repaired")
 
-    def test_sprite_mini_night_is_off_unless_switched_on(self):
-        self.assertFalse(self.public()["drill"]["sprites"]["enabled"])
+    def test_the_drill_is_a_local_sample_only(self):
+        # The Sprite mini night was removed (docs/deploy.md): no flag, no Sprite slot.
+        self.assertNotIn("sprites", self.public()["drill"])
         code, body = self.request(
             "POST", "/api/public/drill", {"option": "delete-helper", "mode": "sprites"}
         )
-        self.assertEqual(code, 400)
-        self.assertIn("not switched on", json.loads(body)["error"])
-
-    def test_sprite_mini_night_fails_closed_and_is_limited_to_one_per_ten_minutes(self):
-        self.server.sprite_drill = True
-        ask = {"option": "delete-helper", "mode": "sprites"}
-        code, body = self.request("POST", "/api/public/drill", ask)
         self.assertEqual(code, 202, body)
-        key = json.loads(body)["id"]
-        for _ in range(100):
-            drill = self.public("/api/public/drill/" + key)
-            if drill["status"] not in {"queued", "running"}:
-                break
-            time.sleep(0.05)
-        # No Sprite backend here: it refuses instead of running locally as "Sprites".
-        self.assertEqual((drill["status"], drill["mode"]), ("failed", "sprites"))
-        self.assertIn("not available", drill["error"])
-        self.assertFalse((self.app.root / "sprite-drill.lock").exists())
-        code, body = self.request("POST", "/api/public/drill", ask)
-        self.assertEqual(code, 429)
-        self.assertEqual(json.loads(body)["cached"]["id"], "replay-delete-helper")
-
-    def test_a_full_drill_hour_does_not_spend_the_sprite_slot(self):
-        self.server.sprite_drill = True
-        for _ in range(6):  # the global 6/h drill limit
-            self.assertTrue(self.server.limiter.allow("drill", "other"))
-        code, _ = self.request(
-            "POST", "/api/public/drill", {"option": "delete-helper", "mode": "sprites"}
-        )
-        self.assertEqual(code, 429)
-        self.assertEqual(self.server.limiter.left("drill_sprites"), 1)
-
-
-class SpriteDrillFlag(PublicDesk):
-    settings = {"LGM_DRILL_SPRITES": "1"}
-
-    def test_the_flag_alone_never_advertises_a_mini_night_without_its_backend(self):
-        from lgm import drill
-
-        self.assertFalse(drill.sprite_backend_ready(self.app.root / "probe"))
-        data = json.loads(self.request("GET", "/api/public")[1])
-        self.assertFalse(data["drill"]["sprites"]["enabled"])
-        code, body = self.request(
-            "POST", "/api/public/drill", {"option": "delete-helper", "mode": "sprites"}
-        )
-        self.assertEqual(code, 400)
-        self.assertIn("not switched on", json.loads(body)["error"])
-        self.assertEqual(self.server.limiter.left("drill_sprites"), 1)
+        drill = self.public("/api/public/drill/" + json.loads(body)["id"])
+        self.assertEqual(drill["mode"], "local-sample")
 
 
 class ReceiptFallback(PublicDesk):

@@ -10,7 +10,6 @@ import hashlib
 import hmac
 import html
 import json
-import os
 import re
 import secrets
 import shutil
@@ -44,15 +43,10 @@ from .questions import answer
 from .store import Store
 
 try:
-    from .drill import SPRITE_BACKEND, run_drill, sprite_backend_ready
+    from .drill import run_drill
     from .fixture import DRILL_OPTIONS
 except ImportError:  # the drill is optional; the public desk works without it
-    run_drill, DRILL_OPTIONS, SPRITE_BACKEND, sprite_backend_ready = (
-        None,
-        [],
-        None,
-        None,
-    )
+    run_drill, DRILL_OPTIONS = None, []
 
 STATIC = Path(__file__).parent / "web"
 
@@ -102,9 +96,6 @@ LIMITS = {
         ("all", 6, HOUR),
         ("all", 40, DAY),
     ],  # peer IP is unreliable behind the Sprite proxy,
-    "drill_sprites": [
-        ("all", 1, 600)
-    ],  # a real mini night on Sprites: 1 per 10 min, global
     "login": [("all", 120, HOUR), ("client", 20, HOUR)],
     "audit_portal": [("all", 60, HOUR), ("client", 5, HOUR)],
     "mcp": [("all", 3000, HOUR), ("client", 300, HOUR)],  # file reads only
@@ -257,6 +248,9 @@ class IncidentServer(ThreadingHTTPServer):
         # Receipts `lgm night --unattended` writes on the controller (lgm/automation.py).
         nights = settings.get("LGM_NIGHT_RECEIPTS")
         self.night_receipts = Path(nights) if nights else None
+        # The owner-nights poller's status (lgm/automation.py owner_night), rewritten each poll.
+        owner = settings.get("LGM_OWNER_NIGHTS_STATUS")
+        self.owner_nights_file = Path(owner) if owner else None
         self.receipt = self.load_receipt(featured_receipt)
         self.receipt_path = Path(featured_receipt) if self.receipt else None
         # Committed, redacted receipts (examples/featured-night): counted in the ledger and
@@ -275,17 +269,6 @@ class IncidentServer(ThreadingHTTPServer):
                     "replay-"
                 ):
                     self.replays[replay["id"]] = replay
-        # The flag alone never advertises the mini night: its backend must exist on this desk.
-        self.sprite_drill = bool(
-            settings.get("LGM_DRILL_SPRITES") == "1"
-            and sprite_backend_ready
-            and sprite_backend_ready(self.app.root / "drills" / "sprite-backend")
-        )
-        if settings.get("LGM_DRILL_SPRITES") == "1" and not self.sprite_drill:
-            print(
-                f"LGM_DRILL_SPRITES=1 ignored: no {SPRITE_BACKEND} backend on this desk",
-                flush=True,
-            )
         self.drill_off = settings.get("LGM_DRILL_OFF") == "1"
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="lgm")
         self.drill_executor = ThreadPoolExecutor(
@@ -818,14 +801,45 @@ class IncidentServer(ThreadingHTTPServer):
                     {k: r.get(k) for k in ("id", "option", "recorded")}
                     for r in self.replays.values()
                 ],
-                "sprites": {
-                    "enabled": self.sprite_drill_ready(),
-                    "left": max(0, self.limiter.left("drill_sprites")),
-                },
             },
             # Committed rounds, connector receipts and WorkOS events, each "recorded <date>".
             "recorded": self.recorded,
+            "tonight": self.owner_nights(),
         }
+
+    def owner_nights(self):
+        """The owner's Box phone nights: bench free/busy/held, a waiting task, the last night.
+        None without a status file. Never the Box user's name or the task text."""
+        if not self.owner_nights_file or not self.owner_nights_file.is_file():
+            return None
+        try:
+            data = json.loads(self.owner_nights_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(data, dict):
+            return None
+        keep = (
+            "checked_ist",
+            "governance",
+            "bench",
+            "task_waiting",
+            "blocked",
+            "running",
+        )
+        held, last = data.get("held_run"), data.get("last_night")
+        return self.public(
+            {k: data.get(k) for k in keep}
+            | {
+                "held_run": {k: held.get(k) for k in ("id", "phase")}
+                if isinstance(held, dict)
+                else None,
+                "last_night": {
+                    k: last.get(k) for k in ("run_id", "phase", "finished_ist")
+                }
+                if isinstance(last, dict)
+                else None,
+            }
+        )
 
     def night_feed(self, limit=10):
         """Unattended nights, newest first: phase, checks, proposals and every lab (its
@@ -840,6 +854,8 @@ class IncidentServer(ThreadingHTTPServer):
         keep = (
             "run_id",
             "title",
+            "evidence_kind",
+            "governance",
             "driver",
             "phase",
             "created_at",
@@ -1156,14 +1172,9 @@ class IncidentServer(ThreadingHTTPServer):
     def drill_enabled(self):
         return bool(run_drill and DRILL_OPTIONS and not self.drill_off)
 
-    def sprite_drill_ready(self):
-        return bool(self.drill_enabled() and self.sprite_drill)
-
     def public_operation(self, operation, data, client):
         if operation == "drill":
-            return self.start_drill(
-                data.get("option"), client, sprites=data.get("mode") == "sprites"
-            )
+            return self.start_drill(data.get("option"), client)
         field = {"ask": "question", "search": "query", "guard": "command"}.get(
             operation
         )
@@ -1228,17 +1239,13 @@ class IncidentServer(ThreadingHTTPServer):
             result["audio"] = audio
         return result
 
-    def start_drill(self, option, client, sprites=False):
+    def start_drill(self, option, client):
         if not self.drill_enabled():
             raise LGMError(
                 "The live drill is switched off. Watch the recorded night instead."
             )
         if option not in {o["id"] for o in DRILL_OPTIONS}:
             raise LGMError("Pick one of the listed drill options")
-        if sprites and not self.sprite_drill:
-            raise LGMError(
-                "The mini night on real Sprites is not switched on on this desk yet. The recorded replay is above."
-            )
         with self.queue_lock:
             running = [
                 k
@@ -1249,12 +1256,6 @@ class IncidentServer(ThreadingHTTPServer):
                 raise Busy(
                     "Someone else is breaking it right now. Watch theirs.",
                     watch=running[0],
-                )
-            # Check the Sprite slot first but take it only once the drill limit allows the run.
-            if sprites and self.limiter.left("drill_sprites") <= 0:
-                raise Limited(
-                    "One real mini night every 10 minutes for everyone. Here's the recorded one.",
-                    cached=self.replays.get("replay-" + option),
                 )
             if not self.limiter.allow("drill", client):
                 done = [d for d in self.drills.values() if d["status"] == "complete"]
@@ -1268,15 +1269,13 @@ class IncidentServer(ThreadingHTTPServer):
                         if k in last
                     },
                 )
-            if sprites:
-                self.limiter.allow("drill_sprites", client)
             key = identifier("drill")
             drill = {
                 "id": key,
                 "status": "queued",
                 "option": option,
                 "started_at": now(),
-                "mode": "sprites" if sprites else "local-sample",
+                "mode": "local-sample",
             }
             self.drills[key] = drill
             # shortcut: drill receipts live in memory (last 50), lost on restart; persist them if judges need history.
@@ -1288,11 +1287,7 @@ class IncidentServer(ThreadingHTTPServer):
             drill["status"] = "running"
             root = self.app.root / "drills" / key
             try:
-                run = (
-                    self.sprite_mini_night(root, option)
-                    if sprites
-                    else run_drill(root, option)
-                )
+                run = run_drill(root, option)
                 state = run.get("drill", {}).get("state_dir")
                 stores = [Path(state)] if state else sorted(root.glob("drill-*"))
                 if stores:
@@ -1312,24 +1307,6 @@ class IncidentServer(ThreadingHTTPServer):
 
         self.drill_executor.submit(work)
         return {"id": key, "status": "queued"}
-
-    def sprite_mini_night(self, root, option):
-        """The drill's night on real Sprites (workbench + labs) through a no-token backend.
-
-        Fails closed: a missing backend must never turn into a local run labelled as Sprites.
-        The Fly free plan allows 3 Sprites, so one mini night at a time (lock file), and the
-        scripted actions never call a model or a connector."""
-        lock = self.app.root / "sprite-drill.lock"
-        try:
-            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            raise LGMError("A mini night is already using the Sprites. Watch theirs.")
-        try:
-            os.write(fd, now().encode())
-            return run_drill(root, option, backend=SPRITE_BACKEND)
-        finally:
-            os.close(fd)
-            lock.unlink(missing_ok=True)
 
 
 class Handler(BaseHTTPRequestHandler):

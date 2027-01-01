@@ -78,3 +78,37 @@ desk's daily voice cap.
 redacted receipts in `examples/deepgram-voice-night-2/receipts.json` (no Box ids, tokens, connection ids or Sprite
 names; every token, key, connection, folder and id setting value is checked against the files before commit).
 If the 3 h pass without a confirmed boundary, that is published too.
+
+## Amendment of 1 Jan 2027, about 21:45 IST: the night runs on the controller Sprite
+
+Made before any session ran: there is no `.lgm/voice2` in the main clone and no voice run on the
+controller, checked at 21:34 IST. The reason is capacity, not any result. The Fly free plan allows 3 Sprites.
+`lgm-controller-main` and the kept bench `lgm-bench` are permanent now (round 9). The laptop
+driver makes its own workbench Sprite, which would take the last slot and leave none for a lab,
+so any investigation would fail for lack of room. What changes:
+
+- **Driver.** `session2.py` starts `night.py` on the controller Sprite (`LGM_ROUND_HOME=controller`),
+  with the nights' no-token sprite-env driver, the same one round 9 used. The workbench is the kept bench,
+  restored to its clean base checkpoint at the start. Labs are forks of its checkpoints, one at a
+  time (controller + bench + one lab = 3). The desk, the microphone, the readback and the trigger stay
+  on the laptop, unchanged.
+- **Night state.** The night's controller state is the nights' store (`/home/sprite/lgm-night-state`), not a
+  fresh `.lgm/voice2/state`. That store holds the bench's base checkpoint and its lab records,
+  which the night needs. Before this amendment it held the 2 round 9 runs, both `task_failed`, with no
+  incident, no repair and no guard of its own. Guards still come from Box, and Pinecone is still off for the
+  session. The desk's fresh state `.lgm/voice2/state` (with the session 1 vocabulary run) is unchanged.
+- **One night on the bench at a time.** `night.py` takes the nights' bench lock. If an owner
+  night from Box is using the bench, the session waits, retrying every 2 min for up to 90 min. If the
+  bench is held by an open run (a held repair or an incomplete night), the night does not start,
+  and the session's result is **no result**, published as such.
+- **Spend.** Unchanged cap: $0.05 Claude for the session (`LGM_TASK_CAP`, metered per call on the
+  controller). Before each session the laptop spend file must leave room for the $0.02 estimate,
+  and the session's metered usage is added to it afterwards.
+- **Receipt wording.** The receipt records `home: controller` and backend `SpriteEnvBackend`. The
+  round file says where the night ran from that field, and says "the kept bench" instead of
+  "workbench deleted" (the bench is never deleted). Lab Sprites are counted as gone only when
+  the platform answered 404/410 to their delete.
+
+Unchanged: the line to say, the readback, one retry, the trigger, scenario `boot-free`, the task
+word for word, Haiku 5.5, the attribution controls, **the pass/fail rule** (`outcome()`, same code
+and tests), the extra-session rule and publishing whatever happens.
