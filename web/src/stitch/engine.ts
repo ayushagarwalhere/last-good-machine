@@ -138,7 +138,12 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
     st = ScrollTrigger.create({
       trigger: svg,
       start: 'top 92%',
-      end: 'bottom 55%',
+      // The footer mark sits at the page end, so clamp the end to the last reachable scroll position.
+      end: () => {
+        const r = svg.getBoundingClientRect();
+        return Math.min(r.bottom + window.scrollY - innerHeight * 0.55, ScrollTrigger.maxScroll(window) - 2);
+      },
+      invalidateOnRefresh: true,
       scrub: 0.4,
       animation: tl,
       onUpdate: self => {
