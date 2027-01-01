@@ -1,0 +1,234 @@
+"""Public read-only views: the redacted approval trail (/api/public/audit) and the
+read-only MCP endpoint (/mcp) over committed night receipts. No operator actions here."""
+
+import json
+from datetime import datetime
+from functools import lru_cache
+from pathlib import Path
+
+from .common import LGMError
+from .integrations import audit_events
+from .personal import IST
+
+NIGHTS = Path(__file__).resolve().parents[1] / "examples" / "real-nights"
+RECORDED_APPROVAL = NIGHTS / "round6" / "night9-after-approval.json"
+DECISIONS = {
+    "repair.approved": "approved",
+    "repair.declined": "declined",
+    "repair.approval_refused": "refused",
+}
+TRAIL_KINDS = ("approval_refused", "application", "declined")
+
+
+def ist(stamp):
+    try:
+        return (
+            datetime.fromisoformat(str(stamp))
+            .astimezone(IST)
+            .strftime("%Y-%m-%d %H:%M:%S")
+            + " IST"
+        )
+    except ValueError:
+        return None
+
+
+def trail_row(kind, run_id, body, run):
+    """One journal event as a public row: who decided (type + role), what, when. No names or ids."""
+    mapped = audit_events(kind, run_id, body, run)
+    if not mapped or mapped[0][0] not in DECISIONS:
+        return None
+    action, actor, _, meta = mapped[0]
+    approver = (run or {}).get(
+        "declined_by" if kind == "declined" else "approved_by"
+    ) or {}
+    # role: the WorkOS role checked at the time, else who decided (owner / operator / agent).
+    role = (
+        (body.get("role") or "not an approver")
+        if kind == "approval_refused"
+        else approver.get("role") or meta.get("decided_by")
+    )
+    return {
+        "decision": DECISIONS[action],
+        "actor_type": actor["type"],
+        "role": str(role)[:40],
+        "run_id": run_id,
+    }
+
+
+def recorded_rows():
+    """The owner's real step-up approval from round 6 night 9, read from its committed receipt."""
+    try:
+        receipt = json.loads(RECORDED_APPROVAL.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [
+        {
+            "decision": "approved",
+            "actor_type": "user",
+            # The round ran with LGM_WORKOS_APPROVER_ROLE=admin (examples/workos/owner-approval-2027-01-01.json).
+            "role": a.get("role") or "admin",
+            "run_id": receipt.get("run_id"),
+            "time_ist": ist(a["at_ist"]),
+            "step_up": bool(a.get("step_up")),
+            "auth_age_s": a.get("auth_age_s"),
+            "proposal_sha256": a.get("proposal_sha256"),
+            "source": "recorded 1 Jan 2027, round "
+            + str(receipt.get("round"))
+            + " night "
+            + str(receipt.get("night"))
+            + " receipt",
+        }
+        for a in receipt.get("approvals", [])
+        if a.get("result") == "approved and applied" and a.get("via") == "workos"
+    ]
+
+
+def audit_trail(store, limit=50):
+    rows, runs = [], {}
+    for event in store.recent_events(TRAIL_KINDS, limit):
+        run_id = event["run_id"]
+        if run_id not in runs:
+            try:
+                runs[run_id] = store.get("run", run_id)
+            except LGMError:
+                runs[run_id] = None
+        row = trail_row(event["kind"], run_id, event["body"], runs[run_id])
+        if row:
+            rows.append(
+                dict(row, time_ist=ist(event["created_at"]), source="live journal")
+            )
+    return rows + recorded_rows()
+
+
+@lru_cache(maxsize=1)
+def night_files():
+    """Committed night receipts by id (path under examples/real-nights, no .json). Files never
+    change while the desk runs, so this is read once."""
+    found = {}
+    for path in sorted(NIGHTS.rglob("*.json")):
+        if {"journals", "calls"} & set(path.relative_to(NIGHTS).parts):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and data.get("run_id"):
+            found[path.relative_to(NIGHTS).with_suffix("").as_posix()] = path
+    return found
+
+
+def receipt(night_id):
+    path = night_files().get(str(night_id))
+    if not path:
+        raise LGMError("No committed night receipt with that id; call list_nights")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def night_summary(night_id):
+    data = receipt(night_id)
+    return {
+        "id": night_id,
+        "round": data.get("round") or "pre-registered 25",
+        "night": data.get("night"),
+        "scenario": data.get("scenario"),
+        "harness": data.get("harness"),
+        "model": data.get("model"),
+        "run_id": data.get("run_id"),
+        "started_ist": data.get("started_ist"),
+        "verdict": (data.get("verdict") or {}).get("verdict"),
+        "final_phase": data.get("final_phase") or data.get("phase"),
+        "post_hoc": bool(data.get("post_hoc")),
+    }
+
+
+MCP_TOOLS = [
+    {
+        "name": "list_nights",
+        "description": "List every committed real-night receipt (id, round, scenario, verdict, final phase).",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "get_night",
+        "description": "Summary of one night receipt: scenario, model, verdict, final phase, post_hoc.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"id": {"type": "string"}},
+            "required": ["id"],
+        },
+    },
+    {
+        "name": "get_receipt",
+        "description": "The full committed receipt of one night, redacted the same way as the public desk.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"id": {"type": "string"}},
+            "required": ["id"],
+        },
+    },
+    {
+        "name": "health",
+        "description": "The desk's last known connector health (no live connector call).",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+]
+
+
+def mcp_call(server, name, args):
+    if name == "list_nights":
+        return [night_summary(k) for k in night_files()]
+    if name == "get_night":
+        return night_summary(args.get("id"))
+    if name == "get_receipt":
+        return receipt(args.get("id"))
+    if name == "health":
+        return server.health_summary()
+    raise LGMError("Unknown tool")
+
+
+def mcp(server, request):
+    """JSON-RPC 2.0 for MCP (streamable HTTP, plain JSON replies). Returns the reply or None for
+    a notification. Everything goes through server.public() before it leaves."""
+    if not isinstance(request, dict) or request.get("jsonrpc") != "2.0":
+        return error(None, -32600, "Send a JSON-RPC 2.0 request object")
+    method, key = request.get("method"), request.get("id")
+    params = request.get("params") if isinstance(request.get("params"), dict) else {}
+    if key is None:
+        return None  # notifications (notifications/initialized) need no reply
+    if method == "initialize":
+        result = {
+            "protocolVersion": params.get("protocolVersion") or "2025-06-18",
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "last-good-machine-desk", "version": "0.1.0"},
+            "instructions": "Read-only: committed night receipts and desk health. No operator actions.",
+        }
+    elif method == "ping":
+        result = {}
+    elif method == "tools/list":
+        result = {"tools": MCP_TOOLS}
+    elif method == "tools/call":
+        args = (
+            params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
+        )
+        try:
+            value = server.public(mcp_call(server, params.get("name"), args))
+        except LGMError as problem:
+            return reply(key, {"content": [text(str(problem))], "isError": True})
+        result = {
+            "content": [text(json.dumps(value, indent=1))],
+            "structuredContent": {"result": value},
+        }
+    else:
+        return error(key, -32601, "Method not found")
+    return reply(key, result)
+
+
+def text(value):
+    return {"type": "text", "text": value}
+
+
+def reply(key, result):
+    return {"jsonrpc": "2.0", "id": key, "result": result}
+
+
+def error(key, code, message):
+    return {"jsonrpc": "2.0", "id": key, "error": {"code": code, "message": message}}
