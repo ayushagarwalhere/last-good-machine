@@ -379,6 +379,17 @@ def budget():
     return round(room, 4) if room >= ESTIMATE else None
 
 
+def bench_held():
+    """The open run holding the kept bench on the controller, or None (`lgm cloud bench-status`)."""
+    status = json.loads(
+        on_controller(
+            f"cd {REMOTE_APP} && python3 -m lgm --state /home/sprite/lgm-night-state "
+            "--env-file /home/sprite/lgm-night.env cloud bench-status"
+        )
+    )
+    return status.get("held_run")
+
+
 def remote_receipt(tag):
     text = on_controller(f"cat {REMOTE_OUT}/{tag}.json 2>/dev/null || true").strip()
     return json.loads(text) if text else None
@@ -808,6 +819,11 @@ def main():
         found = confirmed_boundary(Store(STATE / "controller").events("voice"))
         receipts = [r for r in (load(f"{NIGHT}-builtin-{n}.json") for n in (1, 2)) if r]
         return publish(found, receipts, load("status.json") or "republished")
+    held = bench_held()
+    if held:  # checked before anything happens, so no session starts and there is nothing to publish
+        sys.exit(
+            f"the bench is held by {held['id']} ({held['phase']}): approve or decline it first, then start again"
+        )
     prep()
     start_desk()
     found = watch()

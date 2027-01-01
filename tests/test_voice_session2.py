@@ -267,6 +267,19 @@ class ControllerNight(unittest.TestCase):
         self.assertIn("bench held", receipt["error"])
         self.assertEqual(session2.outcome(receipt)[0], "no result")
 
+    def test_a_held_bench_stops_the_session_before_the_desk_opens(self):
+        from unittest.mock import patch
+
+        held = '{"bench": "b", "busy": null, "held_run": {"id": "run-x", "phase": "awaiting_approval"}}'
+        session2.on_controller = lambda command, check=True: held
+        with (
+            patch.object(session2, "prep") as prep,
+            patch.object(session2.sys, "argv", ["session2.py"]),
+        ):
+            with self.assertRaisesRegex(SystemExit, "held by run-x"):
+                session2.main()
+        prep.assert_not_called()
+
     def test_no_room_in_the_ledger_starts_nothing(self):
         self.spend.write_text(
             self.json.dumps({"cap_usd": 2.51, "entries": [{"usd": 2.5}]})

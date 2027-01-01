@@ -252,6 +252,20 @@ def smoke(url=DEFAULT_URL, secrets=(), voice=True, drill=True):
         )
     else:
         desk.check("track fly sprites: recorded drill replay", False, "no replays")
+    code, got = desk.json("/api/public/nights")
+    desk.check(
+        "track fly sprites: controller night feed",
+        code == 200 and isinstance((got or {}).get("nights"), list),
+        f"{code} nights={len((got or {}).get('nights') or [])}",
+    )
+    tonight = pub.get("tonight")
+    if tonight is not None:  # only on a desk with the owner-nights poller's status file
+        desk.check(
+            "owner nights: desk line labelled, bench state",
+            "not a pre-registered round" in (tonight.get("governance") or "")
+            and tonight.get("bench") in ("free", "busy", "held"),
+            f"bench={tonight.get('bench')} checked {tonight.get('checked_ist')}",
+        )
     if drill and (pub.get("drill") or {}).get("enabled"):
         option = ((pub.get("drill") or {}).get("options") or [{}])[0].get("id")
         code, got = desk.json("/api/public/drill", {"option": option})
