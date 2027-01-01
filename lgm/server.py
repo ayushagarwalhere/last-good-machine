@@ -248,6 +248,9 @@ class IncidentServer(ThreadingHTTPServer):
         # Receipts `lgm night --unattended` writes on the controller (lgm/automation.py).
         nights = settings.get("LGM_NIGHT_RECEIPTS")
         self.night_receipts = Path(nights) if nights else None
+        # The owner-nights poller's status (lgm/automation.py owner_night), rewritten each poll.
+        owner = settings.get("LGM_OWNER_NIGHTS_STATUS")
+        self.owner_nights_file = Path(owner) if owner else None
         self.receipt = self.load_receipt(featured_receipt)
         self.receipt_path = Path(featured_receipt) if self.receipt else None
         # Committed, redacted receipts (examples/featured-night): counted in the ledger and
@@ -801,7 +804,42 @@ class IncidentServer(ThreadingHTTPServer):
             },
             # Committed rounds, connector receipts and WorkOS events, each "recorded <date>".
             "recorded": self.recorded,
+            "tonight": self.owner_nights(),
         }
+
+    def owner_nights(self):
+        """The owner's Box phone nights: bench free/busy/held, a waiting task, the last night.
+        None without a status file. Never the Box user's name or the task text."""
+        if not self.owner_nights_file or not self.owner_nights_file.is_file():
+            return None
+        try:
+            data = json.loads(self.owner_nights_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(data, dict):
+            return None
+        keep = (
+            "checked_ist",
+            "governance",
+            "bench",
+            "task_waiting",
+            "blocked",
+            "running",
+        )
+        held, last = data.get("held_run"), data.get("last_night")
+        return self.public(
+            {k: data.get(k) for k in keep}
+            | {
+                "held_run": {k: held.get(k) for k in ("id", "phase")}
+                if isinstance(held, dict)
+                else None,
+                "last_night": {
+                    k: last.get(k) for k in ("run_id", "phase", "finished_ist")
+                }
+                if isinstance(last, dict)
+                else None,
+            }
+        )
 
     def night_feed(self, limit=10):
         """Unattended nights, newest first: phase, checks, proposals and every lab (its
@@ -816,6 +854,8 @@ class IncidentServer(ThreadingHTTPServer):
         keep = (
             "run_id",
             "title",
+            "evidence_kind",
+            "governance",
             "driver",
             "phase",
             "created_at",

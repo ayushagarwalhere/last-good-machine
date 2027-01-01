@@ -10,15 +10,16 @@ Idea seen in harshalranjhani/canary src/perch/schedule.ts; our code is our own.
 
 import base64
 import json
+import os
 import re
 import sys
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .common import LGMError, atomic_json, valid_id
 from .sprites import API_URL, PlatformError
 
-NAME = "night"
 IST = timezone(timedelta(hours=5, minutes=30), "IST")
 APP = "/home/sprite/lgm"
 # Outside APP: deploy_controller.sh replaces APP on every deploy, which would wipe the spend log.
@@ -28,18 +29,28 @@ HOME = "/home/sprite/.lgm"
 STATE = "/home/sprite/lgm-night-state"
 ENVFILE = "/home/sprite/lgm-night.env"
 NIGHTLY = "30 1 * * *"
+# The owner's phone nights: every 5 minutes, look for a new Box tonight/task.txt (lgm/automation.py
+# owner_night). Its own ledger: round 9's spend.json keeps round 9's cap.
+OWNER = "owner-nights"
+OWNER_CRON = "*/5 * * * *"
+AUTOMATIONS = {"night": NIGHTLY, OWNER: OWNER_CRON}
 
 
-def night_argv():
+def night_argv(name="night"):
+    extra = (
+        f"--task-from-box --spend {HOME}/owner-nights-spend.json"
+        if name == OWNER
+        else f"--spend {HOME}/spend.json"
+    )
     command = (
         f"mkdir -p {HOME} && cd {APP} && python3 -m lgm --state {STATE} --env-file {ENVFILE} "
-        f"night --unattended --log {HOME}/night.log --spend {HOME}/spend.json "
+        f"night --unattended --log {HOME}/night.log {extra} "
         f">> {HOME}/night-output.log 2>&1"
     )
     return ["/bin/sh", "-lc", command]
 
 
-def body(expression=NIGHTLY):
+def body(expression=NIGHTLY, name="night", enabled=True):
     return {
         "when": {
             "type": "cron",
@@ -50,18 +61,22 @@ def body(expression=NIGHTLY):
             "type": "exec",
             "timeout": 3600,
             "after": "sleep_if_woken",
-            "argv": night_argv(),
+            "argv": night_argv(name),
         },
-        "enabled": True,
+        "enabled": enabled,
     }
 
 
-def plan(action, sprite, expression=NIGHTLY):
-    path = f"/sprites/{valid_id(sprite)}/automations/{NAME}"
-    if action == "install":
+def plan(action, sprite, expression=None, name="night"):
+    if name not in AUTOMATIONS:
+        raise LGMError("Automation must be one of " + ", ".join(AUTOMATIONS))
+    expression = expression or AUTOMATIONS[name]
+    path = f"/sprites/{valid_id(sprite)}/automations/{name}"
+    if action in ("install", "disable"):
         if not re.fullmatch(r"[0-9*/,-]+( [0-9*/,-]+){4}", expression):
             raise LGMError("Cron must be five fields of digits, * / , -")
-        return "PUT", path, body(expression)
+        # No delete in the API: disable is the same automation with enabled false.
+        return "PUT", path, body(expression, name, action == "install")
     if action == "run":
         return "POST", path + "/run", None
     if action == "status":
@@ -69,8 +84,8 @@ def plan(action, sprite, expression=NIGHTLY):
     raise LGMError("Unknown automation action")
 
 
-def manage(api, action, sprite, dry_run=False, expression=NIGHTLY):
-    method, path, payload = plan(action, sprite, expression)
+def manage(api, action, sprite, dry_run=False, expression=None, name="night"):
+    method, path, payload = plan(action, sprite, expression, name)
     if dry_run:
         return {
             "dry_run": True,
@@ -88,10 +103,10 @@ def ist(stamp):
     return moment.astimezone(IST).strftime("%d %b %H:%M IST")
 
 
-def desk_status(api, sprite):
-    """For /api/public: next night and how the last one ended. A missing automation is not an error."""
+def desk_status(api, sprite, name="night"):
+    """Next night and how the last one ended. A missing automation is not an error."""
     try:
-        data = manage(api, "status", sprite)
+        data = manage(api, "status", sprite, name=name)
     except PlatformError as error:
         if error.status != 404:
             raise
@@ -140,11 +155,10 @@ def seed_night(app, night, evidence_kind="real-sprite-night"):
     # The backend may touch only this night's registered paths.
     app.backend.prefixes = [relative_path(p) for p in spec["prefixes"]]
     # A kept bench is restored by create(): refuse first, or a held night's evidence is wiped.
-    bench = getattr(app.backend, "bench", None)
-    held = bench and app.controller.open_run(bench)
+    held = bench_hold(app)
     if held:
         raise LGMError(
-            f"{held['id']} on {bench} is {held['phase']}: approve or decline it on the desk "
+            f"{held['id']} on {app.backend.bench} is {held['phase']}: approve or decline it "
             "before the next night"
         )
     machine = app.backend.create()
@@ -163,6 +177,72 @@ def seed_night(app, night, evidence_kind="real-sprite-night"):
         evidence_kind,
     )
     return run, spec["task"]
+
+
+def bench_hold(app):
+    """The run still open on the kept bench (held repair, incomplete, mid-investigation), or None."""
+    bench = getattr(app.backend, "bench", None)
+    return app.controller.open_run(bench) if bench else None
+
+
+class BenchBusy(LGMError):
+    pass
+
+
+@contextmanager
+def bench_lock(path, owner):
+    """One night on the kept bench at a time, for every script that drives it from this store.
+    The OS drops the lock when its process dies, so a crashed night never leaves it stuck."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = open(path, "a+b")
+    try:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            try:
+                holder = json.loads(path.read_bytes() or b"{}")
+            except (OSError, ValueError):
+                holder = {}  # Windows: the holder's locked byte cannot be read
+            raise BenchBusy(
+                "The bench is in use by "
+                + str(holder.get("owner") or "another night")
+                + (f" since {holder['since_ist']}" if holder.get("since_ist") else "")
+            ) from None
+        handle.seek(0)
+        handle.truncate()
+        handle.write(
+            json.dumps(
+                {
+                    "owner": owner,
+                    "pid": os.getpid(),
+                    "since_ist": datetime.now(IST).strftime("%d %b %H:%M IST"),
+                }
+            ).encode()
+        )
+        handle.flush()
+        yield
+    finally:
+        handle.close()
+
+
+@contextmanager
+def on_bench(app, owner):
+    """The bench lock around a night on a kept bench (in the store's folder, so every user of
+    that store shares it). A backend with its own workbench per night needs none."""
+    if getattr(getattr(app, "backend", None), "bench", None):
+        with bench_lock(app.store.root / "bench.lock", owner):
+            yield
+    else:
+        yield
 
 
 def journal_repairs(controller, run_id):
@@ -230,6 +310,9 @@ def night_receipt(app, run_id):
     return {
         "run_id": run_id,
         "title": run.get("title"),
+        "evidence_kind": run.get("evidence_kind"),
+        "governance": run.get("governance"),
+        "task_source": run.get("task_source"),
         "driver": run.get("driver"),
         "backend": run.get("backend"),
         "machine": run.get("machine"),
@@ -304,33 +387,36 @@ def run_night(
         )
     if repair not in REPAIR_POLICIES:
         raise LGMError("LGM_NIGHT_REPAIR must be hold or apply")
-    if scripted:
-        if not real_nights.REAL_NIGHTS.get(night, {}).get("scripted"):
-            raise LGMError("This night has no registered scripted actions")
-        ledger = None
-        run, _ = seed_night(app, night, "scripted-sprite-smoke")
-        task = real_nights.spec(night)["scripted"]
-    else:
-        if not app.claude:
-            raise LGMError("Configure the Claude controller connector and model first")
-        ledger = check_spend(spend_path, estimate_usd)
-        run, task = seed_night(app, night)
+    with on_bench(app, f"scheduled night {night}"):
+        if scripted:
+            if not real_nights.REAL_NIGHTS.get(night, {}).get("scripted"):
+                raise LGMError("This night has no registered scripted actions")
+            ledger = None
+            run, _ = seed_night(app, night, "scripted-sprite-smoke")
+            task = real_nights.spec(night)["scripted"]
+        else:
+            if not app.claude:
+                raise LGMError(
+                    "Configure the Claude controller connector and model first"
+                )
+            ledger = check_spend(spend_path, estimate_usd)
+            run, task = seed_night(app, night)
+        try:
+            return _night(app, run, task, ledger, spend_path, estimate_usd, repair)
+        finally:
+            write_receipt(app, run["id"], receipt_dir)
+
+
+def write_receipt(app, run_id, receipt_dir, **extra):
+    if receipt_dir is None:
+        return
     try:
-        return _night(app, run, task, ledger, spend_path, estimate_usd, repair)
-    finally:
-        if receipt_dir is not None:
-            try:
-                atomic_json(
-                    Path(receipt_dir) / f"{run['id']}.json",
-                    night_receipt(app, run["id"]),
-                )
-            except (LGMError, OSError, KeyError, TypeError) as error:
-                # Never hide the night's own outcome behind a receipt failure.
-                print(
-                    "LGM night: receipt not written:",
-                    type(error).__name__,
-                    file=sys.stderr,
-                )
+        atomic_json(
+            Path(receipt_dir) / f"{run_id}.json", night_receipt(app, run_id) | extra
+        )
+    except (LGMError, OSError, KeyError, TypeError) as error:
+        # Never hide the night's own outcome behind a receipt failure.
+        print("LGM night: receipt not written:", type(error).__name__, file=sys.stderr)
 
 
 def _night(app, run, task, ledger, spend_path, estimate_usd, repair):
@@ -391,3 +477,189 @@ def write_log(path, night, code, summary):
     line = " ".join(f"{stamp} night={night} exit={code} {summary}".split())
     with path.open("a", encoding="utf-8") as log:
         log.write(line + "\n")
+
+
+# ---------------------------------------------------------------- owner-governed nights
+# The owner types a task into Box tonight/task.txt from the phone; the owner-nights automation
+# runs `lgm night --unattended --task-from-box` every few minutes. No pre-registration: these
+# nights are labelled owner-governed everywhere and never count in a pre-registered round.
+GOVERNANCE = (
+    "owner-governed night: the task came from the owner's Box tonight/task.txt; "
+    "not a pre-registered round"
+)
+OWNER_NIGHT = (
+    "boot"  # N5's workbench (proj-a's dev server, proj-b on 8080, the crontab)
+)
+OWNER_CAP_USD = 0.05  # metered per night; the ledger's cap_usd is the total left
+# Haiku rate per token (input, output), the same rate the round drivers meter with.
+PRICES = {"claude-haiku-5-5": (0.10e-6, 0.50e-6)}
+
+
+def metered(claude, cap_usd):
+    """Meter every model call by its reported tokens; refuse a call once the night's cap is used.
+    Returns the running total as a one-item list (read it after the night)."""
+    if claude.model not in PRICES:
+        raise LGMError(
+            f"No metered price for {claude.model}; owner nights use Haiku 5.5"
+        )
+    price_in, price_out = PRICES[claude.model]
+    spent, send = [0.0], claude.message
+
+    def message(messages, tools, system, choice=None):
+        if spent[0] >= cap_usd:
+            raise LGMError(f"Night cost cap reached (${cap_usd:.2f})")
+        response = send(messages, tools, system, choice)
+        usage = response.get("usage") or {}
+        spent[0] += (
+            usage.get("input_tokens", 0) * price_in
+            + usage.get("output_tokens", 0) * price_out
+        )
+        return response
+
+    claude.message = message
+    return spent
+
+
+def read_status(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def owner_status(path, **fields):
+    """The desk's line about the phone nights (`/api/public` tonight). Rewritten on every poll;
+    only the last night and the last logged block carry over."""
+    previous = read_status(path)
+    atomic_json(
+        path,
+        {
+            "checked_ist": datetime.now(IST).strftime("%d %b %H:%M IST"),
+            "governance": GOVERNANCE,
+            "last_night": previous.get("last_night"),
+            "logged": previous.get("logged"),
+        }
+        | fields,
+    )
+
+
+def owner_night(
+    app,
+    spend_path,
+    status_path,
+    receipt_dir=None,
+    cap_usd=OWNER_CAP_USD,
+    scenario=OWNER_NIGHT,
+):
+    """One poll of the Box inbox. Returns (exit code, summary, log it?).
+
+    0 = nothing new, or a night ran and ended healthy, repaired or with a verified repair held;
+    1 = a night ran and ended otherwise; 3 = a task is waiting but the bench is busy, held or
+    the spend cap is reached (nothing claimed: the same task runs once the block clears).
+    A block is logged once per (task, reason), never silently skipped."""
+    if not app.claude:
+        raise LGMError("Configure the Claude controller connector and model first")
+    try:
+        with on_bench(app, "owner-governed night"):
+            held = bench_hold(app)
+            blocked = None
+            if held:
+                blocked = (
+                    f"bench held by {held['id']} ({held['phase']}): approve or decline "
+                    "it first"
+                )
+            elif not Path(spend_path).is_file():
+                blocked = f"no spend ledger at {Path(spend_path).name}: no night without a cap"
+            else:
+                try:
+                    check_spend(spend_path, cap_usd)
+                except LGMError as error:
+                    blocked = str(error)
+            if blocked:
+                waiting = app.tonight_task(claim=False)
+                key = waiting and f"{waiting['file_id']}:{waiting['etag']}:{blocked}"
+                log_it = bool(key) and read_status(status_path).get("logged") != key
+                owner_status(
+                    status_path,
+                    bench="held" if held else "free",
+                    held_run=held and {"id": held["id"], "phase": held["phase"]},
+                    task_waiting=bool(waiting),
+                    blocked=blocked,
+                    **({"logged": key} if log_it else {}),
+                )
+                if waiting:
+                    return 3, f"not run: a Box task is waiting; {blocked}", log_it
+                return 0, "not run: " + blocked, False
+            task = app.tonight_task(claim=True)
+            if not task:
+                owner_status(
+                    status_path, bench="free", task_waiting=False, blocked=None
+                )
+                return 0, "no new task.txt in Box tonight/", False
+            owner_status(
+                status_path,
+                bench="busy",
+                task_waiting=False,
+                blocked=None,
+                running=True,
+            )
+            run, _ = seed_night(app, scenario, "owner-governed-night")
+            record = app.store.get("run", run["id"])
+            record.update(
+                title=f"Owner-governed night ({scenario} workbench, task from Box)",
+                task_source=task["task_source"],
+                governance=GOVERNANCE,
+            )
+            app.controller.save(record)
+            spent = metered(app.claude, cap_usd)
+            try:
+                code, summary = _night(
+                    app, run, task["task"], None, spend_path, cap_usd, "hold"
+                )
+            except (
+                Exception
+            ) as error:  # the night still gets its ledger line and receipt
+                code, summary = 2, f"run={run['id']} failed: {type(error).__name__}"
+            finally:
+                ledger = json.loads(Path(spend_path).read_text(encoding="utf-8"))
+                ledger["entries"].append(
+                    {
+                        "at": datetime.now(IST).isoformat(),
+                        "usd": round(spent[0], 6),
+                        "run_id": run["id"],
+                        "what": "owner-governed night, metered tokens",
+                    }
+                )
+                atomic_json(spend_path, ledger)
+                write_receipt(app, run["id"], receipt_dir)
+            try:
+                app.tonight_answer(run["id"])
+                answer = "answer.md written to Box tonight/"
+            except Exception as error:
+                answer = f"Box answer failed: {type(error).__name__}"
+            phase = app.controller.load(run["id"])["phase"]
+            held_now = bench_hold(app)
+            owner_status(
+                status_path,
+                bench="held" if held_now else "free",
+                held_run=held_now
+                and {"id": held_now["id"], "phase": held_now["phase"]},
+                task_waiting=False,
+                blocked=None,
+                running=False,
+                last_night={
+                    "run_id": run["id"],
+                    "phase": phase,
+                    "task_source": task["task_source"],
+                    "usd": round(spent[0], 6),
+                    "finished_ist": datetime.now(IST).strftime("%d %b %H:%M IST"),
+                },
+            )
+            return (
+                code,
+                f"{summary} usd={spent[0]:.4f} {answer} ({task['task_source']})",
+                True,
+            )
+    except BenchBusy as error:
+        owner_status(status_path, bench="busy", blocked=str(error))
+        return 0, "not run: " + str(error), False

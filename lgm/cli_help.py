@@ -50,6 +50,10 @@ HELP = {
         "apply a verified repair (operator approval)",
         ["lgm apply run-045f5124f4b9 proposal-140602de321a"],
     ),
+    "lgm decline": (
+        "close a held or incomplete run without repairing it (frees a kept bench)",
+        ['lgm decline run-045f5124f4b9 --reason "owner: decline, not needed"'],
+    ),
     "lgm retest": (
         "re-verify a proposal against the machine as it is now",
         ["lgm retest run-045f5124f4b9"],
@@ -161,8 +165,13 @@ HELP = {
         ["lgm cloud bench-init --env-file /home/sprite/lgm-night.env"],
     ),
     "lgm cloud automation": (
-        "nightly Sprites automation on the controller",
-        ["lgm cloud automation status", "lgm cloud automation install --dry-run"],
+        "Sprites automations on the controller: the scheduled night and the owner's Box nights",
+        [
+            "lgm cloud automation status",
+            "lgm cloud automation install --dry-run",
+            "lgm cloud automation install --name owner-nights",
+            "lgm cloud automation disable --name owner-nights",
+        ],
     ),
     "lgm night": (
         "one full night, end to end, no prompts",
@@ -170,6 +179,7 @@ HELP = {
             "lgm night --unattended",
             "lgm night --unattended --night shared-config-parser",
             "lgm night --unattended --scripted --night shared-config-parser",
+            "lgm night --unattended --task-from-box --spend owner-nights-spend.json",
         ],
     ),
 }

@@ -1508,7 +1508,18 @@ async function boot() {
   else if (pub.featured) { run = pub.featured; renderRun(); }
   else { text('caption', 'No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.'); text('sewn-tag', 'NO NIGHT ON THIS DESK'); renderWalk(null); buttonState(); }
   await sleep(0); // the walk is one task, the track sheets below the fold another
-  renderBox(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit();
+  renderBox(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit(); renderTonight();
   routeHash();
+}
+// The owner's phone nights (Box tonight/task.txt): owner-governed, never a pre-registered round.
+function tonightLine(t) {
+  if (!t) return '';
+  const last = t.last_night ? ` Last: ${t.last_night.run_id}, ${label(t.last_night.phase)}, ${t.last_night.finished_ist}.` : '';
+  const bench = t.running ? 'a night is running now.' : t.bench === 'held' && t.held_run ? `the bench is held by ${t.held_run.id} (${label(t.held_run.phase)}) until the owner approves or declines it${t.task_waiting ? '; a new task is waiting' : ''}.` : t.blocked && t.task_waiting ? `a new task is waiting: ${t.blocked}.` : 'the bench is free.';
+  return `Owner-governed nights from Box (not pre-registered), checked ${t.checked_ist}: ${bench}${last}`;
+}
+function renderTonight() {
+  const line = tonightLine(pub?.tonight);
+  $('tonight-line').classList.toggle('hidden', !line); text('tonight-line', line);
 }
 boot().catch(e => showError(e, boot));
