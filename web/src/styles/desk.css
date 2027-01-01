@@ -1602,6 +1602,40 @@ legend {
 .out {
   max-height: 240px;
 }
+/* the guard's answer: a stitched label, one sentence, the JSON folded behind "raw receipt" */
+#guard-result {
+  max-height: none;
+}
+.verdict {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 3px 10px;
+  border: 1.5px dashed currentColor;
+  border-radius: 3px;
+  font-family: var(--slab);
+  font-weight: 700;
+  color: var(--indigo);
+}
+.verdict.v-block {
+  color: var(--red);
+}
+.verdict.v-review {
+  color: var(--gold-ink);
+}
+.raw-receipt pre {
+  max-height: 240px;
+  overflow: auto;
+}
+/* a recorded incident shown for a suggestion with no live match: dashed like the other recorded labels */
+.recorded-hit {
+  border-style: dashed;
+}
+/* no night to draw: a plain note in running stitch, not a spinner word */
+.caption.unpicked {
+  padding: 6px 10px;
+  border: 1.5px dashed var(--thread-mid);
+  border-radius: 3px;
+}
 
 /* ---------- nights carousel ---------- */
 .filters {
