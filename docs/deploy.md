@@ -331,8 +331,8 @@ in the nights' store (`lgm/automation.py` `owner_night`):
    task is **not** claimed: restoring the bench would wipe that run's evidence. The block is written
    once per task to `night.log` (`night=owner-nights exit=3 not run: a Box task is waiting; bench
    held by run-… (awaiting_approval) …`) and shown on the desk (`/api/public` `tonight`, the line under
-   Nights) until the owner approves or declines that run (`lgm decline <run> --reason …` or
-   `lgm apply <run> <proposal>` in the nights' store, run by the operator on the owner's word).
+   Nights) until the owner approves or declines that run **on the desk** (see "Deciding a held
+   owner night" below).
 3. Spend: a ledger file is required (no file, no night). It refuses when logged spend plus the
    night's cap ($0.05, `LGM_OWNER_NIGHT_CAP_USD`) would pass its `cap_usd`. Model calls are
    metered by their reported tokens, and a call past $0.05 is refused (the run then ends
@@ -355,6 +355,31 @@ A held action does not run, so the night can end `task_failed` with nothing brok
 
 `lgm cloud bench-status` (on the controller, nights' env) prints whether the bench is free, in use
 or held.
+
+#### Deciding a held owner night (WorkOS step-up on the desk)
+
+The desk reads the nights' store too (`LGM_OWNER_NIGHTS_STATE=/home/sprite/lgm-night-state` and
+`LGM_OWNER_NIGHTS_ENV=/home/sprite/lgm-night.env`, written into the desk env by the deploy script).
+A held owner night is listed in `GET /api/public/audit` `pending` (`owner_night: true`) with the
+same two links as a desk repair: `approve_url` and `decline_url`. Each is a fresh WorkOS sign-in
+(`max_age=0`), bound to that repair's digest, used once; the role is read live from WorkOS
+(`LGM_WORKOS_APPROVER_ROLE=admin`). A non-admin is refused and the refusal is journaled on the
+night's run, so it shows in `trail`. A changed repair (digest mismatch) or a sign-in older than
+300 s is refused and journaled. Only runs with `evidence_kind: owner-governed-night` are the
+desk's to decide; pre-registered round nights in the same store are never listed or decidable.
+
+The decision runs in the nights' store under the **bench lock** (`lgm/automation.py`
+`decide_held`): a bench in use by a night refuses it and nothing changes. Apply goes through the
+controller's usual checks (workbench unchanged since verification, both checks rerun twice, state
+matches the verified manifest; otherwise it restores the fresh checkpoint). Then the night's
+receipt in `/home/sprite/.lgm/nights/` and the desk's `tonight` line are rewritten, so the bench
+shows free at once and the next poll runs a waiting task.
+
+Operator fallback, on the controller in the nights' env:
+`lgm --state /home/sprite/lgm-night-state --env-file /home/sprite/lgm-night.env decline <run> --reason …`
+(or `apply <run> <proposal>`). It takes the same bench lock and rewrites the same receipt and line,
+but it is journaled as `via: operator-cli` (actor type `operator` in WorkOS and in the public
+trail), never as a WorkOS approval.
 
 ### Run the controller on its Sprite (older route: a `sprites-api` connector)
 

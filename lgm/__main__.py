@@ -517,10 +517,22 @@ def main():
                 if args.proposal
                 else app.propose(args.run_id)
             )
-        elif command == "apply":
-            emit(c.apply(args.run_id, args.proposal_id))
-        elif command == "decline":
-            emit(c.decline(args.run_id, args.reason))
+        elif command in ("apply", "decline"):
+            from .automation import decide_held
+
+            # Operator fallback: journaled as the operator at the CLI, never as WorkOS.
+            who = {"name": "Operator (CLI)", "via": "operator-cli"}
+            emit(
+                decide_held(
+                    app,
+                    args.run_id,
+                    (lambda: app.apply(args.run_id, args.proposal_id, who))
+                    if command == "apply"
+                    else (lambda: app.decline(args.run_id, args.reason, who)),
+                    settings.get("LGM_NIGHT_RECEIPTS"),
+                    settings.get("LGM_OWNER_NIGHTS_STATUS"),
+                )
+            )
         elif command == "retest":
             emit(c.retest(args.run_id))
         elif command == "night-two":
