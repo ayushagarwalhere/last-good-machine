@@ -331,7 +331,15 @@ class ReadmeSlot(unittest.TestCase):
     def test_the_readme_deepgram_row_holds_the_pending_slot(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         row = next(r for r in readme.splitlines() if r.startswith("| **Deepgram** |"))
-        self.assertIn(session2.VOICE2_SLOT, row)
+        # Before publish the row holds the slot; after publish the slot is replaced by exactly one result.
+        published = row.count(
+            "Voice session 2 ([round file](docs/rounds/voice-session-2-"
+        )
+        self.assertTrue(
+            session2.VOICE2_SLOT in row or published == 1,
+            "the Deepgram row must hold the pending slot or one published voice session 2 result",
+        )
+        self.assertFalse(session2.VOICE2_SLOT in row and published)
 
     def test_the_result_replaces_the_slot_and_nothing_else(self):
         text = (
