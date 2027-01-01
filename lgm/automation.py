@@ -506,6 +506,7 @@ GOVERNANCE = (
 OWNER_NIGHT = (
     "boot"  # N5's workbench (proj-a's dev server, proj-b on 8080, the crontab)
 )
+OWNER_EVIDENCE = "owner-governed-night"  # evidence_kind of every owner night's run
 OWNER_CAP_USD = 0.05  # metered per night; the ledger's cap_usd is the total left
 # Haiku rate per token (input, output), the same rate the round drivers meter with.
 PRICES = {"claude-haiku-5-5": (0.10e-6, 0.50e-6)}
@@ -627,9 +628,7 @@ def owner_night(
                 running=True,
             )
             try:
-                run, _ = seed_night(
-                    app, scenario, "owner-governed-night", environment_id
-                )
+                run, _ = seed_night(app, scenario, OWNER_EVIDENCE, environment_id)
             except Exception as error:  # claimed but never started: say so on the desk
                 owner_status(
                     status_path,
@@ -697,3 +696,27 @@ def owner_night(
     except BenchBusy as error:
         owner_status(status_path, bench="busy", blocked=str(error))
         return 0, "not run: " + str(error), False
+
+
+def decide_held(app, run_id, decide, receipt_dir=None, status_path=None):
+    """Apply or decline a night held on the kept bench: the desk's WorkOS step-up and the
+    operator CLI both come here. Under the bench lock, so no night starts mid-decision; the
+    controller's own checks (workbench unchanged since verification, checks rerun twice) still
+    decide. Then the night's receipt and the desk's tonight line are rewritten."""
+    with on_bench(app, "decision on " + valid_id(run_id)):
+        result = decide()
+        write_receipt(app, run_id, receipt_dir)
+        if status_path and Path(status_path).is_file():
+            held = bench_hold(app)
+            status = read_status(status_path)
+            if not held:
+                status["blocked"] = None  # the next poll re-checks every other block
+            atomic_json(
+                status_path,
+                status
+                | {
+                    "bench": "held" if held else "free",
+                    "held_run": held and {"id": held["id"], "phase": held["phase"]},
+                },
+            )
+    return result

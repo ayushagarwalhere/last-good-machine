@@ -900,7 +900,9 @@ function renderAudit(a) {
   pending.forEach(p => {
     const row = el('p', 'approve-row'), go = el('a', 'button primary', 'Try to approve');
     go.href = p.approve_url.replace(/^\//, ''); // a full-page sign-in with WorkOS, never a fetch
-    row.append(go, el('span', '', ` repair ${p.proposal_sha256}… · ${p.title || p.run_id}`)); box.append(row);
+    row.append(go);
+    if (/^\/auth\/login\?decline=run-[a-z0-9]+$/.test(p.decline_url || '')) { const no = el('a', 'button', 'Decline'); no.href = p.decline_url.replace(/^\//, ''); row.append(' ', no); }
+    row.append(el('span', '', ` repair ${p.proposal_sha256}… · ${p.title || p.run_id}`)); box.append(row);
   });
   if (pending.length && a.notice) box.append(el('p', 'note', a.notice + ' Anyone who is not the owner is refused, and the refusal shows up in the trail below.'));
   if (!a.sign_in) box.append(el('p', 'note', 'WorkOS sign-in is not set up on this desk.'));
