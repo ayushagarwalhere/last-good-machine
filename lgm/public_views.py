@@ -52,7 +52,11 @@ def trail_row(kind, run_id, body, run):
         "actor_type": actor["type"],
         "role": str(role)[:40],
         "run_id": run_id,
-    }
+    } | (
+        {"via": str(approver["via"])[:20]}
+        if approver.get("via") and kind != "approval_refused"
+        else {}
+    )
 
 
 def recorded_rows():
@@ -83,20 +87,23 @@ def recorded_rows():
     ]
 
 
-def audit_trail(store, limit=50):
-    rows, runs = [], {}
-    for event in store.recent_events(TRAIL_KINDS, limit):
-        run_id = event["run_id"]
-        if run_id not in runs:
-            try:
-                runs[run_id] = store.get("run", run_id)
-            except LGMError:
-                runs[run_id] = None
-        row = trail_row(event["kind"], run_id, event["body"], runs[run_id])
-        if row:
-            rows.append(
-                dict(row, time_ist=ist(event["created_at"]), source="live journal")
-            )
+def audit_trail(*stores, limit=50):
+    """Decisions from every store the desk decides for (its own, the owner nights')."""
+    rows = []
+    for store in stores:
+        runs = {}
+        for event in store.recent_events(TRAIL_KINDS, limit):
+            run_id = event["run_id"]
+            if run_id not in runs:
+                try:
+                    runs[run_id] = store.get("run", run_id)
+                except LGMError:
+                    runs[run_id] = None
+            row = trail_row(event["kind"], run_id, event["body"], runs[run_id])
+            if row:
+                rows.append(
+                    dict(row, time_ist=ist(event["created_at"]), source="live journal")
+                )
     # Newest first; "YYYY-MM-DD HH:MM:SS IST" sorts as text.
     return sorted(
         rows + recorded_rows(), key=lambda r: r.get("time_ist") or "", reverse=True

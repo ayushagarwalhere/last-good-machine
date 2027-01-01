@@ -47,11 +47,11 @@ HELP = {
         ],
     ),
     "lgm apply": (
-        "apply a verified repair (operator approval)",
+        "apply a verified repair (operator fallback: journaled as operator-cli, never WorkOS)",
         ["lgm apply run-045f5124f4b9 proposal-140602de321a"],
     ),
     "lgm decline": (
-        "close a held or incomplete run without repairing it (frees a kept bench)",
+        "close a held or incomplete run without repairing it (frees a kept bench; journaled as operator-cli)",
         ['lgm decline run-045f5124f4b9 --reason "owner: decline, not needed"'],
     ),
     "lgm retest": (

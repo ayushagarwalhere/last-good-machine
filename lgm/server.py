@@ -22,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import personal, public_views
+from .automation import OWNER_EVIDENCE, decide_held
 from .common import LGMError, digest, identifier, now
 from .integrations import (
     CONFIDENCE_GATE,
@@ -211,6 +212,7 @@ class IncidentServer(ThreadingHTTPServer):
         public_hosts=(),
         featured_receipt=None,
         seed_dir=None,
+        nights=None,
     ):
         local = address[0] in {"127.0.0.1", "localhost", "::1"}
         if not local and (
@@ -223,6 +225,9 @@ class IncidentServer(ThreadingHTTPServer):
                 "A non-loopback server needs a 32+ character LGM_UI_TOKEN and HTTPS LGM_PUBLIC_ORIGIN"
             )
         self.app, self.local = app, local
+        # The owner-nights store on this Sprite (lgm/automation.py owner_night): its held nights
+        # are decided here through the same WorkOS step-up as the desk's own repairs.
+        self.nights = nights
         self.replays = {}  # recorded drill replays, id "replay-<option>"
         self.token = token or secrets.token_urlsafe(32)
         self.public_origin = public_origin
@@ -240,7 +245,12 @@ class IncidentServer(ThreadingHTTPServer):
                 for k, v in settings.items()
                 if SECRET_SETTING.search(k) and len(str(v)) >= 6
             }
-            | {str(app.root), str(app.root).replace("\\", "/")},
+            | {
+                str(a.root).replace("\\", "/") if slash else str(a.root)
+                for a in (app, nights)
+                if a
+                for slash in (False, True)
+            },
             key=len,
             reverse=True,
         )
@@ -472,14 +482,27 @@ class IncidentServer(ThreadingHTTPServer):
             )
         if operation == "retest":
             return controller.retest(run_id)
-        if operation == "apply":
-            return app.apply(run_id, data["proposal_id"], data.get("approved_by"))
-        if operation == "decline":
-            reason = data.get("reason") if isinstance(data.get("reason"), str) else ""
-            return app.decline(
-                run_id,
-                reason.strip() or "Declined by the owner",
-                data.get("approved_by"),
+        if operation in REPAIR_DECISIONS:
+            home = self.home(run_id)
+
+            def decide():
+                if operation == "apply":
+                    return home.apply(
+                        run_id, data["proposal_id"], data.get("approved_by")
+                    )
+                reason = data.get("reason")
+                return home.decline(
+                    run_id,
+                    (reason.strip() if isinstance(reason, str) else "")
+                    or "Declined by the owner",
+                    data.get("approved_by"),
+                )
+
+            if home is app:
+                return decide()
+            # An owner night: on the kept bench, under its lock, receipt and tonight line after.
+            return decide_held(
+                home, run_id, decide, self.night_receipts, self.owner_nights_file
             )
         if operation == "audit_export":
             if not getattr(app, "workos", None):
@@ -911,7 +934,10 @@ class IncidentServer(ThreadingHTTPServer):
     def pending_approvals(self):
         """Repairs a visitor can press "Try to approve" on: each needs a fresh WorkOS sign-in."""
         found = []
-        for run in self.app.store.list("run"):
+        runs = self.app.store.list("run") + (
+            self.nights.store.list("run") if self.nights else []
+        )
+        for run in runs:
             if run.get("phase") != "awaiting_approval":
                 continue
             try:
@@ -922,11 +948,27 @@ class IncidentServer(ThreadingHTTPServer):
                 {
                     "run_id": run["id"],
                     "title": str(run.get("title") or "")[:120],
+                    "owner_night": pending["owner_night"],
                     "proposal_sha256": pending["digest"][:16],
                     "approve_url": "/auth/login?approve=" + run["id"],
+                    "decline_url": "/auth/login?decline=" + run["id"],
                 }
             )
         return found[:10]
+
+    def home(self, run_id):
+        """The app whose store holds this run: the desk's own, else an owner-governed night in
+        the nights' store (only those: other nights there are pre-registered rounds)."""
+        try:
+            self.app.store.get("run", run_id)
+            return self.app
+        except LGMError:
+            if not self.nights:
+                raise
+        run = self.nights.store.get("run", run_id)
+        if run.get("evidence_kind") != OWNER_EVIDENCE:
+            raise LGMError("That night is not the desk's to decide.")
+        return self.nights
 
     def audit_view(self):
         """Public approval trail: decision, actor type, role, time in IST. No names, emails or ids."""
@@ -936,14 +978,20 @@ class IncidentServer(ThreadingHTTPServer):
                 "notice": "Signing in records your WorkOS user id and first name in this desk's "
                 "audit log; this public view shows only actor type, role, decision and time.",
                 "pending": self.pending_approvals() if self.sign_in_ready() else [],
-                "trail": public_views.audit_trail(self.app.store),
+                "trail": public_views.audit_trail(
+                    self.app.store, *([self.nights.store] if self.nights else [])
+                ),
             }
         )
 
     def pending_repair(self, run_id):
         """The repair an approve link is for: the newest verified, non-rewind proposal of a run
         waiting for approval, and the digest that binds a sign-in to exactly that proposal."""
-        run = self.app.store.get("run", run_id) if isinstance(run_id, str) else None
+        try:
+            home = self.home(run_id) if isinstance(run_id, str) else None
+            run = home and home.store.get("run", run_id)
+        except LGMError:
+            run = None
         if not run or run.get("phase") != "awaiting_approval":
             raise LGMError("No repair is waiting for approval on that run.")
         from .controller import is_rewind
@@ -962,10 +1010,23 @@ class IncidentServer(ThreadingHTTPServer):
             "proposal": p["proposal"],
             "expected_state": p.get("expected_state"),
         }
-        return {"run_id": run_id, "proposal_id": p["id"], "digest": digest(bound)}
+        return {
+            "run_id": run_id,
+            "proposal_id": p["id"],
+            "digest": digest(bound),
+            "owner_night": home is not self.app,
+        }
 
-    def start_login(self, redirect_uri, approve=None):
-        pending = self.pending_repair(approve) if approve else None
+    def start_login(self, redirect_uri, approve=None, decline=None):
+        """A sign-in; with approve or decline, a fresh one bound to that run's repair digest."""
+        run_id = approve or decline
+        pending = (
+            dict(
+                self.pending_repair(run_id), decision="apply" if approve else "decline"
+            )
+            if run_id
+            else None
+        )
         verifier, challenge = pkce_pair()
         state, at = secrets.token_urlsafe(24), time.monotonic()
         with self.login_lock:
@@ -980,8 +1041,9 @@ class IncidentServer(ThreadingHTTPServer):
             redirect_uri, state, challenge, fresh=bool(pending)
         )
 
-    def step_up_approve(self, user, pending):
-        """Apply exactly the repair this fresh sign-in was started for, once. Returns the page text."""
+    def step_up_approve(self, user, pending, role=None):
+        """Apply (or decline) exactly the repair this fresh sign-in was started for, once.
+        Returns the page text."""
         claims_ok = (
             user.get("sub") == user["id"]
             and user.get("iss")
@@ -1015,6 +1077,7 @@ class IncidentServer(ThreadingHTTPServer):
             raise LGMError(
                 "The repair changed after you started signing in. Nothing was changed; open it again."
             )
+        decision = pending.get("decision", "apply")
         approved_by = {
             "user_id": user["id"],
             "name": user["first_name"][:60],
@@ -1024,7 +1087,21 @@ class IncidentServer(ThreadingHTTPServer):
             "auth_age_s": age,
             "auth_method": str(user.get("method") or "unknown")[:40],
             "session": hashlib.sha256(str(user.get("sid")).encode()).hexdigest()[:12],
+            **({"role": role} if role else {}),  # the WorkOS role read live at sign-in
         }
+        if decision == "decline":
+            self.job(
+                "decline",
+                {
+                    "run_id": pending["run_id"],
+                    "reason": "Declined by the owner after a fresh WorkOS sign-in",
+                    "approved_by": approved_by,
+                },
+            )
+            return (
+                f"Declined {age} s after a fresh WorkOS sign-in. Repair {pending['digest'][:12]} "
+                "is not applied; the desk shows the result."
+            )
         self.job(
             "apply",
             {
@@ -1039,7 +1116,7 @@ class IncidentServer(ThreadingHTTPServer):
         )
 
     def refuse_step_up(self, user, pending, why, role=None):
-        self.app.store.event(
+        self.home(pending["run_id"]).store.event(
             pending["run_id"],
             "approval_refused",
             {
@@ -1047,7 +1124,7 @@ class IncidentServer(ThreadingHTTPServer):
                 "name": user["first_name"][:60],
                 "role": role,
                 "needs": "fresh sign-in bound to repair " + pending["digest"][:12],
-                "operation": "apply: " + why,
+                "operation": pending.get("decision", "apply") + ": " + why,
             },
         )
 
@@ -1061,9 +1138,13 @@ class IncidentServer(ThreadingHTTPServer):
 
     def refuse(self, user, role, operation, run_id):
         """Journal a refused approval; the WorkOS listener turns it into repair.approval_refused."""
-        if not run_id or not self.app.store.get("run", run_id):
+        try:
+            store = self.home(run_id).store if run_id else None
+        except LGMError:
             return
-        self.app.store.event(
+        if not store:
+            return
+        store.event(
             run_id,
             "approval_refused",
             {
@@ -1088,7 +1169,7 @@ class IncidentServer(ThreadingHTTPServer):
             trusted, role = self.approver(user["id"])
             if trusted:
                 if pending:
-                    return user, self.step_up_approve(user, pending)
+                    return user, self.step_up_approve(user, pending, role)
                 return user, None
             if pending:
                 self.refuse_step_up(
@@ -1395,11 +1476,15 @@ class Handler(BaseHTTPRequestHandler):
             origin = self.server.public_origin or "http://" + self.headers.get(
                 "Host", ""
             )
-            approve = (urllib.parse.parse_qs(query).get("approve") or [None])[0]
+            params = urllib.parse.parse_qs(query)
+            approve = (params.get("approve") or [None])[0]
+            decline = (params.get("decline") or [None])[0]
             try:
+                if approve and decline:
+                    raise LGMError("Approve or decline, not both. Nothing was changed.")
                 return self.redirect(
                     self.server.start_login(
-                        origin.rstrip("/") + "/auth/callback", approve
+                        origin.rstrip("/") + "/auth/callback", approve, decline
                     )
                 )
             except Limited as error:
@@ -1723,6 +1808,26 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(400, {"error": str(error)})
 
 
+def nights_app(settings):
+    """The owner-nights store and env on this Sprite (LGM_OWNER_NIGHTS_STATE/_ENV), or None.
+    A broken nights config never stops the desk: it says so and decides its own runs only."""
+    state, env = (
+        settings.get("LGM_OWNER_NIGHTS_STATE"),
+        settings.get("LGM_OWNER_NIGHTS_ENV"),
+    )
+    if not state or not env:
+        return None
+    from .app import Application
+    from .platform_gate import load_settings
+
+    try:
+        return Application(Path(state), load_settings(Path(env)))
+    except Exception as error:
+        why = str(error) if isinstance(error, LGMError) else type(error).__name__
+        print("Owner nights not decidable on this desk:", why, flush=True)
+        return None
+
+
 def serve(app, host="127.0.0.1", port=8080):
     server = IncidentServer(
         (host, port),
@@ -1733,6 +1838,7 @@ def serve(app, host="127.0.0.1", port=8080):
         app.settings.get("LGM_FEATURED_RECEIPT", FEATURED_RECEIPT),
         # LGM_DESK_SEED= (empty) turns the committed seed off.
         app.settings.get("LGM_DESK_SEED", SEED_DIR) or None,
+        nights_app(app.settings),
     )
     print(f"Last Good Machine: http://{host}:{server.server_port}", flush=True)
     print("Evidence mode:", app.backend.kind, flush=True)
