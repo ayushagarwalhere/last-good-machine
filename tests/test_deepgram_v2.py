@@ -377,3 +377,20 @@ class NativeVoiceDesk(VoiceDesk):
         body = json.loads(body)
         self.assertIn("answer", body)
         self.assertNotIn("saved", body)
+        event = self.app.store.events("voice")[-1]
+        self.assertEqual(event["kind"], "voice_boundary")
+        self.assertEqual(event["body"]["request_id"], "req-9")
+        self.assertEqual(event["body"]["boundary_path"], body["boundary_path"])
+        self.assertIn("transcript", event["body"])
+
+    def test_mine_after_a_readback_is_journaled_with_its_request(self):
+        self.app.answer_boundary = Mock(
+            return_value={"path": "a.csv", "saved_to": "box", "box_file_id": "77"}
+        )
+        self.server.dispatch(
+            "boundary", {"path": "a.csv", "owner": "mine", "request_id": "req-9"}
+        )
+        event = self.app.store.events("voice")[-1]
+        self.assertEqual(event["kind"], "voice_boundary_confirmed")
+        self.assertEqual(event["body"]["request_id"], "req-9")
+        self.assertEqual(event["body"]["box_file_id"], "77")

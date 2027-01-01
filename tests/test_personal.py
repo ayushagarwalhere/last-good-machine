@@ -158,7 +158,9 @@ class AskOnce(unittest.TestCase):
         app = Application(Path(self.dir.name) / "covered")
         app.local_note().parent.mkdir(parents=True, exist_ok=True)
         app.local_note().write_text("`.local/bin` is mine\n", encoding="utf-8")
-        self.assertIsNone(app.sample(use_venvs=False, full=True)["ask_once"])
+        run = app.sample(use_venvs=False, full=True)
+        # The local note now also blocks the night's delete, so there may be no incident at all.
+        self.assertIsNone(run.get("ask_once"))
 
     def test_unsafe_answers_are_refused(self):
         for path, owner in (

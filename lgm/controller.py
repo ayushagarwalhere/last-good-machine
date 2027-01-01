@@ -59,6 +59,8 @@ class Controller:
     def __init__(self, store, backend, memory):
         self.store, self.backend, self.memory = store, backend, memory
         self.retrieval = None  # set by Application: semantic guard (review only)
+        # set by Application: the owner's boundaries note (can only tighten)
+        self.owner_note = None
 
     def load(self, run_id):
         run = self.store.get("run", run_id)
@@ -213,6 +215,8 @@ class Controller:
                 not state.get("stale", True),
                 run["environment_id"],
             )
+            if self.owner_note:
+                decision = self.owner_note(action, decision)
             if self.retrieval:
                 decision = self.retrieval.review_action(
                     decision,

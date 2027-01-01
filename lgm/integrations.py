@@ -1833,7 +1833,7 @@ class Retrieval:
 VOICES = {"narrator": "flux-haley-en", "alarm": "flux-wade-en", "darner": "flux-kit-en"}
 MAX_KEYTERMS = 30
 BREATHS_IN_PARALLEL = 4
-REFUSAL_LINE = "I can't approve repairs by voice. Type the repair token on the desk."
+REFUSAL_LINE = "I can't approve repairs by voice. Use Approve with a fresh WorkOS sign-in on the desk."
 BASE_KEYTERMS = [
     "lgm-report",
     "Last Good Machine",
