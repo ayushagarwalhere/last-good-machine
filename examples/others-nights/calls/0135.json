@@ -1,0 +1,91 @@
+{
+ "seq": 135,
+ "at": "2027-01-01T16:28:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "495930f086c0c9f935d29cd507f4ab5e4787ca93c43b7527516154f932358358",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Abnormal quota depletion after ChatGPT/Codex usage merge \u2014 Possible incorrect scaling factor. Quota consumption spiked abnormally after ChatGPT/Codex usage merge; weekly reset date shifted unexpectedly.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1141,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-41785",
+    0.3927,
+    null
+   ],
+   [
+    "gh-codex-36663",
+    0.3185,
+    null
+   ],
+   [
+    "gh-codex-47994",
+    0.2983,
+    null
+   ],
+   [
+    "gh-claude-code-87421",
+    0.2865,
+    null
+   ],
+   [
+    "gh-codex-12519",
+    0.2669,
+    null
+   ],
+   [
+    "gh-claude-code-52064",
+    0.2647,
+    null
+   ],
+   [
+    "gh-claude-code-29502",
+    0.2551,
+    null
+   ],
+   [
+    "gh-codex-9345",
+    0.2549,
+    null
+   ],
+   [
+    "gh-claude-code-86201",
+    0.2539,
+    null
+   ],
+   [
+    "gh-claude-code-47694",
+    0.2537,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4809,
+   "embed_total_tokens": 44
+  }
+ }
+}

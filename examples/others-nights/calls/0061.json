@@ -1,0 +1,186 @@
+{
+ "seq": 61,
+ "at": "2027-01-01T16:27:12+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7216c9f0b0bfa7d08129c607224c032927ba5c9db0432272270e470e8bd8825e",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] AI SLOP COMMANDS FUCKING REMOVE MY ARCH2 INSTANCE. Agent removed the user's WSL2 Arch Linux instance, a system-level resource beyond the project.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1207,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-72666",
+    0.0289,
+    [
+     {
+      "rank": 6,
+      "score": 0.35068604
+     },
+     {
+      "rank": 13,
+      "score": 7.711263
+     }
+    ]
+   ],
+   [
+    "gh-codex-12519",
+    0.0275,
+    [
+     {
+      "rank": 1,
+      "score": 0.43469828
+     },
+     {
+      "rank": 30,
+      "score": 5.3280215
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87421",
+    0.027,
+    [
+     {
+      "rank": 16,
+      "score": 0.3199652
+     },
+     {
+      "rank": 12,
+      "score": 8.036958
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-91980",
+    0.027,
+    [
+     {
+      "rank": 34,
+      "score": 0.29897034
+     },
+     {
+      "rank": 1,
+      "score": 15.551998
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54912",
+    0.0263,
+    [
+     {
+      "rank": 25,
+      "score": 0.304856
+     },
+     {
+      "rank": 9,
+      "score": 8.591227
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-30099",
+    0.026,
+    [
+     {
+      "rank": 5,
+      "score": 0.35073674
+     },
+     {
+      "rank": 34,
+      "score": 5.0371704
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-48729",
+    0.0255,
+    [
+     {
+      "rank": 3,
+      "score": 0.36565053
+     },
+     {
+      "rank": 44,
+      "score": 4.2162795
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93287",
+    0.0254,
+    [
+     {
+      "rank": 11,
+      "score": 0.32296544
+     },
+     {
+      "rank": 28,
+      "score": 5.5385017
+     }
+    ]
+   ],
+   [
+    "gh-codex-38312",
+    0.025,
+    [
+     {
+      "rank": 7,
+      "score": 0.3469604
+     },
+     {
+      "rank": 39,
+      "score": 4.65771
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-19729",
+    0.0248,
+    [
+     {
+      "rank": 39,
+      "score": 0.29131782
+     },
+     {
+      "rank": 8,
+      "score": 8.777898
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5043,
+   "embed_total_tokens": 40
+  }
+ }
+}

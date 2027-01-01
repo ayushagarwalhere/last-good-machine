@@ -1,0 +1,91 @@
+{
+ "seq": 119,
+ "at": "2027-01-01T16:28:26+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3323237cb5558e42a65805d068506b39f8f329abcc5a0b649ddb4cb50d399bd9",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Codex coordinator accumulates overlapping uncommitted worktrees without integration checkpoints. Coordinator creates overlapping worktrees without integration checkpoints",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1185,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-74719",
+    0.3581,
+    null
+   ],
+   [
+    "gh-codex-38541",
+    0.3488,
+    null
+   ],
+   [
+    "gh-claude-code-77661",
+    0.341,
+    null
+   ],
+   [
+    "gh-claude-code-46444",
+    0.328,
+    null
+   ],
+   [
+    "gh-codex-41597",
+    0.3238,
+    null
+   ],
+   [
+    "gh-claude-code-59567",
+    0.3228,
+    null
+   ],
+   [
+    "gh-claude-code-77268",
+    0.31,
+    null
+   ],
+   [
+    "gh-codex-21823",
+    0.3092,
+    null
+   ],
+   [
+    "gh-claude-code-38287",
+    0.3059,
+    null
+   ],
+   [
+    "gh-claude-code-90943",
+    0.2962,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5235,
+   "embed_total_tokens": 25
+  }
+ }
+}

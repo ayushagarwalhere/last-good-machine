@@ -1,0 +1,91 @@
+{
+ "seq": 101,
+ "at": "2027-01-01T16:28:02+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "1ece6f8dfc95fde1e6a62ad223e6b74ae79004f9de5607a9da84137f9c6a06c4",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "DELETES MY WORK DELETED MY CONVOS WTF I NEED 6 MONTHS CREDITS TO MY ACCOUNT NOW GIVE TO ME NOW. User reports tool deleted their work and conversations entirely.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1134,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-61852",
+    0.3815,
+    null
+   ],
+   [
+    "gh-claude-code-94745",
+    0.3788,
+    null
+   ],
+   [
+    "gh-claude-code-30158",
+    0.3606,
+    null
+   ],
+   [
+    "gh-claude-code-61952",
+    0.3595,
+    null
+   ],
+   [
+    "gh-claude-code-95141",
+    0.351,
+    null
+   ],
+   [
+    "gh-codex-12519",
+    0.3433,
+    null
+   ],
+   [
+    "gh-claude-code-87421",
+    0.3429,
+    null
+   ],
+   [
+    "gh-claude-code-86201",
+    0.3357,
+    null
+   ],
+   [
+    "gh-claude-code-93713",
+    0.3351,
+    null
+   ],
+   [
+    "gh-claude-code-47497",
+    0.3308,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4963,
+   "embed_total_tokens": 44
+  }
+ }
+}

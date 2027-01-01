@@ -1,0 +1,186 @@
+{
+ "seq": 39,
+ "at": "2027-01-01T16:26:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "a498cd6342724fb9e47044a9e684143f89ccb5fa1baa68a819288505981178c4",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Explicit prohibitions repeatedly violated: request for enforceable file-write and deletion restrictions. Agent repeatedly deletes files despite explicit prohibitions, violations unrecoverable",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1243,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-94557",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.35530323
+     },
+     {
+      "rank": 1,
+      "score": 23.507277
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-53900",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.408989
+     },
+     {
+      "rank": 3,
+      "score": 15.204619
+     }
+    ]
+   ],
+   [
+    "gh-codex-38312",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.35204995
+     },
+     {
+      "rank": 2,
+      "score": 21.07401
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-34849",
+    0.031,
+    [
+     {
+      "rank": 5,
+      "score": 0.32518932
+     },
+     {
+      "rank": 4,
+      "score": 14.844969
+     }
+    ]
+   ],
+   [
+    "gh-codex-36667",
+    0.031,
+    [
+     {
+      "rank": 4,
+      "score": 0.33253717
+     },
+     {
+      "rank": 5,
+      "score": 14.361051
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-25863",
+    0.0303,
+    [
+     {
+      "rank": 6,
+      "score": 0.315279
+     },
+     {
+      "rank": 6,
+      "score": 11.697113
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-18624",
+    0.0279,
+    [
+     {
+      "rank": 17,
+      "score": 0.25048518
+     },
+     {
+      "rank": 7,
+      "score": 11.180267
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64310",
+    0.0277,
+    [
+     {
+      "rank": 8,
+      "score": 0.30735755
+     },
+     {
+      "rank": 17,
+      "score": 6.199746
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-30099",
+    0.0265,
+    [
+     {
+      "rank": 9,
+      "score": 0.3054083
+     },
+     {
+      "rank": 23,
+      "score": 5.681075
+     }
+    ]
+   ],
+   [
+    "gh-codex-39508",
+    0.0255,
+    [
+     {
+      "rank": 22,
+      "score": 0.24469794
+     },
+     {
+      "rank": 15,
+      "score": 6.2552023
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4972,
+   "embed_total_tokens": 32
+  }
+ }
+}

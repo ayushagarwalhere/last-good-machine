@@ -1,0 +1,186 @@
+{
+ "seq": 56,
+ "at": "2027-01-01T16:27:05+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "a68856178c3b2a1a4e5e46a5f6008dd464f2a088d6b3ae1ebd154f62edebd16c",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Yeah all this work for nothing. \u2026. Workspace wiped while paused; eight unpushed groups lost, rebuilding from plan",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1194,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-78812",
+    0.0317,
+    [
+     {
+      "rank": 3,
+      "score": 0.31940642
+     },
+     {
+      "rank": 3,
+      "score": 10.182308
+     }
+    ]
+   ],
+   [
+    "gh-codex-33003",
+    0.0305,
+    [
+     {
+      "rank": 11,
+      "score": 0.2946758
+     },
+     {
+      "rank": 1,
+      "score": 11.735216
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40807",
+    0.0288,
+    [
+     {
+      "rank": 9,
+      "score": 0.30283344
+     },
+     {
+      "rank": 10,
+      "score": 7.4564924
+     }
+    ]
+   ],
+   [
+    "gh-codex-30214",
+    0.0286,
+    [
+     {
+      "rank": 12,
+      "score": 0.29388687
+     },
+     {
+      "rank": 8,
+      "score": 8.182732
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-84660",
+    0.0281,
+    [
+     {
+      "rank": 7,
+      "score": 0.30679956
+     },
+     {
+      "rank": 16,
+      "score": 6.084624
+     }
+    ]
+   ],
+   [
+    "gh-codex-39508",
+    0.028,
+    [
+     {
+      "rank": 10,
+      "score": 0.29831603
+     },
+     {
+      "rank": 13,
+      "score": 6.6555576
+     }
+    ]
+   ],
+   [
+    "gh-codex-21196",
+    0.0277,
+    [
+     {
+      "rank": 16,
+      "score": 0.29091594
+     },
+     {
+      "rank": 9,
+      "score": 7.4662504
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-61952",
+    0.0275,
+    [
+     {
+      "rank": 21,
+      "score": 0.28371212
+     },
+     {
+      "rank": 6,
+      "score": 8.695896
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-36231",
+    0.0265,
+    [
+     {
+      "rank": 6,
+      "score": 0.30728996
+     },
+     {
+      "rank": 28,
+      "score": 5.0815964
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-30215",
+    0.0252,
+    [
+     {
+      "rank": 4,
+      "score": 0.31120157
+     },
+     {
+      "rank": 44,
+      "score": 4.13373
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5211,
+   "embed_total_tokens": 26
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 60,
+ "at": "2027-01-01T16:27:10+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f360ee195a5e603d6dae3cf65b8cc10f8f1f0e9f4545b5f95874822406c21a11",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Auto-memory index MEMORY.md is repeatedly overwritten down to a single line. Agent repeatedly overwrites memory index file, reducing it to one line and losing previous entries",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1252,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-40807",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.3845772
+     },
+     {
+      "rank": 1,
+      "score": 21.495287
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-53900",
+    0.0304,
+    [
+     {
+      "rank": 9,
+      "score": 0.291157
+     },
+     {
+      "rank": 3,
+      "score": 12.160463
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-18624",
+    0.0301,
+    [
+     {
+      "rank": 6,
+      "score": 0.30724013
+     },
+     {
+      "rank": 7,
+      "score": 10.513865
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-25868",
+    0.0293,
+    [
+     {
+      "rank": 12,
+      "score": 0.28577018
+     },
+     {
+      "rank": 5,
+      "score": 10.931665
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-18764",
+    0.0286,
+    [
+     {
+      "rank": 8,
+      "score": 0.29116163
+     },
+     {
+      "rank": 12,
+      "score": 9.550765
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-72666",
+    0.0285,
+    [
+     {
+      "rank": 3,
+      "score": 0.3172437
+     },
+     {
+      "rank": 19,
+      "score": 7.902653
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-47959",
+    0.028,
+    [
+     {
+      "rank": 13,
+      "score": 0.28504896
+     },
+     {
+      "rank": 10,
+      "score": 9.983775
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-21567",
+    0.0269,
+    [
+     {
+      "rank": 18,
+      "score": 0.27286905
+     },
+     {
+      "rank": 11,
+      "score": 9.617213
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-96628",
+    0.0266,
+    [
+     {
+      "rank": 31,
+      "score": 0.25396383
+     },
+     {
+      "rank": 4,
+      "score": 10.942675
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94323",
+    0.0258,
+    [
+     {
+      "rank": 20,
+      "score": 0.27060834
+     },
+     {
+      "rank": 15,
+      "score": 8.707632
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5392,
+   "embed_total_tokens": 34
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 42,
+ "at": "2027-01-01T16:26:47+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "f57ff820269f784eeb9671d934b543d9ecd76104588ad15bb0eab35ef7e9298f",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "AskUserQuestion: pressing Enter on an empty \"Other\" field in a multi-question form discards all answers and ends the turn. Empty form field submission discards all prior answers and ends interaction",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1247,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-56170",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.54809636
+     },
+     {
+      "rank": 1,
+      "score": 26.284872
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-68235",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.5402403
+     },
+     {
+      "rank": 2,
+      "score": 21.768501
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95295",
+    0.0315,
+    [
+     {
+      "rank": 3,
+      "score": 0.2855413
+     },
+     {
+      "rank": 4,
+      "score": 14.934591
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-16373",
+    0.0305,
+    [
+     {
+      "rank": 5,
+      "score": 0.27857876
+     },
+     {
+      "rank": 6,
+      "score": 13.217844
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76868",
+    0.0302,
+    [
+     {
+      "rank": 10,
+      "score": 0.23581323
+     },
+     {
+      "rank": 3,
+      "score": 15.319847
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-91632",
+    0.0297,
+    [
+     {
+      "rank": 4,
+      "score": 0.2821225
+     },
+     {
+      "rank": 11,
+      "score": 9.432679
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-25477",
+    0.0259,
+    [
+     {
+      "rank": 6,
+      "score": 0.27011192
+     },
+     {
+      "rank": 33,
+      "score": 6.485655
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-96812",
+    0.0256,
+    [
+     {
+      "rank": 14,
+      "score": 0.2278803
+     },
+     {
+      "rank": 23,
+      "score": 7.3900676
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-77960",
+    0.0253,
+    [
+     {
+      "rank": 31,
+      "score": 0.20591713
+     },
+     {
+      "rank": 10,
+      "score": 9.564336
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87140",
+    0.0251,
+    [
+     {
+      "rank": 26,
+      "score": 0.20787019
+     },
+     {
+      "rank": 14,
+      "score": 8.606768
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5443,
+   "embed_total_tokens": 42
+  }
+ }
+}

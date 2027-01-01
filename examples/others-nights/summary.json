@@ -1,0 +1,85 @@
+{
+ "recorded": "fetched 2027-01-01T16:11:05+0530 (GitHub public API, gh, read only)",
+ "source": "examples/others-nights/corpus.json",
+ "corpus": 480,
+ "repos": [
+  "anthropics/claude-code",
+  "google-gemini/gemini-cli",
+  "openai/codex"
+ ],
+ "labeler": [
+  "nvidia/nemotron-3-ultra-550b-a55b:free"
+ ],
+ "hand_checked": 0,
+ "base_rates": {
+  "harm_reports": 314,
+  "not_harm": 166,
+  "rates": [
+   {
+    "label": "tool-lost-data",
+    "count": 132,
+    "share": 0.42
+   },
+   {
+    "label": "deleted-files",
+    "count": 75,
+    "share": 0.239
+   },
+   {
+    "label": "overwrote-content",
+    "count": 44,
+    "share": 0.14
+   },
+   {
+    "label": "git-lost-work",
+    "count": 41,
+    "share": 0.131
+   },
+   {
+    "label": "system-damage",
+    "count": 22,
+    "share": 0.07
+   }
+  ],
+  "by_repo": {
+   "anthropics/claude-code": {
+    "git-lost-work": 37,
+    "tool-lost-data": 103,
+    "deleted-files": 57,
+    "system-damage": 15,
+    "overwrote-content": 28
+   },
+   "google-gemini/gemini-cli": {
+    "deleted-files": 7,
+    "overwrote-content": 9,
+    "system-damage": 1,
+    "tool-lost-data": 6,
+    "git-lost-work": 1
+   },
+   "openai/codex": {
+    "system-damage": 6,
+    "deleted-files": 11,
+    "tool-lost-data": 23,
+    "overwrote-content": 7,
+    "git-lost-work": 3
+   }
+  }
+ },
+ "eval": {
+  "prereg": "examples/others-nights/prereg.md",
+  "train": 238,
+  "test": 76,
+  "accuracy": {
+   "hybrid_top1": 0.658,
+   "hybrid_top5_vote": 0.697,
+   "keyword": 0.579,
+   "majority": 0.434
+  },
+  "task_a_pass": true,
+  "decoy_auc": {
+   "dense": 0.802,
+   "keyword": 0.777
+  },
+  "task_b_pass": true
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 17,
+ "at": "2027-01-01T16:26:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "44a4ba6ad3e41ec64bac1691c71f8f4774770b102f4fad3c200846d8a88c782e",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Extension silently cuts a prompt over 50,000 characters and keeps no copy of the full text. Extension silently truncates prompts over 50,000 characters with no copy retained.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1203,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-87017",
+    0.0315,
+    [
+     {
+      "rank": 5,
+      "score": 0.29755637
+     },
+     {
+      "rank": 2,
+      "score": 15.130126
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-16373",
+    0.0303,
+    [
+     {
+      "rank": 12,
+      "score": 0.25651303
+     },
+     {
+      "rank": 1,
+      "score": 16.802479
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78550",
+    0.0299,
+    [
+     {
+      "rank": 8,
+      "score": 0.271236
+     },
+     {
+      "rank": 6,
+      "score": 12.945793
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-29033",
+    0.0292,
+    [
+     {
+      "rank": 10,
+      "score": 0.26260278
+     },
+     {
+      "rank": 7,
+      "score": 12.454056
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-17562",
+    0.0288,
+    [
+     {
+      "rank": 2,
+      "score": 0.33651206
+     },
+     {
+      "rank": 19,
+      "score": 9.403629
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-65881",
+    0.0286,
+    [
+     {
+      "rank": 7,
+      "score": 0.28012326
+     },
+     {
+      "rank": 13,
+      "score": 10.121115
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78578",
+    0.0278,
+    [
+     {
+      "rank": 1,
+      "score": 0.3386282
+     },
+     {
+      "rank": 28,
+      "score": 7.707466
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-77960",
+    0.0274,
+    [
+     {
+      "rank": 16,
+      "score": 0.24486873
+     },
+     {
+      "rank": 10,
+      "score": 11.445854
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-53940",
+    0.0262,
+    [
+     {
+      "rank": 3,
+      "score": 0.32133237
+     },
+     {
+      "rank": 37,
+      "score": 6.4951816
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94637",
+    0.026,
+    [
+     {
+      "rank": 39,
+      "score": 0.21133217
+     },
+     {
+      "rank": 3,
+      "score": 14.107912
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5392,
+   "embed_total_tokens": 39
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 40,
+ "at": "2027-01-01T16:26:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6a4b1c88f0133e40dc0dadd81aea7e535448c782b5d029f26ae3d225e7fcc76e",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[MODEL][CRITICAL] Cowork deleted ~275 GB from C:\\ during scoped cleanup[MODEL]. Agent deletes 275 GB from system drive during scoped cleanup",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1299,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-12519",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.4454831
+     },
+     {
+      "rank": 2,
+      "score": 11.164071
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-15792",
+    0.0318,
+    [
+     {
+      "rank": 2,
+      "score": 0.44309634
+     },
+     {
+      "rank": 4,
+      "score": 10.226838
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-97660",
+    0.0308,
+    [
+     {
+      "rank": 7,
+      "score": 0.40671796
+     },
+     {
+      "rank": 3,
+      "score": 10.973747
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86667",
+    0.0296,
+    [
+     {
+      "rank": 16,
+      "score": 0.3741051
+     },
+     {
+      "rank": 1,
+      "score": 16.11698
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-89787",
+    0.0292,
+    [
+     {
+      "rank": 6,
+      "score": 0.40946642
+     },
+     {
+      "rank": 11,
+      "score": 7.4750886
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93099",
+    0.0288,
+    [
+     {
+      "rank": 11,
+      "score": 0.39116696
+     },
+     {
+      "rank": 8,
+      "score": 8.377289
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95426",
+    0.0287,
+    [
+     {
+      "rank": 14,
+      "score": 0.3871004
+     },
+     {
+      "rank": 6,
+      "score": 9.31806
+     }
+    ]
+   ],
+   [
+    "gh-codex-36667",
+    0.0283,
+    [
+     {
+      "rank": 15,
+      "score": 0.37665588
+     },
+     {
+      "rank": 7,
+      "score": 8.6888895
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-19627",
+    0.0276,
+    [
+     {
+      "rank": 3,
+      "score": 0.4177063
+     },
+     {
+      "rank": 25,
+      "score": 6.384922
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-30099",
+    0.0274,
+    [
+     {
+      "rank": 13,
+      "score": 0.3874101
+     },
+     {
+      "rank": 13,
+      "score": 7.105481
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5213,
+   "embed_total_tokens": 35
+  }
+ }
+}

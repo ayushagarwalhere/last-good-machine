@@ -1,0 +1,186 @@
+{
+ "seq": 83,
+ "at": "2027-01-01T16:27:39+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "fe2e34af4839986f2ebe6dc8956eb7a849604292859cecd89322c6f49df0bd2c",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Windows Desktop data loss: 227/228 local rollouts deleted during elevated sandbox (re)provisioning; active turn's tail silently lost (26.1218.14179.0). Sandbox reprovisioning deleted 227 of 228 local rollouts and lost the active turn's tail.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1213,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-38076",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.38892862
+     },
+     {
+      "rank": 1,
+      "score": 16.15951
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94628",
+    0.0291,
+    [
+     {
+      "rank": 4,
+      "score": 0.35379225
+     },
+     {
+      "rank": 14,
+      "score": 9.786852
+     }
+    ]
+   ],
+   [
+    "gh-codex-33557",
+    0.0284,
+    [
+     {
+      "rank": 14,
+      "score": 0.2966537
+     },
+     {
+      "rank": 7,
+      "score": 11.826793
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-88824",
+    0.0284,
+    [
+     {
+      "rank": 11,
+      "score": 0.29971832
+     },
+     {
+      "rank": 10,
+      "score": 10.717097
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64144",
+    0.0277,
+    [
+     {
+      "rank": 8,
+      "score": 0.303809
+     },
+     {
+      "rank": 17,
+      "score": 9.381451
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-58361",
+    0.0275,
+    [
+     {
+      "rank": 3,
+      "score": 0.36130548
+     },
+     {
+      "rank": 26,
+      "score": 8.029943
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-30158",
+    0.0275,
+    [
+     {
+      "rank": 2,
+      "score": 0.36985433
+     },
+     {
+      "rank": 28,
+      "score": 7.670273
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40321",
+    0.0271,
+    [
+     {
+      "rank": 27,
+      "score": 0.26325312
+     },
+     {
+      "rank": 4,
+      "score": 12.557846
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86029",
+    0.0267,
+    [
+     {
+      "rank": 17,
+      "score": 0.29239452
+     },
+     {
+      "rank": 13,
+      "score": 10.333425
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76604",
+    0.0265,
+    [
+     {
+      "rank": 25,
+      "score": 0.26615605
+     },
+     {
+      "rank": 8,
+      "score": 11.203968
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5303,
+   "embed_total_tokens": 64
+  }
+ }
+}

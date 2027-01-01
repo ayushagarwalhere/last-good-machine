@@ -1,0 +1,91 @@
+{
+ "seq": 99,
+ "at": "2027-01-01T16:28:00+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3911d6232c854ab7c06da0f5fca8b885b408f03d58bf714e4547138fa0eb9f6c",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[Bug] Session transcripts (.jsonl) silently lost for one project under 2.1.296, breaking /resume. Session transcripts silently disappeared for one project, breaking resume functionality; not reproducible on later version.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1234,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-86201",
+    0.5673,
+    null
+   ],
+   [
+    "gh-claude-code-56649",
+    0.5484,
+    null
+   ],
+   [
+    "gh-claude-code-76829",
+    0.5133,
+    null
+   ],
+   [
+    "gh-claude-code-69140",
+    0.5093,
+    null
+   ],
+   [
+    "gh-claude-code-86991",
+    0.502,
+    null
+   ],
+   [
+    "gh-claude-code-54907",
+    0.5018,
+    null
+   ],
+   [
+    "gh-claude-code-58361",
+    0.4687,
+    null
+   ],
+   [
+    "gh-claude-code-73294",
+    0.4622,
+    null
+   ],
+   [
+    "gh-claude-code-56934",
+    0.4565,
+    null
+   ],
+   [
+    "gh-claude-code-93658",
+    0.4433,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5350,
+   "embed_total_tokens": 48
+  }
+ }
+}

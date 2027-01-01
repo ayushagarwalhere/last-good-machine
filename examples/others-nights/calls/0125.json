@@ -1,0 +1,91 @@
+{
+ "seq": 125,
+ "at": "2027-01-01T16:28:34+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8806f535f1611d769cf04be1915f27696b6cb2f0b27056486b4204de204544b8",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "bug(vscode-ide-companion): deleting or renaming a folder leaves its open files in the IDE context with stale paths. Deleting or renaming folders leaves stale file paths in IDE open-files context.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1202,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-75275",
+    0.4493,
+    null
+   ],
+   [
+    "gh-claude-code-65229",
+    0.4225,
+    null
+   ],
+   [
+    "gh-claude-code-87822",
+    0.421,
+    null
+   ],
+   [
+    "gh-claude-code-59567",
+    0.4116,
+    null
+   ],
+   [
+    "gh-claude-code-90943",
+    0.4029,
+    null
+   ],
+   [
+    "gh-claude-code-50846",
+    0.4018,
+    null
+   ],
+   [
+    "gh-claude-code-94323",
+    0.3926,
+    null
+   ],
+   [
+    "gh-claude-code-35862",
+    0.3886,
+    null
+   ],
+   [
+    "gh-claude-code-60719",
+    0.3874,
+    null
+   ],
+   [
+    "gh-claude-code-36339",
+    0.3865,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5271,
+   "embed_total_tokens": 42
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "seq": 96,
+ "at": "2027-01-01T16:27:56+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "eb0987822c2c5d3a66ffa69d58d7098623b20d0ab116ef7f6735c80435d05fac",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[BUG] Android app: dictation discarded when the connection drops; record locally and resend instead. Android app discards dictation recording when network connection drops",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1260,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-16819",
+    0.4101,
+    null
+   ],
+   [
+    "gh-claude-code-78550",
+    0.3352,
+    null
+   ],
+   [
+    "gh-claude-code-56934",
+    0.3347,
+    null
+   ],
+   [
+    "gh-claude-code-93713",
+    0.3337,
+    null
+   ],
+   [
+    "gh-claude-code-58361",
+    0.3298,
+    null
+   ],
+   [
+    "gh-claude-code-88691",
+    0.3272,
+    null
+   ],
+   [
+    "gh-claude-code-64144",
+    0.3212,
+    null
+   ],
+   [
+    "gh-claude-code-94745",
+    0.3194,
+    null
+   ],
+   [
+    "gh-claude-code-88274",
+    0.3155,
+    null
+   ],
+   [
+    "gh-claude-code-92347",
+    0.3126,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5147,
+   "embed_total_tokens": 34
+  }
+ }
+}

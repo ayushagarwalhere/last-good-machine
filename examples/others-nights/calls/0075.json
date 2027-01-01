@@ -1,0 +1,186 @@
+{
+ "seq": 75,
+ "at": "2027-01-01T16:27:29+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "016a8bfb5096b49e81fa85d912376544e09ae6e8705297395365c8a3a75f0a6b",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Claude App version update to 19.39161.4 resulting in data history loss. Automatic app update erased all chat history and projects; browser version unaffected",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1275,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-94628",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.44432452
+     },
+     {
+      "rank": 3,
+      "score": 14.193618
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78659",
+    0.032,
+    [
+     {
+      "rank": 4,
+      "score": 0.38939595
+     },
+     {
+      "rank": 1,
+      "score": 16.946083
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-69140",
+    0.0295,
+    [
+     {
+      "rank": 12,
+      "score": 0.33866784
+     },
+     {
+      "rank": 4,
+      "score": 13.990675
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-84660",
+    0.0292,
+    [
+     {
+      "rank": 11,
+      "score": 0.34099728
+     },
+     {
+      "rank": 6,
+      "score": 13.130466
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-29165",
+    0.029,
+    [
+     {
+      "rank": 6,
+      "score": 0.37083662
+     },
+     {
+      "rank": 12,
+      "score": 10.295254
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87822",
+    0.0283,
+    [
+     {
+      "rank": 15,
+      "score": 0.3158478
+     },
+     {
+      "rank": 7,
+      "score": 11.970827
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-48334",
+    0.028,
+    [
+     {
+      "rank": 24,
+      "score": 0.2932649
+     },
+     {
+      "rank": 2,
+      "score": 14.710839
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76604",
+    0.0273,
+    [
+     {
+      "rank": 18,
+      "score": 0.30903286
+     },
+     {
+      "rank": 9,
+      "score": 11.206168
+     }
+    ]
+   ],
+   [
+    "gh-codex-17354",
+    0.0271,
+    [
+     {
+      "rank": 25,
+      "score": 0.29077253
+     },
+     {
+      "rank": 5,
+      "score": 13.736327
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-35367",
+    0.0267,
+    [
+     {
+      "rank": 16,
+      "score": 0.31287634
+     },
+     {
+      "rank": 14,
+      "score": 10.158046
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5308,
+   "embed_total_tokens": 34
+  }
+ }
+}

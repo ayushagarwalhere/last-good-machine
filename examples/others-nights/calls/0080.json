@@ -1,0 +1,186 @@
+{
+ "seq": 80,
+ "at": "2027-01-01T16:27:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "26f09d73c92e9afebaa4138e6fde97f4d8619b37c5a2e8e08d570f6669e21c1c",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Codex Cloud: environment setup fails before shell with ENOSPC; original task cannot resume. Cloud task blocked by storage exhaustion before shell start; cannot resume or access local work.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1269,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-48113",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.39094365
+     },
+     {
+      "rank": 1,
+      "score": 25.297192
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-73294",
+    0.032,
+    [
+     {
+      "rank": 3,
+      "score": 0.338157
+     },
+     {
+      "rank": 2,
+      "score": 15.251604
+     }
+    ]
+   ],
+   [
+    "gh-codex-21196",
+    0.0306,
+    [
+     {
+      "rank": 2,
+      "score": 0.3622768
+     },
+     {
+      "rank": 9,
+      "score": 8.845201
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95295",
+    0.0303,
+    [
+     {
+      "rank": 5,
+      "score": 0.33438623
+     },
+     {
+      "rank": 7,
+      "score": 9.840431
+     }
+    ]
+   ],
+   [
+    "gh-codex-33003",
+    0.0303,
+    [
+     {
+      "rank": 6,
+      "score": 0.33112237
+     },
+     {
+      "rank": 6,
+      "score": 10.725061
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-96628",
+    0.0301,
+    [
+     {
+      "rank": 9,
+      "score": 0.32145506
+     },
+     {
+      "rank": 4,
+      "score": 14.082019
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-91676",
+    0.0286,
+    [
+     {
+      "rank": 4,
+      "score": 0.3357029
+     },
+     {
+      "rank": 17,
+      "score": 7.7282934
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-88691",
+    0.0271,
+    [
+     {
+      "rank": 17,
+      "score": 0.29805234
+     },
+     {
+      "rank": 11,
+      "score": 8.351148
+     }
+    ]
+   ],
+   [
+    "gh-codex-12519",
+    0.0262,
+    [
+     {
+      "rank": 8,
+      "score": 0.33092365
+     },
+     {
+      "rank": 27,
+      "score": 5.634349
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-77661",
+    0.0262,
+    [
+     {
+      "rank": 18,
+      "score": 0.296574
+     },
+     {
+      "rank": 15,
+      "score": 8.014781
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5392,
+   "embed_total_tokens": 39
+  }
+ }
+}

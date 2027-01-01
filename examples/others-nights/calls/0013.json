@@ -1,0 +1,186 @@
+{
+ "seq": 13,
+ "at": "2027-01-01T16:26:11+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3043df84e348f8b9811116572a18faea6dda86888549958827f563631c98259b",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "61 desktop Code sessions show 'Session not found on disk' after directory rename. Desktop sessions show not found on disk after directory rename",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1261,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-63082",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.47981
+     },
+     {
+      "rank": 2,
+      "score": 24.5697
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-69140",
+    0.0323,
+    [
+     {
+      "rank": 3,
+      "score": 0.40338534
+     },
+     {
+      "rank": 1,
+      "score": 29.123093
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78659",
+    0.0313,
+    [
+     {
+      "rank": 5,
+      "score": 0.37855273
+     },
+     {
+      "rank": 3,
+      "score": 12.913015
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-55418",
+    0.0282,
+    [
+     {
+      "rank": 14,
+      "score": 0.35849884
+     },
+     {
+      "rank": 8,
+      "score": 12.392651
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-30215",
+    0.0282,
+    [
+     {
+      "rank": 11,
+      "score": 0.3668986
+     },
+     {
+      "rank": 11,
+      "score": 11.389949
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-43771",
+    0.0278,
+    [
+     {
+      "rank": 19,
+      "score": 0.34682232
+     },
+     {
+      "rank": 6,
+      "score": 12.672389
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95295",
+    0.0278,
+    [
+     {
+      "rank": 2,
+      "score": 0.42117655
+     },
+     {
+      "rank": 26,
+      "score": 9.5144615
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-66835",
+    0.0275,
+    [
+     {
+      "rank": 9,
+      "score": 0.36893374
+     },
+     {
+      "rank": 17,
+      "score": 10.280853
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-58361",
+    0.0273,
+    [
+     {
+      "rank": 6,
+      "score": 0.37701637
+     },
+     {
+      "rank": 22,
+      "score": 9.846899
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93658",
+    0.0273,
+    [
+     {
+      "rank": 26,
+      "score": 0.32283524
+     },
+     {
+      "rank": 4,
+      "score": 12.908459
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5396,
+   "embed_total_tokens": 30
+  }
+ }
+}

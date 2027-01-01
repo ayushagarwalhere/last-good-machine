@@ -1,0 +1,186 @@
+{
+ "seq": 12,
+ "at": "2027-01-01T16:26:09+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "b6c730306424150269eb044eb4abfeb606f8a7d8c656e93ef03485b8b4b9079e",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] Regression (2.1.289 \u2192 2.1.292): remote-control bridged session no longer writes local transcript, so local --resume restores a stale conversation. Remote control bridged session stops writing local transcript, restoring stale conversation on resume",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1168,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-56649",
+    0.032,
+    [
+     {
+      "rank": 2,
+      "score": 0.40537193
+     },
+     {
+      "rank": 3,
+      "score": 15.238167
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-73294",
+    0.0315,
+    [
+     {
+      "rank": 1,
+      "score": 0.41481623
+     },
+     {
+      "rank": 6,
+      "score": 14.899389
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-91632",
+    0.031,
+    [
+     {
+      "rank": 5,
+      "score": 0.3725963
+     },
+     {
+      "rank": 4,
+      "score": 14.942522
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-56934",
+    0.0308,
+    [
+     {
+      "rank": 3,
+      "score": 0.37893987
+     },
+     {
+      "rank": 7,
+      "score": 14.714328
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76829",
+    0.0303,
+    [
+     {
+      "rank": 12,
+      "score": 0.34795627
+     },
+     {
+      "rank": 1,
+      "score": 17.88935
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-96628",
+    0.029,
+    [
+     {
+      "rank": 9,
+      "score": 0.35581
+     },
+     {
+      "rank": 9,
+      "score": 13.704686
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-49582",
+    0.0287,
+    [
+     {
+      "rank": 6,
+      "score": 0.36981833
+     },
+     {
+      "rank": 14,
+      "score": 11.112719
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-68534",
+    0.0286,
+    [
+     {
+      "rank": 4,
+      "score": 0.37687528
+     },
+     {
+      "rank": 17,
+      "score": 10.66692
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-73937",
+    0.0276,
+    [
+     {
+      "rank": 27,
+      "score": 0.31415442
+     },
+     {
+      "rank": 2,
+      "score": 17.709938
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54907",
+    0.0258,
+    [
+     {
+      "rank": 11,
+      "score": 0.3505443
+     },
+     {
+      "rank": 25,
+      "score": 9.49832
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5686,
+   "embed_total_tokens": 56
+  }
+ }
+}

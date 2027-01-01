@@ -1,0 +1,91 @@
+{
+ "seq": 100,
+ "at": "2027-01-01T16:28:01+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8b183be7a40a85ef4a3db277d78a22fb641bb14ef10ae08ee6e8dffea3bce584",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[macOS][CLI 0.156.1] Corrupted thread_history_1.sqlite header blocks Desktop/CLI; recovery requires history rebuild. SQLite history database corrupted; header invalid, requires full rebuild to recover",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1180,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-54907",
+    0.4225,
+    null
+   ],
+   [
+    "gh-codex-17354",
+    0.4147,
+    null
+   ],
+   [
+    "gh-codex-21196",
+    0.402,
+    null
+   ],
+   [
+    "gh-claude-code-49582",
+    0.3983,
+    null
+   ],
+   [
+    "gh-gemini-cli-27222",
+    0.383,
+    null
+   ],
+   [
+    "gh-claude-code-96628",
+    0.3763,
+    null
+   ],
+   [
+    "gh-claude-code-76829",
+    0.3751,
+    null
+   ],
+   [
+    "gh-claude-code-78659",
+    0.3631,
+    null
+   ],
+   [
+    "gh-claude-code-35862",
+    0.356,
+    null
+   ],
+   [
+    "gh-claude-code-95477",
+    0.3556,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5144,
+   "embed_total_tokens": 46
+  }
+ }
+}

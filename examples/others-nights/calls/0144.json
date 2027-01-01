@@ -1,0 +1,91 @@
+{
+ "seq": 144,
+ "at": "2027-01-01T16:28:59+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "94d4fa641031743741d84a4a61d04d51e9dfe745960216b2275d960b282c895c",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "App freezes with \"Peer closed MessagePort connection\" main process error when attaching an image/screenshot. Attaching screenshot triggers main-process error, freezes Windows app completely",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1231,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-77860",
+    0.3831,
+    null
+   ],
+   [
+    "gh-claude-code-29502",
+    0.358,
+    null
+   ],
+   [
+    "gh-claude-code-86029",
+    0.3287,
+    null
+   ],
+   [
+    "gh-claude-code-56934",
+    0.3197,
+    null
+   ],
+   [
+    "gh-claude-code-32188",
+    0.305,
+    null
+   ],
+   [
+    "gh-claude-code-86326",
+    0.305,
+    null
+   ],
+   [
+    "gh-claude-code-49582",
+    0.3028,
+    null
+   ],
+   [
+    "gh-codex-38015",
+    0.2864,
+    null
+   ],
+   [
+    "gh-claude-code-93583",
+    0.2787,
+    null
+   ],
+   [
+    "gh-claude-code-64144",
+    0.2707,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5307,
+   "embed_total_tokens": 35
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "seq": 94,
+ "at": "2027-01-01T16:27:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "1380ed77c9945c316acb783c83494bfbf8727d42627d09d079a97bf03229ebf3",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Scheduled task run hid all earlier history of the chat it fired into (hours of user messages lost). Scheduled task run hid all prior chat history, losing hours of messages across devices.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1224,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-29502",
+    0.4255,
+    null
+   ],
+   [
+    "gh-claude-code-30158",
+    0.4174,
+    null
+   ],
+   [
+    "gh-claude-code-61852",
+    0.4038,
+    null
+   ],
+   [
+    "gh-claude-code-93713",
+    0.3988,
+    null
+   ],
+   [
+    "gh-claude-code-95477",
+    0.3851,
+    null
+   ],
+   [
+    "gh-claude-code-94745",
+    0.3832,
+    null
+   ],
+   [
+    "gh-claude-code-56904",
+    0.382,
+    null
+   ],
+   [
+    "gh-claude-code-94628",
+    0.3793,
+    null
+   ],
+   [
+    "gh-claude-code-54092",
+    0.3716,
+    null
+   ],
+   [
+    "gh-claude-code-87822",
+    0.3665,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4932,
+   "embed_total_tokens": 39
+  }
+ }
+}

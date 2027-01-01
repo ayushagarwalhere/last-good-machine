@@ -1,0 +1,91 @@
+{
+ "seq": 137,
+ "at": "2027-01-01T16:28:49+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "481fa560d9f095b6087ec419ec5862ceb265cf3bc2a603f5a6b7d07e992d07ac",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "macOS Recent Activity missing until app restart. Recent Activity list failed to show running task until app restart; deep link also failed.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1433,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-54907",
+    0.3984,
+    null
+   ],
+   [
+    "gh-codex-17354",
+    0.3651,
+    null
+   ],
+   [
+    "gh-codex-48113",
+    0.3616,
+    null
+   ],
+   [
+    "gh-claude-code-49582",
+    0.3548,
+    null
+   ],
+   [
+    "gh-codex-38015",
+    0.346,
+    null
+   ],
+   [
+    "gh-claude-code-32188",
+    0.342,
+    null
+   ],
+   [
+    "gh-codex-33003",
+    0.3335,
+    null
+   ],
+   [
+    "gh-claude-code-78659",
+    0.3286,
+    null
+   ],
+   [
+    "gh-codex-31172",
+    0.3251,
+    null
+   ],
+   [
+    "gh-claude-code-94745",
+    0.3234,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4733,
+   "embed_total_tokens": 28
+  }
+ }
+}

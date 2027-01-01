@@ -1,0 +1,91 @@
+{
+ "seq": 97,
+ "at": "2027-01-01T16:27:57+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "2c030a23879ef03c0118d0eb5247b044e3c0691f1a54cb161f3919f54b389225",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "git-utils: failed reverse patch overwrites the user's existing staged version. Failed reverse patch replaced staged git changes with working-tree content, losing the original staged version.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1157,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-95355",
+    0.4618,
+    null
+   ],
+   [
+    "gh-claude-code-86304",
+    0.459,
+    null
+   ],
+   [
+    "gh-claude-code-90943",
+    0.4334,
+    null
+   ],
+   [
+    "gh-codex-18535",
+    0.4306,
+    null
+   ],
+   [
+    "gh-claude-code-84660",
+    0.4263,
+    null
+   ],
+   [
+    "gh-claude-code-33850",
+    0.4215,
+    null
+   ],
+   [
+    "gh-claude-code-46962",
+    0.4193,
+    null
+   ],
+   [
+    "gh-claude-code-52064",
+    0.4082,
+    null
+   ],
+   [
+    "gh-codex-38541",
+    0.408,
+    null
+   ],
+   [
+    "gh-claude-code-75164",
+    0.407,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5069,
+   "embed_total_tokens": 36
+  }
+ }
+}

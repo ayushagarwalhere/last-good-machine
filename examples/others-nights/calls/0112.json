@@ -1,0 +1,91 @@
+{
+ "seq": 112,
+ "at": "2027-01-01T16:28:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "50431a64f830f01ff1247b00c0f463bb062c2570afdb6cc697d7d1c186e86abd",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Extension auto-update wipes the unsent prompt with no warning. Fix it now.. Extension auto-update cleared unsent chat input without warning; text not recoverable from history or state.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1293,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-35367",
+    0.5374,
+    null
+   ],
+   [
+    "gh-claude-code-66835",
+    0.4593,
+    null
+   ],
+   [
+    "gh-claude-code-64082",
+    0.4485,
+    null
+   ],
+   [
+    "gh-claude-code-78578",
+    0.4426,
+    null
+   ],
+   [
+    "gh-claude-code-56904",
+    0.4216,
+    null
+   ],
+   [
+    "gh-claude-code-43719",
+    0.4153,
+    null
+   ],
+   [
+    "gh-claude-code-86029",
+    0.3864,
+    null
+   ],
+   [
+    "gh-claude-code-94628",
+    0.374,
+    null
+   ],
+   [
+    "gh-claude-code-94745",
+    0.3702,
+    null
+   ],
+   [
+    "gh-claude-code-95477",
+    0.3684,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4950,
+   "embed_total_tokens": 39
+  }
+ }
+}

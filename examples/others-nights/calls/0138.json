@@ -1,0 +1,91 @@
+{
+ "seq": 138,
+ "at": "2027-01-01T16:28:51+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "0d73925105c47ead81964e41217bcdf9af36542e5e1ea324a852eab6038b8fb0",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[Linux] Primary runtime's skia-canvas hangs at 100% CPU on fontconfig cache entries without a family (written by Chromium for WOFF fonts). Primary runtime skia-canvas hangs on fontconfig entries written by Chromium for WOFF fonts",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1133,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-21196",
+    0.2731,
+    null
+   ],
+   [
+    "gh-claude-code-58023",
+    0.269,
+    null
+   ],
+   [
+    "gh-claude-code-29502",
+    0.2591,
+    null
+   ],
+   [
+    "gh-codex-36982",
+    0.2455,
+    null
+   ],
+   [
+    "gh-claude-code-29153",
+    0.2414,
+    null
+   ],
+   [
+    "gh-claude-code-86326",
+    0.2366,
+    null
+   ],
+   [
+    "gh-claude-code-93482",
+    0.2334,
+    null
+   ],
+   [
+    "gh-codex-26463",
+    0.2286,
+    null
+   ],
+   [
+    "gh-claude-code-92350",
+    0.2286,
+    null
+   ],
+   [
+    "gh-claude-code-50844",
+    0.2263,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5153,
+   "embed_total_tokens": 54
+  }
+ }
+}

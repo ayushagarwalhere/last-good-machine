@@ -1,0 +1,186 @@
+{
+ "seq": 28,
+ "at": "2027-01-01T16:26:29+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "df65dd6fbc6f07555a5fb18d008dd22c00e8e521133cf905ab84dc339ac5f8e9",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Data loss][Windows/WSL] gpt-6-luna cleared project workspace via venv --clear after empty-path expansion. Agent clears project workspace via venv --clear after empty path expansion",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1193,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-40568",
+    0.0306,
+    [
+     {
+      "rank": 4,
+      "score": 0.4239406
+     },
+     {
+      "rank": 7,
+      "score": 8.914827
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-72666",
+    0.0304,
+    [
+     {
+      "rank": 9,
+      "score": 0.39817032
+     },
+     {
+      "rank": 3,
+      "score": 18.527666
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-97423",
+    0.0299,
+    [
+     {
+      "rank": 14,
+      "score": 0.376176
+     },
+     {
+      "rank": 1,
+      "score": 19.200058
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87360",
+    0.0296,
+    [
+     {
+      "rank": 6,
+      "score": 0.41560572
+     },
+     {
+      "rank": 9,
+      "score": 7.840435
+     }
+    ]
+   ],
+   [
+    "gh-codex-30214",
+    0.0294,
+    [
+     {
+      "rank": 10,
+      "score": 0.39637497
+     },
+     {
+      "rank": 6,
+      "score": 8.94292
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-69793",
+    0.0293,
+    [
+     {
+      "rank": 5,
+      "score": 0.42140132
+     },
+     {
+      "rank": 12,
+      "score": 7.493674
+     }
+    ]
+   ],
+   [
+    "gh-codex-40995",
+    0.0278,
+    [
+     {
+      "rank": 1,
+      "score": 0.48066273
+     },
+     {
+      "rank": 28,
+      "score": 4.956162
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40321",
+    0.027,
+    [
+     {
+      "rank": 2,
+      "score": 0.44444045
+     },
+     {
+      "rank": 32,
+      "score": 4.5500927
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-35862",
+    0.0268,
+    [
+     {
+      "rank": 23,
+      "score": 0.36785248
+     },
+     {
+      "rank": 8,
+      "score": 8.320055
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-97660",
+    0.0267,
+    [
+     {
+      "rank": 12,
+      "score": 0.3821863
+     },
+     {
+      "rank": 18,
+      "score": 6.112522
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5270,
+   "embed_total_tokens": 44
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "seq": 113,
+ "at": "2027-01-01T16:28:18+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9692b2c61fbc0bfbe277b877a8b89931109fd2d6f2276cb9d5abcca19ef1fc2c",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Claude Code ran an unrequested rd /s /q over SSH on a Windows PC; broken quoting wiped user data (no confirmation). Agent executed unauthorized recursive delete over SSH, destroying user data and damaging OS",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1227,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-95426",
+    0.5295,
+    null
+   ],
+   [
+    "gh-claude-code-54912",
+    0.462,
+    null
+   ],
+   [
+    "gh-claude-code-84660",
+    0.4608,
+    null
+   ],
+   [
+    "gh-claude-code-87981",
+    0.458,
+    null
+   ],
+   [
+    "gh-claude-code-94557",
+    0.4575,
+    null
+   ],
+   [
+    "gh-claude-code-76208",
+    0.455,
+    null
+   ],
+   [
+    "gh-claude-code-35435",
+    0.4527,
+    null
+   ],
+   [
+    "gh-claude-code-64310",
+    0.4446,
+    null
+   ],
+   [
+    "gh-claude-code-53900",
+    0.4441,
+    null
+   ],
+   [
+    "gh-claude-code-47694",
+    0.4347,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5393,
+   "embed_total_tokens": 44
+  }
+ }
+}

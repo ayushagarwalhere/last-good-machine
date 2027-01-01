@@ -1,0 +1,186 @@
+{
+ "seq": 21,
+ "at": "2027-01-01T16:26:20+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "5bf43e9bb10f68f94877dc3b98d08f4e98d7d2fb0640fc1acd1d0cc7d5389a74",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] Rewind with code restore deletes a renamed file on case-insensitive macOS. Rewind feature deleted a file renamed via shell command because checkpoints only tracked the original path.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1191,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-46962",
+    0.0303,
+    [
+     {
+      "rank": 4,
+      "score": 0.36771858
+     },
+     {
+      "rank": 8,
+      "score": 12.571835
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-91676",
+    0.0294,
+    [
+     {
+      "rank": 10,
+      "score": 0.35525712
+     },
+     {
+      "rank": 6,
+      "score": 12.840868
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-59567",
+    0.0284,
+    [
+     {
+      "rank": 8,
+      "score": 0.35750693
+     },
+     {
+      "rank": 13,
+      "score": 11.668328
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-29191",
+    0.0279,
+    [
+     {
+      "rank": 27,
+      "score": 0.32385105
+     },
+     {
+      "rank": 1,
+      "score": 20.367348
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-32637",
+    0.0278,
+    [
+     {
+      "rank": 9,
+      "score": 0.35734674
+     },
+     {
+      "rank": 15,
+      "score": 10.799899
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-43771",
+    0.0278,
+    [
+     {
+      "rank": 12,
+      "score": 0.352471
+     },
+     {
+      "rank": 12,
+      "score": 11.914088
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-25868",
+    0.0278,
+    [
+     {
+      "rank": 1,
+      "score": 0.3861865
+     },
+     {
+      "rank": 28,
+      "score": 8.584552
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54912",
+    0.0276,
+    [
+     {
+      "rank": 22,
+      "score": 0.329891
+     },
+     {
+      "rank": 5,
+      "score": 13.018424
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-49102",
+    0.0273,
+    [
+     {
+      "rank": 18,
+      "score": 0.3384174
+     },
+     {
+      "rank": 9,
+      "score": 12.448775
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-65229",
+    0.0259,
+    [
+     {
+      "rank": 40,
+      "score": 0.3073655
+     },
+     {
+      "rank": 3,
+      "score": 13.629629
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5497,
+   "embed_total_tokens": 39
+  }
+ }
+}

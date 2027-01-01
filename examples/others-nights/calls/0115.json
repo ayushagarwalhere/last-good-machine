@@ -1,0 +1,91 @@
+{
+ "seq": 115,
+ "at": "2027-01-01T16:28:21+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "8080d88ef415bce3da5b826aa6ab67d54ce486088fe4b9ef194962d04f6dbb3c",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[Dots][iOS] Push notifications stop after deleting and recreating a dot. Push notifications for a dot stop working after deleting and recreating it on iOS.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1301,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-94745",
+    0.3241,
+    null
+   ],
+   [
+    "gh-codex-45652",
+    0.3185,
+    null
+   ],
+   [
+    "gh-codex-16819",
+    0.3076,
+    null
+   ],
+   [
+    "gh-claude-code-61852",
+    0.2814,
+    null
+   ],
+   [
+    "gh-claude-code-95141",
+    0.2775,
+    null
+   ],
+   [
+    "gh-gemini-cli-18624",
+    0.271,
+    null
+   ],
+   [
+    "gh-claude-code-74042",
+    0.2663,
+    null
+   ],
+   [
+    "gh-claude-code-32188",
+    0.2657,
+    null
+   ],
+   [
+    "gh-codex-36982",
+    0.2516,
+    null
+   ],
+   [
+    "gh-claude-code-56904",
+    0.2494,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4822,
+   "embed_total_tokens": 36
+  }
+ }
+}

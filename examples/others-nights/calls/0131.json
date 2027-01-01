@@ -1,0 +1,91 @@
+{
+ "seq": 131,
+ "at": "2027-01-01T16:28:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d9f8f90dc0e5f2b562ef9d49ed772cee02a5c9ad3c0c3d9c290adc9808aa8bc5",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[Linux/WSL2] Managed app-server cannot accept new sessions after its Unix control socket is unlinked. App server fails to accept new sessions after Unix control socket is unlinked on Linux/WSL2",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1190,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-86326",
+    0.3446,
+    null
+   ],
+   [
+    "gh-claude-code-93583",
+    0.3299,
+    null
+   ],
+   [
+    "gh-claude-code-63082",
+    0.3188,
+    null
+   ],
+   [
+    "gh-claude-code-95295",
+    0.3122,
+    null
+   ],
+   [
+    "gh-claude-code-40807",
+    0.308,
+    null
+   ],
+   [
+    "gh-claude-code-54907",
+    0.3072,
+    null
+   ],
+   [
+    "gh-claude-code-86991",
+    0.3062,
+    null
+   ],
+   [
+    "gh-claude-code-94637",
+    0.3033,
+    null
+   ],
+   [
+    "gh-gemini-cli-27222",
+    0.3028,
+    null
+   ],
+   [
+    "gh-claude-code-93658",
+    0.3023,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5413,
+   "embed_total_tokens": 46
+  }
+ }
+}

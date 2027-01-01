@@ -1,0 +1,186 @@
+{
+ "seq": 72,
+ "at": "2027-01-01T16:27:25+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "56e48fc29200e99b96d8fafde105fe7deab5a75e0fbe0eef3f0f6e48d65d7de2",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] v2.1.217 auto-update caused bulk deletion of conversation transcripts from ~/.claude/projects. Auto-update causes bulk deletion of conversation transcripts",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1340,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-66835",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.60529673
+     },
+     {
+      "rank": 1,
+      "score": 22.788565
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-69140",
+    0.0313,
+    [
+     {
+      "rank": 2,
+      "score": 0.5901799
+     },
+     {
+      "rank": 6,
+      "score": 11.032781
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-43719",
+    0.0302,
+    [
+     {
+      "rank": 10,
+      "score": 0.41889924
+     },
+     {
+      "rank": 3,
+      "score": 17.05368
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95141",
+    0.0295,
+    [
+     {
+      "rank": 4,
+      "score": 0.47954333
+     },
+     {
+      "rank": 12,
+      "score": 7.9886413
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-68534",
+    0.0284,
+    [
+     {
+      "rank": 14,
+      "score": 0.37717018
+     },
+     {
+      "rank": 7,
+      "score": 9.379152
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78578",
+    0.0277,
+    [
+     {
+      "rank": 16,
+      "score": 0.36610025
+     },
+     {
+      "rank": 9,
+      "score": 8.5895
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-30215",
+    0.0271,
+    [
+     {
+      "rank": 27,
+      "score": 0.35635298
+     },
+     {
+      "rank": 4,
+      "score": 16.683632
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-35367",
+    0.027,
+    [
+     {
+      "rank": 26,
+      "score": 0.35646382
+     },
+     {
+      "rank": 5,
+      "score": 15.984238
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-50027",
+    0.0266,
+    [
+     {
+      "rank": 11,
+      "score": 0.40129513
+     },
+     {
+      "rank": 20,
+      "score": 6.472741
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54092",
+    0.0266,
+    [
+     {
+      "rank": 20,
+      "score": 0.36136496
+     },
+     {
+      "rank": 11,
+      "score": 8.117347
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5263,
+   "embed_total_tokens": 34
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 31,
+ "at": "2027-01-01T16:26:33+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "4c2755ebe8721d292c3f50fdd53ebc19a2371f9d97b519c93457ee219d9f52d3",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] Model ignores memory file, deletes Git work, and hides errors. Model deleted Git work and hid errors, losing four sessions of updates",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1323,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-90943",
+    0.0315,
+    [
+     {
+      "rank": 5,
+      "score": 0.40977383
+     },
+     {
+      "rank": 2,
+      "score": 15.915951
+     }
+    ]
+   ],
+   [
+    "gh-codex-36667",
+    0.0299,
+    [
+     {
+      "rank": 14,
+      "score": 0.36575502
+     },
+     {
+      "rank": 1,
+      "score": 16.703676
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-46962",
+    0.0289,
+    [
+     {
+      "rank": 2,
+      "score": 0.41714475
+     },
+     {
+      "rank": 18,
+      "score": 10.576461
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-92791",
+    0.0284,
+    [
+     {
+      "rank": 10,
+      "score": 0.38079703
+     },
+     {
+      "rank": 11,
+      "score": 11.083654
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-61852",
+    0.0277,
+    [
+     {
+      "rank": 23,
+      "score": 0.34623507
+     },
+     {
+      "rank": 4,
+      "score": 14.583132
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-30215",
+    0.0276,
+    [
+     {
+      "rank": 19,
+      "score": 0.35207042
+     },
+     {
+      "rank": 7,
+      "score": 12.101247
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40850",
+    0.0273,
+    [
+     {
+      "rank": 6,
+      "score": 0.38905588
+     },
+     {
+      "rank": 22,
+      "score": 9.853976
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-61952",
+    0.027,
+    [
+     {
+      "rank": 12,
+      "score": 0.36848125
+     },
+     {
+      "rank": 16,
+      "score": 10.791231
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-19627",
+    0.0256,
+    [
+     {
+      "rank": 8,
+      "score": 0.3813773
+     },
+     {
+      "rank": 32,
+      "score": 8.831918
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-40807",
+    0.0249,
+    [
+     {
+      "rank": 36,
+      "score": 0.33049178
+     },
+     {
+      "rank": 9,
+      "score": 11.547812
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5342,
+   "embed_total_tokens": 32
+  }
+ }
+}

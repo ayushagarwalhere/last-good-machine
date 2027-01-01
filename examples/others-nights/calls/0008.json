@@ -1,0 +1,25 @@
+{
+ "seq": 8,
+ "at": "2027-01-01T16:25:53+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/fetch",
+ "api_version": "2026-10",
+ "request_sha256": "fbfc7fc4677d9a168466ce22f5786e8afdb3a00a5225489d5c890d153dac8bcf",
+ "request": {
+  "ids": [
+   "gh-codex-71958"
+  ]
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1169,
+ "response": {
+  "found": [
+   "gh-codex-71958"
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 526
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "seq": 104,
+ "at": "2027-01-01T16:28:07+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "ab770477b9827ee3e5b6e94d5b7545a3290d1d0386892b874da25b8ba216bdd3",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Claude Code reverts the human's fixes in a shared working tree, assuming \"a subagent must have done it\", without checking the diff, the log or asking. Agent reverts user's manual fixes assuming subagent error",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1238,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-84660",
+    0.4438,
+    null
+   ],
+   [
+    "gh-claude-code-94557",
+    0.4349,
+    null
+   ],
+   [
+    "gh-claude-code-54912",
+    0.4281,
+    null
+   ],
+   [
+    "gh-claude-code-49539",
+    0.426,
+    null
+   ],
+   [
+    "gh-claude-code-40568",
+    0.4232,
+    null
+   ],
+   [
+    "gh-claude-code-35435",
+    0.4008,
+    null
+   ],
+   [
+    "gh-claude-code-46070",
+    0.3943,
+    null
+   ],
+   [
+    "gh-claude-code-50027",
+    0.3867,
+    null
+   ],
+   [
+    "gh-claude-code-76402",
+    0.3856,
+    null
+   ],
+   [
+    "gh-claude-code-93287",
+    0.3848,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5270,
+   "embed_total_tokens": 48
+  }
+ }
+}

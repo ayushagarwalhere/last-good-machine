@@ -1,0 +1,36 @@
+{
+ "seq": 7,
+ "at": "2027-01-01T16:25:51+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/upsert",
+ "api_version": "2026-10",
+ "request_sha256": "41e58a1ffb9c908b8a80110dbe07680b64d9616b5601382a0bf1952b75c7dfbd",
+ "request": {
+  "documents": 14,
+  "ids": [
+   "gh-claude-code-117246",
+   "gh-claude-code-118615",
+   "gh-claude-code-119099",
+   "gh-claude-code-119107",
+   "gh-claude-code-119154",
+   "gh-claude-code-119298",
+   "gh-claude-code-119323",
+   "gh-claude-code-119923",
+   "gh-claude-code-119989",
+   "gh-codex-70347",
+   "gh-codex-70495",
+   "gh-gemini-cli-31133",
+   "gh-codex-71763",
+   "gh-codex-71958"
+  ]
+ },
+ "status": 202,
+ "error": null,
+ "ms": 1673,
+ "response": {
+  "keys": [
+   "upserted_count",
+   "usage"
+  ]
+ }
+}

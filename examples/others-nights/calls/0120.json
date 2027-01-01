@@ -1,0 +1,91 @@
+{
+ "seq": 120,
+ "at": "2027-01-01T16:28:27+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "e3af9537c5e9aaacdad332767dacf5484df6d9cb1f18a82c7a85c98108048d07",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "macOS desktop repeatedly navigates from active conversation to New Chat; Conversation state not found. Desktop app repeatedly navigates away from active conversation to new chat.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1249,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-49582",
+    0.4469,
+    null
+   ],
+   [
+    "gh-codex-38015",
+    0.4198,
+    null
+   ],
+   [
+    "gh-claude-code-88824",
+    0.4189,
+    null
+   ],
+   [
+    "gh-claude-code-95295",
+    0.4132,
+    null
+   ],
+   [
+    "gh-claude-code-58361",
+    0.4009,
+    null
+   ],
+   [
+    "gh-claude-code-54047",
+    0.3983,
+    null
+   ],
+   [
+    "gh-claude-code-94745",
+    0.3946,
+    null
+   ],
+   [
+    "gh-claude-code-63082",
+    0.3886,
+    null
+   ],
+   [
+    "gh-claude-code-93713",
+    0.3842,
+    null
+   ],
+   [
+    "gh-claude-code-61852",
+    0.3829,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5079,
+   "embed_total_tokens": 33
+  }
+ }
+}

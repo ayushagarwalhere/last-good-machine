@@ -1,0 +1,91 @@
+{
+ "seq": 91,
+ "at": "2027-01-01T16:27:50+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "839218264d30c335bf2003a12be0e2676cb76f63643ec1f59c4758e4917475b8",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "[BUG] PowerShell tool: model-defined helper function silently shadowed by built-in alias (rd \u2192 Remove-Item), permanently deleting user files. PowerShell alias shadowing caused model's helper function to invoke destructive Remove-Item, deleting user files.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1233,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-97660",
+    0.3861,
+    null
+   ],
+   [
+    "gh-claude-code-76208",
+    0.3761,
+    null
+   ],
+   [
+    "gh-codex-32684",
+    0.3652,
+    null
+   ],
+   [
+    "gh-claude-code-49102",
+    0.3462,
+    null
+   ],
+   [
+    "gh-claude-code-36339",
+    0.343,
+    null
+   ],
+   [
+    "gh-gemini-cli-19627",
+    0.3423,
+    null
+   ],
+   [
+    "gh-claude-code-86304",
+    0.3372,
+    null
+   ],
+   [
+    "gh-claude-code-87981",
+    0.336,
+    null
+   ],
+   [
+    "gh-claude-code-65229",
+    0.3353,
+    null
+   ],
+   [
+    "gh-claude-code-60719",
+    0.3348,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5223,
+   "embed_total_tokens": 52
+  }
+ }
+}

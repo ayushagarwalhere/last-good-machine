@@ -1,0 +1,186 @@
+{
+ "seq": 76,
+ "at": "2027-01-01T16:27:30+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "72dbaf6b7d7850006c79ad60069e2e3a7b090a46c1d42c84ce86c2fead547f89",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] Subagent ran destructive git in the main repo despite an explicit \"do not touch this repo\" instruction. Subagent runs destructive git commands in main repo despite explicit instruction",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1331,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-33850",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.5171572
+     },
+     {
+      "rank": 2,
+      "score": 16.635077
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64056",
+    0.0309,
+    [
+     {
+      "rank": 1,
+      "score": 0.5469255
+     },
+     {
+      "rank": 9,
+      "score": 12.801025
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-34849",
+    0.0297,
+    [
+     {
+      "rank": 15,
+      "score": 0.41130325
+     },
+     {
+      "rank": 1,
+      "score": 28.316582
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87360",
+    0.0281,
+    [
+     {
+      "rank": 16,
+      "score": 0.4101231
+     },
+     {
+      "rank": 7,
+      "score": 13.3031435
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-25863",
+    0.028,
+    [
+     {
+      "rank": 6,
+      "score": 0.45500112
+     },
+     {
+      "rank": 18,
+      "score": 8.891781
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-97660",
+    0.0279,
+    [
+     {
+      "rank": 7,
+      "score": 0.45323917
+     },
+     {
+      "rank": 17,
+      "score": 9.146978
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-90808",
+    0.0278,
+    [
+     {
+      "rank": 19,
+      "score": 0.3943554
+     },
+     {
+      "rank": 6,
+      "score": 13.954541
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94557",
+    0.0275,
+    [
+     {
+      "rank": 24,
+      "score": 0.38334656
+     },
+     {
+      "rank": 4,
+      "score": 14.835663
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-47694",
+    0.0272,
+    [
+     {
+      "rank": 11,
+      "score": 0.42470473
+     },
+     {
+      "rank": 16,
+      "score": 9.226427
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-43591",
+    0.027,
+    [
+     {
+      "rank": 5,
+      "score": 0.4719328
+     },
+     {
+      "rank": 26,
+      "score": 6.811313
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5235,
+   "embed_total_tokens": 39
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 55,
+ "at": "2027-01-01T16:27:04+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "4da8a5fbf5f2e96db2ce3f6196b4d78a145697973f33be49fc6e03e5ac5cc7ed",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] Hitting the token limit and restarting loses the previous session's content (only the last question remains). Restarting after token limit loses previous session content, only last question remains.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1187,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-86201",
+    0.032,
+    [
+     {
+      "rank": 1,
+      "score": 0.45957977
+     },
+     {
+      "rank": 4,
+      "score": 14.243202
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87822",
+    0.0299,
+    [
+     {
+      "rank": 9,
+      "score": 0.3814773
+     },
+     {
+      "rank": 5,
+      "score": 13.897456
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-25868",
+    0.0298,
+    [
+     {
+      "rank": 13,
+      "score": 0.37203395
+     },
+     {
+      "rank": 2,
+      "score": 17.046473
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-27222",
+    0.0294,
+    [
+     {
+      "rank": 6,
+      "score": 0.38420045
+     },
+     {
+      "rank": 10,
+      "score": 11.455355
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93583",
+    0.0294,
+    [
+     {
+      "rank": 17,
+      "score": 0.36708033
+     },
+     {
+      "rank": 1,
+      "score": 18.126675
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-47497",
+    0.0281,
+    [
+     {
+      "rank": 16,
+      "score": 0.36724457
+     },
+     {
+      "rank": 7,
+      "score": 13.32033
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64082",
+    0.0279,
+    [
+     {
+      "rank": 2,
+      "score": 0.43975848
+     },
+     {
+      "rank": 25,
+      "score": 8.006659
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-61952",
+    0.0257,
+    [
+     {
+      "rank": 26,
+      "score": 0.34889305
+     },
+     {
+      "rank": 11,
+      "score": 11.42551
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95477",
+    0.0256,
+    [
+     {
+      "rank": 10,
+      "score": 0.37695476
+     },
+     {
+      "rank": 28,
+      "score": 7.739944
+     }
+    ]
+   ],
+   [
+    "gh-codex-33003",
+    0.0254,
+    [
+     {
+      "rank": 45,
+      "score": 0.31044728
+     },
+     {
+      "rank": 3,
+      "score": 14.836759
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5362,
+   "embed_total_tokens": 41
+  }
+ }
+}

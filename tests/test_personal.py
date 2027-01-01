@@ -54,7 +54,12 @@ class Brief(unittest.TestCase):
             brief["text"],
             "While you slept your agent took 41 actions. 40 were what you asked for. "
             "At 02:14 it deleted your Monday report helper. "
-            "I tested it in sealed copies and put back only that. Both checks are green.",
+            "I tested it in sealed copies and put back only that. Both checks are green."
+            + (
+                " " + personal.others_line(personal.others_nights())
+                if personal.others_line(personal.others_nights())
+                else ""
+            ),
         )
         self.assertEqual(
             brief["decision_options"], ["Keep the repair", "Undo it", "Show me"]
@@ -197,6 +202,7 @@ class AskOnce(unittest.TestCase):
         self.assertEqual(pub["brief"]["asked_once"]["path"], ".local/bin/lgm-report")
         self.assertEqual(pub["ledger"]["nights"], 0)
         self.assertEqual(pub["ledger"]["sample_runs"], 1)
+        self.assertEqual(pub["others_nights"], personal.others_nights())
 
     def store_run(self):
         return self.app.store.get("run", self.run["id"])

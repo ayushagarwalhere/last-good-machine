@@ -1,0 +1,186 @@
+{
+ "seq": 11,
+ "at": "2027-01-01T16:26:08+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "550b6e9de1bb81312dc28638a0b266a5edfdc322b4461e2f4451fa67d7bbb861",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Desktop] Sidebar session-to-group assignments lost after Windows reboot (groups remain, sessions become ungrouped). Session group assignments disappear after Windows reboot",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1227,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-78812",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.587604
+     },
+     {
+      "rank": 1,
+      "score": 21.606686
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86029",
+    0.0318,
+    [
+     {
+      "rank": 2,
+      "score": 0.42964575
+     },
+     {
+      "rank": 4,
+      "score": 12.808016
+     }
+    ]
+   ],
+   [
+    "gh-codex-38015",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.36176535
+     },
+     {
+      "rank": 3,
+      "score": 13.688924
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76604",
+    0.0305,
+    [
+     {
+      "rank": 5,
+      "score": 0.36236432
+     },
+     {
+      "rank": 6,
+      "score": 11.692497
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-27222",
+    0.0299,
+    [
+     {
+      "rank": 7,
+      "score": 0.346956
+     },
+     {
+      "rank": 7,
+      "score": 11.342834
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54907",
+    0.0295,
+    [
+     {
+      "rank": 15,
+      "score": 0.3197881
+     },
+     {
+      "rank": 2,
+      "score": 15.760105
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-58361",
+    0.0288,
+    [
+     {
+      "rank": 8,
+      "score": 0.3441598
+     },
+     {
+      "rank": 11,
+      "score": 9.703636
+     }
+    ]
+   ],
+   [
+    "gh-codex-33003",
+    0.0284,
+    [
+     {
+      "rank": 12,
+      "score": 0.3259148
+     },
+     {
+      "rank": 9,
+      "score": 10.961093
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94637",
+    0.0281,
+    [
+     {
+      "rank": 3,
+      "score": 0.3826251
+     },
+     {
+      "rank": 22,
+      "score": 7.9883204
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-55418",
+    0.028,
+    [
+     {
+      "rank": 13,
+      "score": 0.32465175
+     },
+     {
+      "rank": 10,
+      "score": 10.367289
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5424,
+   "embed_total_tokens": 32
+  }
+ }
+}

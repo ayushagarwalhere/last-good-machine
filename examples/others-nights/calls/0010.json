@@ -1,0 +1,186 @@
+{
+ "seq": 10,
+ "at": "2027-01-01T16:26:07+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "e16ba00c999dad2e0ae9d9a49f0c4c84a8358d63178d028a60e99c839cc84cd5",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] ~/.claude.json corruption on Windows from concurrent writes causing data loss and trust reset. Config file corrupted by concurrent writes, losing trust settings, OAuth tokens, and machine ID.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1210,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-29153",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.62722677
+     },
+     {
+      "rank": 1,
+      "score": 37.36576
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78437",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.49086365
+     },
+     {
+      "rank": 2,
+      "score": 29.033306
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-29307",
+    0.0306,
+    [
+     {
+      "rank": 8,
+      "score": 0.44372797
+     },
+     {
+      "rank": 3,
+      "score": 20.271511
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-35682",
+    0.0301,
+    [
+     {
+      "rank": 7,
+      "score": 0.4793373
+     },
+     {
+      "rank": 6,
+      "score": 16.167542
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-29165",
+    0.0299,
+    [
+     {
+      "rank": 5,
+      "score": 0.47985357
+     },
+     {
+      "rank": 9,
+      "score": 13.591499
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-60407",
+    0.0276,
+    [
+     {
+      "rank": 13,
+      "score": 0.42943215
+     },
+     {
+      "rank": 12,
+      "score": 13.073364
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-46070",
+    0.0274,
+    [
+     {
+      "rank": 23,
+      "score": 0.38843948
+     },
+     {
+      "rank": 5,
+      "score": 18.25695
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86201",
+    0.0258,
+    [
+     {
+      "rank": 3,
+      "score": 0.48511967
+     },
+     {
+      "rank": 41,
+      "score": 8.4207
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-32188",
+    0.0249,
+    [
+     {
+      "rank": 38,
+      "score": 0.34238225
+     },
+     {
+      "rank": 8,
+      "score": 14.161791
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-63082",
+    0.0248,
+    [
+     {
+      "rank": 20,
+      "score": 0.39181128
+     },
+     {
+      "rank": 21,
+      "score": 10.310071
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5209,
+   "embed_total_tokens": 41
+  }
+ }
+}

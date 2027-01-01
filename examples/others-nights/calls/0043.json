@@ -1,0 +1,186 @@
+{
+ "seq": 43,
+ "at": "2027-01-01T16:26:49+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "9b6eb20db887cc354a56b6c8975308df6f0960c306ec7a978af1d224525d81af",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "Claude Code reverts the human's fixes in a shared working tree, assuming \"a subagent must have done it\", without checking the diff, the log or asking. Agent reverts user's manual fixes assuming subagent error",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1255,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-54912",
+    0.0315,
+    [
+     {
+      "rank": 3,
+      "score": 0.42807424
+     },
+     {
+      "rank": 4,
+      "score": 14.907641
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-84660",
+    0.0309,
+    [
+     {
+      "rank": 1,
+      "score": 0.44375095
+     },
+     {
+      "rank": 9,
+      "score": 11.297248
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-35435",
+    0.0305,
+    [
+     {
+      "rank": 6,
+      "score": 0.40084296
+     },
+     {
+      "rank": 5,
+      "score": 14.873308
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-19729",
+    0.0292,
+    [
+     {
+      "rank": 11,
+      "score": 0.38345054
+     },
+     {
+      "rank": 6,
+      "score": 13.377619
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-94557",
+    0.0286,
+    [
+     {
+      "rank": 2,
+      "score": 0.43489146
+     },
+     {
+      "rank": 20,
+      "score": 9.906134
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-50027",
+    0.0284,
+    [
+     {
+      "rank": 8,
+      "score": 0.38668114
+     },
+     {
+      "rank": 13,
+      "score": 10.841354
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-89787",
+    0.0274,
+    [
+     {
+      "rank": 16,
+      "score": 0.35747242
+     },
+     {
+      "rank": 10,
+      "score": 11.1430645
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-47694",
+    0.0271,
+    [
+     {
+      "rank": 17,
+      "score": 0.35272932
+     },
+     {
+      "rank": 11,
+      "score": 11.009665
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-45659",
+    0.027,
+    [
+     {
+      "rank": 30,
+      "score": 0.3001202
+     },
+     {
+      "rank": 3,
+      "score": 16.27546
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-68920",
+    0.0266,
+    [
+     {
+      "rank": 38,
+      "score": 0.28328663
+     },
+     {
+      "rank": 1,
+      "score": 19.323364
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5322,
+   "embed_total_tokens": 48
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 19,
+ "at": "2027-01-01T16:26:18+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "293d6c92bb24686b145cabb40af9c8254454dcc01df8afe5e53b81cccdcf87a9",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] Rewind said it couldn't restore, but still overwrote ~20h of edits across the project and deleted files created since (conversation not rewound). Rewind feature overwrites 20 hours of edits and deletes new files despite claiming failure",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1189,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-43591",
+    0.0304,
+    [
+     {
+      "rank": 9,
+      "score": 0.37152177
+     },
+     {
+      "rank": 3,
+      "score": 14.321656
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76829",
+    0.0302,
+    [
+     {
+      "rank": 11,
+      "score": 0.37058598
+     },
+     {
+      "rank": 2,
+      "score": 17.471949
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93713",
+    0.0289,
+    [
+     {
+      "rank": 2,
+      "score": 0.40623468
+     },
+     {
+      "rank": 18,
+      "score": 10.18321
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87822",
+    0.0286,
+    [
+     {
+      "rank": 1,
+      "score": 0.4289144
+     },
+     {
+      "rank": 22,
+      "score": 9.865692
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95141",
+    0.0282,
+    [
+     {
+      "rank": 18,
+      "score": 0.35504478
+     },
+     {
+      "rank": 5,
+      "score": 12.659431
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93482",
+    0.0275,
+    [
+     {
+      "rank": 4,
+      "score": 0.39683247
+     },
+     {
+      "rank": 24,
+      "score": 9.636259
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-25868",
+    0.0264,
+    [
+     {
+      "rank": 5,
+      "score": 0.3940628
+     },
+     {
+      "rank": 31,
+      "score": 8.810762
+     }
+    ]
+   ],
+   [
+    "gh-codex-47994",
+    0.0248,
+    [
+     {
+      "rank": 27,
+      "score": 0.3422397
+     },
+     {
+      "rank": 15,
+      "score": 10.861984
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-46962",
+    0.024,
+    [
+     {
+      "rank": 7,
+      "score": 0.37225673
+     },
+     {
+      "rank": 50,
+      "score": 7.3856025
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-18764",
+    0.024,
+    [
+     {
+      "rank": 48,
+      "score": 0.31934285
+     },
+     {
+      "rank": 8,
+      "score": 12.278599
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5267,
+   "embed_total_tokens": 55
+  }
+ }
+}

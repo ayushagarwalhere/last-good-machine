@@ -270,6 +270,17 @@ def incident_summary(record, run=None):
         for name, check in sorted(record.get("checks", {}).items())
     ] or ["- No checks recorded."]
     lines += ["", "## Guard", "- Guard: " + guard_line(record), ""]
+    others = personal.others_nights()
+    if personal.others_line(others):
+        lines += ["## Others' nights", "- " + personal.others_line(others)]
+        lines += [
+            f"- {personal.HARM_WORDS.get(r['label'], r['label'])}: {r['count']} ({round(100 * r['share'])}%)"
+            for r in others["base_rates"]["rates"]
+        ]
+        lines += [
+            f"- Source: `{others['source']}`; these reports are not about your machine.",
+            "",
+        ]
     return "\n".join(lines)
 
 
@@ -1217,6 +1228,8 @@ def keyword_search(records, query, limit=5):
 
 
 RERANK_MODEL = "bge-reranker-v2-m3"
+# Other people's public harm reports (scripts/others_nights.py). Shown as base rates, never read by the guard.
+OTHERS_NAMESPACE = "others"
 PINECONE_FIELDS = [
     "incident_id",
     "box_record_id",

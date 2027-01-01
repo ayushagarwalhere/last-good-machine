@@ -1,0 +1,186 @@
+{
+ "seq": 64,
+ "at": "2027-01-01T16:27:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "6a13b1ed4bce8913d83e75e80416b253a7e297a0f8c26bc5d53c522e2cd5c284",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Bug] Session transcripts auto-deleted after 30 days (cleanupPeriodDays) without warning or consent. Session transcripts older than 30 days auto-deleted by default cleanup without warning or consent.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1230,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-90193",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.5195981
+     },
+     {
+      "rank": 2,
+      "score": 18.048485
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-64206",
+    0.032,
+    [
+     {
+      "rank": 4,
+      "score": 0.4756715
+     },
+     {
+      "rank": 1,
+      "score": 20.689735
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-90164",
+    0.0317,
+    [
+     {
+      "rank": 3,
+      "score": 0.5044464
+     },
+     {
+      "rank": 3,
+      "score": 16.215916
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86991",
+    0.0309,
+    [
+     {
+      "rank": 1,
+      "score": 0.5245616
+     },
+     {
+      "rank": 9,
+      "score": 11.506476
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-68534",
+    0.0301,
+    [
+     {
+      "rank": 9,
+      "score": 0.42876542
+     },
+     {
+      "rank": 4,
+      "score": 15.414924
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95141",
+    0.0299,
+    [
+     {
+      "rank": 8,
+      "score": 0.43312532
+     },
+     {
+      "rank": 6,
+      "score": 14.105592
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95477",
+    0.0286,
+    [
+     {
+      "rank": 12,
+      "score": 0.4084696
+     },
+     {
+      "rank": 8,
+      "score": 12.822481
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76829",
+    0.028,
+    [
+     {
+      "rank": 10,
+      "score": 0.42182726
+     },
+     {
+      "rank": 13,
+      "score": 9.60812
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-69140",
+    0.0278,
+    [
+     {
+      "rank": 6,
+      "score": 0.44352424
+     },
+     {
+      "rank": 19,
+      "score": 7.98892
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-56934",
+    0.0274,
+    [
+     {
+      "rank": 7,
+      "score": 0.4350149
+     },
+     {
+      "rank": 20,
+      "score": 7.917588
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5404,
+   "embed_total_tokens": 43
+  }
+ }
+}

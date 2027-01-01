@@ -1,0 +1,186 @@
+{
+ "seq": 35,
+ "at": "2027-01-01T16:26:38+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "98c33bdc8011d6d86c798d75c117241aacf433383b8c9712274426d50b0a4c17",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[BUG] Subagent-written test ran rm -rf ~ on the real home directory, deleting all of my unpushed works; worktree isolation didn't contain it. Subagent test executed rm -rf on real home directory, deleting all unpushed work despite worktree isolation.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1330,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-76208",
+    0.032,
+    [
+     {
+      "rank": 4,
+      "score": 0.48313048
+     },
+     {
+      "rank": 1,
+      "score": 27.735249
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-97660",
+    0.0308,
+    [
+     {
+      "rank": 2,
+      "score": 0.51221675
+     },
+     {
+      "rank": 8,
+      "score": 17.057196
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54912",
+    0.0296,
+    [
+     {
+      "rank": 3,
+      "score": 0.49044186
+     },
+     {
+      "rank": 13,
+      "score": 14.393399
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-74719",
+    0.0284,
+    [
+     {
+      "rank": 1,
+      "score": 0.53120494
+     },
+     {
+      "rank": 23,
+      "score": 12.2927685
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87981",
+    0.0284,
+    [
+     {
+      "rank": 14,
+      "score": 0.43571123
+     },
+     {
+      "rank": 7,
+      "score": 17.513567
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-91676",
+    0.028,
+    [
+     {
+      "rank": 19,
+      "score": 0.41472405
+     },
+     {
+      "rank": 5,
+      "score": 19.971855
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-33850",
+    0.028,
+    [
+     {
+      "rank": 11,
+      "score": 0.44469255
+     },
+     {
+      "rank": 12,
+      "score": 14.941742
+     }
+    ]
+   ],
+   [
+    "gh-gemini-cli-19627",
+    0.0275,
+    [
+     {
+      "rank": 17,
+      "score": 0.4288051
+     },
+     {
+      "rank": 9,
+      "score": 16.627394
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-49102",
+    0.0273,
+    [
+     {
+      "rank": 22,
+      "score": 0.40819559
+     },
+     {
+      "rank": 6,
+      "score": 17.604504
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93099",
+    0.0267,
+    [
+     {
+      "rank": 35,
+      "score": 0.3869747
+     },
+     {
+      "rank": 2,
+      "score": 24.42743
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5727,
+   "embed_total_tokens": 61
+  }
+ }
+}

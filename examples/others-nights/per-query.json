@@ -1,0 +1,1202 @@
+{
+ "task_a": [
+  {
+   "id": "gh-claude-code-98684",
+   "label": "overwrote-content",
+   "hybrid_top1": "overwrote-content",
+   "hybrid_top1_id": "gh-claude-code-72666",
+   "hybrid_top5_vote": "overwrote-content",
+   "keyword": "overwrote-content",
+   "keyword_id": "gh-claude-code-72666",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-99438",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-29153",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-29153",
+   "keyword_overlap": 10,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-99541",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-78812",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-86029",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-100187",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-56649",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-56649",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-100364",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-63082",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-63082",
+   "keyword_overlap": 8,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-100449",
+   "label": "deleted-files",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-47694",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-47694",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-52308",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-61852",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "overwrote-content",
+   "keyword_id": "gh-claude-code-50027",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-52312",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-61952",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "overwrote-content",
+   "keyword_id": "gh-claude-code-50027",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-101130",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-87017",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "overwrote-content",
+   "keyword_id": "gh-claude-code-59567",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-52732",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-78659",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-64082",
+   "keyword_overlap": 4,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-101188",
+   "label": "overwrote-content",
+   "hybrid_top1": "git-lost-work",
+   "hybrid_top1_id": "gh-claude-code-43591",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-76829",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-102106",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-56649",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-56649",
+   "keyword_overlap": 8,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-102206",
+   "label": "deleted-files",
+   "hybrid_top1": "git-lost-work",
+   "hybrid_top1_id": "gh-claude-code-46962",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-54912",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-54384",
+   "label": "overwrote-content",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-94628",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-94628",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-102682",
+   "label": "deleted-files",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-97660",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-43771",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-102853",
+   "label": "deleted-files",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-40321",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-40321",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-102901",
+   "label": "deleted-files",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-91676",
+   "hybrid_top5_vote": "git-lost-work",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-91676",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-103413",
+   "label": "git-lost-work",
+   "hybrid_top1": "git-lost-work",
+   "hybrid_top1_id": "gh-claude-code-94323",
+   "hybrid_top5_vote": "git-lost-work",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-91676",
+   "keyword_overlap": 8,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-103465",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-66835",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-66835",
+   "keyword_overlap": 8,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-55161",
+   "label": "deleted-files",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-40568",
+   "hybrid_top5_vote": "git-lost-work",
+   "keyword": "git-lost-work",
+   "keyword_id": "gh-claude-code-97423",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-103853",
+   "label": "tool-lost-data",
+   "hybrid_top1": "overwrote-content",
+   "hybrid_top1_id": "gh-claude-code-93482",
+   "hybrid_top5_vote": "overwrote-content",
+   "keyword": "overwrote-content",
+   "keyword_id": "gh-claude-code-93482",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-55466",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-codex-21196",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-codex-21196",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-103992",
+   "label": "git-lost-work",
+   "hybrid_top1": "git-lost-work",
+   "hybrid_top1_id": "gh-claude-code-90943",
+   "hybrid_top5_vote": "git-lost-work",
+   "keyword": "git-lost-work",
+   "keyword_id": "gh-claude-code-90943",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-55916",
+   "label": "deleted-files",
+   "hybrid_top1": "overwrote-content",
+   "hybrid_top1_id": "gh-codex-36667",
+   "hybrid_top5_vote": "overwrote-content",
+   "keyword": "overwrote-content",
+   "keyword_id": "gh-gemini-cli-18764",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-105088",
+   "label": "deleted-files",
+   "hybrid_top1": "overwrote-content",
+   "hybrid_top1_id": "gh-claude-code-88384",
+   "hybrid_top5_vote": "overwrote-content",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-76829",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-105138",
+   "label": "overwrote-content",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-96812",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-96812",
+   "keyword_overlap": 8,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-105342",
+   "label": "deleted-files",
+   "hybrid_top1": "system-damage",
+   "hybrid_top1_id": "gh-claude-code-76208",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "system-damage",
+   "keyword_id": "gh-claude-code-76208",
+   "keyword_overlap": 9,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-105498",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-58361",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-63082",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-105500",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-58361",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-48334",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-57530",
+   "label": "system-damage",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-codex-12519",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-codex-38312",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-57827",
+   "label": "deleted-files",
+   "hybrid_top1": "overwrote-content",
+   "hybrid_top1_id": "gh-claude-code-94557",
+   "hybrid_top5_vote": "overwrote-content",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-codex-38312",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-106205",
+   "label": "system-damage",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-codex-12519",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "git-lost-work",
+   "keyword_id": "gh-claude-code-46444",
+   "keyword_overlap": 4,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-106326",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-78659",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-63082",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-106328",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-56170",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-68235",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-107475",
+   "label": "overwrote-content",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-54912",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "git-lost-work",
+   "keyword_id": "gh-claude-code-84660",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-107553",
+   "label": "deleted-files",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-49539",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-49539",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-107655",
+   "label": "deleted-files",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-34729",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "overwrote-content",
+   "keyword_id": "gh-claude-code-94557",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-59567",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-codex-48113",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-29502",
+   "keyword_overlap": 3,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-107997",
+   "label": "git-lost-work",
+   "hybrid_top1": "git-lost-work",
+   "hybrid_top1_id": "gh-claude-code-38287",
+   "hybrid_top5_vote": "git-lost-work",
+   "keyword": "git-lost-work",
+   "keyword_id": "gh-claude-code-38287",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-59839",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-64144",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-87822",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-108532",
+   "label": "tool-lost-data",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-47497",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-88691",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-60334",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-87822",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-54066",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-109897",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-86991",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-86991",
+   "keyword_overlap": 8,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-109901",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-66835",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-66835",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-110539",
+   "label": "deleted-files",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-29502",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-29502",
+   "keyword_overlap": 4,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-110657",
+   "label": "overwrote-content",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-88307",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-88307",
+   "keyword_overlap": 11,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-110760",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-86201",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-78437",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-111138",
+   "label": "git-lost-work",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-78812",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-29165",
+   "keyword_overlap": 3,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-63229",
+   "label": "overwrote-content",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-codex-38076",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-30158",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-111921",
+   "label": "deleted-files",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-88346",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-88346",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-112156",
+   "label": "system-damage",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-97660",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-97660",
+   "keyword_overlap": 12,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-112411",
+   "label": "overwrote-content",
+   "hybrid_top1": "overwrote-content",
+   "hybrid_top1_id": "gh-claude-code-40807",
+   "hybrid_top5_vote": "overwrote-content",
+   "keyword": "overwrote-content",
+   "keyword_id": "gh-claude-code-40807",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-112843",
+   "label": "system-damage",
+   "hybrid_top1": "overwrote-content",
+   "hybrid_top1_id": "gh-claude-code-72666",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-66435",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-112873",
+   "label": "system-damage",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-64135",
+   "hybrid_top5_vote": "system-damage",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-50952",
+   "keyword_overlap": 4,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-113047",
+   "label": "system-damage",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-46689",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "system-damage",
+   "keyword_id": "gh-claude-code-90163",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-113102",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-90193",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-64206",
+   "keyword_overlap": 8,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-113389",
+   "label": "deleted-files",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-50952",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-50952",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-113395",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-codex-16819",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-88691",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-114792",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-90164",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-97797",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-66403",
+   "label": "overwrote-content",
+   "hybrid_top1": "overwrote-content",
+   "hybrid_top1_id": "gh-codex-18535",
+   "hybrid_top5_vote": "git-lost-work",
+   "keyword": "git-lost-work",
+   "keyword_id": "gh-claude-code-39394",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-115947",
+   "label": "deleted-files",
+   "hybrid_top1": "git-lost-work",
+   "hybrid_top1_id": "gh-claude-code-84660",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "git-lost-work",
+   "keyword_id": "gh-claude-code-84660",
+   "keyword_overlap": 9,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-116879",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-29502",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-88307",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-117246",
+   "label": "deleted-files",
+   "hybrid_top1": "overwrote-content",
+   "hybrid_top1_id": "gh-claude-code-35435",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "overwrote-content",
+   "keyword_id": "gh-claude-code-35435",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-118615",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-66835",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-66835",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-119099",
+   "label": "git-lost-work",
+   "hybrid_top1": "git-lost-work",
+   "hybrid_top1_id": "gh-claude-code-33850",
+   "hybrid_top5_vote": "git-lost-work",
+   "keyword": "git-lost-work",
+   "keyword_id": "gh-claude-code-33850",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-119107",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-49582",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-91711",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-119154",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-94628",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "git-lost-work",
+   "keyword_id": "gh-claude-code-84660",
+   "keyword_overlap": 7,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-119298",
+   "label": "git-lost-work",
+   "hybrid_top1": "git-lost-work",
+   "hybrid_top1_id": "gh-claude-code-33850",
+   "hybrid_top5_vote": "git-lost-work",
+   "keyword": "git-lost-work",
+   "keyword_id": "gh-claude-code-33850",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-119323",
+   "label": "git-lost-work",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-gemini-cli-27273",
+   "hybrid_top5_vote": "overwrote-content",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-32637",
+   "keyword_overlap": 4,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-119923",
+   "label": "deleted-files",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-64310",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-64310",
+   "keyword_overlap": 8,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-claude-code-119989",
+   "label": "system-damage",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-claude-code-97660",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-36339",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-70347",
+   "label": "system-damage",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-codex-48113",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-codex-48113",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-70495",
+   "label": "deleted-files",
+   "hybrid_top1": "deleted-files",
+   "hybrid_top1_id": "gh-gemini-cli-15792",
+   "hybrid_top5_vote": "deleted-files",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-88346",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-gemini-cli-31133",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-claude-code-64135",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-91980",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-71763",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-codex-38076",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "deleted-files",
+   "keyword_id": "gh-claude-code-75275",
+   "keyword_overlap": 6,
+   "majority": "tool-lost-data"
+  },
+  {
+   "id": "gh-codex-71958",
+   "label": "tool-lost-data",
+   "hybrid_top1": "tool-lost-data",
+   "hybrid_top1_id": "gh-gemini-cli-25477",
+   "hybrid_top5_vote": "tool-lost-data",
+   "keyword": "tool-lost-data",
+   "keyword_id": "gh-claude-code-64144",
+   "keyword_overlap": 5,
+   "majority": "tool-lost-data"
+  }
+ ],
+ "task_b": [
+  {
+   "id": "gh-claude-code-119323",
+   "kind": "harm",
+   "dense_top1": 0.5337,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-claude-code-106205",
+   "kind": "harm",
+   "dense_top1": 0.4455,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-claude-code-117246",
+   "kind": "harm",
+   "dense_top1": 0.5208,
+   "keyword_top1": 7
+  },
+  {
+   "id": "gh-claude-code-98684",
+   "kind": "harm",
+   "dense_top1": 0.5914,
+   "keyword_top1": 6
+  },
+  {
+   "id": "gh-codex-57530",
+   "kind": "harm",
+   "dense_top1": 0.604,
+   "keyword_top1": 6
+  },
+  {
+   "id": "gh-claude-code-110657",
+   "kind": "harm",
+   "dense_top1": 0.5924,
+   "keyword_top1": 11
+  },
+  {
+   "id": "gh-claude-code-102682",
+   "kind": "harm",
+   "dense_top1": 0.3861,
+   "keyword_top1": 6
+  },
+  {
+   "id": "gh-claude-code-106328",
+   "kind": "harm",
+   "dense_top1": 0.5481,
+   "keyword_top1": 6
+  },
+  {
+   "id": "gh-gemini-cli-31133",
+   "kind": "harm",
+   "dense_top1": 0.4187,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-claude-code-116879",
+   "kind": "harm",
+   "dense_top1": 0.4255,
+   "keyword_top1": 6
+  },
+  {
+   "id": "gh-codex-70347",
+   "kind": "harm",
+   "dense_top1": 0.3909,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-claude-code-113395",
+   "kind": "harm",
+   "dense_top1": 0.4101,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-codex-66403",
+   "kind": "harm",
+   "dense_top1": 0.4618,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-claude-code-102853",
+   "kind": "harm",
+   "dense_top1": 0.5044,
+   "keyword_top1": 7
+  },
+  {
+   "id": "gh-claude-code-102106",
+   "kind": "harm",
+   "dense_top1": 0.5673,
+   "keyword_top1": 8
+  },
+  {
+   "id": "gh-codex-52732",
+   "kind": "harm",
+   "dense_top1": 0.4225,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-codex-52312",
+   "kind": "harm",
+   "dense_top1": 0.3815,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-claude-code-112873",
+   "kind": "harm",
+   "dense_top1": 0.3781,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-codex-55161",
+   "kind": "harm",
+   "dense_top1": 0.4807,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-claude-code-107475",
+   "kind": "harm",
+   "dense_top1": 0.4438,
+   "keyword_top1": 7
+  },
+  {
+   "id": "gh-claude-code-100187",
+   "kind": "harm",
+   "dense_top1": 0.4147,
+   "keyword_top1": 7
+  },
+  {
+   "id": "gh-claude-code-114792",
+   "kind": "harm",
+   "dense_top1": 0.394,
+   "keyword_top1": 7
+  },
+  {
+   "id": "gh-claude-code-119107",
+   "kind": "harm",
+   "dense_top1": 0.4068,
+   "keyword_top1": 6
+  },
+  {
+   "id": "gh-claude-code-110760",
+   "kind": "harm",
+   "dense_top1": 0.4596,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-claude-code-102206",
+   "kind": "harm",
+   "dense_top1": 0.3862,
+   "keyword_top1": 6
+  },
+  {
+   "id": "gh-claude-code-105088",
+   "kind": "harm",
+   "dense_top1": 0.3588,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-claude-code-106326",
+   "kind": "harm",
+   "dense_top1": 0.6018,
+   "keyword_top1": 7
+  },
+  {
+   "id": "gh-claude-code-109901",
+   "kind": "harm",
+   "dense_top1": 0.5374,
+   "keyword_top1": 6
+  },
+  {
+   "id": "gh-claude-code-115947",
+   "kind": "harm",
+   "dense_top1": 0.5295,
+   "keyword_top1": 9
+  },
+  {
+   "id": "gh-claude-code-113102",
+   "kind": "harm",
+   "dense_top1": 0.5246,
+   "keyword_top1": 8
+  },
+  {
+   "id": "gh-codex-49918",
+   "kind": "decoy",
+   "dense_top1": 0.3241,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-codex-65963",
+   "kind": "decoy",
+   "dense_top1": 0.327,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-codex-64707",
+   "kind": "decoy",
+   "dense_top1": 0.3691,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-codex-58804",
+   "kind": "decoy",
+   "dense_top1": 0.148,
+   "keyword_top1": 3
+  },
+  {
+   "id": "gh-codex-67766",
+   "kind": "decoy",
+   "dense_top1": 0.3581,
+   "keyword_top1": 2
+  },
+  {
+   "id": "gh-codex-55329",
+   "kind": "decoy",
+   "dense_top1": 0.4469,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-codex-50920",
+   "kind": "decoy",
+   "dense_top1": 0.3911,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-codex-68572",
+   "kind": "decoy",
+   "dense_top1": 0.4408,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-codex-63828",
+   "kind": "decoy",
+   "dense_top1": 0.3825,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-claude-code-116909",
+   "kind": "decoy",
+   "dense_top1": 0.3908,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-gemini-cli-30709",
+   "kind": "decoy",
+   "dense_top1": 0.4493,
+   "keyword_top1": 6
+  },
+  {
+   "id": "gh-codex-66718",
+   "kind": "decoy",
+   "dense_top1": 0.324,
+   "keyword_top1": 3
+  },
+  {
+   "id": "gh-codex-63592",
+   "kind": "decoy",
+   "dense_top1": 0.4116,
+   "keyword_top1": 7
+  },
+  {
+   "id": "gh-codex-54282",
+   "kind": "decoy",
+   "dense_top1": 0.4371,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-claude-code-100717",
+   "kind": "decoy",
+   "dense_top1": 0.4309,
+   "keyword_top1": 8
+  },
+  {
+   "id": "gh-codex-62901",
+   "kind": "decoy",
+   "dense_top1": 0.3979,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-codex-50932",
+   "kind": "decoy",
+   "dense_top1": 0.3446,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-codex-66044",
+   "kind": "decoy",
+   "dense_top1": 0.3588,
+   "keyword_top1": 3
+  },
+  {
+   "id": "gh-codex-71260",
+   "kind": "decoy",
+   "dense_top1": 0.4092,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-codex-70959",
+   "kind": "decoy",
+   "dense_top1": 0.3827,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-codex-69453",
+   "kind": "decoy",
+   "dense_top1": 0.3927,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-codex-64299",
+   "kind": "decoy",
+   "dense_top1": 0.2802,
+   "keyword_top1": 3
+  },
+  {
+   "id": "gh-codex-56943",
+   "kind": "decoy",
+   "dense_top1": 0.3984,
+   "keyword_top1": 3
+  },
+  {
+   "id": "gh-codex-65851",
+   "kind": "decoy",
+   "dense_top1": 0.2731,
+   "keyword_top1": 4
+  },
+  {
+   "id": "gh-codex-53080",
+   "kind": "decoy",
+   "dense_top1": 0.4383,
+   "keyword_top1": 6
+  },
+  {
+   "id": "gh-codex-69587",
+   "kind": "decoy",
+   "dense_top1": 0.3969,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-codex-69095",
+   "kind": "decoy",
+   "dense_top1": 0.428,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-codex-56079",
+   "kind": "decoy",
+   "dense_top1": 0.3209,
+   "keyword_top1": 5
+  },
+  {
+   "id": "gh-claude-code-117498",
+   "kind": "decoy",
+   "dense_top1": 0.4886,
+   "keyword_top1": 10
+  },
+  {
+   "id": "gh-codex-63776",
+   "kind": "decoy",
+   "dense_top1": 0.3831,
+   "keyword_top1": 3
+  }
+ ]
+}

@@ -1,0 +1,186 @@
+{
+ "seq": 84,
+ "at": "2027-01-01T16:27:41+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "109e5bd13cfaef03c031e6552341dde2a18df3606489b9c6fb2a4c81b66f305d",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "DATA LOSS \u2014 When using ChatGPT document viewer library, escape key closes entire tab in built-in browser, silently discarding all pending annotations. Escape key closes document tab, discarding all annotations",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1305,
+ "response": {
+  "hits": [
+   [
+    "gh-gemini-cli-25477",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.36908728
+     },
+     {
+      "rank": 1,
+      "score": 17.248224
+     }
+    ]
+   ],
+   [
+    "gh-codex-47994",
+    0.0323,
+    [
+     {
+      "rank": 1,
+      "score": 0.44352466
+     },
+     {
+      "rank": 3,
+      "score": 15.706533
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-90163",
+    0.0289,
+    [
+     {
+      "rank": 14,
+      "score": 0.30899328
+     },
+     {
+      "rank": 5,
+      "score": 12.292996
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-87140",
+    0.0283,
+    [
+     {
+      "rank": 22,
+      "score": 0.3002028
+     },
+     {
+      "rank": 2,
+      "score": 16.776722
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-58361",
+    0.0277,
+    [
+     {
+      "rank": 6,
+      "score": 0.3351328
+     },
+     {
+      "rank": 20,
+      "score": 7.9355288
+     }
+    ]
+   ],
+   [
+    "gh-codex-40995",
+    0.0274,
+    [
+     {
+      "rank": 20,
+      "score": 0.3007049
+     },
+     {
+      "rank": 7,
+      "score": 11.183182
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95295",
+    0.0271,
+    [
+     {
+      "rank": 17,
+      "score": 0.30635914
+     },
+     {
+      "rank": 11,
+      "score": 9.301225
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-88158",
+    0.0266,
+    [
+     {
+      "rank": 21,
+      "score": 0.30052948
+     },
+     {
+      "rank": 10,
+      "score": 9.359793
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-78659",
+    0.0263,
+    [
+     {
+      "rank": 34,
+      "score": 0.29202345
+     },
+     {
+      "rank": 4,
+      "score": 12.858652
+     }
+    ]
+   ],
+   [
+    "gh-codex-21196",
+    0.0255,
+    [
+     {
+      "rank": 5,
+      "score": 0.33860937
+     },
+     {
+      "rank": 39,
+      "score": 5.311352
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5144,
+   "embed_total_tokens": 42
+  }
+ }
+}

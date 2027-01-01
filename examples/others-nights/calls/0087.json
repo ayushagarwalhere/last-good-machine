@@ -1,0 +1,91 @@
+{
+ "seq": 87,
+ "at": "2027-01-01T16:27:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7ef70ea134617e6a4b7e165d795ea57122f983d52daa4cedfa85f4d20ef69ab0",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "Claude Code has gone rogue. It messes up the work that has already been complet\u2026. Agent deleted a folder containing code, requiring days to rewrite the lost work.",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1327,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-93287",
+    0.5208,
+    null
+   ],
+   [
+    "gh-claude-code-64310",
+    0.5176,
+    null
+   ],
+   [
+    "gh-claude-code-53900",
+    0.5122,
+    null
+   ],
+   [
+    "gh-claude-code-95426",
+    0.4815,
+    null
+   ],
+   [
+    "gh-codex-12519",
+    0.4574,
+    null
+   ],
+   [
+    "gh-claude-code-86667",
+    0.4561,
+    null
+   ],
+   [
+    "gh-claude-code-35435",
+    0.4547,
+    null
+   ],
+   [
+    "gh-claude-code-46070",
+    0.4515,
+    null
+   ],
+   [
+    "gh-claude-code-87981",
+    0.4483,
+    null
+   ],
+   [
+    "gh-claude-code-89787",
+    0.4478,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4997,
+   "embed_total_tokens": 36
+  }
+ }
+}

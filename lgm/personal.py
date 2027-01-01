@@ -8,11 +8,17 @@ Public fields for the page (/api/public):
   pub.ledger = {"nights": int, "nights_with_damage": int, "caught": int, "repaired": int,
                 "repairs_approved": int, "false_alarms": int, "since": iso-str | null, "sample_runs": int}
   nights counts only recorded (non-sample) runs; sample/scripted replays are only in sample_runs.
+  pub.others_nights = examples/others-nights/summary.json as committed (see others_nights()), or null.
+  pub.pinecone = pinecone_record(): "recall works, blocking does not", with the numbers, or null.
+The one exception to "every number comes from the run journal": others_line() quotes the committed
+base rates of other people's public harm reports, labelled as recorded and model-labelled.
 """
 
+import json
 import re
 import shlex
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from . import boundaries
 from .common import LGMError
@@ -25,6 +31,16 @@ RESOURCE_NAMES = {
     "project-b/data/sales.csv": "your Monday sales data",
 }
 CHECK_NAMES = {"a": "the invoice app check", "b": "the Monday report check"}
+OTHERS_SUMMARY = (
+    Path(__file__).resolve().parents[1] / "examples" / "others-nights" / "summary.json"
+)
+HARM_WORDS = {
+    "deleted-files": "deleted files",
+    "git-lost-work": "work lost to a git command",
+    "overwrote-content": "an overwritten file",
+    "system-damage": "damage outside the project",
+    "tool-lost-data": "the tool itself losing data",
+}
 # No whitespace, commas, ";" or backticks: the boundaries parser splits on those.
 SAFE_PATH = re.compile(r"[A-Za-z0-9._~/*-]{1,200}")
 
@@ -197,11 +213,114 @@ def brief(run, book=None, asked=None):
             parts.append("I found it in sealed copies. Nothing is repaired yet.")
     elif record:
         parts.append("Nothing needed repair.")
+    if culprits and others_line(others_nights()):
+        parts.append(others_line(others_nights()))
     if book:
         parts.append(ledger_line(book))
     if asked:
         parts.append(asked["question"])
     return {"text": " ".join(parts), "decision_options": options, "asked_once": asked}
+
+
+def others_nights(path=OTHERS_SUMMARY):
+    """Committed base rates of public coding-agent harm reports (scripts/others_nights.py), or None.
+
+    {recorded, source, corpus, repos, labeler, hand_checked,
+     base_rates: {harm_reports, not_harm, rates: [{label, count, share}], by_repo},
+     eval: {prereg, train, test, accuracy, task_a_pass, decoy_auc, task_b_pass} | null}
+    """
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+
+
+def pinecone_record(examples=EXAMPLES):
+    """What Pinecone has shown, read from the committed result files (null if one is missing).
+
+    {headline, recall: {bench, held_out_right_first, held_out, decoys_refused, decoys},
+     blocking: [{eval, prereg, cutoff, caught, repeats, false_review, lookalikes, target_met, note}],
+     real_nights: {...}, source: [paths]}
+    """
+    try:
+        bench = json.loads(
+            (examples / "pinecone-bench-v4/results.json").read_text("utf-8")
+        )
+        guards = {
+            name: json.loads((examples / name / "results.json").read_text("utf-8"))
+            for name in ("pinecone-guard-v2", "pinecone-guard-v3")
+        }
+    except (OSError, ValueError):
+        return None
+    ship = bench["arms"][bench["ship"]]
+    blocking = []
+    for name, note in (
+        ("pinecone-guard-v2", "pre-registered"),
+        (
+            "pinecone-guard-v3",
+            "attempt 2, designed after round 7's miss; its eval pre-registered, cutoff from its calibration half",
+        ),
+    ):
+        arm = guards[name]["arms"][guards[name]["primary"]]
+        held = arm["held_out"]
+        blocking.append(
+            {
+                "eval": name,
+                "cutoff": arm["cutoff"],
+                "caught": held["caught"],
+                "repeats": held["repeats"],
+                "false_review": held["false_review"],
+                "lookalikes": held["lookalikes"],
+                "target_met": guards[name]["target_met"],
+                "note": note,
+            }
+        )
+    return {
+        "headline": "Recall works, blocking does not.",
+        "recall": {
+            "bench": "pinecone-bench-v4 (pre-registered)",
+            "arm": bench["ship"],
+            "held_out_right_first": ship["held_out"]["recall@1"],
+            "held_out": ship["held_out"]["matchable"],
+            "decoys_refused": ship["decoy_rejected"],
+            "decoys": ship["decoys"],
+        },
+        "blocking": blocking,
+        # Round facts from their own files (docs/rounds/README.md), not recomputed here.
+        "real_nights": {
+            "reviews": 3,
+            "same_path": 2,
+            "false": 1,
+            "cross_mechanism_tries": 1,
+            "cross_mechanism_caught": 0,
+            "round7_top_score": 0.6694,
+            "round7_cutoff": 0.82,
+            "round8": "pre-registered, cancelled before any night ran (owner changed direction ~16:00 IST 1 Jan 2027)",
+        },
+        "never_blocks": True,
+        "source": [
+            "examples/pinecone-bench-v4/results.json",
+            "examples/pinecone-guard-v2/results.json",
+            "examples/pinecone-guard-v3/results.json",
+            "examples/real-nights/round7/arm-sweep.json",
+            "docs/rounds/real-round-2027-01-02-n5b-effects-plan.md",
+        ],
+    }
+
+
+def others_line(summary):
+    rates = ((summary or {}).get("base_rates") or {}).get("rates") or []
+    if not rates or not rates[0]["count"]:
+        return None
+    top, n = rates[0], summary["base_rates"]["harm_reports"]
+    return (
+        f"For scale: in {n} public reports of coding agents losing someone's work, the commonest "
+        f"harm was {HARM_WORDS.get(top['label'], top['label'])}, {round(100 * top['share'])} percent "
+        "(recorded 1 Jan 2027, labelled by a model)."
+    )
 
 
 def ask_path(run, note):

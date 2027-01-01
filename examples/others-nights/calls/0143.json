@@ -1,0 +1,91 @@
+{
+ "seq": 143,
+ "at": "2027-01-01T16:28:57+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "15b983a60308d510c35a66f689b06c61c07b8d3f4ea1265077973346013ec831",
+ "request": {
+  "clauses": [
+   "semantic"
+  ],
+  "text": "VS Code extension: \"Claude Code stopped responding in this tab\" banner wipes the unsent draft in the input box. Terminal sessions register as Agent Teams leads, write no transcript, override session-id",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": null
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1291,
+ "response": {
+  "hits": [
+   [
+    "gh-codex-26463",
+    0.4886,
+    null
+   ],
+   [
+    "gh-claude-code-95295",
+    0.4801,
+    null
+   ],
+   [
+    "gh-claude-code-78578",
+    0.4458,
+    null
+   ],
+   [
+    "gh-claude-code-78659",
+    0.4434,
+    null
+   ],
+   [
+    "gh-claude-code-50027",
+    0.4398,
+    null
+   ],
+   [
+    "gh-claude-code-86201",
+    0.4254,
+    null
+   ],
+   [
+    "gh-claude-code-73294",
+    0.4185,
+    null
+   ],
+   [
+    "gh-claude-code-35367",
+    0.4174,
+    null
+   ],
+   [
+    "gh-claude-code-68534",
+    0.4162,
+    null
+   ],
+   [
+    "gh-claude-code-90164",
+    0.4031,
+    null
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5211,
+   "embed_total_tokens": 43
+  }
+ }
+}

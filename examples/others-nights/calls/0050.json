@@ -1,0 +1,186 @@
+{
+ "seq": 50,
+ "at": "2027-01-01T16:26:58+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/others/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "581a66a2283ef22b4b99d70d86d293c30331b7faf6d06387dee7abd68def0407",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "[Windows][API-key sign-in] Projects disappear and welcome screen returns after every restart. Projects disappear and welcome screen returns after every restart with API key sign-in",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "others-train"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1180,
+ "response": {
+  "hits": [
+   [
+    "gh-claude-code-87822",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.41104674
+     },
+     {
+      "rank": 2,
+      "score": 16.31814
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-76604",
+    0.0308,
+    [
+     {
+      "rank": 2,
+      "score": 0.4044754
+     },
+     {
+      "rank": 8,
+      "score": 9.15859
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-93583",
+    0.0296,
+    [
+     {
+      "rank": 8,
+      "score": 0.3260326
+     },
+     {
+      "rank": 7,
+      "score": 9.762195
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-95477",
+    0.0286,
+    [
+     {
+      "rank": 22,
+      "score": 0.30049634
+     },
+     {
+      "rank": 1,
+      "score": 18.720913
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-86991",
+    0.0282,
+    [
+     {
+      "rank": 3,
+      "score": 0.3519022
+     },
+     {
+      "rank": 21,
+      "score": 4.7765813
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-63082",
+    0.028,
+    [
+     {
+      "rank": 5,
+      "score": 0.33668363
+     },
+     {
+      "rank": 19,
+      "score": 4.9202156
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-54066",
+    0.028,
+    [
+     {
+      "rank": 21,
+      "score": 0.3047894
+     },
+     {
+      "rank": 4,
+      "score": 12.123543
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-47497",
+    0.0271,
+    [
+     {
+      "rank": 25,
+      "score": 0.29020998
+     },
+     {
+      "rank": 5,
+      "score": 10.640981
+     }
+    ]
+   ],
+   [
+    "gh-claude-code-69140",
+    0.0265,
+    [
+     {
+      "rank": 9,
+      "score": 0.3246758
+     },
+     {
+      "rank": 23,
+      "score": 4.691292
+     }
+    ]
+   ],
+   [
+    "gh-codex-47994",
+    0.0261,
+    [
+     {
+      "rank": 6,
+      "score": 0.33615658
+     },
+     {
+      "rank": 31,
+      "score": 3.611501
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5660,
+   "embed_total_tokens": 35
+  }
+ }
+}
