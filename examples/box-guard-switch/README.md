@@ -1,6 +1,6 @@
 # Box guard switch, flipped by hand
 
-On 31 Dec 2026 the owner turned the guard for the featured night's incident (`incident-fd206f07662c`, run `run-045f5124f4b9`) off and back on from the Box web app, and screen-recorded both moves. Nothing in LGM was changed for this.
+On 31 Dec 2026 the owner turned the guard for the incident of the desk's then-featured night (`incident-fd206f07662c`, run `run-045f5124f4b9`, N3-isolate night 5; the desk features round 6 night 9 since 1 Jan 2027) off and back on from the Box web app, and screen-recorded both moves. Nothing in LGM was changed for this.
 
 1. At about 15:58 IST, in Box, the owner moved `guard-incident-fd206f07662c.txt` from `lgm-incidents/guard-on` to `lgm-incidents/guard-off`.
 2. At 15:59:50 IST, `lgm guard refresh` on `lgm-controller-main` reported `status: disabled`, `decided_by: you moved guard-incident-fd206f07662c.txt into guard-off`.

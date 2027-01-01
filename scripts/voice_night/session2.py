@@ -711,6 +711,21 @@ def summary(data):
     return f"Voice session 2 ([round file](docs/rounds/voice-session-2-{{when}}.md)): the owner spoke the crontab boundary again; {verdicts}."
 
 
+# The README's Deepgram row ends with this slot until the session's result replaces it.
+VOICE2_SLOT = "Voice session 2: pending, not run yet."
+
+
+def fill_deepgram_row(text, line):
+    """Put the session's sentence in the README's Deepgram row, in place of the pending slot
+    (or at the end of the row's last cell if the slot is gone)."""
+    row = next(r for r in text.splitlines() if r.startswith("| **Deepgram** |"))
+    if VOICE2_SLOT in row:
+        filled = row.replace(VOICE2_SLOT, line)
+    else:
+        filled = row.rstrip().removesuffix("|").rstrip() + " " + line + " |"
+    return text.replace(row, filled)
+
+
 def publish(found, receipts, status):
     prep_data = load("prep.json")
     data = redacted(found, prep_data, receipts, status)
@@ -747,11 +762,8 @@ def publish(found, receipts, status):
         index.read_text(encoding="utf-8").rstrip("\n") + entry, encoding="utf-8"
     )
     readme = WT / "README.md"
-    text = readme.read_text(encoding="utf-8")
-    row = next(r for r in text.splitlines() if r.startswith("| **Deepgram** |"))
     readme.write_text(
-        text.replace(row, row.rstrip().removesuffix("|").rstrip() + " " + line + " |"),
-        encoding="utf-8",
+        fill_deepgram_row(readme.read_text(encoding="utf-8"), line), encoding="utf-8"
     )
     # Only the new text is checked: the README and index already hold public values such as the desk URL.
     written = {
