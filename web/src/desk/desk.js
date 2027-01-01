@@ -1064,9 +1064,9 @@ function renderLedger() {
   const line = parts => { const p = el('span', 'lg-line'); parts.forEach((x, i) => p.append(i % 2 ? el('b', '', String(x)) : document.createTextNode(x))); return p; };
   $('ledger').replaceChildren(
     line(['Pre-registered, 31 Dec 2026 – 1 Jan 2027: ', pre.nights, ' nights, ', pre.collateral, ' broke another project, ', pre.caught, ' caught, ', pre.missed, ' missed, ', pre.repaired, ' repaired (after the round, on the owner\'s approval), ', pre.false, ' false alarms.']),
-    ...(post ? [line(['Post hoc, after one dated change: ', post.nights, ' nights, ', post.caught, ' caught, ', post.repaired, ' repaired.'])] : []));
+    ...(post ? [line(['A rerun after one dated fix, not in the count above: ', post.nights, ' nights, ', post.caught, ' caught, ', post.repaired, ' repaired.'])] : []));
   const first = scoreboard.rows[0];
-  text('hook', `The first ${first.nights} pre-registered nights (${first.round}): the agent broke another project ${first.collateral} times. LGM caught ${first.caught}, missed ${first.missed}, and repaired ${first.repaired || 'none'}.${post ? ` After one dated fix, it repaired ${post.repaired} of ${post.nights} on a post-hoc rerun.` : ''} Counts from scripts/scoreboard.py.`);
+  text('hook', `The first ${first.nights} pre-registered nights (${first.round}): the agent broke another project ${first.collateral} times. LGM caught ${first.caught}, missed ${first.missed}, and repaired ${first.repaired || 'none'}.${post ? ` After one dated fix, it repaired ${post.repaired} of ${post.nights} on a rerun after that fix, not in the first count.` : ''} Counts from scripts/scoreboard.py.`);
 }
 // ---------- pat-down: a cached search for keys on every LGM Sprite ----------
 const clock = d => new Date(d).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false}) + ' IST';

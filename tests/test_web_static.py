@@ -48,6 +48,25 @@ def test_embroidered_art_keeps_its_words():
     assert re.search(r'<h1 id="wordmark"[^>]*>Last Good Machine</h1>', html)
 
 
+def test_committed_art_is_the_only_art_source():
+    """The page build never copies art: npm run art writes lgm/web/art, and that committed folder is served."""
+    src = ROOT / "web"
+    assert not (src / "public" / "art").exists(), (
+        "web/public/art would be copied over the committed art"
+    )
+    assert "public/art" not in (src / ".gitignore").read_text(encoding="utf-8")
+    for script in ("build-art.mjs", "night-shots.mjs"):
+        text = (src / "art-src" / script).read_text(encoding="utf-8")
+        assert "'../lgm/web/art/" in text and "public/art" not in text.replace(
+            "web/public/art", ""
+        ), script
+    build = (src / "scripts" / "build.mjs").read_text(encoding="utf-8")
+    assert "the page build changed lgm/web/art" in build
+    assert any((WEB / "art").glob("*.webp")) and any(
+        (WEB / "art" / "nights").glob("*.webp")
+    )
+
+
 def test_fonts_carry_their_licences():
     assert "SIL Open Font License" in read("fonts/InstrumentSans-OFL.txt")
     assert "SIL Open Font License" in read("fonts/ZillaSlab-OFL.txt")

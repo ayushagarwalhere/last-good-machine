@@ -18,10 +18,13 @@ export default defineConfig({
     target: 'es2022',
     chunkSizeWarningLimit: 900,
   },
-  // dev: the page and its art from Vite, the data and the API from a local `lgm serve`
+  // dev: the page from Vite; the committed art, the data and the API from a local `lgm serve`
   server: {
     proxy: Object.fromEntries(
-      ['/api', '/auth', '/mcp', '/audit', '/nights.json', '/replay.json', '/live-receipts.json', '/scoreboard.json'].map(p => [p, API]),
+      ['/api', '/auth', '/mcp', '/audit', '/art', '/nights.json', '/replay.json', '/live-receipts.json', '/scoreboard.json'].map(p => [
+        p,
+        API,
+      ]),
     ),
   },
   test: { include: ['src/**/*.test.ts', 'art-src/**/*.test.mjs'] },

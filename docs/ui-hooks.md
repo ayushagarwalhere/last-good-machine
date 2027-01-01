@@ -118,7 +118,7 @@ are unchanged.
 ## Status (lane U, 2 Jan 2027): the linen desk
 
 The desk source now lives in `web/` (React + Vite) and builds into `lgm/web/` with
-`cd web && npm ci && npm run art && npm run build`. The desk logic is `web/src/desk/desk.js`
+`cd web && npm ci && npm run build` (`npm run art` rewrites the committed art in `lgm/web/art/`, only after art changes). The desk logic is `web/src/desk/desk.js`
 (`startDesk()`), run once after hydration; every hook above keeps its id.
 
 - The product parts replace the numbered track sheets. They sit in `#product` ("How it works"),

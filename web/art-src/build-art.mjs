@@ -1,6 +1,7 @@
 // Build every embroidered image of the desk and its reveal masks.
 //   node art-src/build-art.mjs [id ...]      (no ids: build all)
-// Writes public/art/<id>.webp (the embroidery) and public/art/<id>.json (mask paths, in sew order).
+// Writes ../lgm/web/art/<id>.webp (the embroidery) and <id>.json (mask paths, in sew order) straight into the
+// committed art: that folder is the one source, and the page build never touches it.
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Embroidery, THREAD } from './render.mjs';
@@ -10,7 +11,7 @@ import { drawings } from './drawings.mjs';
 import { ART } from './art-list.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const OUT = root + 'public/art/';
+const OUT = root + '../lgm/web/art/';
 mkdirSync(OUT, { recursive: true });
 const SLAB = root + 'art-src/fonts/ZillaSlab-Bold.ttf';
 

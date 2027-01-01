@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const OUT = root + 'public/art/nights/';
+const OUT = root + '../lgm/web/art/nights/';
 mkdirSync(OUT, { recursive: true });
 const { nights } = JSON.parse(readFileSync(root + '../lgm/web/nights.json', 'utf8'));
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);

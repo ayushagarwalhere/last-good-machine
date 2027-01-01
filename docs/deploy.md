@@ -491,8 +491,9 @@ What it does, every run:
 
 Run the script again. Code is replaced, the token and journal are kept, and the
 service restarts.
-If the desk UI changed, rebuild it first (`cd web && npm ci && npm run art && npm run build`):
-the Sprite serves the committed static files in `lgm/web/` and never runs Node. Use `--reseed` only when the sample state itself must change.
+If the desk UI changed, rebuild it first (`cd web && npm ci && npm run build`): the Sprite serves
+the committed static files in `lgm/web/` and never runs Node. `npm run art` is only for changes in
+`web/art-src/`: it rewrites the committed art in `lgm/web/art/` (commit it); the page build never touches that folder. Use `--reseed` only when the sample state itself must change.
 
 ### Access
 
