@@ -1,10 +1,107 @@
-// Original line drawings for the story grid. Sew order = array order.
-// Paths use absolute M/L/C/Q/Z only; small helpers below build the repeated shapes.
+// Original sketch-embroidery drawings for the night 9 story. Sew order = array order.
+// The language is line-led, as a hand-guided machine sketch is: outlines in stem stitch whose
+// weight varies stroke to stroke, hair as many separate strands, brows and lashes as short single
+// stitches, and only small fills (pupils, a camera lens, a cursor, a dark neckband).
+// Every line is hand-authored through a few points, then passed through a seeded wobble and a
+// smooth curve, so no two strokes are geometric or alike.
 import { parsePath, resample } from './geometry.mjs';
 
 const r1 = n => Math.round(n * 10) / 10;
 
-// Map every coordinate pair in a path through f (all commands here take x y pairs).
+// ---------- seeded hand ----------
+let seed = 1;
+const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const jit = a => (R() * 2 - 1) * a;
+const start = n => {
+  seed = n;
+};
+
+/** A smooth curve through the points (Catmull-Rom as cubic Béziers). */
+function curve(pts) {
+  let d = `M ${r1(pts[0][0])} ${r1(pts[0][1])}`;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const p0 = pts[i - 1] ?? pts[i],
+      p1 = pts[i],
+      p2 = pts[i + 1],
+      p3 = pts[i + 2] ?? p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C ${[...c1, ...c2, ...p2].map(r1).join(' ')}`;
+  }
+  return d;
+}
+
+/** One hand-drawn line through the points, stitched at roughly width w. */
+function ln(pts, w = 2.2, wob = 0.8) {
+  return { d: curve(pts.map(([x, y]) => [x + jit(wob), y + jit(wob)])), kind: 'run', width: +(w * (0.9 + R() * 0.2)).toFixed(2) };
+}
+
+/** A drawn outline of a geometric shape: resampled, wobbled and smoothed so it reads as hand-guided. */
+function sk(d, w = 2.2, wob = 0.9, step = 12) {
+  return parsePath(d, 0.8).map(sub => {
+    const pts = resample(sub, step).map(p => [p.x, p.y]);
+    return ln(pts, w, wob);
+  });
+}
+
+/** Short single stitches: [[x0, y0, x1, y1], ...]. */
+const ticks = (list, w = 1.7) => ({
+  d: list.map(([a, b, c, e]) => `M ${r1(a)} ${r1(b)} L ${r1(c)} ${r1(e)}`).join(' '),
+  kind: 'ticks',
+  width: w,
+});
+
+/** Point at parameter t (0..1, by length) along a polyline of [x, y]. */
+function at(poly, t) {
+  const L = [0];
+  for (let i = 1; i < poly.length; i++) L.push(L[i - 1] + Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]));
+  const s = t * L.at(-1);
+  let i = 1;
+  while (i < poly.length - 1 && L[i] < s) i++;
+  const u = (s - L[i - 1]) / (L[i] - L[i - 1] || 1);
+  return [poly[i - 1][0] + (poly[i][0] - poly[i - 1][0]) * u, poly[i - 1][1] + (poly[i][1] - poly[i - 1][1]) * u];
+}
+
+/**
+ * Hair as strands: n curves running from guide A to guide B's side of the lock, each starting and
+ * ending a little differently and waving on its own.
+ */
+function strands(A, B, n, { w = 1.5, from = [0, 0.1], to = [0.82, 1], wob = 1.6, wave = 2 } = {}) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.2 + R() * 0.6) / n;
+    const t0 = from[0] + R() * (from[1] - from[0]),
+      t1 = to[0] + R() * (to[1] - to[0]);
+    const ph = R() * 6.28;
+    const pts = [];
+    for (let k = 0; k <= 6; k++) {
+      const t = t0 + ((t1 - t0) * k) / 6;
+      const a = at(A, t),
+        b = at(B, t);
+      const sway = Math.sin(ph + k * 1.1) * wave;
+      pts.push([a[0] + (b[0] - a[0]) * u + sway, a[1] + (b[1] - a[1]) * u]);
+    }
+    out.push(ln(pts, w * (0.75 + R() * 0.55), wob * 0.5));
+  }
+  return out;
+}
+
+/** Short hairs along a brow curve, leaning up and outward. side: -1 left brow, 1 right brow. */
+function brow(pts, side, { n = 13, len = 8, lean = 28 } = {}) {
+  const list = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i + R() * 0.5) / n;
+    const [x, y] = at(pts, t);
+    const [x2, y2] = at(pts, Math.min(1, t + 0.02));
+    let a = Math.atan2(y2 - y, x2 - x) - ((lean + jit(10)) * Math.PI) / 180;
+    if (side > 0) a += (2 * lean * Math.PI) / 180 - Math.PI;
+    const l = len * (0.6 + R() * 0.6) * (0.6 + 0.4 * Math.sin(Math.PI * t));
+    list.push([x - (Math.cos(a) * l) / 2, y - (Math.sin(a) * l) / 2 + 1, x + (Math.cos(a) * l) / 2, y + (Math.sin(a) * l) / 2]);
+  }
+  return ticks(list, 1.6);
+}
+
+// ---------- geometry helpers ----------
 function tf(d, f) {
   const t = d.trim().split(/\s+/);
   const o = [];
@@ -26,39 +123,20 @@ const rot = (cx, cy, deg, dx = 0, dy = 0) => {
     s = Math.sin(a);
   return (x, y) => [cx + (x - cx) * c - (y - cy) * s + dx, cy + (x - cx) * s + (y - cy) * c + dy];
 };
-const mirror = ax => (x, y) => [2 * ax - x, y];
+const mx = ([x, y]) => [560 - x, y]; // mirror about the face centre (x = 280)
+const move = (list, f) => list.map(s => ({ ...s, d: tf(s.d, f) }));
 
-// Slightly wobbly ellipse (hand-drawn), as 4 cubic curves. wob = max radius jitter.
-function ell(cx, cy, rx, ry, { close = false, wob = 0, seed = 1, start = 0 } = {}) {
-  let s = seed;
-  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280 - 0.5) * 2 * wob;
-  const k = 0.5523;
-  const pts = [];
-  for (let q = 0; q < 4; q++) {
-    const a = start + (q * Math.PI) / 2;
-    pts.push([a, rx + rnd(), ry + rnd()]);
-  }
-  const P = (a, fx, fy) => [cx + Math.cos(a) * fx, cy + Math.sin(a) * fy];
-  let d = `M ${P(pts[0][0], pts[0][1], pts[0][2]).map(r1).join(' ')}`;
-  for (let q = 0; q < 4; q++) {
-    const [a0, x0, y0] = pts[q];
-    const [, x1, y1] = pts[(q + 1) % 4];
-    const a1n = a0 + Math.PI / 2;
-    const p0 = P(a0, x0, y0),
-      p1 = P(a1n, x1, y1);
-    const c0 = [p0[0] - Math.sin(a0) * k * x0, p0[1] + Math.cos(a0) * k * y0];
-    const c1 = [p1[0] + Math.sin(a1n) * k * x1, p1[1] - Math.cos(a1n) * k * y1];
-    d += ` C ${[...c0, ...c1, ...p1].map(r1).join(' ')}`;
-  }
-  return close ? d + ' Z' : d;
+function ell(cx, cy, rx, ry, a0 = 0, a1 = Math.PI * 2, n = 10) {
+  return Array.from({ length: n + 1 }, (_, k) => {
+    const a = a0 + ((a1 - a0) * k) / n;
+    return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
+  });
 }
-// Rounded rectangle, optionally rotated about its centre.
-function rrect(x, y, w, h, rad, { deg = 0, close = false } = {}) {
-  const d =
-    `M ${x + rad} ${y} L ${x + w - rad} ${y} Q ${x + w} ${y} ${x + w} ${y + rad} L ${x + w} ${y + h - rad} Q ${x + w} ${y + h} ${x + w - rad} ${y + h} L ${x + rad} ${y + h} Q ${x} ${y + h} ${x} ${y + h - rad} L ${x} ${y + rad} Q ${x} ${y} ${x + rad} ${y}` +
-    (close ? ' Z' : '');
-  return deg ? tf(d, rot(x + w / 2, y + h / 2, deg)) : tf(d, (a, b) => [a, b]);
+const closed = pts => `M ${pts.map(p => p.map(r1).join(' ')).join(' L ')} Z`;
+function rrect(x, y, w, h, rad) {
+  return `M ${x + rad} ${y} L ${x + w - rad} ${y} Q ${x + w} ${y} ${x + w} ${y + rad} L ${x + w} ${y + h - rad} Q ${x + w} ${y + h} ${x + w - rad} ${y + h} L ${x + rad} ${y + h} Q ${x} ${y + h} ${x} ${y + h - rad} L ${x} ${y + rad} Q ${x} ${y} ${x + rad} ${y} Z`;
 }
+const small = (pts, angle = 35) => ({ d: closed(pts), kind: 'fill', angle });
 
 const inside = (p, poly) => {
   let c = false;
@@ -87,481 +165,1853 @@ export function hide(stroke, occluders) {
   }
   return runs.filter(r => r.length > 2).map(r => ({ ...stroke, d: r.map((p, k) => `${k ? 'L' : 'M'} ${r1(p.x)} ${r1(p.y)}`).join(' ') }));
 }
+const hideAll = (list, occ) => list.flatMap(s => (s.kind === 'fill' ? [s] : hide(s, occ)));
 
-const run = d => ({ d, kind: 'run' });
-const sat = (d, width) => ({ d, kind: 'satin', width });
-const fill = (d, angle, holes) => ({ d, kind: 'fill', angle, ...(holes ? { holes } : {}) });
-
-// ---------- Person A: woman in her 30s, chin-length bob with curtain fringe ----------
-// Drawn upright, face centre x = 282. Options pick the eyes, brows and mouth.
-function headA({ eyes = 'open', brows = 'relax', mouth = 'rest', bags = false }) {
-  const M = mirror(282);
-  const both = (d, mk) => [mk(d), mk(tf(d, M))];
-  const S = [];
-  // face contour (jaw + chin) and neck
-  S.push(run('M 207 214 C 201 236 199 254 201 268'));
-  S.push(run('M 202 322 C 208 356 230 386 258 402 C 268 407 278 409 286 409 C 310 408 333 394 350 372'));
-  S.push(run('M 201 268 C 189 259 180 271 182 289 C 184 305 191 318 202 322'));
-  S.push(run('M 195 281 C 190 289 191 299 196 306'));
-  S.push(run('M 252 400 C 254 425 251 450 242 472'));
-  S.push(run('M 322 396 C 320 424 324 450 335 471'));
-  S.nBase = S.length;
+// ---------- the owner: a woman in her thirties, shoulder-length wavy hair, side parting ----------
+// Drawn upright, face centre x = 280. Returns the parts separately so each panel can order them.
+function owner(mood) {
+  const both = (pts, mk) => [mk(pts), mk(pts.map(mx).map(([x, y]) => [x + jit(1.5), y + jit(1.5)]))];
+  const face = [
+    // cheek and jaw down to the chin, a small break at the chin as a pen lifts
+    ln(
+      [
+        [209, 246],
+        [211, 290],
+        [221, 334],
+        [240, 366],
+        [260, 385],
+        [279, 392],
+      ],
+      2.6,
+    ),
+    ln(
+      [
+        [353, 248],
+        [350, 292],
+        [340, 335],
+        [322, 366],
+        [302, 385],
+        [285, 391],
+      ],
+      2.6,
+    ),
+    ln(
+      [
+        [246, 378],
+        [249, 420],
+        [243, 466],
+      ],
+      2.3,
+    ),
+    ln(
+      [
+        [316, 378],
+        [315, 424],
+        [323, 466],
+      ],
+      2.3,
+    ),
+    ln(
+      [
+        [266, 426],
+        [274, 430],
+        [283, 430],
+      ],
+      1.3,
+    ), // the shadow of the throat
+  ];
+  const f = [];
   // brows
-  if (brows === 'frown') {
-    S.push(sat('M 212 233 C 228 227 247 230 263 240', 5));
-    S.push(sat('M 352 233 C 337 226 318 229 302 240', 5));
-    S.push(run('M 279 236 C 277 242 278 247 281 251'));
-    S.push(run('M 288 237 C 290 242 289 246 287 250'));
-  } else if (brows === 'tired') {
-    S.push(sat('M 213 240 C 226 232 245 230 262 236', 4.5));
-    S.push(sat('M 351 240 C 338 231 319 229 302 235', 4.5));
-  } else {
-    S.push(sat('M 212 241 C 226 232 246 231 262 236', 4.5));
-    S.push(sat('M 352 242 C 338 232 318 230 302 236', 4.5));
-  }
+  const B = {
+    sleep: [
+      [222, 245],
+      [236, 240],
+      [250, 240],
+      [261, 243],
+    ],
+    down: [
+      [221, 240],
+      [234, 235],
+      [249, 236],
+      [261, 241],
+    ],
+    morning: [
+      [222, 243],
+      [235, 236],
+      [249, 235],
+      [261, 239],
+    ],
+  }[mood];
+  f.push(brow(B, -1), brow(B.map(mx), 1));
   // eyes
-  if (eyes === 'closed') {
-    S.push(...both('M 217 263 C 226 273 248 274 260 263', d => sat(d, 3.5)));
-    S.push(...both('M 226 271 L 222 277', run));
-    S.push(...both('M 240 273 L 239 280', run));
-    S.push(...both('M 252 271 L 255 277', run));
-    S.push(...both('M 222 253 C 231 248 246 247 255 251', run));
+  if (mood === 'sleep') {
+    for (const E of both(
+      [
+        [225, 264],
+        [233, 270],
+        [244, 272],
+        [255, 269],
+        [261, 264],
+      ],
+      p => p,
+    )) {
+      f.push(ln(E, 2.4));
+      f.push(
+        ticks(
+          [0.25, 0.45, 0.65, 0.85].map(t => {
+            const [x, y] = at(E, t);
+            const s = x > 280 ? 1 : -1;
+            return [x, y + 1, x + s * 2.5, y + 6];
+          }),
+          1.3,
+        ),
+      );
+    }
+    f.push(
+      ...both(
+        [
+          [228, 256],
+          [243, 252],
+          [258, 256],
+        ],
+        p => ln(p, 1.2),
+      ),
+    );
   } else {
-    const down = eyes === 'down';
-    S.push(...both(down ? 'M 216 265 C 224 256 246 254 260 264' : 'M 216 264 C 223 253 246 250 260 261', d => sat(d, 4)));
-    S.push(...both(down ? 'M 222 269 C 231 274 248 273 257 267' : 'M 222 268 C 230 274 248 273 257 265', run));
-    S.push(...both(down ? 'M 220 254 C 230 248 246 247 256 252' : 'M 221 252 C 230 246 246 245 256 250', run));
-    S.push(fill(ell(down ? 241 : 239, down ? 266.5 : 262.5, 6.5, 6.5, { close: true, wob: 0.6, seed: 3 }), 35));
-    S.push(fill(ell(down ? 331 : 327, down ? 266.5 : 262.5, 6.5, 6.5, { close: true, wob: 0.6, seed: 5 }), 35));
+    const down = mood === 'down';
+    const upper = down
+      ? [
+          [225, 266],
+          [232, 260],
+          [243, 258],
+          [254, 259],
+          [261, 264],
+        ]
+      : [
+          [225, 265],
+          [231, 257],
+          [242, 253],
+          [253, 255],
+          [261, 261],
+        ];
+    const lower =
+      mood === 'morning'
+        ? [
+            [228, 267],
+            [238, 268],
+            [250, 268],
+            [258, 264],
+          ]
+        : [
+            [228, 269],
+            [238, 272],
+            [250, 272],
+            [258, 267],
+          ];
+    f.push(...both(upper, p => ln(p, 2.6)));
+    f.push(...both(lower, p => ln(p, 1.3)));
+    f.push(
+      ...both(
+        [
+          [227, 253],
+          [236, 248],
+          [249, 247],
+          [259, 252],
+        ],
+        p => ln(p, 1.2),
+      ),
+    );
+    // irises: only what the lids leave showing, with a small dark pupil
+    const iy = down ? 266 : 262;
+    for (const cx of [243, 317]) {
+      f.push(ln(ell(cx + (down ? 1 : 0), iy, 6.5, 6.5, down ? 0.1 : -0.35, down ? 3.0 : 3.5, 8), 1.6, 0.3));
+      f.push(small(ell(cx + (down ? 1 : 0), iy + (down ? 1.5 : 0), 3.2, 3.2, 0, 6.28, 10)));
+    }
+    f.push(
+      ticks(
+        [
+          [225, 265, 220, 262],
+          [226, 263, 222, 258],
+          [335, 263, 340, 260],
+          [334, 261, 338, 256],
+        ],
+        1.3,
+      ),
+    ); // outer lashes
+    if (mood === 'morning')
+      f.push(
+        ...both(
+          [
+            [231, 278],
+            [242, 281],
+            [254, 278],
+          ],
+          p => ln(p, 1.1),
+        ),
+      );
   }
-  if (bags) S.push(...both('M 225 279 C 233 284 246 284 254 279', run));
-  // nose: bridge down the shaded side, then the tip and a nostril
-  S.push(run('M 276 262 C 274 285 270 302 265 313 C 268 322 281 325 292 319'));
-  S.push(run('M 297 312 C 301 316 300 320 296 322'));
+  // nose: a bridge on the shaded side, the wings and the tip
+  f.push(
+    ln(
+      [
+        [271, 258],
+        [269, 283],
+        [265, 305],
+      ],
+      1.4,
+    ),
+  );
+  f.push(
+    ln(
+      [
+        [259, 311],
+        [256, 318],
+        [262, 323],
+        [271, 323],
+      ],
+      1.9,
+    ),
+  );
+  f.push(
+    ln(
+      [
+        [301, 311],
+        [304, 318],
+        [298, 323],
+        [289, 323],
+      ],
+      1.9,
+    ),
+  );
+  f.push(
+    ln(
+      [
+        [275, 326],
+        [280, 327],
+        [285, 326],
+      ],
+      1.5,
+    ),
+  );
   // mouth
-  if (mouth === 'sleep') {
-    S.push(sat('M 261 350 C 271 354 293 354 305 349', 3));
-    S.push(run('M 270 361 C 279 365 291 365 298 360'));
-  } else if (mouth === 'half') {
-    S.push(sat('M 258 352 C 270 356 290 354 307 344', 3));
-    S.push(run('M 308 340 C 312 344 312 349 309 353'));
-    S.push(run('M 268 363 C 278 368 291 367 299 361'));
-  } else if (mouth === 'tight') {
-    S.push(sat('M 261 352 C 270 349 278 350 283 352 C 289 349 297 349 306 353', 3));
-    S.push(run('M 270 361 C 279 364 290 364 297 360'));
+  if (mood === 'sleep') {
+    f.push(
+      ln(
+        [
+          [262, 351],
+          [272, 353],
+          [288, 353],
+          [298, 351],
+        ],
+        2,
+      ),
+    );
+    f.push(
+      ln(
+        [
+          [270, 362],
+          [280, 364],
+          [290, 362],
+        ],
+        1.3,
+      ),
+    );
+  } else if (mood === 'down') {
+    f.push(
+      ln(
+        [
+          [257, 352],
+          [266, 350],
+          [274, 350],
+          [280, 352],
+          [286, 350],
+          [294, 350],
+          [303, 352],
+        ],
+        2.2,
+      ),
+    );
+    f.push(
+      ln(
+        [
+          [267, 362],
+          [280, 366],
+          [293, 362],
+        ],
+        1.4,
+      ),
+    );
   } else {
-    S.push(sat('M 258 350 C 268 345 276 346 282 349 C 288 346 298 345 308 350', 3));
-    S.push(run('M 266 360 C 276 366 292 366 300 359'));
+    f.push(
+      ln(
+        [
+          [256, 350],
+          [266, 352],
+          [280, 353],
+          [294, 350],
+          [305, 344],
+        ],
+        2.2,
+      ),
+    );
+    f.push(
+      ln(
+        [
+          [307, 340],
+          [310, 346],
+        ],
+        1.3,
+      ),
+    );
+    f.push(
+      ln(
+        [
+          [268, 362],
+          [281, 366],
+          [295, 361],
+        ],
+        1.4,
+      ),
+    );
   }
-  // hair: crown + curtain fringe, then the two side panels of the bob
-  // Side part at x~250. Left side tucked behind the ear; right side swept over the brow.
-  // Locks are separate fills so thin lines of linen read as shine between them.
-  S.push(
-    fill(
-      'M 244 106 C 204 112 172 148 164 204 C 158 262 158 340 168 398 C 182 404 198 402 210 394 C 196 372 186 348 180 322 C 174 308 172 294 175 282 C 180 252 192 228 206 210 C 222 188 236 146 244 106 Z',
-      70,
+  // hair: parted at x ~ 254. Each side is sewn in overlapping layers of short wavy strands (crown,
+  // lengths, ends), as a hand sews hair in clumps; a curtain fringe falls from the parting to each
+  // temple, so the forehead reads as framed rather than bare.
+  const L = [
+    [
+      [254, 112],
+      [236, 140],
+      [220, 184],
+      [208, 244],
+      [203, 320],
+      [212, 410],
+    ],
+    [
+      [248, 106],
+      [196, 118],
+      [166, 180],
+      [157, 290],
+      [162, 374],
+      [178, 430],
+    ],
+  ];
+  const Rt = [
+    [
+      [260, 112],
+      [300, 124],
+      [340, 164],
+      [356, 232],
+      [360, 322],
+      [350, 412],
+    ],
+    [
+      [264, 104],
+      [326, 100],
+      [386, 146],
+      [404, 236],
+      [402, 338],
+      [390, 430],
+    ],
+  ];
+  const layers = (G, n) => [
+    ...strands(G[0], G[1], n, { w: 1.5, from: [0, 0.05], to: [0.36, 0.48], wave: 1.2 }),
+    ...strands(G[0], G[1], n, { w: 1.6, from: [0.3, 0.4], to: [0.7, 0.8], wave: 2 }),
+    ...strands(G[0], G[1], n - 3, { w: 1.5, from: [0.62, 0.72], to: [0.9, 1], wave: 2.6 }),
+  ];
+  const hair = [
+    ...layers(L, 13),
+    ...layers(Rt, 15),
+    // the curtain fringe
+    ...strands(
+      [
+        [256, 118],
+        [246, 150],
+        [232, 192],
+        [220, 232],
+      ],
+      [
+        [250, 112],
+        [230, 130],
+        [212, 170],
+        [203, 222],
+      ],
+      8,
+      { w: 1.4, to: [0.86, 1], wave: 1.5 },
     ),
-  );
-  S.push(
-    fill(
-      'M 268 100 C 330 92 390 128 402 198 C 412 258 412 330 406 394 C 398 400 390 402 382 402 C 388 360 392 320 390 262 C 388 200 356 146 300 116 C 290 110 280 105 268 100 Z',
-      110,
+    ...strands(
+      [
+        [258, 120],
+        [280, 160],
+        [312, 200],
+        [344, 226],
+      ],
+      [
+        [262, 112],
+        [302, 128],
+        [338, 166],
+        [362, 206],
+      ],
+      11,
+      { w: 1.4, to: [0.86, 1], wave: 1.5 },
     ),
-  );
-  S.push(
-    fill(
-      'M 294 120 C 348 150 382 204 385 262 C 387 320 382 362 377 402 C 362 404 352 402 344 398 C 358 360 366 300 362 248 C 356 208 334 180 302 166 C 292 154 288 140 292 124 Z',
-      105,
+    // a few loose hairs lifting off the crown
+    ln(
+      [
+        [236, 114],
+        [216, 112],
+        [200, 122],
+      ],
+      1.1,
     ),
-  );
-  S.push(
-    fill(
-      'M 252 110 C 262 138 278 156 296 170 C 328 188 350 212 356 242 C 336 220 306 208 274 204 C 250 201 234 197 222 192 C 234 166 244 138 249 109 Z',
-      150,
+    ln(
+      [
+        [292, 102],
+        [312, 96],
+        [330, 100],
+      ],
+      1.1,
     ),
-  );
-  // strands: flicks at the ends and a few loose hairs
-  S.push(sat('M 168 398 C 178 406 194 408 210 400', 3.5));
-  S.push(sat('M 406 394 C 396 406 376 410 352 402', 3.5));
-  S.push(sat('M 226 192 C 218 204 212 214 208 226', 3));
-  S.push(sat('M 350 236 C 358 248 362 262 360 278', 3));
-  S.push(run('M 256 108 C 262 104 270 102 278 102'));
-  return S;
+  ];
+  // a face is wider than a line sketch first guesses: broaden the whole head about its centre
+  const wide = (x, y) => [280 + (x - 280) * 1.1, y];
+  return { face: move(face, wide), features: move(f, wide), hair: move(hair, wide) };
 }
 
-// ---------- story-1: asleep on a pillow, blanket pulled up ----------
+// ---------- story-1: the owner goes to sleep ----------
 function story1() {
+  start(101);
+  const H = owner('sleep');
   const f = rot(284, 470, -17, -4, 6);
-  const raw = headA({ eyes: 'closed', brows: 'relax', mouth: 'sleep' });
-  const NB = raw.nBase;
-  const head = raw.map(s => ({ ...s, d: tf(s.d, f) }));
   const S = [];
-  // pillow behind the head: edges, piping, a corner, creases where the head presses
-  S.push(run('M 0 74 C 56 60 118 64 150 116'));
-  S.push(run('M 0 90 C 52 78 104 82 132 122'));
-  S.push(run('M 0 452 C 50 458 110 454 150 442'));
-  S.push(run('M 28 150 C 46 210 50 300 42 392'));
-  S.push(run('M 80 190 C 68 232 66 280 72 322'));
-  S.push(run('M 96 430 C 110 440 124 444 138 444'));
-  S.push(...head.slice(0, NB));
-  // shoulders above the blanket
-  S.push(run('M 336 474 C 392 474 448 482 512 498'));
-  S.push(run('M 236 488 C 210 492 180 496 150 500'));
-  S.push(...head.slice(NB));
-  // blanket: hem edge, hem stitch, then three fill panels with fold gaps
-  S.push(sat('M 0 500 C 80 488 162 510 252 502 C 340 494 440 510 560 494', 6));
-  S.push(run('M 0 520 C 82 510 164 530 252 522 C 342 514 440 530 560 514'));
-  S.push(fill('M 0 534 C 80 524 150 540 198 538 C 190 566 184 594 184 620 L 0 620 Z', 35));
-  S.push(fill('M 208 538 C 280 536 330 530 386 530 C 384 560 392 592 402 620 L 194 620 C 194 594 200 566 208 538 Z', 35));
-  S.push(fill('M 396 530 C 450 530 500 534 560 528 L 560 620 L 412 620 C 402 592 394 560 396 530 Z', 35));
+  // the pillow, sinking where her head lies, and a crease or two
+  S.push(
+    ln(
+      [
+        [6, 78],
+        [60, 64],
+        [122, 66],
+        [158, 100],
+      ],
+      2.2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [8, 96],
+        [52, 86],
+        [100, 88],
+        [128, 118],
+      ],
+      1.2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [6, 456],
+        [60, 462],
+        [118, 458],
+        [152, 446],
+      ],
+      2.2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [30, 150],
+        [44, 214],
+        [48, 300],
+        [40, 392],
+      ],
+      1.4,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [82, 196],
+        [72, 236],
+        [70, 282],
+        [76, 320],
+      ],
+      1.1,
+    ),
+  );
+  S.push(...move(H.face, f));
+  // the night at the window: a thin moon and a few stars
+  S.push(
+    ln(
+      [
+        [498, 46],
+        [484, 52],
+        [476, 66],
+        [480, 82],
+        [494, 90],
+        [510, 88],
+      ],
+      2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [498, 46],
+        [490, 58],
+        [490, 72],
+        [497, 82],
+        [510, 88],
+      ],
+      1.4,
+    ),
+  );
+  S.push(
+    ticks(
+      [
+        [432, 40, 440, 40],
+        [436, 36, 436, 44],
+        [536, 120, 542, 120],
+        [539, 117, 539, 123],
+        [458, 112, 463, 112],
+        [460.5, 109.5, 460.5, 114.5],
+      ],
+      1.5,
+    ),
+  );
+  S.push(...move(H.features, f));
+  S.push(...move(H.hair, f));
+  // shoulders under the blanket's edge
+  S.push(
+    ln(
+      [
+        [336, 474],
+        [392, 476],
+        [452, 484],
+        [512, 500],
+      ],
+      2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [236, 488],
+        [206, 492],
+        [176, 496],
+        [148, 502],
+      ],
+      2,
+    ),
+  );
+  // the blanket: a rolled hem, its folds, and a line of quilting
+  S.push(
+    ln(
+      [
+        [0, 502],
+        [80, 490],
+        [162, 510],
+        [252, 503],
+        [340, 494],
+        [440, 510],
+        [560, 495],
+      ],
+      2.8,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [0, 516],
+        [82, 506],
+        [164, 526],
+        [252, 518],
+        [342, 510],
+        [440, 526],
+        [560, 510],
+      ],
+      1.6,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [198, 540],
+        [190, 570],
+        [186, 600],
+        [186, 620],
+      ],
+      1.6,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [390, 532],
+        [388, 562],
+        [396, 594],
+        [404, 620],
+      ],
+      1.6,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [60, 540],
+        [70, 566],
+        [74, 596],
+      ],
+      1.1,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [470, 534],
+        [466, 566],
+        [474, 600],
+      ],
+      1.1,
+    ),
+  );
+  S.push(
+    ticks(
+      Array.from({ length: 22 }, (_, i) => [8 + i * 25, 578 + Math.sin(i) * 3, 20 + i * 25, 577 + Math.sin(i + 0.5) * 3]),
+      1.5,
+    ),
+  );
   return {
     w: 560,
     h: 620,
-    label: 'Line drawing: a woman with a short bob asleep, head tilted onto a pillow, a blanket pulled up to her shoulders',
+    label: 'Sketch: a woman asleep, her head tilted on a pillow, a blanket pulled up, a thin moon at the window',
     strokes: S,
   };
 }
 
-// ---------- story-7: awake at night, reading a phone held near the chin ----------
-// Fingers seen from the back, lying across the phone's back. phoneFinger() gives the top contour and
-// the rounded tip that curls round the far edge; the last finger also closes its underside.
-function phoneFinger(y, h, tx, last = false) {
-  const S = [run(`M 436 ${y} C 410 ${y - 1} 378 ${y - 1} ${tx + 7} ${y} C ${tx + 1} ${y + 1} ${tx - 1} ${y + h - 3} ${tx + 6} ${y + h}`)];
-  if (last) S.push(run(`M ${tx + 6} ${y + h} C 380 ${y + h + 1} 408 ${y + h + 1} 430 ${y + h - 1}`));
-  return S;
+// ---------- story-2: the agent works on a Sprite, late at night ----------
+function story2() {
+  start(202);
+  const S = [];
+  S.push(
+    ln(
+      [
+        [8, 394],
+        [140, 388],
+        [300, 392],
+        [512, 386],
+      ],
+      2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [30, 410],
+        [160, 404],
+        [300, 408],
+        [480, 402],
+      ],
+      1.1,
+    ),
+  );
+  // the lid and its screen, at three-quarters
+  S.push(...sk('M 128 74 L 358 104 L 352 290 L 122 274 Z', 2.8, 0.7, 16));
+  S.push(...sk('M 140 92 L 346 118 L 340 274 L 136 261 Z', 1.5, 0.5, 16));
+  // the terminal: prompt, lines of output, the agent's line being typed, a cursor
+  const rows = [112, 130, 148, 166, 184, 202, 220, 238];
+  const lens = [60, 104, 70, 122, 48, 92, 38, 76];
+  rows.forEach((y, i) => {
+    const x0 = 152 + (i % 3 === 2 ? 18 : 0);
+    const list = [];
+    for (let x = x0; x < x0 + lens[i]; x += 7 + R() * 4) {
+      const l = 4 + R() * 3;
+      list.push([x, y + (x - 140) * 0.125, x + l, y + (x + l - 140) * 0.125]);
+      if (R() < 0.18) x += 6; // a space between words
+    }
+    S.push(ticks(list, 1.9));
+  });
+  S.push(
+    small(
+      [
+        [232, 247],
+        [240, 248],
+        [240, 256],
+        [232, 255],
+      ],
+      90,
+    ),
+  );
+  // the deck, keys and trackpad
+  S.push(...sk('M 122 276 L 354 292 L 440 354 L 190 344 Z', 2.6, 0.7, 16));
+  S.push(
+    ln(
+      [
+        [190, 344],
+        [190, 352],
+        [440, 362],
+        [440, 354],
+      ],
+      1.8,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [162, 294],
+        [352, 307],
+      ],
+      1.2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [168, 302],
+        [362, 314],
+      ],
+      1.2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [174, 310],
+        [372, 321],
+      ],
+      1.2,
+    ),
+  );
+  S.push(...sk('M 252 324 L 312 327 L 326 340 L 262 338 Z', 1.4, 0.4, 10));
+  // the glow falling on the desk, a mug, its steam
+  S.push(
+    ln(
+      [
+        [146, 376],
+        [230, 380],
+        [330, 378],
+      ],
+      1,
+    ),
+  );
+  S.push(ln(ell(468, 300, 30, 8, Math.PI, Math.PI * 3, 12), 2));
+  S.push(
+    ln(
+      [
+        [438, 302],
+        [439, 334],
+        [442, 360],
+        [446, 378],
+        [468, 384],
+        [490, 378],
+        [494, 360],
+        [497, 332],
+        [498, 302],
+      ],
+      2.4,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [498, 318],
+        [514, 318],
+        [518, 336],
+        [505, 350],
+        [495, 350],
+      ],
+      2.2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [462, 284],
+        [455, 270],
+        [469, 262],
+        [462, 248],
+        [467, 232],
+      ],
+      1.4,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [478, 286],
+        [472, 276],
+        [484, 266],
+        [478, 256],
+      ],
+      1.2,
+    ),
+  );
+  return {
+    w: 520,
+    h: 460,
+    label: 'Sketch: an open laptop on a desk at night, lines of a terminal on its screen, a mug steaming beside it',
+    strokes: S,
+  };
 }
+
+// ---------- story-3: two projects, one port ----------
+function story3() {
+  start(303);
+  const S = [];
+  // the wall plate, its screw and the one socket
+  S.push(...sk(rrect(92, 80, 176, 236, 22), 2.8, 0.8, 14));
+  S.push(ln(ell(180, 102, 6, 6, 0, 6.28, 8), 1.6, 0.3));
+  S.push(
+    ln(
+      [
+        [176, 104],
+        [184, 100],
+      ],
+      1.4,
+    ),
+  );
+  S.push(ln(ell(180, 204, 62, 62, 0, 6.28, 16), 2.2, 1.2));
+  S.push(ln(ell(180, 204, 54, 54, 2.2, 4.4, 8), 1.1, 0.6));
+  // a luggage tag on the screw, with a number scratched on it
+  S.push(
+    ln(
+      [
+        [184, 98],
+        [214, 76],
+        [250, 64],
+        [292, 66],
+      ],
+      1.4,
+    ),
+  );
+  S.push(...sk('M 300 52 L 372 52 L 372 94 L 300 94 L 286 73 Z', 2.2, 0.6, 10));
+  S.push(ln(ell(302, 73, 4, 4, 0, 6.28, 8), 1.2, 0.2));
+  // the port number, scratched on in a hand: 8080
+  for (const cx of [316, 346]) S.push(ln(ell(cx, 67, 3.6, 4.6, -1.6, 4.7, 8), 1.6, 0.2), ln(ell(cx, 78.5, 4.6, 6, -1.6, 4.7, 8), 1.6, 0.2));
+  for (const cx of [331, 361]) S.push(ln(ell(cx, 73, 4.6, 11, -1.6, 4.7, 10), 1.6, 0.2));
+  // plug one, already in: body, grip lines, the cable falling away
+  S.push(...sk(rrect(146, 168, 68, 76, 14), 2.6, 0.8, 12));
+  S.push(
+    ln(
+      [
+        [160, 184],
+        [160, 228],
+      ],
+      1.2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [200, 184],
+        [200, 228],
+      ],
+      1.2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [174, 244],
+        [176, 300],
+        [160, 352],
+        [118, 394],
+        [70, 428],
+        [36, 450],
+      ],
+      2.6,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [186, 244],
+        [188, 302],
+        [172, 356],
+        [128, 400],
+        [80, 434],
+        [44, 458],
+      ],
+      2.6,
+    ),
+  );
+  // plug two, crowding in from the right, prongs out and pushing
+  const p2 = rot(336, 200, -14);
+  S.push(...move(sk(rrect(300, 168, 72, 64, 12), 2.6, 0.8, 12), p2));
+  S.push(
+    ...move(
+      [
+        ln(
+          [
+            [314, 180],
+            [314, 220],
+          ],
+          1.2,
+        ),
+        ln(
+          [
+            [358, 180],
+            [358, 220],
+          ],
+          1.2,
+        ),
+      ],
+      p2,
+    ),
+  );
+  S.push(
+    ...move(
+      [
+        ln(
+          [
+            [300, 186],
+            [268, 186],
+          ],
+          2.4,
+        ),
+        ln(
+          [
+            [268, 186],
+            [268, 194],
+          ],
+          2.4,
+        ),
+        ln(
+          [
+            [300, 214],
+            [268, 214],
+          ],
+          2.4,
+        ),
+        ln(
+          [
+            [268, 214],
+            [268, 206],
+          ],
+          2.4,
+        ),
+      ],
+      p2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [372, 192],
+        [412, 190],
+        [440, 222],
+        [446, 272],
+        [458, 330],
+        [480, 372],
+        [512, 400],
+      ],
+      2.6,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [374, 204],
+        [406, 204],
+        [428, 232],
+        [434, 276],
+        [446, 334],
+        [468, 378],
+        [504, 410],
+      ],
+      2.6,
+    ),
+  );
+  // it keeps pushing
+  S.push(
+    ln(
+      [
+        [392, 150],
+        [404, 146],
+        [416, 146],
+        [426, 150],
+      ],
+      1.3,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [398, 132],
+        [412, 127],
+        [426, 128],
+        [438, 134],
+      ],
+      1.3,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [286, 250],
+        [292, 260],
+        [300, 266],
+        [310, 268],
+      ],
+      1.3,
+    ),
+  );
+  return {
+    w: 520,
+    h: 460,
+    label: 'Sketch: a wall socket with a small numbered tag, one plug already in it and a second plug pushing in beside it',
+    strokes: S,
+  };
+}
+
+// ---------- story-4: ten actions, each one saved ----------
+function story4() {
+  start(404);
+  const S = [];
+  const xs = Array.from({ length: 10 }, (_, i) => 62 + i * 64);
+  const sag = x => 112 + 92 * Math.sin((Math.PI * (x - 10)) / 680);
+  // the thread, pinned at both ends with a loose knot
+  S.push(
+    ln(
+      [
+        [10, 112],
+        [4, 128],
+        [10, 144],
+        [22, 150],
+      ],
+      1.6,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [690, 112],
+        [696, 128],
+        [690, 144],
+        [678, 150],
+      ],
+      1.6,
+    ),
+  );
+  const thread = Array.from({ length: 35 }, (_, k) => [10 + k * 20, sag(10 + k * 20)]);
+  // the thread runs through the beads, so it is hidden inside each one
+  S.push(
+    ...hide(
+      ln(thread, 1.6, 0.4),
+      xs.map(x => closed(ell(x, sag(x), 22, 21, 0, 6.28, 16))),
+    ),
+  );
+  xs.forEach((x, i) => {
+    const y = sag(x);
+    // a bead: a loose outline, a second pass on its shadow side, a glint
+    S.push(ln(ell(x, y, 24, 23, -1.6 + jit(0.2), 4.9, 14), 2.6, 1));
+    S.push(ln(ell(x, y, 21, 20, 0.2, 1.9, 6), 1.2, 0.4));
+    if (i === 8) {
+      S.push(
+        ln(
+          [
+            [x - 20, y - 12],
+            [x - 9, y - 2],
+            [x - 2, y - 12],
+            [x + 5, y + 4],
+            [x + 13, y - 3],
+            [x + 21, y + 11],
+          ],
+          1.8,
+          0.3,
+        ),
+      );
+      S.push(
+        ln(
+          [
+            [x + 5, y + 4],
+            [x + 2, y + 16],
+          ],
+          1.3,
+        ),
+      );
+      S.push(
+        ticks(
+          [
+            [x + 30, y + 14, x + 35, y + 20],
+            [x + 26, y + 26, x + 28, y + 33],
+            [x + 34, y + 2, x + 40, y + 2],
+          ],
+          1.6,
+        ),
+      );
+    } else
+      S.push(
+        ln(
+          [
+            [x - 14, y - 7],
+            [x - 11, y - 13],
+            [x - 5, y - 16],
+            [x + 1, y - 16],
+          ],
+          1.5,
+        ),
+      );
+  });
+  return { w: 700, h: 300, label: 'Sketch: ten round beads on a sagging thread, the ninth one cracked', strokes: S };
+}
+
+// ---------- story-5: nine sealed labs ----------
+function story5() {
+  start(505);
+  const S = [];
+  const cx = 260,
+    crown = 318,
+    Rr = 196;
+  // the trunk as two hand lines with bark between, roots spreading into the ground line
+  S.push(
+    ln(
+      [
+        [176, 498],
+        [214, 493],
+        [306, 493],
+        [344, 498],
+      ],
+      1.6,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [253, 492],
+        [254, 450],
+        [252, 390],
+        [255, 326],
+      ],
+      2.6,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [267, 492],
+        [266, 452],
+        [268, 392],
+        [265, 326],
+      ],
+      2.6,
+    ),
+  );
+  S.push(
+    ticks(
+      Array.from({ length: 8 }, (_, i) => [257, 470 - i * 18, 262, 464 - i * 18]),
+      1.3,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [253, 488],
+        [240, 494],
+        [226, 497],
+      ],
+      1.8,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [267, 488],
+        [282, 494],
+        [296, 497],
+      ],
+      1.8,
+    ),
+  );
+  const locks = Array.from({ length: 9 }, (_, i) => {
+    const phi = ((166 - i * 19) * Math.PI) / 180;
+    return [cx + Rr * Math.cos(phi), crown - Rr * Math.sin(phi), i];
+  });
+  for (const [x, y, i] of locks) {
+    const sp = (i - 4) / 4;
+    const bx = cx + sp * 30,
+      by = crown - 46 + Math.abs(sp) * 18;
+    const ex = x - (x - cx) * 0.08,
+      ey = y + 16 + 34 - Math.abs(sp) * 28;
+    const pts = [];
+    for (let k = 0; k <= 6; k++) {
+      const t = k / 6,
+        u = 1 - t;
+      pts.push([
+        u ** 3 * (cx + sp * 4) + 3 * u * u * t * bx + 3 * u * t * t * ex + t ** 3 * x,
+        u ** 3 * (crown + 4) + 3 * u * u * t * by + 3 * u * t * t * ey + t ** 3 * (y + 16),
+      ]);
+    }
+    S.push(ln(pts, 1.9, 0.6));
+  }
+  // each lab a padlock: shackle, body, keyhole
+  for (const [x, y] of locks) {
+    const top = y - 14;
+    S.push(
+      ln(
+        [
+          [x - 10, top + 2],
+          [x - 11, top - 12],
+          [x - 5, top - 20],
+          [x + 5, top - 20],
+          [x + 11, top - 12],
+          [x + 10, top + 2],
+        ],
+        2.2,
+        0.5,
+      ),
+    );
+    S.push(...sk(`M ${x - 18} ${top} L ${x + 18} ${top + 0.6} L ${x + 17.5} ${top + 29} L ${x - 17.5} ${top + 28.4} Z`, 2.4, 0.6, 10));
+    S.push(
+      ln(
+        [
+          [x - 14, top + 22],
+          [x - 4, top + 23],
+        ],
+        1.1,
+      ),
+    );
+    S.push(ln(ell(x, top + 11, 3, 3, 0, 6.28, 6), 1.5, 0.2));
+    S.push(
+      ln(
+        [
+          [x, top + 14],
+          [x, top + 20],
+        ],
+        1.6,
+      ),
+    );
+  }
+  return { w: 520, h: 520, label: 'Sketch: one trunk opening into nine branches, each ending in a closed padlock', strokes: S };
+}
+
+// ---------- story-6: the culprit ----------
+function story6() {
+  start(606);
+  const S = [];
+  const card = rot(260, 240, -4);
+  S.push(...move(sk('M 46 96 L 476 96 L 476 392 L 46 392 Z', 2.2, 0.8, 18), card));
+  S.push(
+    ...move(
+      [
+        ln(
+          [
+            [60, 144],
+            [200, 145],
+            [330, 143],
+            [462, 144],
+          ],
+          2.2,
+        ),
+      ],
+      card,
+    ),
+  );
+  for (const y of [194, 240, 286, 332, 378])
+    S.push(
+      ...move(
+        [
+          ln(
+            [
+              [60, y],
+              [180, y + 0.6],
+              [320, y - 0.4],
+              [462, y],
+            ],
+            1.1,
+            0.3,
+          ),
+        ],
+        card,
+      ),
+    );
+  // handwriting on the ruled lines; the line under the lens is the crontab entry
+  const scrawl = (y, x0, x1, w) => {
+    const list = [];
+    for (let x = x0; x < x1; x += 6 + R() * 5) {
+      const l = 3 + R() * 4;
+      list.push([x, y - 2 - R() * 5, x + l, y - 1 - R() * 3]);
+      if (R() < 0.15) x += 8;
+    }
+    return move([ticks(list, w)], card);
+  };
+  S.push(...scrawl(186, 70, 300, 1.4), ...scrawl(278, 70, 420, 1.4), ...scrawl(324, 70, 240, 1.4));
+  S.push(...scrawl(232, 160, 350, 2.2));
+  // the lens: rim in two passes, the glare, then the handle with its grain
+  S.push(ln(ell(252, 228, 84, 84, -0.3, 6.1, 20), 3, 1.2));
+  S.push(ln(ell(252, 228, 76, 76, 0.2, 6.3, 20), 1.6, 0.8));
+  S.push(
+    ln(
+      [
+        [198, 190],
+        [210, 172],
+        [230, 160],
+        [252, 157],
+      ],
+      1.4,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [208, 204],
+        [218, 190],
+      ],
+      1.2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [310, 290],
+        [334, 314],
+        [322, 328],
+        [298, 304],
+      ],
+      2.2,
+      0.4,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [330, 312],
+        [368, 348],
+        [410, 388],
+        [446, 422],
+        [448, 434],
+        [436, 438],
+        [398, 404],
+        [356, 364],
+        [318, 326],
+      ],
+      2.4,
+      0.6,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [346, 340],
+        [380, 372],
+        [418, 408],
+      ],
+      1.1,
+    ),
+  );
+  return { w: 520, h: 460, label: 'Sketch: a magnifying glass held over one handwritten line of an index card', strokes: S };
+}
+
+// ---------- story-7: only the owner can say yes ----------
 function story7() {
-  const head = headA({ eyes: 'down', brows: 'frown', mouth: 'tight' });
-  const NB = head.nBase;
-  const ph = rot(394, 478, 6); // the phone and the hand that holds it, tilted a little toward her
-  const at = list => list.map(st => ({ ...st, d: tf(st.d, ph) }));
-  const phoneBody = tf(rrect(352, 404, 76, 148, 14, { close: true }), ph);
+  start(707);
+  const H = owner('down');
+  const S = [];
+  // the phone, tilted toward her, its screen a little toward us: an approval waiting for a thumb
+  const turn = rot(402, 480, 10),
+    ph = (x, y) => turn(392 + (x - 402) * 1.3, 500 + (y - 480) * 1.3); // held up close, at chest height
+  const body = tf(rrect(356, 396, 86, 160, 14), ph);
   const hand = tf(
-    'M 344 473 L 436 473 C 452 477 461 496 459 514 C 457 532 449 546 441 556 L 439 620 L 403 620 L 403 560 L 409 535 L 350 536 Z',
+    'M 344 470 L 360 460 L 444 470 C 462 486 470 512 466 536 C 462 556 452 570 446 580 L 444 620 L 398 620 L 396 572 L 350 560 Z',
     ph,
   );
-  const S = [];
-  S.push(...head.slice(0, NB));
-  // shoulders and crew neck of a dark t-shirt, passing behind the phone and her hand
-  for (const d of [
-    'M 242 472 C 200 482 130 494 92 516 C 62 536 46 580 40 620',
-    'M 335 471 C 380 480 440 492 476 515 C 502 536 514 580 520 620',
-  ])
-    S.push(...hide(run(d), [phoneBody, hand]));
-  S.push(sat('M 236 476 C 254 500 316 502 340 474', 6));
-  // the phone seen from the back (the screen faces her): case edge, camera island, two lenses and a flash
-  S.push(...hide(sat(tf(rrect(352, 404, 76, 148, 14), ph), 4.5), [hand]));
+  S.push(...H.face);
+  // shoulders and the t-shirt, sewn round the phone and the hand
   S.push(
-    ...at([run(rrect(362, 414, 27, 42, 9)), run(ell(375.5, 426, 5.5, 5.5)), run(ell(375.5, 444, 5.5, 5.5)), run(ell(399, 421, 2.2, 2.2))]),
-  );
-  // her fingers across its back, tips curling round the far edge, then the back of the hand and wrist
-  S.push(
-    ...at([
-      ...phoneFinger(476, 14, 348),
-      ...phoneFinger(490, 14, 345),
-      ...phoneFinger(504, 14, 348),
-      ...phoneFinger(518, 13, 355, true),
-      run('M 436 476 C 450 480 458 496 456 514 C 454 530 448 542 440 552 C 435 572 435 596 436 620'),
-      run('M 410 532 C 408 542 406 551 405 561 C 404 580 404 600 405 620'),
-      run('M 440 490 C 444 494 446 500 445 506'),
-    ]),
-  );
-  S.push(...head.slice(NB));
-  // the t-shirt, sewn round the phone and the raised forearm
-  S.push(
-    fill(
-      'M 40 620 C 46 580 62 536 92 516 C 130 494 200 482 236 476 C 256 504 316 504 340 474 C 380 480 440 492 476 515 C 502 536 514 580 520 620 Z',
-      35,
-      [phoneBody, hand],
+    ...hideAll(
+      [
+        ln(
+          [
+            [242, 470],
+            [200, 480],
+            [130, 492],
+            [92, 514],
+            [62, 536],
+            [46, 580],
+            [40, 620],
+          ],
+          2.6,
+        ),
+        ln(
+          [
+            [335, 470],
+            [380, 480],
+            [440, 492],
+            [476, 514],
+            [502, 536],
+            [514, 580],
+            [520, 620],
+          ],
+          2.6,
+        ),
+      ],
+      [body, hand],
     ),
   );
+  S.push(
+    ln(
+      [
+        [236, 474],
+        [256, 500],
+        [296, 506],
+        [340, 472],
+      ],
+      2.2,
+    ),
+  );
+  S.push(
+    small(
+      [
+        [238, 476],
+        [258, 498],
+        [296, 503],
+        [338, 474],
+        [340, 482],
+        [298, 512],
+        [256, 508],
+        [234, 484],
+      ],
+      20,
+    ),
+  ); // the dark neckband
+  S.push(
+    ...hideAll(
+      [
+        ln(
+          [
+            [120, 540],
+            [132, 580],
+            [136, 620],
+          ],
+          1.2,
+        ),
+        ln(
+          [
+            [470, 560],
+            [460, 600],
+          ],
+          1.2,
+        ),
+      ],
+      [body, hand],
+    ),
+  );
+  // the phone: case, screen, the message card and its yes button
+  S.push(...hide(sk(rrect(356, 396, 86, 160, 14), 2.6, 0.6, 12).map(s => ({ ...s, d: tf(s.d, ph) }))[0], [hand]));
+  S.push(...hideAll(move(sk(rrect(364, 408, 70, 136, 8), 1.3, 0.4, 12), ph), [hand]));
+  S.push(
+    ...move(
+      [
+        ln(
+          [
+            [374, 424],
+            [420, 424],
+          ],
+          1.6,
+        ),
+        ln(
+          [
+            [374, 436],
+            [412, 436],
+          ],
+          1.2,
+        ),
+        ln(
+          [
+            [374, 446],
+            [418, 446],
+          ],
+          1.2,
+        ),
+      ],
+      ph,
+    ),
+  );
+  S.push(...move(sk(rrect(374, 458, 48, 20, 8), 1.8, 0.3, 8), ph));
+  S.push(
+    ...move(
+      [
+        ln(
+          [
+            [389, 468],
+            [395, 474],
+            [407, 462],
+          ],
+          2,
+        ),
+      ],
+      ph,
+    ),
+  );
+  // her hand: fingers round the far edge, the thumb coming in over the button, then the wrist
+  S.push(
+    ...move(
+      [
+        ln(
+          [
+            [444, 470],
+            [458, 480],
+            [466, 500],
+            [464, 522],
+            [458, 540],
+            [450, 556],
+            [446, 578],
+            [444, 620],
+          ],
+          2.4,
+        ),
+        ln(
+          [
+            [398, 620],
+            [397, 596],
+            [396, 574],
+          ],
+          2.4,
+        ),
+        ln(
+          [
+            [350, 560],
+            [360, 548],
+            [372, 540],
+            [390, 536],
+            [410, 530],
+            [428, 518],
+            [440, 500],
+          ],
+          2.4,
+        ),
+        ln(
+          [
+            [350, 560],
+            [362, 566],
+            [382, 570],
+            [396, 574],
+          ],
+          2.2,
+        ),
+        ln(
+          [
+            [412, 488],
+            [422, 482],
+            [432, 484],
+            [440, 490],
+            [442, 500],
+          ],
+          2.2,
+        ), // the thumb's tip over the button
+        ln(
+          [
+            [414, 490],
+            [404, 494],
+            [398, 500],
+          ],
+          1.3,
+        ),
+        ln(
+          [
+            [446, 516],
+            [440, 520],
+          ],
+          1.2,
+        ),
+        ln(
+          [
+            [448, 540],
+            [440, 542],
+          ],
+          1.2,
+        ),
+        ln(
+          [
+            [352, 548],
+            [344, 540],
+            [344, 528],
+            [352, 522],
+          ],
+          2,
+        ), // a fingertip curled round the near edge
+        ln(
+          [
+            [352, 522],
+            [344, 516],
+            [344, 504],
+            [354, 498],
+          ],
+          2,
+        ),
+      ],
+      ph,
+    ),
+  );
+  S.push(...H.features);
+  S.push(...hideAll(H.hair, [body, hand])); // the phone is in front of her hair
   return {
     w: 560,
     h: 620,
-    label: 'Line drawing: the same woman awake at night, frowning slightly as she reads a phone held up near her chin',
+    label: 'Sketch: the same woman awake at night, looking down at a phone in her hand, her thumb over an approve button',
     strokes: S,
   };
 }
 
-// ---------- story-8: morning, tired half-smile, mug in both hands ----------
+// ---------- story-8: the crontab, put back — morning coffee ----------
 function story8() {
-  const head = headA({ eyes: 'open', brows: 'tired', mouth: 'half', bags: true });
-  const NB = head.nBase;
-  const M = mirror(288);
+  start(808);
+  const H = owner('morning');
+  const M = ([x, y]) => [576 - x, y];
   const S = [];
-  S.push(...head.slice(0, NB));
-  // cardigan outline over a plain tee
-  S.push(run('M 242 472 C 200 482 130 494 92 516 C 62 536 46 580 40 620'));
-  S.push(run('M 335 471 C 380 480 440 492 476 515 C 502 536 514 580 520 620'));
-  S.push(run('M 238 478 C 256 500 316 502 338 476'));
-  S.push(run('M 236 474 C 226 520 214 570 206 620'));
-  S.push(run('M 340 474 C 352 520 364 570 372 620'));
-  // the mug: rim, body and base, the coffee, steam, then two hands around it, the fingertips meeting
-  // in front and the thumbs resting on the rim. Whatever the hands cover is not sewn.
+  S.push(...H.face);
+  // a soft cardigan over a t-shirt: outline, lapels, a few folds and the ribbed edge
+  S.push(
+    ln(
+      [
+        [242, 470],
+        [200, 480],
+        [130, 492],
+        [92, 514],
+        [62, 536],
+        [46, 580],
+        [40, 620],
+      ],
+      2.6,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [335, 470],
+        [380, 480],
+        [440, 492],
+        [476, 514],
+        [502, 536],
+        [514, 580],
+        [520, 620],
+      ],
+      2.6,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [238, 478],
+        [258, 498],
+        [296, 502],
+        [338, 476],
+      ],
+      1.8,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [236, 474],
+        [226, 520],
+        [214, 570],
+        [206, 620],
+      ],
+      2.2,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [340, 474],
+        [352, 520],
+        [364, 570],
+        [372, 620],
+      ],
+      2.2,
+    ),
+  );
+  S.push(
+    ticks(
+      Array.from({ length: 14 }, (_, i) => [222 - i * 1.2, 500 + i * 9, 230 - i * 1.2, 502 + i * 9]),
+      1.3,
+    ),
+  );
+  S.push(
+    ticks(
+      Array.from({ length: 14 }, (_, i) => [346 + i * 1.3, 500 + i * 9, 354 + i * 1.3, 498 + i * 9]),
+      1.3,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [92, 540],
+        [108, 562],
+        [122, 592],
+        [128, 620],
+      ],
+      1.3,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [470, 540],
+        [452, 562],
+        [438, 592],
+        [434, 620],
+      ],
+      1.3,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [150, 512],
+        [166, 530],
+        [176, 556],
+      ],
+      1.1,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [420, 512],
+        [404, 534],
+        [398, 560],
+      ],
+      1.1,
+    ),
+  );
+  // the mug and what the hands leave of it, the coffee, the steam
   const handL = 'M 236 548 C 244 536 262 534 272 540 L 287 548 L 288 600 L 247 600 L 247 620 L 225 620 C 225 598 226 562 236 548 Z';
-  const hands = [handL, tf(handL, M)];
-  S.push(...hide(run(ell(288, 530, 44, 11, { wob: 1, seed: 7 })), hands));
-  S.push(...hide(run('M 244 531 L 245 600 C 262 610 314 610 331 600 L 332 531'), hands));
-  S.push(run('M 278 512 C 270 498 286 488 278 474 C 272 464 280 456 284 450'));
-  S.push(run('M 302 512 C 296 500 308 492 302 480'));
-  S.push(fill(ell(288, 530.5, 36, 6, { close: true, wob: 0.8, seed: 9 }), 20));
-  // each finger follows the round of the mug, dipping a little toward its tip
+  const hands = [handL, tf(handL, (x, y) => M([x, y]))];
+  S.push(...hide(ln(ell(288, 530, 44, 11, 0, 6.28, 14), 2.2, 0.6), hands));
+  S.push(
+    ...hide(
+      ln(
+        [
+          [244, 531],
+          [245, 566],
+          [245, 600],
+          [262, 608],
+          [314, 608],
+          [331, 600],
+          [332, 566],
+          [332, 531],
+        ],
+        2.4,
+      ),
+      hands,
+    ),
+  );
+  S.push(small(ell(288, 530.5, 34, 5.5, 0, 6.28, 14), 15));
+  S.push(
+    ln(
+      [
+        [278, 512],
+        [270, 498],
+        [286, 488],
+        [278, 474],
+        [284, 452],
+      ],
+      1.4,
+    ),
+  );
+  S.push(
+    ln(
+      [
+        [300, 512],
+        [295, 500],
+        [307, 492],
+        [301, 478],
+      ],
+      1.2,
+    ),
+  );
+  // each finger follows the round of the mug, dipping toward its tip; thumbs rest on the rim
   const finger = (y, h, tx) =>
-    run(`M 231 ${y - 1} C 248 ${y + 2} 264 ${y + 6} ${tx - 6} ${y + 7} C ${tx} ${y + 7} ${tx + 2} ${y + h + 1} ${tx - 4} ${y + h + 3}`);
+    ln(
+      [
+        [231, y - 1],
+        [250, y + 2],
+        [266, y + 6],
+        [tx - 4, y + 7],
+        [tx + 1, y + h / 2 + 3],
+        [tx - 4, y + h + 3],
+      ],
+      2.1,
+      0.4,
+    );
   const left = [
     finger(546, 12, 282),
     finger(559, 12, 284),
     finger(572, 12, 282),
     finger(585, 10, 277),
-    run('M 273 598 C 263 599 253 598 244 596'),
-    // the thumb along the rim, then the outside of the hand and the wrist
-    run('M 233 545 C 240 539 252 536 263 538 C 271 539 274 544 269 547 C 262 550 250 551 243 552'),
-    run('M 233 545 C 228 556 227 576 230 590 C 229 600 227 610 226 620'),
-    run('M 246 597 C 246 605 246 613 246 620'),
-  ];
-  for (const st of left) S.push(st, { ...st, d: tf(st.d, M) });
-  S.push(...head.slice(NB));
-  // cardigan panels, with a knit seam line over each
-  S.push(fill('M 40 620 C 46 580 62 536 92 516 C 130 494 200 482 236 474 C 228 512 220 548 216 580 C 214 596 212 610 211 620 Z', 40));
-  S.push(
-    fill(
-      'M 340 474 C 380 480 440 492 476 515 C 502 536 514 580 520 620 L 366 620 C 362 600 358 580 356 560 C 352 530 346 500 340 474 Z',
-      140,
+    ln(
+      [
+        [273, 598],
+        [263, 599],
+        [253, 598],
+        [244, 596],
+      ],
+      1.8,
     ),
-  );
-  S.push(sat('M 92 540 C 110 560 124 590 128 620', 3));
-  S.push(sat('M 470 540 C 452 560 438 590 434 620', 3));
+    ln(
+      [
+        [233, 545],
+        [240, 539],
+        [252, 536],
+        [263, 538],
+        [271, 541],
+        [269, 547],
+        [258, 550],
+        [243, 552],
+      ],
+      2.1,
+    ),
+    ln(
+      [
+        [233, 545],
+        [228, 558],
+        [227, 576],
+        [230, 590],
+        [228, 604],
+        [226, 620],
+      ],
+      2.3,
+    ),
+    ln(
+      [
+        [246, 597],
+        [246, 608],
+        [246, 620],
+      ],
+      1.8,
+    ),
+  ];
+  for (const st of left) S.push(st, { ...st, d: tf(st.d, (x, y) => M([x, y])) });
+  S.push(...H.features);
+  S.push(...H.hair);
   return {
     w: 560,
     h: 620,
-    label: 'Line drawing: the same woman in the morning with a small tired half-smile, holding a mug of coffee in both hands',
+    label: 'Sketch: the same woman in the morning with a small tired smile, holding a mug of coffee in both hands',
     strokes: S,
   };
 }
 
-// ---------- story-2: laptop at 3/4 on a desk, code on screen, coffee mug ----------
-function story2() {
-  const S = [];
-  S.push(run('M 10 392 C 140 386 300 390 510 384'));
-  // screen lid, bezel, hinge
-  S.push(sat('M 128 72 L 356 104 C 362 105 364 108 364 114 L 356 290 L 122 272 L 122 80 C 122 75 124 72 128 72', 5));
-  S.push(run('M 138 90 L 348 118 L 342 276 L 136 261 Z'));
-  // base deck and front edge
-  S.push(sat('M 122 274 L 356 292 L 440 354 L 190 344 Z', 4));
-  S.push(run('M 190 344 L 190 352 L 440 362 L 440 354'));
-  // keyboard well, key rows, trackpad
-  S.push(run('M 152 286 L 344 300 L 384 326 L 180 316 Z'));
-  S.push(run('M 162 293 L 352 306'));
-  S.push(run('M 168 301 L 362 313'));
-  S.push(run('M 174 309 L 372 320'));
-  S.push(run('M 252 324 L 312 327 L 326 340 L 262 338 Z'));
-  // code lines (slope follows the screen)
-  const code = [
-    [152, 112, 60],
-    [152, 130, 96],
-    [170, 148, 70],
-    [170, 166, 120],
-    [188, 184, 54],
-    [188, 202, 88],
-    [170, 220, 40],
-    [152, 238, 74],
-  ];
-  for (const [x, y, len] of code) S.push(sat(`M ${x} ${y} L ${x + len} ${r1(y + len * 0.115)}`, 3));
-  S.push(run('M 240 140 L 280 145'));
-  S.push(run('M 256 194 L 300 199'));
-  // mug
-  S.push(run(ell(468, 300, 30, 9, { wob: 0.8, seed: 11 })));
-  S.push(run('M 438 301 C 438 330 440 360 444 378 C 456 386 480 386 492 378 C 496 360 498 330 498 301'));
-  S.push(sat('M 498 316 C 516 314 518 344 496 352', 5));
-  S.push(fill(ell(468, 301, 24, 5.5, { close: true, wob: 0.5, seed: 12 }), 15));
-  S.push(run('M 462 284 C 454 270 470 262 462 248 C 456 238 464 230 468 224'));
-  S.push(run('M 478 286 C 472 276 484 268 478 256'));
-  return {
-    w: 520,
-    h: 460,
-    label: 'Line drawing: an open laptop on a desk, a few lines of code on its screen, a small coffee mug beside it',
-    strokes: S,
-  };
-}
-
-// ---------- story-3: one wall socket, two plugs fighting for it ----------
-function story3() {
-  const S = [];
-  // wall plate, screw, socket face
-  S.push(sat(rrect(92, 80, 176, 236, 22), 5));
-  S.push(run(ell(180, 102, 6, 6, { wob: 0.4, seed: 2 })));
-  S.push(run('M 176 104 L 184 100'));
-  S.push(run(ell(180, 204, 64, 64, { wob: 1.2, seed: 4 })));
-  // tag tied to the screw
-  S.push(run('M 184 98 C 214 74 250 62 292 66'));
-  S.push(sat('M 300 52 L 372 52 L 372 94 L 300 94 L 286 73 L 300 52', 4));
-  S.push(run(ell(302, 73, 4, 4, { wob: 0.3, seed: 6 })));
-  // plug 1, already in: body over the socket, cable dropping away
-  S.push(run(rrect(146, 168, 68, 76, 14)));
-  S.push(fill(rrect(152, 174, 56, 64, 10, { close: true }), 45));
-  S.push(sat('M 180 244 C 180 300 164 350 120 392 C 96 414 70 430 40 450', 7));
-  S.push(run('M 172 244 L 172 262 L 188 262 L 188 244'));
-  // plug 2, crowding in from the right, prongs aimed at the occupied socket
-  S.push(run(rrect(300, 168, 72, 64, 12, { deg: -14 })));
-  S.push(fill(rrect(306, 174, 60, 52, 9, { deg: -14, close: true }), 135));
-  S.push(sat('M 300 190 L 270 196', 4));
-  S.push(sat('M 304 212 L 274 218', 4));
-  S.push(sat('M 372 196 C 410 190 440 220 446 270 C 452 320 470 370 510 400', 7));
-  // motion marks: it keeps pushing
-  S.push(run('M 390 150 C 402 146 414 146 424 150'));
-  S.push(run('M 396 132 C 410 127 424 128 436 134'));
-  S.push(run('M 286 248 C 292 258 300 264 310 266'));
-  return {
-    w: 520,
-    h: 460,
-    label: 'Line drawing: a wall socket with a small tag, one plug already in it and a second plug crowding in beside it',
-    strokes: S,
-  };
-}
-
-// ---------- story-4: ten beads on a thread, bead nine cracked ----------
-function story4() {
-  const S = [];
-  const xs = Array.from({ length: 10 }, (_, i) => 62 + i * 64);
-  const yAt = x => 118 + 70 * Math.sin((Math.PI * (x - 10)) / 680);
-  S.push(run('M 10 118 C 4 132 8 146 18 150'));
-  S.push(run('M 690 118 C 696 132 692 146 682 150'));
-  // the thread line above is a cubic, so put beads on that curve
-  const bez = t => {
-    const p0 = [10, yAt(10)],
-      p1 = [200, yAt(10) + 110],
-      p2 = [500, yAt(690) + 110],
-      p3 = [690, yAt(690)];
-    const u = 1 - t;
-    return [0, 1].map(k => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]);
-  };
-  const onCurve = x => {
-    let lo = 0,
-      hi = 1;
-    for (let i = 0; i < 40; i++) {
-      const m = (lo + hi) / 2;
-      if (bez(m)[0] < x) lo = m;
-      else hi = m;
-    }
-    return bez(lo);
-  };
-  const q = (a, b) => {
-    const [ax, ay] = onCurve(a),
-      [bx, by] = onCurve(b),
-      [mx, my] = onCurve((a + b) / 2);
-    return run(`M ${r1(ax)} ${r1(ay)} Q ${r1(2 * mx - (ax + bx) / 2)} ${r1(2 * my - (ay + by) / 2)} ${r1(bx)} ${r1(by)}`);
-  };
-  const gaps = [[10.5, xs[0] - 25]];
-  for (let i = 0; i < 9; i++) gaps.push([xs[i] + 25, xs[i + 1] - 25]);
-  gaps.push([xs[9] + 25, 689.5]);
-  S.push(...gaps.map(([a, b]) => q(a, b)));
-  xs.forEach((x, i) => {
-    const [cx, cy] = onCurve(x);
-    S.push(sat(ell(cx, cy, 25, 24, { wob: 1.2, seed: 20 + i, start: -Math.PI / 2 }), 5));
-    if (i === 8) {
-      S.push(
-        sat(
-          `M ${r1(cx - 20)} ${r1(cy - 12)} L ${r1(cx - 9)} ${r1(cy - 2)} L ${r1(cx - 2)} ${r1(cy - 12)} L ${r1(cx + 5)} ${r1(cy + 4)} L ${r1(cx + 13)} ${r1(cy - 3)} L ${r1(cx + 21)} ${r1(cy + 11)}`,
-          3,
-        ),
-      );
-      S.push(run(`M ${r1(cx + 5)} ${r1(cy + 4)} L ${r1(cx + 2)} ${r1(cy + 16)}`));
-      S.push(run(`M ${r1(cx + 30)} ${r1(cy + 14)} L ${r1(cx + 35)} ${r1(cy + 20)}`));
-      S.push(run(`M ${r1(cx + 26)} ${r1(cy + 26)} L ${r1(cx + 28)} ${r1(cy + 33)}`));
-    } else {
-      S.push(run(`M ${r1(cx - 14)} ${r1(cy - 6)} C ${r1(cx - 12)} ${r1(cy - 13)} ${r1(cx - 6)} ${r1(cy - 16)} ${r1(cx)} ${r1(cy - 16)}`));
-    }
-  });
-  return { w: 700, h: 300, label: 'Line drawing: ten round beads on a sagging thread, the ninth bead cracked', strokes: S };
-}
-
-// ---------- story-5: a branching trunk, nine branches, each ending in a padlock ----------
-// One trunk rises and opens into nine branches at its crown. Each branch leaves the crown heading a
-// little further from upright than the one before and arrives at its lock from below, so the fan
-// stays smooth and no two branches cross.
-function story5() {
-  const S = [];
-  const cx = 260,
-    crown = 318,
-    R = 196;
-  S.push(run('M 176 498 C 214 492 306 492 344 498'));
-  S.push(sat(`M ${cx} 492 C ${cx - 1} 450 ${cx + 2} 380 ${cx} ${crown + 6}`, 13));
-  S.push(sat(`M ${cx - 2} 488 C ${cx - 12} 494 ${cx - 24} 496 ${cx - 36} 497`, 5));
-  S.push(sat(`M ${cx + 2} 488 C ${cx + 12} 494 ${cx + 24} 496 ${cx + 36} 497`, 5));
-  const locks = Array.from({ length: 9 }, (_, i) => {
-    const phi = ((166 - i * 19) * Math.PI) / 180;
-    return { x: r1(cx + R * Math.cos(phi)), y: r1(crown - R * Math.sin(phi)), i };
-  });
-  for (const { x, y, i } of locks) {
-    const spread = (i - 4) / 4; // -1 (far left) .. 1 (far right)
-    const ex = x,
-      ey = r1(y + 16); // the bottom of the lock body
-    const c1x = r1(cx + spread * 30),
-      c1y = r1(crown - 46 + Math.abs(spread) * 18);
-    const c2x = r1(ex - (ex - cx) * 0.08),
-      c2y = r1(ey + 34 - Math.abs(spread) * 28);
-    S.push(sat(`M ${cx + spread * 4} ${crown + 4} C ${c1x} ${c1y} ${c2x} ${c2y} ${ex} ${ey}`, 3.2));
-  }
-  for (const { x, y } of locks) {
-    const top = r1(y - 14);
-    S.push(
-      sat(`M ${r1(x - 10)} ${r1(top + 2)} C ${r1(x - 11)} ${r1(top - 26)} ${r1(x + 11)} ${r1(top - 26)} ${r1(x + 10)} ${r1(top + 2)}`, 4),
-    );
-    S.push(
-      fill(
-        tf('M -18 0 L 18 0.6 C 19 10 19 20 17.5 29 L -17.5 28.4 C -19 19 -19 10 -18 0 Z', (px, py) => [px + x, py + top]),
-        45,
-      ),
-    );
-    S.push({ ...run(`M ${r1(x)} ${r1(top + 10)} L ${r1(x)} ${r1(top + 17)}`), tone: 'pale' }); // the keyhole, in pale thread on the navy body
-  }
-  return {
-    w: 520,
-    h: 520,
-    label: 'Line drawing: a tree diagram, one thick trunk with nine thin branches, each ending in a closed padlock',
-    strokes: S,
-  };
-}
-
-// ---------- story-6: magnifying glass over one line of an index card ----------
-function story6() {
-  const S = [];
-  const card = rot(260, 240, -4);
-  S.push(run(tf('M 46 96 L 476 96 L 476 392 L 46 392 Z', card)));
-  S.push(sat(tf('M 60 144 L 462 144', card), 3));
-  const lines = [194, 240, 286, 332, 378];
-  for (const y of lines) S.push(run(tf(`M 60 ${y} L 462 ${y}`, card)));
-  // handwriting dashes on the line under the lens
-  for (const [x0, x1] of [
-    [176, 214],
-    [222, 244],
-    [252, 300],
-    [308, 330],
-  ])
-    S.push(sat(tf(`M ${x0} 228 C ${x0 + 8} 222 ${x1 - 8} 224 ${x1} 228`, card), 5));
-  // lens rim, glare, handle
-  S.push(sat(ell(252, 228, 84, 84, { wob: 1.5, seed: 31 }), 11));
-  S.push(run('M 200 188 C 212 170 232 160 252 158'));
-  S.push(run('M 312 294 L 336 318 L 324 330 L 300 306'));
-  S.push(run('M 330 312 C 366 346 410 388 448 424 C 456 432 446 444 436 438 C 398 404 354 362 318 326'));
-  S.push(fill('M 336 318 C 370 350 410 388 444 420 C 448 426 442 432 436 428 C 400 396 360 358 324 330 Z', 45));
-  return { w: 520, h: 460, label: 'Line drawing: a magnifying glass held over one ruled line of an index card', strokes: S };
-}
-
-// ---------- movie: rolling hill under a crescent moon ----------
+// ---------- movie: rolling hill under a crescent moon (the film section keeps its filled look) ----------
 function movie() {
   const S = [];
-  S.push(fill('M 0 430 L 0 196 C 110 160 220 164 330 198 C 440 232 540 250 652 214 C 762 180 862 160 980 188 L 980 430 Z', 25));
+  const run = d => ({ d, kind: 'run' });
+  S.push({
+    d: 'M 0 430 L 0 196 C 110 160 220 164 330 198 C 440 232 540 250 652 214 C 762 180 862 160 980 188 L 980 430 Z',
+    kind: 'fill',
+    angle: 25,
+  });
   S.push(run('M 60 232 C 140 212 230 218 310 244'));
   S.push(run('M 470 290 C 540 298 600 290 660 266'));
   S.push(run('M 720 240 C 790 218 860 210 940 222'));
   S.push(run('M 200 330 C 300 318 380 330 450 352'));
-  S.push(
-    fill(
-      'M 826 40 C 796 42 772 66 772 96 C 772 126 798 150 828 150 C 846 150 862 142 872 130 C 842 134 812 116 808 88 C 806 66 814 50 826 40 Z',
-      30,
-    ),
-  );
+  S.push({
+    d: 'M 826 40 C 796 42 772 66 772 96 C 772 126 798 150 828 150 C 846 150 862 142 872 130 C 842 134 812 116 808 88 C 806 66 814 50 826 40 Z',
+    kind: 'fill',
+    angle: 30,
+  });
   const stars = [
     [120, 60],
     [260, 100],
