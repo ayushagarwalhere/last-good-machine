@@ -496,7 +496,7 @@ function renderHero(r, tag) {
   $('chips').replaceChildren(...chips.map(([ok, k, v]) => { const li = el('li', ok ? 'ok' : 'bad', k); li.append(el('b', '', v)); return li; }));
   const sample = tag.includes('SAMPLE');
   text('badge-num', entry ? '#' + pad2(entry.night) : sample ? 'S' : '#');
-  text('badge-what', entry ? `${entry.round}\nnight ${entry.night}${entry.repaired_post_hoc ? '\nrepaired after the round' : ''}` : sample ? 'a scripted sample, not a real night' : 'a real Sprite night');
+  text('badge-what', entry ? `${entry.round}\nnight ${entry.night}${entry.repaired_post_hoc ? '\nrepaired after\nthe round' : ''}` : sample ? 'a scripted sample, not a real night' : 'a real Sprite night');
   $('night-badge').setAttribute('aria-label', `${$('badge-num').textContent} ${$('badge-what').textContent.replace(/\n/g, ', ')}: featured night, go to the night walk`);
   const started = r.night?.started_ist || entry?.started_ist;
   text('hero-when', sample ? 'Scripted sample, for the drill.' : started ? `recorded ${when(started)} · ${r.id}` : r.id);
@@ -747,7 +747,8 @@ function renderApproval() {
     const b = el('button', 'primary', 'Retest'); b.type = 'button'; b.disabled = busy || !canDecide();
     b.onclick = () => ownerAct('retest', {}).catch(e => showError(e)); box.append(b);
   } else if (who) {
-    box.append(el('p', '', `${f.approved_by ? 'Approved' : 'Declined'} by ${who.name || 'the owner'}${who.via === 'workos' ? ' (signed in with WorkOS)' : who.via === 'token' ? ' (operator token)' : ''}.`));
+    const how = who.via === 'workos' ? (who.step_up ? ` with a WorkOS step-up sign-in${Number.isFinite(who.auth_age_s) ? ` ${who.auth_age_s} s old` : ''}` : ' (signed in with WorkOS)') : who.via === 'token' ? ' (operator token)' : '';
+    box.append(el('p', '', `${f.approved_by ? 'Approved' : 'Declined'} by ${who.name || 'the owner'}${how}${who.at ? ', ' + when(who.at) : ''}.`));
   } else if (f?.phase === 'awaiting_approval' && proposal && pub?.sign_in && !staticMode) {
     // Every approval is its own fresh WorkOS sign-in, bound server-side to this exact repair.
     const what = proposal.proposal?.path ? `${proposal.proposal.op} ${proposal.proposal.path}` : (proposal.proposal?.op || 'repair');
@@ -929,6 +930,10 @@ function renderDrill() {
     const wrap = el('label', 'drill-option'), input = el('input'); input.type = 'radio'; input.name = 'drill-option'; input.value = o.id; input.checked = !i;
     wrap.append(input, el('span', '', o.label)); $('drill-options').append(wrap);
   });
+  const sprites = d.sprites?.enabled && !staticMode;
+  $('drill-sprites-row').classList.toggle('hidden', !sprites);
+  if (sprites) text('drill-sprites-words', `Run it on real Sprites instead of a local sample (one drill every 10 minutes for everyone; ${d.sprites.left > 0 ? 'free now' : 'used, try again later'})`);
+  $('drill-replay').classList.toggle('hidden', staticMode || !replayFor(pickedOption()));
   text('drill-left', staticMode ? 'This is a recorded replay; the drill runs on the live desk.' : !d.enabled ? 'The drill is switched off on this desk right now.' : d.busy ? 'Someone else is breaking it right now. Their result shows here when it lands.' : d.left_this_hour > 0 ? `${d.left_this_hour} ${d.left_this_hour === 1 ? 'try' : 'tries'} left this hour.` : "You've used this hour's tries; your last one is below.");
   buttonState();
 }
@@ -937,11 +942,11 @@ function drillProgress(status, started, theirs) {
   $('drill-steps').replaceChildren(...DRILL_STEPS.map((s, i) => el('li', at === 3 || i < at ? 'done' : i === at ? 'now' : '', s)));
   text('drill-status', `${theirs ? "Someone else's drill · " : ''}${status === 'failed' ? 'did not finish' : label(status)} · ${Math.round((Date.now() - started) / 1000)} s`);
 }
-function renderDrillResult(picked, result, heading) {
+function renderDrillResult(picked, result, heading, recorded = false) {
   const box = $('drill-result'), r = result?.run || result; box.replaceChildren(); box.classList.remove('hidden');
   if (heading) box.append(el('p', 'lead', heading));
   if (!r?.actions) { box.append(el('p', '', 'The drill finished without a readable night.')); return; }
-  localStorage.setItem('lgm-last-drill', JSON.stringify({picked, result: r}));
+  if (!recorded) localStorage.setItem('lgm-last-drill', JSON.stringify({picked, result: r}));
   const c = culpritOf(r), pair = el('div', 'pair');
   const you = el('div', 'card'); you.append(el('small', '', 'YOU PICKED'), el('strong', '', picked || 'Someone else picked'));
   const lgm = el('div', 'card'); lgm.append(el('small', '', 'LGM FOUND, FROM THE STATES ALONE'), el('strong', '', c ? `Action ${c.number}: ${describe(c)}` : 'No reproduced action. See the receipt.'));
@@ -968,6 +973,18 @@ async function lastDrill(heading) {
   try { saved = JSON.parse(localStorage.getItem('lgm-last-drill') || 'null'); } catch { localStorage.removeItem('lgm-last-drill'); }
   if (saved) renderDrillResult(saved.picked, saved.result, heading);
 }
+// Recorded replays of each option (scripted local samples, dated) show before anyone breaks it live.
+const pickedOption = () => document.querySelector('input[name="drill-option"]:checked');
+const replayFor = choice => choice && (pub?.drill?.replays || []).find(x => x.option === choice.value);
+async function showReplay() {
+  const choice = pickedOption(), replay = replayFor(choice);
+  if (!replay || staticMode || drillBusy) return;
+  const data = await maybe('/api/public/drill/' + encodeURIComponent(replay.id));
+  if (!data?.result) { text('drill-status', "The recorded replay didn't load. Break it live instead."); $('drill-progress').classList.remove('hidden'); return; }
+  renderDrillResult(choice.nextElementSibling.textContent, data.result, `Recorded replay, ${data.recorded || replay.recorded}. Press Break it to run your own.`, true);
+}
+$('drill-replay').onclick = () => showReplay();
+$('drill-options').addEventListener('change', () => { renderDrill(); showReplay(); });
 $('drill-form').onsubmit = async event => {
   event.preventDefault();
   const choice = document.querySelector('input[name="drill-option"]:checked');
@@ -975,7 +992,8 @@ $('drill-form').onsubmit = async event => {
   const picked = choice.nextElementSibling.textContent, started = Date.now();
   drillBusy = true; buttonState(); $('drill-progress').classList.remove('hidden'); $('drill-result').classList.add('hidden'); notice(''); tryState('drill', 'run');
   try {
-    const work = await api('/api/public/drill', {method: 'POST', body: JSON.stringify({option: choice.value})});
+    const onSprites = !$('drill-sprites-row').classList.contains('hidden') && $('drill-sprites').checked;
+    const work = await api('/api/public/drill', {method: 'POST', body: JSON.stringify(onSprites ? {option: choice.value, mode: 'sprites'} : {option: choice.value})});
     await pollDrill(work.id, picked, started);
     tryState('drill', 'ok');
   } catch (e) {
@@ -1044,10 +1062,12 @@ function bulbOf(t) {
     return w?.events ? ['recorded', `${w.events} audit events${w.last_event_at ? ', last ' + when(w.last_event_at).replace(/,.*/, '') : ''}`] : pub?.sign_in ? ['recorded', 'sign-in ready'] : ['off', 'not connected here'];
   }
   const c = health?.connectors?.[t.health];
-  if (staticMode || !c) return features()[t.health] ? ['recorded', recordedOn()] : ['off', staticMode ? 'recorded replay' : 'not connected here'];
+  // The desk's committed receipt for this connector (recorded, never read as live).
+  const rec = pub?.recorded?.connectors?.[t.health], past = rec ? `${String(rec.recorded || '').replace(/^recorded\s*/i, '')}, ${rec.what}` : recordedOn();
+  if (staticMode || !c) return features()[t.health] || rec ? ['recorded', past] : ['off', staticMode ? 'recorded replay' : 'not connected here'];
   if (c.ok) return ['lit', 'answered ' + (c.last_success ? clock(c.last_success) : 'on this desk')];
   if (c.ok === false) return ['off', c.last_error ? 'last call failed' : 'down'];
-  return features()[t.health] ? ['recorded', `${recordedOn()}; not called since the desk woke`] : ['off', 'not connected here'];
+  return features()[t.health] ? ['recorded', `${past}; not called since the desk woke`] : ['off', 'not connected here'];
 }
 function renderTracks() {
   const grid = $('track-grid');
@@ -1112,6 +1132,7 @@ async function openTrack(key, from = null) {
     Stitch.unsew(f); Stitch.sewFrame(f, null, 0.3);
   } else if (f) { f.drawn = false; Stitch.sewFrame(f); }
   if (key === 'sprites' && location.hash === '#try') $('drill-start').focus();
+  if (key === 'sprites' && $('drill-result').classList.contains('hidden')) showReplay();
 }
 function closeTrack() { if (dialog.open) dialog.close(); }
 dialog.addEventListener('close', () => { lenis?.start(); history.replaceState(null, '', '#tracks'); current = -1; if (opener?.isConnected) opener.focus(); });

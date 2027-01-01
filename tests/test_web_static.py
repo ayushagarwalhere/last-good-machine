@@ -332,6 +332,10 @@ def test_judge_hooks_are_wired():
     assert 'id="build"' in html and "Read it from your own agent (MCP)" in html
     assert "name: 'list_nights'" in app and "structuredContent?.result" in app
     assert "act('box_search'" in app and 'class="post op-only"' in html
+    # Lane B: recorded drill replays first, the Sprite mini night only when the desk allows it.
+    assert "maybe('/api/public/drill/' + encodeURIComponent(replay.id))" in app
+    assert "mode: 'sprites'" in app and "d.sprites?.enabled && !staticMode" in app
+    assert "pub?.recorded?.connectors" in app
     # Lane F's voice session 2 steps link to the old Briefing tab.
     assert "'tab-briefing': 'deepgram'" in app and 'id="record-boundary"' in html
 
