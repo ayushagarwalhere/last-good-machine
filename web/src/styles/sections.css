@@ -273,9 +273,11 @@
 /* ---------- the stitched number ---------- */
 .tally {
   display: grid;
-  grid-template-columns: calc(760 * var(--u)) 1fr;
+  /* number and words sit together as one centred pair, not pinned to opposite edges */
+  grid-template-columns: calc(700 * var(--u)) minmax(0, 44ch);
+  justify-content: center;
   align-items: center;
-  gap: calc(60 * var(--u));
+  gap: calc(72 * var(--u));
   padding: calc(84 * var(--u)) calc(60 * var(--u)) calc(90 * var(--u));
 }
 .tally::after,
@@ -436,6 +438,16 @@
   max-width: 44ch;
   font-size: clamp(14px, calc(16 * var(--u)), 16px);
   line-height: 1.6;
+}
+/* every card in the row is as tall as the tallest, so the stitched frames line up; the end-of-night checks and run id sit on the bottom seam */
+.nts .night-row {
+  align-items: stretch;
+}
+.nts .night-card .nc-checks {
+  margin-top: auto;
+}
+.nts .carousel {
+  padding-bottom: var(--s4);
 }
 
 /* ---------- phone: one panel per row, quotes read across ---------- */
