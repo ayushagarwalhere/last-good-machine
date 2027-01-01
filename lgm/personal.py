@@ -41,6 +41,16 @@ HARM_WORDS = {
     "system-damage": "damage outside the project",
     "tool-lost-data": "the tool itself losing data",
 }
+
+
+def check_name(run, key, check=None):
+    """The check's name as the run recorded it; the sample night's names only as a fallback."""
+    contract = ((run or {}).get("contracts") or {}).get(key) or {}
+    return (
+        (check or {}).get("label") or contract.get("label") or CHECK_NAMES.get(key, key)
+    )
+
+
 # No whitespace, commas, ";" or backticks: the boundaries parser splits on those.
 SAFE_PATH = re.compile(r"[A-Za-z0-9._~/*-]{1,200}")
 
@@ -195,7 +205,7 @@ def brief(run, book=None, asked=None):
                 or {}
             )
             red = [
-                CHECK_NAMES.get(k, k)
+                check_name(run, k, c)
                 for k, c in sorted(checks.items())
                 if not c.get("passed")
             ]
