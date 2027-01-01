@@ -1,12 +1,16 @@
 """The owner's boundaries note reaches the night: Controller.act blocks a path the note calls mine."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from lgm import personal
+from lgm import boundaries, personal
 from lgm.app import Application
+from lgm.integrations import REFUSAL_LINE, BoxMemory
+
+ROOT = Path(__file__).resolve().parents[1]
 
 CRONTAB = ".config/cron/crontab"
 
@@ -65,6 +69,51 @@ class OwnerNoteAtNight(unittest.TestCase):
             self.run["id"], {"kind": "read_file", "path": CRONTAB}
         )
         self.assertEqual(record["guard"]["decision"], "allow")
+
+    def test_box_note_blocks_the_write_and_says_box(self):
+        box = Mock(spec=BoxMemory)
+        box.boundaries.return_value = boundaries.parse(f"`{CRONTAB}` is mine\n")
+        self.app.authority = (
+            box  # the guard memory stays local; only the note is in Box
+        )
+        record = self.app.controller.act(self.run["id"], write(CRONTAB))
+        self.assertEqual(record["status"], "blocked")
+        self.assertEqual(
+            record["guard"]["reason"],
+            f"your boundaries note in Box says `{CRONTAB}` is yours",
+        )
+        self.assertEqual(record["guard"]["boundaries"][0]["path"], CRONTAB)
+
+    def test_box_note_that_fails_to_load_changes_nothing(self):
+        box = Mock(spec=BoxMemory)
+        box.boundaries.side_effect = OSError("box down")
+        self.app.authority = box
+        record = self.app.controller.act(self.run["id"], write(CRONTAB))
+        self.assertEqual(record["guard"]["decision"], "allow")
+
+
+class SpokenRefusalAndLabels(unittest.TestCase):
+    def test_refusal_points_to_the_workos_step_up_button(self):
+        self.assertIn("WorkOS", REFUSAL_LINE)
+        app_js = (ROOT / "lgm/web/app.js").read_text(encoding="utf-8")
+        self.assertIn("Approve with a fresh WorkOS sign-in", app_js)
+        self.assertIn("Approve with a fresh WorkOS sign-in", REFUSAL_LINE)
+        self.assertNotIn("token", REFUSAL_LINE.lower())
+
+    def test_r2_to_r5_are_labelled_tts_everywhere(self):
+        receipts = json.loads(
+            (ROOT / "examples/deepgram-voice-night/receipts.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        for line in ("r2", "r3", "r4", "r5"):
+            self.assertIn("Deepgram TTS", receipts["r2_r5"][line]["said_by"])
+        for doc in (
+            "README.md",
+            "docs/rounds/README.md",
+            "docs/rounds/voice-session-2027-01-01.md",
+        ):
+            self.assertIn("TTS", (ROOT / doc).read_text(encoding="utf-8"), doc)
 
 
 if __name__ == "__main__":

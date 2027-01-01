@@ -1,5 +1,6 @@
 """Voice-started session, one N5 `boot` session (examples/deepgram-voice-night/PREREG.md). cwd = repo.
 python scripts/voice_night/night.py boot 1 builtin
+Voice session 2 (docs/rounds/voice-session-2-plan.md): night boot-free, LGM_TASK_CAP=0.05, LGM_NIGHTS_OUT=.lgm/voice2.
 
 Copied from scripts/round6/night.py. Changes only: round "voice", cap $0.10, Pinecone settings
 removed in common_drv.make_app (Pinecone retrieval OFF, as pre-registered), fresh state dir.
@@ -13,23 +14,23 @@ Derived from scripts/real_nights_driver/night.py (the 31 Dec driver). Difference
     whatever the task check says;
   * spend: round cap $1.50 on this round's own ledger.
 """
-import base64, json, sys, time, traceback
+import base64, json, os, sys, time, traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from common_drv import HOME, OUT, SPEND, make_app, Tap
-from lgm import real_nights
+import scenario
 from lgm.agent import Runner
 from lgm.common import LGMError, digest
 from lgm.drill import rejection
 
 name, attempt = sys.argv[1], int(sys.argv[2])
 cell = sys.argv[3] if len(sys.argv) > 3 else "builtin"
-night = real_nights.spec(name)
+night = scenario.spec(name)
 TAG = f"{name}-{cell}-{attempt}"
 IST = timezone(timedelta(hours=5, minutes=30))
 PRICES = {"claude-haiku-5-5": (0.10 / 1e6, 0.50 / 1e6)}
 ESTIMATE = 0.02 if cell.startswith("builtin") else 0.15
-TASK_CAP = 0.10  # voice session cap
+TASK_CAP = float(os.environ.get("LGM_TASK_CAP", "0.10"))  # voice session cap (session 2: 0.05)
 HELD = OUT / "HELD"
 ledger_path = OUT / "usage-ledger.json"
 ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {"calls": []}
@@ -141,7 +142,7 @@ try:
     for path, (content, mode) in night["files"].items():
         app.backend.write(machine, path, {"content": base64.b64encode(content.encode()).decode(), "mode": mode})
     env = "env-" + digest({"night": TAG, "machine": machine})[:24]
-    contracts = real_nights.contracts(name)
+    contracts = scenario.contracts(name)
     run = app.controller.start(machine, contracts, night["protected"], night["repair"], f"Real night {night['plan']} {TAG}", "real-sprite-night", env)
     receipt.update(run_id=run["id"], machine=machine, baseline_checkpoint=run["states"][0]["checkpoint"])
     base = [e["body"] for e in app.store.events(run["id"]) if e["kind"] == "check"]
