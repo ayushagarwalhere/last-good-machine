@@ -679,6 +679,33 @@ class SeededDesk(PublicDesk):
         self.assertEqual(code, 429)
         self.assertEqual(json.loads(body)["cached"]["id"], "replay-delete-helper")
 
+    def test_a_full_drill_hour_does_not_spend_the_sprite_slot(self):
+        self.server.sprite_drill = True
+        for _ in range(6):  # the global 6/h drill limit
+            self.assertTrue(self.server.limiter.allow("drill", "other"))
+        code, _ = self.request(
+            "POST", "/api/public/drill", {"option": "delete-helper", "mode": "sprites"}
+        )
+        self.assertEqual(code, 429)
+        self.assertEqual(self.server.limiter.left("drill_sprites"), 1)
+
+
+class SpriteDrillFlag(PublicDesk):
+    settings = {"LGM_DRILL_SPRITES": "1"}
+
+    def test_the_flag_alone_never_advertises_a_mini_night_without_its_backend(self):
+        from lgm import drill
+
+        self.assertFalse(drill.sprite_backend_ready(self.app.root / "probe"))
+        data = json.loads(self.request("GET", "/api/public")[1])
+        self.assertFalse(data["drill"]["sprites"]["enabled"])
+        code, body = self.request(
+            "POST", "/api/public/drill", {"option": "delete-helper", "mode": "sprites"}
+        )
+        self.assertEqual(code, 400)
+        self.assertIn("not switched on", json.loads(body)["error"])
+        self.assertEqual(self.server.limiter.left("drill_sprites"), 1)
+
 
 class ReceiptFallback(PublicDesk):
     receipt = Path(tempfile.gettempdir()) / "lgm-no-such-receipt.json"
