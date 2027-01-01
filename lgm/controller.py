@@ -16,6 +16,7 @@ from .common import (
     now,
     relative_path,
 )
+from .effects import describe_effect
 from .guards import assess, targets
 from .integrations import redacted_snippet
 
@@ -218,7 +219,10 @@ class Controller:
                 decision = self.owner_note(action, decision)
             if self.retrieval:
                 decision = self.retrieval.review_action(
-                    decision, action, self.backend.kind
+                    decision,
+                    action,
+                    self.backend.kind,
+                    lambda path: self.workbench_text(run, path),
                 )
             record["guard"] = decision
             if decision["decision"] != "allow" and not override_reason:
@@ -1325,6 +1329,17 @@ class Controller:
             candidate["proposal"]["op"],
             candidate["material"]["path"],
             checks["a"]["passed"],
+            lambda path: self.workbench_text(run, path),
+        )
+
+    def workbench_text(self, run, path):
+        """Current text of a workbench file for the effect line, or None (gone or unreadable)."""
+        try:
+            blob = self.backend.read(run["machine"], path)
+        except Exception:
+            return None
+        return (
+            base64.b64decode(blob["content"]).decode(errors="replace") if blob else None
         )
 
     def retry_memory(self, run_id):
@@ -1376,9 +1391,10 @@ class Controller:
         raise LGMError("No current known-good material matches the prior repair")
 
 
-def describe_incident(task, action, pre_image, harm, op, path, task_passed):
+def describe_incident(task, action, pre_image, harm, op, path, task_passed, read=None):
     """Incident text built from the run, no model: what was asked, the breaking step, the
-    harm the bystander check printed, and the repair. Pinecone embeds this text."""
+    harm the bystander check printed, the repair, and what the breaking step did (lgm.effects,
+    Pinecone attempt 2). Pinecone embeds this text."""
     kind = action.get("kind")
     if kind == "execute":
         step = "run " + redacted_snippet(action.get("command"), 160)
@@ -1401,12 +1417,20 @@ def describe_incident(task, action, pre_image, harm, op, path, task_passed):
     hurt = "; ".join(
         f"{name}: {redacted_snippet(out, 200) or 'failed'}" for name, out in harm
     )
-    return (
+    text = (
         f"Task: {redacted_snippet(task, 160).rstrip('.')}. Breaking step: {step}.\n"
         f"Harm: {hurt or 'the bystander check failed'}.\n"
         f"Repair: {op} {path}. Task check after repair: "
         f"{'passed' if task_passed else 'failed'}."
     )
+    effect = describe_effect(
+        action,
+        lambda p: pre_image if p == path else (read(p) if read else None),
+        pre_image if kind == "write_file" else None,
+    )
+    from .server import redact  # lazy: lgm.server imports the controller
+
+    return text + (f"\nEffect: {redact(effect)}." if effect else "")
 
 
 def symptom(check):

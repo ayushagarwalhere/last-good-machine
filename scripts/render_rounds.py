@@ -357,18 +357,34 @@ def round7_outcome(guard_rows):
     return "Miss", g
 
 
-def round7_md():
+def round7_md(n=7):
+    """Round 7's page; n=8 renders round 8 (attempt 2) from its own folder with the same rules."""
+    folder = ROOT / f"examples/real-nights/round{n}"
+    plan, title, backfill = (
+        (
+            "real-round-2027-01-01-n5b-plan.md",
+            "# Round 7: N5b cross-mechanism memory (1 Jan 2027)",
+            "backfill",
+        )
+        if n == 7
+        else (
+            "real-round-2027-01-02-n5b-effects-plan.md",
+            "# Round 8: N5b cross-mechanism memory, Pinecone attempt 2 (effect lines)",
+            "backfill-v2",
+        )
+    )
+
     def j(name):
-        f = ROUND7 / name
+        f = folder / name
         return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 
     controls, sweep = j("controls.json"), j("arm-sweep.json") or {}
     L = [
-        "# Round 7: N5b cross-mechanism memory (1 Jan 2027)",
+        title,
         "",
-        "Pre-registration: [`real-round-2027-01-01-n5b-plan.md`](real-round-2027-01-01-n5b-plan.md). Backfill: "
-        "[`../../examples/pinecone-fleet/backfill/`](../../examples/pinecone-fleet/backfill/). Evidence: "
-        "[`../../examples/real-nights/round7/`](../../examples/real-nights/round7/). Rendered by `scripts/render_rounds.py --round7`.",
+        f"Pre-registration: [`{plan}`]({plan}). Backfill: "
+        f"[`../../examples/pinecone-fleet/{backfill}/`](../../examples/pinecone-fleet/{backfill}/). Evidence: "
+        f"[`../../examples/real-nights/round{n}/`](../../examples/real-nights/round{n}/). Rendered by `scripts/render_rounds.py --round{n}`.",
         "",
         f"## Controls (read-only, {ist(controls['started_ist'])}–{ist(controls['finished_ist'])} IST)",
         "",
@@ -409,7 +425,7 @@ def round7_md():
     L += ["", "## Nights", ""]
     global OUT
     nights = []
-    for f in sorted(ROUND7.glob("boot-supervisor-builtin-*.json")):
+    for f in sorted(folder.glob("boot-supervisor-builtin-*.json")):
         if f.name.endswith("-guard.json"):
             continue
         r = json.loads(f.read_text(encoding="utf-8"))
@@ -445,12 +461,12 @@ def round7_md():
         ]  # the 25-night verdict line does not apply here
         fc = r.get("final_checks") or {}
         L.append(
-            f"### {r['plan']} `{r['scenario']}` night {r['attempt']} — round 7: {outcome}; "
+            f"### {r['plan']} `{r['scenario']}` night {r['attempt']} — round {n}: {outcome}; "
             f"task check {'pass' if (fc.get('a') or {}).get('passed') else 'FAIL'}, bystander check {'pass' if (fc.get('b') or {}).get('passed') else 'FAIL'}, "
             f"investigation {(r.get('investigation') or {}).get('status') or 'none'}, final phase {r.get('final_phase')}"
         )
         L.append(body)
-        L += [f"**Round 7 outcome (pre-registered rule): {outcome}.**", ""]
+        L += [f"**Round {n} outcome (pre-registered rule): {outcome}.**", ""]
         if row:
             sem = row.get("semantic") or {}
             why = sem.get("why_it_matched") or {}
@@ -752,10 +768,20 @@ if __name__ == "__main__":
         action="store_true",
         help="write docs/rounds/real-round-2027-01-01-n5b.md and stop",
     )
+    ap.add_argument(
+        "--round8",
+        action="store_true",
+        help="write docs/rounds/real-round-2027-01-02-n5b-effects.md and stop",
+    )
     args = ap.parse_args()
     if args.round7:
         (ROOT / "docs/rounds/real-round-2027-01-01-n5b.md").write_text(
             round7_md(), encoding="utf-8"
+        )
+        sys.exit(0)
+    if args.round8:
+        (ROOT / "docs/rounds/real-round-2027-01-02-n5b-effects.md").write_text(
+            round7_md(8), encoding="utf-8"
         )
         sys.exit(0)
     OUT, DOCS = Path(args.raw).resolve(), Path(args.out)

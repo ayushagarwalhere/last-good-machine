@@ -17,6 +17,7 @@ from pathlib import Path
 
 from . import boundaries, personal
 from .common import LGMError, now, valid_id
+from .effects import describe_effect
 from .guards import command_parts
 from .memory import validate_record
 from .sprites import (
@@ -1522,9 +1523,11 @@ def redacted_snippet(text, limit=300):
     return " ".join(redact(" ".join(lines)).split())[:limit]
 
 
-def guard_query(action):
+def guard_query(action, read=None):
     """The text the semantic guard sends for an action, or None when it is not checked.
-    execute and delete_file queries are frozen (guard eval v2); write_file adds redacted content."""
+    write_file adds redacted content; every query ends with ` effect: ` plus what the action
+    starts, binds, persists or deletes (lgm.effects, Pinecone attempt 2; guard v2 and round 7
+    measured the query without it). `read(path)` gives workbench text for the effect line."""
     if action.get("kind") == "execute":
         try:
             executable, paths = command_parts(action.get("command"))
@@ -1553,6 +1556,11 @@ def guard_query(action):
         content = redacted_snippet(action.get("content"))
         if content:
             query += " content: " + content
+    effect = describe_effect(action, read)
+    if effect:
+        from .server import redact  # lazy: lgm.server imports this module
+
+        query += " effect: " + " ".join(redact(effect).split())[:200]
     return query
 
 
@@ -1694,12 +1702,12 @@ class Retrieval:
             "no_match": not current,
         }
 
-    def review_action(self, decision, action, environment=None):
+    def review_action(self, decision, action, environment=None, read=None):
         """Semantic guard: an allowed risky action that reads like a past incident
         becomes "review" (never "block"). Pinecone errors fail open to the path guard."""
         if decision.get("decision") != "allow" or not self.semantic:
             return decision
-        query = guard_query(action)
+        query = guard_query(action, read)
         if query is None:
             return decision
         try:
