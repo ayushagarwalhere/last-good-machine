@@ -183,10 +183,10 @@ export const PARTS = [
   },
   {
     key: 'deepgram',
-    name: 'Tell it a boundary out loud',
+    name: 'Ask what broke, out loud',
     credit: 'Deepgram',
-    line: 'Say what it must never touch; hear the morning briefing. Voice can never approve.',
-    open: 'Say a boundary',
+    line: 'Press the mic, ask what broke last night, and hear the answer. Voice can never approve a repair.',
+    open: 'Ask out loud',
   },
   {
     key: 'claude',

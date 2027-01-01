@@ -1548,6 +1548,14 @@ legend {
 .approval-log li.applied b {
   color: var(--gold-ink);
 }
+/* A spoken approval is refused: kept in view on the voice card, not only after someone tries it */
+.voice-refusal {
+  font-size: 15px;
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--red);
+  background: #fbf4f3;
+}
 .voice-controls {
   display: flex;
   flex-wrap: wrap;

@@ -1129,7 +1129,7 @@ function showResult(operation, result) {
     text(ids[0], (result.question ? `You asked: “${result.question}”. ` : '') + (result.answer || ''));
     text(ids[1], result.citations?.length ? 'Receipts: ' + result.citations.join(' · ') : '');
     const src = result.audio ? `data:${result.audio_type};base64,${result.audio}` : result.fallback_audio?.replace(/^\//, '');
-    if (src) { $(ids[2]).src = src; $(ids[2]).classList.remove('hidden'); }
+    if (src) { $(ids[2]).src = src; $(ids[2]).classList.remove('hidden'); if (operation === 'voice') $(ids[2]).play().catch(() => {}); } // a spoken question is answered aloud; a blocked autoplay leaves the player
   }
 }
 // The guard's three answers; anything unknown is shown as it came, never as allowed.
@@ -1213,7 +1213,7 @@ function recordVoice(id, idle, extra) {
     } catch { notice('The microphone is not available in this browser. Typed questions work.'); buttonState(); }
   };
 }
-$('record').onclick = recordVoice('record', 'Ask out loud', () => ({speak: $('speak').checked}));
+$('record').onclick = recordVoice('record', 'Ask out loud', () => ({speak: true})); // the card answers aloud; the server caps daily speech
 $('record-boundary').onclick = recordVoice('record-boundary', 'Say a boundary', () => ({boundary: true}));
 
 // ---------- drill ----------
@@ -1337,7 +1337,7 @@ const TRACKS = [
   {key: 'pinecone', n: '02', name: 'It remembers past nights', credit: 'Pinecone', line: 'Before it proposes a repair, it looks for the same harm in earlier nights, worded differently.', panel: 'search', health: 'pinecone'},
   {key: 'box', n: '03', name: 'Your case files live in your Box', credit: 'Box', line: 'Every night files its summary, audio and receipts in your Box, and reads your boundaries from there.', panel: 'memory', health: 'box'},
   {key: 'workos', n: '04', name: 'Only you can approve a repair', credit: 'WorkOS', line: 'Nothing touches your machine until you say yes with a fresh sign-in.', panel: 'approval'},
-  {key: 'deepgram', n: '05', name: 'Tell it a boundary out loud', credit: 'Deepgram', line: 'Say what it must never touch; hear the morning briefing. Voice can never approve.', panel: 'briefing', health: 'deepgram'},
+  {key: 'deepgram', n: '05', name: 'Ask what broke, out loud', credit: 'Deepgram', line: 'Press the mic, ask what broke last night, and hear the answer. Voice can never approve a repair.', panel: 'briefing', health: 'deepgram'},
   {key: 'claude', n: '06', name: 'The agent doing the work', credit: 'Claude', line: 'Claude is the agent. It works through the night, and answers your questions about it in the morning.', panel: 'agent', health: 'claude'},
 ];
 // Old tab hashes (docs and the voice session 2 steps link to them) open the matching track sheet.
