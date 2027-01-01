@@ -191,6 +191,20 @@ CHECK_NAMES = {
 }
 
 
+def _label(run, name, check):
+    contract = ((run or {}).get("contracts") or {}).get(name) or {}
+    return (check or {}).get("label") or contract.get("label")
+
+
+def _project_name(run, name, check=None):
+    """What a failing check protects, as the run recorded it; the sample night's names only as a fallback."""
+    return _label(run, name, check) or PROJECT_NAMES.get(name, name)
+
+
+def _check_name(run, name, check=None):
+    return _label(run, name, check) or CHECK_NAMES.get(name, name)
+
+
 def evidence_label(record):
     kind = record["environment"].get("evidence_kind", "")
     if (
@@ -245,7 +259,7 @@ def incident_summary(record, run=None):
     rewinds = _rewinds(run)
     for rewind in rewinds:
         failed = [
-            PROJECT_NAMES.get(name, name)
+            _project_name(run, name, check)
             for name, check in (rewind.get("checks") or {}).items()
             if not check.get("passed")
         ]
@@ -266,7 +280,7 @@ def incident_summary(record, run=None):
         "## Checks after the repair",
     ]
     lines += [
-        f"- {CHECK_NAMES.get(name, name)}: {'passed' if check.get('passed') else 'FAILED'}"
+        f"- {_check_name(run, name, check)}: {'passed' if check.get('passed') else 'FAILED'}"
         for name, check in sorted(record.get("checks", {}).items())
     ] or ["- No checks recorded."]
     lines += ["", "## Guard", "- Guard: " + guard_line(record), ""]

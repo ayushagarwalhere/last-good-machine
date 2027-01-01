@@ -377,6 +377,7 @@ def redacted(found, prep_data, receipts, status):
                     "bystander_changed",
                     "workbench_deleted",
                     "usage",
+                    "backend",
                 )
             }
             | {
@@ -449,6 +450,26 @@ def secrets():
     return values
 
 
+# Night backends whose machines are real Sprites (classes in lgm/cloud.py); add new Sprite backends here.
+SPRITE_BACKENDS = {"SpriteBackend", "SpriteEnvBackend"}
+
+
+def workbench_line(sessions):
+    """Say what the receipts show about the workbench, never more."""
+    kinds = {r.get("backend") for r in sessions}
+    if not sessions:
+        return "no workbench was made (no session ran)."
+    if kinds <= SPRITE_BACKENDS:
+        return (
+            "the workbench is a real Sprite (backend " + ", ".join(sorted(kinds)) + ")."
+        )
+    return (
+        "workbench backend as recorded: "
+        + ", ".join(sorted(str(k) for k in kinds))
+        + "."
+    )
+
+
 def round_file(data, when):
     s = data["sessions"]
     lines = [
@@ -456,7 +477,9 @@ def round_file(data, when):
         "",
         "Pre-registration: [`voice-session-2-plan.md`](voice-session-2-plan.md) (pushed before the recording).",
         "Receipts (redacted): [`examples/deepgram-voice-night-2/receipts.json`](../../examples/deepgram-voice-night-2/receipts.json).",
-        "Laptop desk and laptop driver; the workbench is a real Sprite. Daytime, not overnight. Pinecone off, fresh state dir. All times IST.",
+        "Laptop desk and laptop driver; "
+        + workbench_line(s)
+        + " Daytime, not overnight. Pinecone off, fresh state dir. All times IST.",
         "",
         f"## Result: {data['status']}",
         "",
@@ -474,7 +497,7 @@ def round_file(data, when):
         rb, c = r1["readback"], r1["confirmed"]
         low = [w for w, conf in rb.get("words") or [] if conf < 0.6]
         lines += [
-            "## r1: the boundary, spoken live by the owner on the desk (human voice, not TTS)",
+            "## r1: the boundary, recorded from the desk microphone with Say a boundary (no TTS step in this script)",
             "",
             "| Time | Event | What happened |",
             "| --- | --- | --- |",

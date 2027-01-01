@@ -935,7 +935,11 @@ class Controller:
                     "checkpoint": checkpoint,
                     "explanation": "Rewind to the start of the night"
                     if target == "start"
-                    else "Rewind to the last checkpoint where your Monday sales report passed",
+                    else "Rewind to the last checkpoint where "
+                    + (run.get("contracts") or {})
+                    .get("b", {})
+                    .get("label", PROJECTS["b"])
+                    + " passed",
                 },
                 "status": "incomplete",
                 "created_at": now(),
