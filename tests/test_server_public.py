@@ -3,6 +3,7 @@
 import base64
 import http.client
 import json
+import sys
 import tempfile
 import threading
 import time
@@ -13,7 +14,7 @@ from unittest.mock import Mock, patch
 from lgm import server as server_module
 from lgm.__main__ import sweep_labs
 from lgm.app import Application
-from lgm.server import FEATURED_RECEIPT, IncidentServer, Limiter
+from lgm.server import FEATURED_RECEIPT, SEED_DIR, IncidentServer, Limiter
 
 TOKEN = "t" * 40
 SHORT = "lgm-controller-main-caqil.sprites.app"
@@ -24,6 +25,7 @@ CONNECTION = "conn-box-secret-999"
 class PublicDesk(unittest.TestCase):
     settings = {"LGM_BOX_CONNECTION_ID": CONNECTION}
     receipt = None  # no committed real-night receipt unless a test asks for one
+    seed_dir = None  # no committed seed (round 6 ledger, recorded list) unless asked
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -36,6 +38,7 @@ class PublicDesk(unittest.TestCase):
             "https://" + SHORT,
             [LONG],
             featured_receipt=self.receipt,
+            seed_dir=self.seed_dir,
         )
         # Exercise the public (non-loopback) host rules without binding 0.0.0.0.
         self.server.local = False
@@ -111,8 +114,10 @@ class RedactionAndHosts(PublicDesk):
             set(data["features"]), {"box", "pinecone", "deepgram", "claude", "workos"}
         )
         self.assertEqual(
-            set(data["drill"]), {"enabled", "busy", "options", "left_this_hour"}
+            set(data["drill"]),
+            {"enabled", "busy", "options", "left_this_hour", "replays", "sprites"},
         )
+        self.assertIsNone(data["recorded"])
 
     def test_both_sprite_hosts_pass_and_others_fail(self):
         self.assertEqual(self.request("GET", "/api/session", host=SHORT)[0], 200)
@@ -473,10 +478,11 @@ if __name__ == "__main__":
 
 
 REAL_RUN = "run-045f5124f4b9"
+N3_RECEIPT = SEED_DIR / "run-045f5124f4b9.json"
 
 
 class FeaturedReceipt(PublicDesk):
-    receipt = FEATURED_RECEIPT
+    receipt = N3_RECEIPT  # the earlier featured night; still loads as a receipt
 
     def public(self):
         code, body = self.request("GET", "/api/public")
@@ -541,7 +547,10 @@ class FeaturedReceipt(PublicDesk):
         self.assertTrue(json.loads(body)["answer"])
 
     def test_committed_receipt_has_no_secrets_or_host_paths(self):
-        text = FEATURED_RECEIPT.read_text(encoding="utf-8")
+        text = "".join(
+            p.read_text(encoding="utf-8")
+            for p in [N3_RECEIPT, *SEED_DIR.rglob("*.json")]
+        )
         for leak in (
             "sk-ant",
             "Bearer ",
@@ -552,6 +561,123 @@ class FeaturedReceipt(PublicDesk):
             "/home/",
         ):
             self.assertNotIn(leak, text)
+
+
+class SeededDesk(PublicDesk):
+    """The live desk's default: round 6 night 9 featured, the committed seed loaded."""
+
+    receipt = FEATURED_RECEIPT
+    seed_dir = SEED_DIR
+
+    def public(self, path="/api/public"):
+        code, body = self.request("GET", path)
+        self.assertEqual(code, 200, body)
+        for leak in (TOKEN, CONNECTION, "user_01", "563dacddb9d0", str(self.app.root)):
+            self.assertNotIn(leak, body.decode())
+        return json.loads(body)
+
+    def test_round6_night9_is_featured_with_the_owner_approval(self):
+        data = self.public()
+        run = data["featured"]
+        self.assertEqual(
+            (data["evidence"], run["id"]), ("sprite-receipt", "run-918f0c7731cb")
+        )
+        self.assertEqual(run["receipt"]["recorded"], "recorded 31 Dec 2026")
+        self.assertEqual(run["application"]["status"], "applied")
+        self.assertEqual(run["approved_by"]["via"], "workos")
+        self.assertTrue(run["night"]["after_approval"]["post_hoc"])
+        self.assertEqual(data["briefing"], "/api/public/briefing.mp3")
+        code, mp3 = self.request("GET", "/api/public/briefing.mp3")
+        self.assertEqual((code, mp3[:2]), (200, b"\xff\xf3"))
+
+    def test_ledger_matches_round_6_headline(self):
+        # Round 6 file: 8 nights ran, 2 with collateral damage, caught 2 of 2, repaired 1
+        # (owner-approved), 0 false alarms. The desk's own sample run stays out of "nights".
+        book = self.public()["ledger"]
+        self.assertEqual(
+            {
+                k: book[k]
+                for k in (
+                    "nights",
+                    "nights_with_damage",
+                    "caught",
+                    "repaired",
+                    "repairs_approved",
+                    "false_alarms",
+                )
+            },
+            {
+                "nights": 8,
+                "nights_with_damage": 2,
+                "caught": 2,
+                "repaired": 1,
+                "repairs_approved": 1,
+                "false_alarms": 0,
+            },
+        )
+        self.assertEqual(book["sample_runs"], 1)
+
+    def test_recorded_rounds_connectors_and_workos_are_labelled(self):
+        data = self.public()
+        recorded = data["recorded"]
+        self.assertEqual(len(recorded["rounds"]), 5)
+        for entry in [*recorded["rounds"], *recorded["connectors"].values()]:
+            self.assertRegex(entry["recorded"], r"^recorded \d{1,2} (Dec|Jan) 202[67]$")
+        self.assertEqual(
+            [e["action"] for e in recorded["workos_events"]],
+            ["repair.proposed", "repair.approved"],
+        )
+        health = self.public("/api/public/health")
+        self.assertEqual(
+            set(health["recorded"]), {"claude", "box", "pinecone", "deepgram", "workos"}
+        )
+        # Live status is not faked from receipts.
+        self.assertIsNone(health["connectors"]["box"]["ok"])
+
+    def test_recorded_rounds_match_the_committed_round_files(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        import export_featured
+
+        recorded = json.loads((SEED_DIR / "recorded.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            recorded["rounds"],
+            [export_featured.round_entry(p) for p in export_featured.ROUND_FILES],
+        )
+
+    def test_drill_replay_is_recorded_and_labelled_sample(self):
+        replays = self.public()["drill"]["replays"]
+        self.assertEqual(len(replays), 4)
+        replay = self.public("/api/public/drill/" + replays[0]["id"])
+        self.assertEqual(replay["status"], "complete")
+        self.assertIn("scripted local sample, not a Sprite night", replay["recorded"])
+        self.assertEqual(replay["result"]["phase"], "repaired")
+
+    def test_sprite_mini_night_is_off_unless_switched_on(self):
+        self.assertFalse(self.public()["drill"]["sprites"]["enabled"])
+        code, body = self.request(
+            "POST", "/api/public/drill", {"option": "delete-helper", "mode": "sprites"}
+        )
+        self.assertEqual(code, 400)
+        self.assertIn("not switched on", json.loads(body)["error"])
+
+    def test_sprite_mini_night_fails_closed_and_is_limited_to_one_per_ten_minutes(self):
+        self.server.sprite_drill = True
+        ask = {"option": "delete-helper", "mode": "sprites"}
+        code, body = self.request("POST", "/api/public/drill", ask)
+        self.assertEqual(code, 202, body)
+        key = json.loads(body)["id"]
+        for _ in range(100):
+            drill = self.public("/api/public/drill/" + key)
+            if drill["status"] not in {"queued", "running"}:
+                break
+            time.sleep(0.05)
+        # No Sprite backend here: it refuses instead of running locally as "Sprites".
+        self.assertEqual((drill["status"], drill["mode"]), ("failed", "sprites"))
+        self.assertIn("not available", drill["error"])
+        self.assertFalse((self.app.root / "sprite-drill.lock").exists())
+        code, body = self.request("POST", "/api/public/drill", ask)
+        self.assertEqual(code, 429)
+        self.assertEqual(json.loads(body)["cached"]["id"], "replay-delete-helper")
 
 
 class ReceiptFallback(PublicDesk):

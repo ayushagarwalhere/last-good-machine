@@ -29,4 +29,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["slow: over 30 s each; CI skips them with -m \"not slow\" (tagged in tests/conftest.py)"]
+markers = [
+  "slow: over 30 s each; CI skips them with -m \"not slow\" (tagged in tests/conftest.py)",
+  "network: hits the live desk; skipped unless LGM_SMOKE_URL is set (tagged in tests/conftest.py)",
+]
