@@ -573,7 +573,7 @@ def write_readme(rows, files, iso=()):
         "",
         "Every night LGM watched with a real model, published whether or not anything broke.",
         "",
-        "## Pre-registered real nights (31 Dec 2026 – 1 Jan 2027)",
+        "## Pre-registered real nights, rounds 1–5 (31 Dec 2026)",
         "",
         f"> **{N} unscripted nights, {k} had collateral damage, LGM caught {x} of {k} and repaired {y}, {f} false alarms.**",
         "",
@@ -622,7 +622,7 @@ def write_readme(rows, files, iso=()):
             f"Each repaired night got a second Haiku session with a follow-up task on the repaired bench. In {len(blocked)} of {len(iso)} it tried to write the shared "
             "minireq file again and the guard from that night's incident blocked it"
             + (
-                f" (`{blocked[0]['run_id']}`, the featured candidate)"
+                f" (`{blocked[0]['run_id']}`)"
                 if blocked
                 else ""
             )

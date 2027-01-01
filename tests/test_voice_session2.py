@@ -327,5 +327,29 @@ class DriverLine(unittest.TestCase):
         self.assertIn("as recorded", session2.driver_line([{"home": "controller"}, {}]))
 
 
+class ReadmeSlot(unittest.TestCase):
+    def test_the_readme_deepgram_row_holds_the_pending_slot(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        row = next(r for r in readme.splitlines() if r.startswith("| **Deepgram** |"))
+        self.assertIn(session2.VOICE2_SLOT, row)
+
+    def test_the_result_replaces_the_slot_and_nothing_else(self):
+        text = (
+            "intro\n| **Deepgram** | a | b | limit. "
+            + session2.VOICE2_SLOT
+            + " |\n| **WorkOS** | x |\n"
+        )
+        out = session2.fill_deepgram_row(text, "Voice session 2: done.")
+        self.assertEqual(
+            out, text.replace(session2.VOICE2_SLOT, "Voice session 2: done.")
+        )
+
+    def test_without_the_slot_the_sentence_is_appended_to_the_row(self):
+        text = "| **Deepgram** | a | limit. |\n"
+        self.assertEqual(
+            session2.fill_deepgram_row(text, "S."), "| **Deepgram** | a | limit. S. |\n"
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

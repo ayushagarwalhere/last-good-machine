@@ -59,8 +59,8 @@ the night itself is `round6/boot-builtin-9`.)
 ## Use it from an MCP client
 
 Any MCP client that supports remote servers over streamable HTTP can add it by URL:
-`https://lgm-controller-main-caqil.sprites.app/mcp`. Tested with the unit tests and a local desk only
-(`tests/test_judge_path.py`), not yet on the live desk (it needs a redeploy). Not tested: MCP clients, and clients that insist on an SSE stream (`GET /mcp` answers 405).
+`https://lgm-controller-main-caqil.sprites.app/mcp`. Tested with the unit tests and a local desk (`tests/test_judge_path.py`), and live: on 1 Jan 2027 at
+22:45 IST the live desk answered `tools/list` with the four tools. Not tested: MCP clients, and clients that insist on an SSE stream (`GET /mcp` answers 405).
 
 ## Honest limits
 

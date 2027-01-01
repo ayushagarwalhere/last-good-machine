@@ -20,7 +20,7 @@ itself"), so round 6 ran from the laptop.
 another Sprite over `*.sprite.internal`. The only grant in the org is the controller's managed
 public-URL grant. Nothing in `fly sprites config update` sets lifecycle privileges.
 
-**Conclusion:** on this account and date, a Sprite can checkpoint and restore only itself; it
+**Conclusion (superseded for the lifecycle calls, see the update below):** on this account and date, a Sprite can checkpoint and restore only itself; it
 cannot create, exec in, checkpoint, fork or destroy another Sprite. So LGM's controller cannot
 run a night (workbench + labs) from inside a Sprite, and `SocketSprites` (lgm/sprites.py) stays
 opt-in and unverified. No Sprite was created; `fly sprites list` after the probe showed only

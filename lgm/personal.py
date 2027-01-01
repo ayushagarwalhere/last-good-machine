@@ -299,11 +299,13 @@ def pinecone_record(examples=EXAMPLES):
             "decoys": ship["decoys"],
         },
         "blocking": blocking,
-        # Round facts from their own files (docs/rounds/README.md), not recomputed here.
+        # Round facts from their own files (docs/rounds/README.md), not recomputed here:
+        # memory round nights 3-4, round 6 night 5, round 9 nights 1-2.
         "real_nights": {
-            "reviews": 3,
+            "reviews": 6,
             "same_path": 2,
-            "false": 1,
+            "same_mechanism_other_path": 1,
+            "false": 3,
             "cross_mechanism_tries": 1,
             "cross_mechanism_caught": 0,
             "round7_top_score": 0.6694,
