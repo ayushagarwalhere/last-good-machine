@@ -2,7 +2,7 @@
 
 Pre-registered in [`PREREG.md`](PREREG.md) (commit 9ad9ec7c51a2450c9ccd97f1a3e153cb1362fad2). Measured 2027-01-01 14:38 IST. One run, nothing rerun.
 
-**How the clips were made.** The owner read h1–h9 once, in one screen recording (1 Jan 2027, 14:33 IST, laptop microphone). The clips were cut from that recording at the pauses; for h7–h9 the owner read the stage direction "fan or TV on" aloud, and those words were cut off before the run. **No fan or TV is audible in h7–h9** (background level about the same as h1–h6), so h7–h9 are a second take by the same speaker, not a noise test. The audio files are not committed (the owner has not agreed to publish the voice).
+**How the clips were made.** The owner read h1–h9 once, in one screen recording (1 Jan 2027, 14:33 IST, laptop microphone). The clips were cut from that recording at the pauses; for h7–h9 the owner read the stage direction "fan or TV on" aloud, and those words were cut off before the run. **No fan or TV is audible in h7–h9** (background level about the same as h1–h6), so h7–h9 are a second take by the same speaker, not a noise test. The owner agreed to publish the nine clips: [`clips/`](clips/) (16 kHz mono WAV, as sent to Deepgram).
 
 Arms (from PREREG): a = nova-3 alone; b = a + the old written-form keyterms and intents; c = a + 13 spoken keyterms + our 73 `replace=` pairs applied by Deepgram + intents and 4 custom intents (our list, not "Deepgram understood it"); d = c's transcript through our offline regex, no extra call. A row PASSES when the outcome (route, refusal or boundary) is correct.
 
