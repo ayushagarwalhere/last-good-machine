@@ -340,7 +340,8 @@ other environment).
 **Semantic guard before action.** When the exact-path guard allows an `rm`,
 `unlink`, `mv`, `cp`, `install` or `delete_file`, the controller searches the
 command plus a plain verb and its paths, with the environment filter and
-rerank. A Box-validated hit at or above `GUARD_MIN_SCORE = 0.085` turns the
+rerank. A Box-validated hit at or above `GUARD_MIN_SCORE = 0.82` (set from guard eval v2's
+calibration half on 1 Jan 2027; it was 0.085 from the 12-case eval below) turns the
 decision into `review` ("looks like incident X (score s), target differs");
 it never blocks. If Pinecone errors, the path-only decision stands and the
 receipt says "Pinecone unavailable, path-only guard". `examples/guard-cases.json`

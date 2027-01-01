@@ -1490,7 +1490,8 @@ RERANK_MIN_SCORE = 0.015
 # The semantic guard wants a strong hit, not "anything above noise": commands
 # read differently from symptoms. Chosen on the even-numbered cases of
 # examples/guard-cases.json, checked on the odd ones (results.json "guard").
-GUARD_MIN_SCORE = 0.085
+# Guard eval v2 (pre-registered, 1 Jan 2027): calibration-half cutoff for dense+rerank; see examples/pinecone-guard-v2/.
+GUARD_MIN_SCORE = 0.82
 # What the semantic guard queries with: the command plus a plain verb for it.
 GUARD_VERBS = {
     "rm": "delete",
@@ -1562,11 +1563,13 @@ class Retrieval:
         semantic=None,
         min_score=PINECONE_MIN_SCORE,
         rerank_min_score=RERANK_MIN_SCORE,
-        guard_min_score=GUARD_MIN_SCORE,
+        guard_min_score=None,
     ):
         self.authority, self.semantic = authority, semantic
         self.min_score, self.rerank_min_score = min_score, rerank_min_score
-        self.guard_min_score = guard_min_score
+        self.guard_min_score = (
+            GUARD_MIN_SCORE if guard_min_score is None else guard_min_score
+        )
 
     def cutoff(self, kind):
         if kind in {"rrf", "bm25"}:
