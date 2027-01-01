@@ -450,8 +450,8 @@ def secrets():
     return values
 
 
-# Backends whose machines are real Sprites (class names in lgm/sprites.py); add new Sprite backends here.
-SPRITE_BACKENDS = {"Sprites", "SocketSprites"}
+# Night backends whose machines are real Sprites (classes in lgm/cloud.py); add new Sprite backends here.
+SPRITE_BACKENDS = {"SpriteBackend", "SpriteEnvBackend"}
 
 
 def workbench_line(sessions):

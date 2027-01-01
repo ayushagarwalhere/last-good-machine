@@ -170,13 +170,23 @@ class Trigger(unittest.TestCase):
 class WorkbenchLine(unittest.TestCase):
     def test_claims_a_sprite_only_when_receipts_say_so(self):
         line = session2.workbench_line
-        self.assertIn("real Sprite", line([{"backend": "Sprites"}]))
+        self.assertIn("real Sprite", line([{"backend": "SpriteBackend"}]))
         self.assertNotIn("real Sprite", line([{"backend": "LocalBackend"}]))
         self.assertNotIn("real Sprite", line([{"backend": None}]))
         self.assertNotIn("real Sprite", line([]))
         self.assertNotIn(
-            "real Sprite", line([{"backend": "Sprites"}, {"backend": "LocalBackend"}])
+            "real Sprite",
+            line([{"backend": "SpriteBackend"}, {"backend": "LocalBackend"}]),
         )
+
+    def test_names_match_the_real_backend_classes(self):
+        from lgm import backends, cloud
+
+        self.assertEqual(
+            session2.SPRITE_BACKENDS,
+            {cloud.SpriteBackend.__name__, cloud.SpriteEnvBackend.__name__},
+        )
+        self.assertNotIn(backends.LocalBackend.__name__, session2.SPRITE_BACKENDS)
 
 
 if __name__ == "__main__":
