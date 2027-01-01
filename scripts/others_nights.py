@@ -12,6 +12,7 @@ This namespace is never read by the guard (tests/test_others_nights.py).
 """
 
 import argparse
+import hashlib
 import json
 import random
 import re
@@ -154,6 +155,20 @@ def fetch():
     print(len(rows), "candidates, kept", min(SAMPLE, len(rows)))
 
 
+def write_json(path, data, indent=1):
+    """LF line endings on every OS, so a committed file hashes the same as the one on disk."""
+    Path(path).write_text(
+        json.dumps(data, indent=indent, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
+def lf_sha(path):
+    """SHA-256 of a file as git stores it (CRLF from a Windows checkout counted as LF)."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def issue_id(url):
     _, _, _, owner, repo, _, number = url.rstrip("/").split("/")
     return f"gh-{repo}-{number}"
@@ -195,25 +210,20 @@ def label():
         print(start + len(batch), "labelled by", model, file=sys.stderr)
     out.sort(key=lambda r: (r["created"], r["id"]))
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "corpus.json").write_text(
-        json.dumps(
-            {
-                "recorded": "fetched "
-                + raw["fetched_at"]
-                + " (GitHub public API, gh, read only)",
-                "candidates": raw["candidates"],
-                "sampled": len(out),
-                "sample_seed": SEED,
-                "cutoff": CUTOFF,
-                "labeler_prompt": PROMPT,
-                "labeler_notes": notes,
-                "issues": out,
-            },
-            indent=1,
-            ensure_ascii=False,
-        )
-        + "\n",
-        encoding="utf-8",
+    write_json(
+        OUT / "corpus.json",
+        {
+            "recorded": "fetched "
+            + raw["fetched_at"]
+            + " (GitHub public API, gh, read only)",
+            "candidates": raw["candidates"],
+            "sampled": len(out),
+            "sample_seed": SEED,
+            "cutoff": CUTOFF,
+            "labeler_prompt": PROMPT,
+            "labeler_notes": notes,
+            "issues": out,
+        },
     )
     print(Counter(r["label"] for r in out))
 
@@ -394,16 +404,11 @@ def run(settings):
         },
         "visible": seen,
         "pinecone_calls": gateway.seq,
-        "corpus_sha256": v4.sha(OUT / "corpus.json"),
-        "runner_sha256": v4.sha(Path(__file__)),
+        "corpus_sha256": lf_sha(OUT / "corpus.json"),
+        "runner_sha256": lf_sha(Path(__file__)),
     }
-    (OUT / "per-query.json").write_text(
-        json.dumps({"task_a": rows, "task_b": decoy_rows}, indent=1) + "\n",
-        encoding="utf-8",
-    )
-    (OUT / "results.json").write_text(
-        json.dumps(results, indent=1) + "\n", encoding="utf-8"
-    )
+    write_json(OUT / "per-query.json", {"task_a": rows, "task_b": decoy_rows})
+    write_json(OUT / "results.json", results)
     print(json.dumps(results, indent=1))
 
 
@@ -432,9 +437,7 @@ def summary():
             "decoy_auc": r["task_b_auc"],
             "task_b_pass": r["task_b_pass"],
         }
-    (OUT / "summary.json").write_text(
-        json.dumps(out, indent=1) + "\n", encoding="utf-8"
-    )
+    write_json(OUT / "summary.json", out)
     print(json.dumps(out, indent=1))
 
 
@@ -453,7 +456,7 @@ def main():
         return summary()
     if args.command == "hashes":
         for p in (OUT / "corpus.json", Path(__file__)):
-            print(p.relative_to(ROOT).as_posix(), v4.sha(p))
+            print(p.relative_to(ROOT).as_posix(), lf_sha(p))
         return None
     from lgm.platform_gate import load_settings
 

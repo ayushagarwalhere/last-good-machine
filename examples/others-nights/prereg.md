@@ -72,9 +72,14 @@ published in `results.json`, the README Pinecone row and `docs/connectors.md`.
 
 ## Frozen files
 
-- `examples/others-nights/corpus.json` sha256 `91641e91ecf568a1680be4bc639453e77377fe30a2cc7e494d0b4c6feb7fbf0c`
-- `scripts/others_nights.py` sha256 `fd57ca718673583c515582860fe029b1a88e72ef5cc1552e7f5dca9dd822d36a`
+- `examples/others-nights/corpus.json` sha256 `025dc26437186d903bdad00adad972e88a18f4761585a237e3d5e008e65d0566`
+- `scripts/others_nights.py` sha256 `ba2444ed6386ff65c43a543bb9158ef9f54441758109cd2dab9fc0ba5cfd0d4f`
 - Hashes are of the files as committed (LF line endings).
+- Correction, 1 Jan 2027 16:30 IST, before any Pinecone call: the first version of this file (6dd8ca4) listed
+  hashes taken of the Windows CRLF copies (`91641e91…`, `fd57ca71…`), not of the files as committed. The corpus
+  content is unchanged (its committed hash was `025dc264…` in 6dd8ca4 too). The runner changed only in how it
+  writes and hashes files: it now writes LF on every OS and hashes with CRLF counted as LF. No task, metric,
+  baseline, split, label or pass bar changed.
 
 Counts known before the run (from the labels, no Pinecone call): 480 issues, 314 harm-labelled, 166 `not-harm`; train 238 harm, test 76 harm and 59 `not-harm`; train majority `tool-lost-data` (99/238). All 480 labels came from `nvidia/nemotron-3-ultra-550b-a55b:free` (12 calls, 1 Jan 2027, between the fetch at 16:11:05 IST and 16:20:57 IST).
 
