@@ -206,7 +206,9 @@ console.log(JSON.stringify([forkTreeOf(r), forkTreeOf({{id: 'empty', actions: []
     assert empty["branches"] == [] and empty["app"] is None and empty["next"] is None
 
 
-def _walk(receipt_patch=""):
+def _walk(
+    receipt_patch="", receipt=None, load="{...d.run, night: d.night || d.run.night}"
+):
     node = shutil.which("node")
     if not node:
         import pytest
@@ -224,6 +226,8 @@ def _walk(receipt_patch=""):
             "rewindName",
             "REPAIRS",
             "finalChecks",
+            "rewindLoses",
+            "taskFailedBefore",
         )
     )
     funcs = "\n".join(
@@ -234,17 +238,19 @@ def _walk(receipt_patch=""):
         r"// fork-tree-model:start\n([\s\S]*?)// fork-tree-model:end", app
     ).group(1)
     walk = re.search(r"// walk-model:start\n([\s\S]*?)// walk-model:end", app).group(1)
-    receipt = WEB.parents[1] / "examples" / "featured-night" / "run-045f5124f4b9.json"
+    receipt = receipt or (
+        WEB.parents[1] / "examples" / "featured-night" / "run-045f5124f4b9.json"
+    )
     script = f"""const ROLE = {{}}; const roleWords = x => x;
 {helpers}
 {funcs}
 {tree}
 {walk}
 const d = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'));
-const r = {{...d.run, night: d.night || d.run.night}};
+const r = {load};
 {receipt_patch}
 const m = walkModel(r);
-console.log(JSON.stringify({{applied: m.applied, culprit: m.culpritIndex, halves: m.halves, labs: m.labs.length, beats: walkBeats(r, m).map(b => b.key), why: notRepairedWhy(r)}}));
+console.log(JSON.stringify({{applied: m.applied, culprit: m.culpritIndex, halves: m.halves, labs: m.labs.length, beats: walkBeats(r, m).map(b => b.key), captions: walkBeats(r, m).map(b => b.caption), loses: rewindLoses(r), why: notRepairedWhy(r)}}));
 """
     out = subprocess.run(
         [node, "-e", script, str(receipt)],
@@ -278,6 +284,26 @@ def test_gold_restitch_only_on_repaired_nights():
     ]
     assert "if (m.applied && m.darn)" in gold
     assert "applied = r.application?.status === 'applied'" in app
+
+
+def test_rewind_is_not_called_worse_when_every_fix_fails_the_task():
+    # Night 9 (the desk's featured night): the rewinds and LGM's applied repair all fail the task check,
+    # so the checks cannot show that a rewind throws away more work. The walk must not claim it.
+    w = _walk(receipt=WEB / "replay.json", load="d.featured")
+    rewind = next(c for k, c in zip(w["beats"], w["captions"]) if k == "rewind")
+    assert w["loses"] is False and "throw away" not in rewind
+    assert "the agent's own task failed that night" in rewind
+    assert "as it did before the repair" in w["captions"][-1]
+    # The same night, had the applied repair kept the task check passing: now the checks do show it.
+    kept = _walk(
+        "r.proposals.filter(p => p.status === 'applied').forEach(p => { p.verification.at(-1).checks.a.passed = true; });",
+        receipt=WEB / "replay.json",
+        load="d.featured",
+    )
+    assert kept["loses"] is True
+    assert any("A rewind would throw away" in c for c in kept["captions"])
+    # The hero chip uses the same rule.
+    assert "if (rewindLoses(r)) chips.push(" in read("app.js")
 
 
 def test_bisect_halves_come_from_the_real_probe_order():
