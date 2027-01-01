@@ -113,6 +113,13 @@ HELP = {
         "print tonight's unseen task, or null",
         ["lgm tonight check", "lgm tonight check --claim"],
     ),
+    "lgm tonight write-task": (
+        "operator: write tonight/task.txt through the Box connector, at the owner's request "
+        "(the night labels it the operator's task, never the owner's)",
+        [
+            'lgm tonight write-task "Make the dev server in ~/proj-a restart automatically every night at 03:00."'
+        ],
+    ),
     "lgm tonight answer": (
         "write tonight/<date> answer.md (+ briefing.mp3)",
         ["lgm tonight answer run-045f5124f4b9 --date 2027-01-01"],
