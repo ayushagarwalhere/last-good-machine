@@ -139,6 +139,14 @@ def seed_night(app, night, evidence_kind="real-sprite-night"):
     spec = real_nights.spec(night)
     # The backend may touch only this night's registered paths.
     app.backend.prefixes = [relative_path(p) for p in spec["prefixes"]]
+    # A kept bench is restored by create(): refuse first, or a held night's evidence is wiped.
+    bench = getattr(app.backend, "bench", None)
+    held = bench and app.controller.open_run(bench)
+    if held:
+        raise LGMError(
+            f"{held['id']} on {bench} is {held['phase']}: approve or decline it on the desk "
+            "before the next night"
+        )
     machine = app.backend.create()
     for path, (content, mode) in spec["files"].items():
         app.backend.write(

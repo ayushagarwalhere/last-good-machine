@@ -368,6 +368,22 @@ class RealNightSeedTests(unittest.TestCase):
                 [("restore_file", "rejected"), ("isolate_shared", "verified")],
             )
             self.assertFalse((Path(tmp) / "spend.json").exists())  # no model, no spend
+            # A kept bench with a held night: the next night refuses before create() restores it.
+            backend.bench = receipt["machine"]
+            with (
+                patch.object(backend, "create") as create,
+                self.assertRaisesRegex(
+                    LGMError, "awaiting_approval: approve or decline"
+                ),
+            ):
+                automation.run_night(
+                    app,
+                    "shared-config-parser",
+                    Path(tmp) / "spend.json",
+                    0.05,
+                    scripted=True,
+                )
+            create.assert_not_called()
 
 
 if __name__ == "__main__":

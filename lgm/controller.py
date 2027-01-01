@@ -55,6 +55,11 @@ def repeats(run, proposal):
     )
 
 
+CLOSED_PHASES = frozenset(
+    {"healthy", "repaired", "baseline_failed", "task_failed", "declined"}
+)
+
+
 class Controller:
     def __init__(self, store, backend, memory):
         self.store, self.backend, self.memory = store, backend, memory
@@ -99,19 +104,20 @@ class Controller:
         with self.store.lock("machine-" + digest(run["machine"])[:24]):
             yield
 
+    def open_run(self, machine):
+        """The run on this workbench that is not closed yet (active, incomplete or held), or None."""
+        return next(
+            (
+                r
+                for r in self.store.list("run")
+                if r["machine"] == machine and r["phase"] not in CLOSED_PHASES
+            ),
+            None,
+        )
+
     def start(self, machine, *args, **kwargs):
         with self.store.lock("machine-" + digest(machine)[:24]):
-            closed = {
-                "healthy",
-                "repaired",
-                "baseline_failed",
-                "task_failed",
-                "declined",
-            }
-            if any(
-                r["machine"] == machine and r["phase"] not in closed
-                for r in self.store.list("run")
-            ):
+            if self.open_run(machine):
                 raise LGMError("This workbench already has an active or incomplete run")
             return self._start(machine, *args, **kwargs)
 

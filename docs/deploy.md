@@ -295,7 +295,10 @@ It writes one line to `night.log` and one JSON receipt per night under `/home/sp
 inside the lab just before it is destroyed, proposals, timings). `LGM_NIGHT` picks the scenario
 (a fixture night or a real night such as `shared-config-parser`). `LGM_NIGHT_REPAIR=hold`
 (default) leaves a lab-verified repair waiting for the owner's approval; `apply` applies it
-unattended, recorded as decided by the agent.
+unattended, recorded as decided by the agent. A held night keeps the bench until the owner
+approves or declines it on the desk. So does a night that ended `incomplete` or mid-investigation.
+Until then, every later night exits 2 before touching the bench ("... approve or decline it on
+the desk before the next night"), so a held repair is never wiped by the next night's restore.
 
 Schedule: a Sprites automation on the controller (`lgm cloud automation install [--cron ...]`, or
 `flyctl sprites automations create` with the body `lgm cloud automation install --dry-run` prints),
