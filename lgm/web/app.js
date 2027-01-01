@@ -691,7 +691,7 @@ function renderExtras() {
   }
   $('auth-login').classList.toggle('hidden', !pub?.sign_in || staticMode || Boolean(me?.signed_in));
   text('workos', workos ? `WorkOS audit trail on this desk: ${Number(workos.events || 0)} events${workos.last_event_at ? ' · last ' + when(workos.last_event_at) : ''}${workos.recorded ? ' (recorded)' : ''}` : 'WorkOS is not connected on this desk.');
-  $('audit-link').classList.toggle('hidden', !workos || staticMode);
+  $('audit-link').parentElement.classList.toggle('hidden', !workos || staticMode);
   renderApprovalLog();
   renderApproval();
   renderLedger();
