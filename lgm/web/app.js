@@ -478,10 +478,11 @@ function renderForkTree(r, fitW = 0) {
   text('ft-sub', `${m.trunk.length - 1} actions on the bench${m.workbench ? ' (' + m.workbench + ')' : ''}, one stitch each. ${labs} lab ${labs === 1 ? 'copy was' : 'copies were'} forked from saved checkpoints${m.egress ? ', each with the network denied (verified on every lab),' : ' (local copies, no network sandbox),'} and tested with both checks. Times are IST.${tag.includes('SAMPLE') ? ' SAMPLE: a scripted local night, not a real incident.' : ''}`);
   box.classList.remove('hidden');
   // layout: the bench strand runs left to right; each lab hangs off its checkpoint on its own row.
-  const TY = 104, X0 = 40, ROW0 = 280, GAP = 64;
+  // On a phone the drawing is compact (numbered beads, no words) and every row's words are in a list under it.
+  const phone = narrow(), TY = phone ? 84 : 104, X0 = phone ? 16 : 40, ROW0 = phone ? 190 : 280, GAP = phone ? 52 : 64;
   const xs = []; let x = X0;
-  m.trunk.forEach((s, i) => { if (i) x += s.kind === 'read' ? 17 : 36; xs.push(x); });
-  const xEnd = x + 50, LABX = xEnd + 54, TX = LABX + 70;
+  m.trunk.forEach((s, i) => { if (i) x += s.kind === 'read' ? (phone ? 10 : 17) : (phone ? 21 : 36); xs.push(x); });
+  const xEnd = x + (phone ? 28 : 50), LABX = xEnd + (phone ? 52 : 54), TX = LABX + 70;
   const at = ck => ck === 'end' ? xEnd : xs[m.trunk.findIndex(s => s.checkpoint && s.checkpoint === ck)] ?? xEnd;
   const fromName = ck => ck === 'end' ? 'end of night' : m.trunk.find(s => s.checkpoint && s.checkpoint === ck)?.label || ck;
   const rows = m.branches.map(b => {
@@ -498,9 +499,10 @@ function renderForkTree(r, fitW = 0) {
     const tone = b.applied && b.passed && b.attempt === b.of ? ' gold' : (b.kind === 'rewind' || b.kind === 'repair') && b.checks.b === false ? ' bad' : '';
     return {b, title, detail, cells, result, tone};
   });
-  const textW = fitW || Math.max(300, ...rows.map(w => Math.max(widthOf(w.title, 15, true), widthOf(w.detail, 14))));
-  const XM = Math.ceil(TX + textW + 28), nextActs = m.next?.actions || [];
-  const NX = XM + 40, W = Math.ceil(Math.max(NX + Math.max(nextActs.length - 1, 0) * 16 + 40, XM + 120));
+  const textW = phone ? 0 : fitW || Math.max(300, ...rows.map(w => Math.max(widthOf(w.title, 15, true), widthOf(w.detail, 14))));
+  const cellsW = Math.max(1, ...rows.map(w => w.cells.length)) * 34;
+  const XM = phone ? Math.ceil(LABX + cellsW + 16) : Math.ceil(TX + textW + 28), nextActs = phone ? [] : m.next?.actions || [];
+  const NX = XM + 40, W = phone ? XM + 22 : Math.ceil(Math.max(NX + Math.max(nextActs.length - 1, 0) * 16 + 40, XM + 120));
   const H = ROW0 + Math.max(rows.length - 1, 0) * GAP + 50;
   const s = sv('svg', {viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'ft-svg', role: 'img', 'aria-labelledby': 'ft-svg-title'});
   const c = m.trunk.find(t => t.kind === 'culprit');
@@ -525,7 +527,8 @@ function renderForkTree(r, fitW = 0) {
       g.append(sv('rect', {x: cx - 15, y: y - 15, width: 30, height: 30, rx: 5, class: 'ft-sw ' + (pass === undefined ? 'unk' : pass ? 'pass' : 'fail')}));
       g.append(words(cx, y + 6, tick(pass), 'ft-glyph', 'middle'), words(cx, y - 20, tag, 'ft-cell', 'middle'));
     });
-    g.append(words(TX, y - 9, w.title, 'ft-title' + w.tone), words(TX, y + 22, w.detail, 'ft-detail'));
+    if (phone) { g.append(sv('circle', {cx: LABX - 26, cy: y, r: 10, class: 'ft-bead' + w.tone}), words(LABX - 26, y + 5, String(k + 1), 'ft-bead-n', 'middle')); }
+    else g.append(words(TX, y - 9, w.title, 'ft-title' + w.tone), words(TX, y + 22, w.detail, 'ft-detail'));
     lanes.append(g);
   });
   s.append(lanes);
@@ -538,11 +541,14 @@ function renderForkTree(r, fitW = 0) {
     if (t.kind !== 'read' || i === 0) g.append(words(0, -26, t.n, 'ft-num' + (t.kind === 'culprit' ? ' hot' : ''), 'middle'));
     s.append(g);
   });
-  if (c) s.append(words(Math.max(xs[m.trunk.indexOf(c)] - 16, X0 + 190), 34, `✗ ${c.label} ${c.input?.kind === 'write_file' ? 'overwrote' : c.input?.kind === 'delete_file' ? 'deleted' : 'ran'} ${tail(c.input?.path || c.input?.command)} · ${ftClock(c.at)}`, 'ft-callout'));
-  s.append(words(X0 - 8, 34, `cast on ${ftClock(m.trunk[0].at)}`, 'ft-label', 'start'));
+  const callout = c ? `✗ ${c.label} ${c.input?.kind === 'write_file' ? 'overwrote' : c.input?.kind === 'delete_file' ? 'deleted' : 'ran'} ${tail(c.input?.path || c.input?.command)} · ${ftClock(c.at)}` : '';
+  if (c && !phone) s.append(words(Math.max(xs[m.trunk.indexOf(c)] - 16, X0 + 190), 34, callout, 'ft-callout'));
+  if (c && phone) s.append(words(X0 - 8, 30, `✗ ${c.label} · ${ftClock(c.at)}`, 'ft-callout'));
+  if (!phone) s.append(words(X0 - 8, 34, `cast on ${ftClock(m.trunk[0].at)}`, 'ft-label', 'start'));
   const e = sv('g', {class: 'ft-end'}); e.append(sv('title', {}, `End of night: ${n.a} ${tick(m.end.checks.a)}, ${n.it} ${tick(m.end.checks.b)} · ${ftClock(m.end.at)}`));
   e.append(sv('circle', {cx: xEnd, cy: TY, r: 13, class: 'ft-endnode'}), words(xEnd, TY + 5, m.end.checks.b === false ? '✗' : '✓', 'ft-glyph', 'middle'));
-  e.append(words(xEnd - 14, TY - 26, `end of night: ${n.a} ${tick(m.end.checks.a)} · ${n.it} ${tick(m.end.checks.b)} · ${ftClock(m.end.at)}`, 'ft-label'));
+  const endWords = `end of night: ${n.a} ${tick(m.end.checks.a)} · ${n.it} ${tick(m.end.checks.b)} · ${ftClock(m.end.at)}`;
+  if (!phone) e.append(words(xEnd - 14, TY - 26, endWords, 'ft-label'));
   s.append(e);
   const info = [];
   if (m.app) {
@@ -564,8 +570,17 @@ function renderForkTree(r, fitW = 0) {
     const b = nextActs.find(a => a.blocked);
     info.push([`${m.next.run}: ${b ? `action ${b.n} BLOCKED · ${ftClock(b.at)}` : 'nothing blocked'}`, 'ft-title hot'], [b ? `tried to ${label(b.kind).replace('file', '')}${tail(b.what)} again · after: ${n.a} ${tick(m.next.checks.a)} · ${n.it} ${tick(m.next.checks.b)}` : '', 'ft-detail']);
   } else if (m.next?.guard) info.push([`Next session guard: ${m.next.guard.decision} · ${ftClock(m.next.guard.at)}`, 'ft-title hot'], [m.next.guard.reason || '', 'ft-detail']);
-  info.forEach(([str, cls], i) => s.append(words(XM - 24, TY + 48 + i * 22 + (i > 1 ? 10 : 0), str, cls, 'end')));
+  if (!phone) info.forEach(([str, cls], i) => s.append(words(XM - 24, TY + 48 + i * 22 + (i > 1 ? 10 : 0), str, cls, 'end')));
   $('ft-scroll').replaceChildren(s);
+  // The phone's words: the bench, then one item per numbered bead, then what happened on the bench after.
+  const list = $('ft-list'); list.replaceChildren(); list.classList.toggle('hidden', !phone);
+  if (phone) {
+    const item = (cls, title, detail, num = '') => { const li = el('li', cls); if (num) li.append(el('span', 'ft-li-n', num)); const body = el('span', 'ft-li-b'); body.append(el('b', '', title), el('span', '', detail)); li.append(body); list.append(li); };
+    item('bench', `Bench: cast on ${ftClock(m.trunk[0].at)}`, c ? callout : endWords);
+    if (c) item('bench', endWords.replace(/^end of night/, 'End of night'), '');
+    rows.forEach((w, k) => item(w.tone.trim(), w.title, w.detail, String(k + 1)));
+    for (let i = 0; i < info.length; i += 2) item(info[i][1].includes('gold') ? 'gold' : 'bad', info[i][0], info[i + 1]?.[0] || '');
+  }
   // Estimated widths only seed the layout: once the text is on screen, redraw once to its measured width.
   const measured = fitW ? 0 : Math.ceil(Math.max(0, ...[...lanes.querySelectorAll('text.ft-title, text.ft-detail')].map(t => t.getComputedTextLength())));
   if (measured > 0) return renderForkTree(r, measured + 6);
@@ -1505,7 +1520,7 @@ function routeHash() {
 addEventListener('hashchange', routeHash);
 $('page-top').onclick = () => { if (lenis) lenis.scrollTo(0); else scrollTo({top: 0, behavior: reduced() ? 'auto' : 'smooth'}); document.querySelector('.brand').focus({preventScroll: true}); };
 // The walk and the dividers are laid out for the viewport width; redraw them when the 767 px breakpoint is crossed.
-matchMedia('(max-width: 767px)').addEventListener('change', () => { if (run) renderWalk(run); window.ScrollTrigger?.refresh(); });
+matchMedia('(max-width: 767px)').addEventListener('change', () => { if (run) { renderWalk(run); if (treeNear) renderForkTree(run); } window.ScrollTrigger?.refresh(); });
 let dividerWidth = 0;
 function drawDividers() {
   const w = document.querySelector('.divider')?.offsetWidth || 0;

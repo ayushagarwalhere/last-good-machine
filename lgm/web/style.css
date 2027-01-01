@@ -237,9 +237,20 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--cotton); 
 .ft-head h2 { font-size: 28px; margin: 0; }
 .ft-sub { max-width: 860px; }
 .ft-unplaced { margin-top: var(--s2); font-size: 15px; } .ft-unplaced summary { cursor: pointer; font-weight: 600; color: var(--indigo); } .ft-unplaced p { overflow-wrap: anywhere; color: #3E3E46; }
-.ft-swipe { display: none; font-size: 14px; color: #4A4A52; }
 .ft-scroll { overflow-x: auto; background: var(--white); padding: var(--s2); }
 .ft-svg { display: block; font-family: var(--font); }
+/* phone: numbered beads in the drawing, the words in a list under it */
+.ft-bead { fill: var(--white); stroke: var(--indigo); stroke-width: 1.6; } .ft-bead.bad { stroke: var(--red); } .ft-bead.gold { fill: #F6EBCB; stroke: var(--gold); }
+.ft-bead-n { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.ft-list { list-style: none; margin: 0; padding: 12px var(--s2); background: var(--white); display: grid; gap: 10px; font-size: 14px; }
+.ft-list li { display: flex; gap: 10px; align-items: flex-start; padding-top: 10px; border-top: 1px dashed var(--pale); }
+.ft-list li:first-child { border-top: 0; padding-top: 0; }
+.ft-li-n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; box-shadow: inset 0 0 0 1.6px var(--indigo); }
+.ft-list li.bad .ft-li-n { box-shadow: inset 0 0 0 1.6px var(--red); } .ft-list li.gold .ft-li-n { background: #F6EBCB; box-shadow: inset 0 0 0 1.6px var(--gold); }
+.ft-li-b { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; color: #3E3E46; }
+.ft-li-b b { color: var(--ink); font-size: 15px; }
+.ft-list li.gold .ft-li-b b { color: var(--gold-ink); } .ft-list li.bad .ft-li-b b, .ft-list li.bench .ft-li-b b + span { color: var(--red); }
+.ft-list li.bench .ft-li-b b + span:empty { display: none; }
 .ft-strand .ft-case { fill: none; stroke: transparent; stroke-width: 9; }
 .ft-strand .ft-yarn { fill: none; stroke: var(--indigo); stroke-width: 2; stroke-dasharray: 8 5; stroke-linecap: round; }
 .ft-strand .ft-twist { display: none; }
@@ -470,7 +481,7 @@ body.sweater .hero { background-image: url("data:image/svg+xml,%3Csvg xmlns='htt
   .filters { gap: 6px; } .filters button { padding: 10px 9px; letter-spacing: .04em; }
   .pair { grid-template-columns: 1fr; }
   .facts { grid-template-columns: 1fr; gap: 0; } .facts dd { margin-bottom: 6px; }
-  .ft-swipe { display: block; }
+  .ft-scroll { padding: 8px; }
   .film-note { position: static; padding: 0 12px 12px; }
   .film { aspect-ratio: auto; min-height: 240px; padding-top: 24px; }
   .film-slot { inset: 8px; }
