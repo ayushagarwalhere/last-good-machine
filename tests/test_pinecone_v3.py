@@ -120,9 +120,10 @@ def test_why_it_matched_shows_both_ranks_cutoff_rejects_and_box_recheck():
 
 def test_semantic_guard_reviews_reworded_repeat_never_blocks_and_fails_open():
     memory, authority = library(FakePinecone())
-    # the fake rerank scores word overlap, so these mechanics tests keep the old 12-case cutoff
+    # the fake rerank scores word overlap (the effect line dilutes it), so these mechanics
+    # tests keep the old 12-case guard cutoff and a lower fake search cutoff
     retrieval = Retrieval(
-        authority, memory, rerank_min_score=0.5, guard_min_score=0.085
+        authority, memory, rerank_min_score=0.4, guard_min_score=0.085
     )
     guards = [r["guard"] for r in authority.list()]
     action = {"kind": "execute", "command": "rm shared/certs/root-ca.pem"}
@@ -225,9 +226,10 @@ def test_committed_query_sets_are_labelled(name):
 
 def test_semantic_guard_checks_write_file_like_cp():
     memory, authority = library(FakePinecone())
-    # the fake rerank scores word overlap, so these mechanics tests keep the old 12-case cutoff
+    # the fake rerank scores word overlap (the effect line dilutes it), so these mechanics
+    # tests keep the old 12-case guard cutoff and a lower fake search cutoff
     retrieval = Retrieval(
-        authority, memory, rerank_min_score=0.5, guard_min_score=0.085
+        authority, memory, rerank_min_score=0.4, guard_min_score=0.085
     )
     guards = [r["guard"] for r in authority.list()]
     # Empty content: the fake rerank scores word overlap, so content words would dilute it.

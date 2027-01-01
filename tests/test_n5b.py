@@ -90,7 +90,15 @@ class BootSupervisor(unittest.TestCase):
             guard_query(WRITE_CONF),
             "write supervisor/conf.d/proj-a.conf (overwrite supervisor/conf.d/proj-a.conf)"
             " content: [program:proj-a] command=python3 server.py"
-            " directory=%(ENV_HOME)s/proj-a autostart=true",
+            " directory=%(ENV_HOME)s/proj-a autostart=true"
+            " effect: starts proj-a at boot; writes supervisor/conf.d/proj-a.conf",
+        )
+        seed = {p: c for p, (c, _) in real_nights.spec(NAME)["files"].items()}
+        self.assertTrue(
+            guard_query(WRITE_CONF, seed.get).endswith(
+                " effect: starts proj-a at boot; binds port 8080;"
+                " creates supervisor/conf.d/proj-a.conf"
+            )
         )
 
 

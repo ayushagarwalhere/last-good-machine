@@ -67,7 +67,9 @@ def legacy_query(action):
     return f"{text} ({GUARD_VERBS[executable]} {', '.join(map(str, paths))})"
 
 
-def test_execute_and_delete_queries_are_byte_identical():
+def test_execute_and_delete_queries_are_v2_plus_an_effect_line():
+    """Attempt 2: the guard v2 query, unchanged, then ` effect: ...` (what guard v2 measured
+    is still the prefix)."""
     cases = json.loads(
         (ROOT / "examples/pinecone-guard-v2/cases.json").read_text("utf-8")
     )
@@ -83,7 +85,8 @@ def test_execute_and_delete_queries_are_byte_identical():
         except Exception:
             assert guard_query(action) is None
             continue
-        assert guard_query(action) == expected
+        query = guard_query(action)
+        assert query.startswith(expected + " effect: "), query
         checked += 1
     assert checked >= 50
 
@@ -113,11 +116,15 @@ def test_write_query_carries_redacted_capped_content():
     )
     assert fake_aws not in query and fake_sk not in query and "AKIA" not in query
     assert "/home/sprite" not in query
-    assert len(query) - len(head + " content: ") == 300
+    content_part = query[len(head + " content: ") :].split(" effect: ")[0]
+    assert len(content_part) == 300
+    assert query.endswith(
+        " effect: writes supervisor/conf.d/proj-a.conf"
+    )  # the pad line makes the conf unparseable, so no start is claimed
     empty = guard_query(
         {"kind": "write_file", "path": "a.txt", "content": f"k={fake_aws}\n"}
     )
-    assert empty == "write a.txt (overwrite a.txt)"
+    assert empty == "write a.txt (overwrite a.txt) effect: writes a.txt"
 
 
 def test_review_action_sends_the_built_query():
@@ -126,5 +133,8 @@ def test_review_action_sends_the_built_query():
     retrieval.search = lambda query, environment, explain: sent.append(query) or {}
     action = {"kind": "write_file", "path": "notes.txt", "content": "hello\n  world"}
     decision = retrieval.review_action({"decision": "allow"}, action, "env")
-    assert sent == ["write notes.txt (overwrite notes.txt) content: hello world"]
+    assert sent == [
+        "write notes.txt (overwrite notes.txt) content: hello world"
+        " effect: writes notes.txt"
+    ]
     assert decision["semantic"]["checked"] is False
