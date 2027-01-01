@@ -97,7 +97,10 @@ def audit_trail(store, limit=50):
             rows.append(
                 dict(row, time_ist=ist(event["created_at"]), source="live journal")
             )
-    return rows + recorded_rows()
+    # Newest first; "YYYY-MM-DD HH:MM:SS IST" sorts as text.
+    return sorted(
+        rows + recorded_rows(), key=lambda r: r.get("time_ist") or "", reverse=True
+    )
 
 
 @lru_cache(maxsize=1)
