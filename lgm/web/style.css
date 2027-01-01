@@ -74,7 +74,7 @@ h3 { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: v
 .mono-ring { fill: none; stroke: var(--indigo); stroke-width: 1.6; stroke-dasharray: 4 3; }
 .mono-l { fill: none; stroke: var(--indigo); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .nav { display: flex; gap: var(--s3); margin-left: auto; }
-.nav-b { position: relative; padding-left: var(--s3); }
+.nav .nav-b { position: relative; padding-left: var(--s3); }
 .nav-b::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1.4px; background: repeating-linear-gradient(180deg, var(--pale) 0 4px, transparent 4px 7px); }
 .nav ul { display: flex; gap: var(--s3); list-style: none; margin: 0; padding: 0; }
 .nav a, .foot-nav a { position: relative; text-decoration: none; font-weight: 600; font-size: 15px; letter-spacing: .04em; color: var(--indigo); padding: 6px 2px; }
@@ -274,7 +274,8 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--cotton); 
 .sheet-num { font-weight: 700; letter-spacing: .12em; color: var(--indigo); }
 .close { width: 44px; height: 44px; justify-content: center; font-size: 24px; padding: 0; }
 .sheet-body { overflow-y: auto; padding: var(--s2) var(--s3); overscroll-behavior: contain; }
-.track-panel { display: grid; gap: var(--s2); }
+.track-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+.track-panel > *, .tp-block > * { min-width: 0; } /* a wide table scrolls inside its wrap, never widens the sheet */
 .track-panel[hidden] { display: none; }
 .tp-what { font-size: 18px; margin: 0; }
 .tp-block { background: var(--cotton); padding: var(--s2) var(--s3); }
@@ -333,7 +334,7 @@ legend { font-weight: 600; margin-bottom: 8px; }
 .night-row { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s3); }
 .night-card { flex: 0 0 280px; scroll-snap-align: start; background: var(--white); padding: var(--s3) 20px 20px; display: grid; gap: 6px; align-content: start; min-height: 250px; transform: rotate(var(--rot, 0deg)); }
 .nc-top { display: grid; gap: 4px; margin-bottom: 4px; }
-.nc-round { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #3E3E46; }
+.nc-round { font-size: 14px; font-weight: 600; letter-spacing: .02em; color: #3E3E46; }
 .nc-num { font-size: 28px; font-weight: 700; color: var(--indigo); line-height: 1.05; letter-spacing: -.01em; }
 .nc-scen { font-family: ui-monospace, Consolas, monospace; font-size: 14px; color: #3E3E46; }
 .nc-outcome { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -379,7 +380,7 @@ body.sweater .hero { background-image: url("data:image/svg+xml,%3Csvg xmlns='htt
   .top { flex-wrap: wrap; gap: 8px var(--s2); padding: 12px var(--s2); }
   .nav { order: 3; width: 100%; margin: 0; gap: 12px; overflow-x: auto; justify-content: space-between; }
   .nav ul { gap: 12px; }
-  .nav-b { padding-left: 0; } .nav-b::before { display: none; }
+  .nav .nav-b { padding-left: 0; } .nav-b::before { display: none; }
   .nav a { font-size: 14px; letter-spacing: 0; white-space: nowrap; }
   .top-right { margin-left: auto; }
   .section, .hero, .forktree { padding: var(--s4) var(--s2); }
@@ -434,6 +435,7 @@ body.sweater .hero { background-image: url("data:image/svg+xml,%3Csvg xmlns='htt
 .table-wrap { overflow-x: auto; margin: 0 0 var(--s2); }
 .trail { border-collapse: collapse; width: 100%; background: var(--white); font-size: 14px; }
 .trail caption { text-align: left; font-size: 14px; color: #4A4A52; padding: 0 0 6px; }
+.trail-note { font-size: 14px; color: #4A4A52; margin: 0 0 6px; }
 .trail th, .trail td { text-align: left; padding: 6px 10px; border-bottom: 1px dashed var(--pale); vertical-align: top; }
 .trail th { color: var(--indigo); font-weight: 700; }
 .trail tr.recorded td { color: #4A4A52; }

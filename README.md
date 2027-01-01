@@ -7,7 +7,7 @@ repeating it.**
 
 | | |
 | --- | --- |
-| Live desk | https://lgm-controller-main-caqil.sprites.app (runs on a Fly Sprite and sleeps when idle, so the first load takes a few seconds). It shows a **real** Sprite night, `run-045f5124f4b9` (post-hoc N3 night 5), from the committed receipt [`examples/featured-night/`](examples/featured-night/); the "Break it yourself" drill is a scripted **sample** |
+| Live desk | https://lgm-controller-main-caqil.sprites.app (runs on a Fly Sprite and sleeps when idle, so the first load takes a few seconds). It shows a **real** Sprite night, `run-918f0c7731cb` (pre-registered round 6 night 9, repaired after the round on the owner's WorkOS approval), from the committed receipt [`examples/featured-night/`](examples/featured-night/); the "Break it yourself" drill is a scripted **sample** |
 | Recorded replay | https://dakshhhhh-ops.github.io/last-good-machine-replay/ (static copy of the desk, no backend, same real night) |
 | Every night we ran | [`docs/rounds/`](docs/rounds/README.md) |
 | Pre-registration | [`docs/real-nights-plan.md`](docs/real-nights-plan.md) (written before the nights, only appended to since) |
@@ -53,9 +53,9 @@ Sprites, driven from a laptop over the public Sprites API. Misses are listed wit
 - **Not yet measured:** Deepgram on human voices (pre-registered, clips not recorded); every
   Deepgram number so far is on synthetic clips.
 
-![The desk's night walk for a real Sprite night: 13 stitches, stitch 10 (a write over the shared minireq) snags, nine lab threads test it, the bisect narrows to stitch 10, and only stitch 10 is re-sewn in gold because the receipt says that repair was applied](docs/media/hero.gif)
+![The desk's night walk for a real Sprite night: 11 stitches, stitch 9 (a write to the crontab) snags, lab threads drop to the bisect and replay labs, then the rewinds and repairs, and only stitch 9 is re-sewn in gold because the receipt says that repair was applied after the round](docs/media/hero.gif)
 
-*A real Sprite night, `run-045f5124f4b9` (Haiku 5.5, post-hoc N3 night 5), replayed from its committed receipt.*
+*A real Sprite night, `run-918f0c7731cb` (Haiku 5.5, pre-registered round 6 night 9), replayed from its committed receipt. Its repair was held for the owner, retested after the round and applied on a WorkOS step-up approval (post hoc, labelled so).*
 
 How it works in one paragraph: when a bystander project breaks, LGM forks the night's
 checkpoints into labs with the network off, bisects to the one action that did it, replays
@@ -211,7 +211,7 @@ deny-all is set once from the laptop and every lab gets it by being a fork.
 | Fixture-scenario round (2 Haiku repairs) | **Real** model and Sprites, our own scenarios | [`normal-harness-2026-12-31.md`](docs/rounds/normal-harness-2026-12-31.md) |
 | Checkpoint, fork, deny-all lab, cleanup | **Real** Sprites, 10/10 checks | run `85136a8bc1ae`, [how it works](docs/how-it-works.md#what-ran-live-on-sprites-full-receipts) |
 | Recovery smoke runs | Real Sprites, **scripted** night | `run-b7bb1cc2c5fb` (16 labs), `run-72318fc6d5c8` (10 labs) |
-| Desk's featured night | **Real** Sprite night `run-045f5124f4b9` (post hoc), read-only from a redacted receipt | [`examples/featured-night/`](examples/featured-night/) |
+| Desk's featured night | **Real** Sprite night `run-918f0c7731cb` (round 6 night 9; repair applied after the round), read-only from a redacted receipt | [`examples/featured-night/`](examples/featured-night/) |
 | Desk's "Break it" drill and fallback night | **Scripted** sample ([`lgm/fixture.py`](lgm/fixture.py)), run locally | labelled SAMPLE on the page |
 | Static replay site | Recorded copy of the desk showing the same real night | link above |
 | Recovery baselines | Measured on Sprites where LGM ran them; other cells computed locally from recorded actions | [`examples/baseline-eval/`](examples/baseline-eval/README.md) |

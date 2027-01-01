@@ -74,6 +74,9 @@ function satinStrands(inside, w, h, em, seed = 7) {
 // alpha: the letters' coverage at output size (W*H bytes). fd: output pixels per field pixel.
 const LIGHT = -0.9, LO = [40, 62, 94], HI = [112, 140, 180];
 const mix = (p, q, t) => p.map((v, k) => Math.round(v + (q[k] - v) * t)).join(',');
+// Canvases here are CPU-backed (willReadFrequently): thousands of short strokes on a GPU canvas would
+// queue in the GPU process, and the page's own frames wait behind them.
+const ctx2d = cv => cv.getContext('2d', {willReadFrequently: true});
 async function renderSatin({alpha, W, H, fd, em, step, K}) {
   if (typeof OffscreenCanvas === 'undefined') throw new Error('No OffscreenCanvas');
   const fw = Math.ceil(W / fd), fh = Math.ceil(H / fd), inside = new Uint8Array(fw * fh);
@@ -84,8 +87,8 @@ async function renderSatin({alpha, W, H, fd, em, step, K}) {
   const st = satinStrands(inside, fw, fh, em);
   const rgba = new Uint8ClampedArray(W * H * 4);
   for (let i = 0; i < W * H; i++) rgba[i * 4 + 3] = alpha[i];
-  const mask = new OffscreenCanvas(W, H); mask.getContext('2d').putImageData(new ImageData(rgba, W, H), 0, 0);
-  const out = new OffscreenCanvas(W, H), c = out.getContext('2d');
+  const mask = new OffscreenCanvas(W, H); ctx2d(mask).putImageData(new ImageData(rgba, W, H), 0, 0);
+  const out = new OffscreenCanvas(W, H), c = ctx2d(out);
   c.drawImage(mask, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = 'rgb(30,46,70)'; c.fillRect(0, 0, W, H); // underlay
   c.globalCompositeOperation = 'source-over'; c.lineCap = 'round';
   const order = []; for (let i = 0; i < st.length; i += 5) order.push(i);
@@ -102,15 +105,15 @@ async function renderSatin({alpha, W, H, fd, em, step, K}) {
   c.globalCompositeOperation = 'destination-in'; c.drawImage(mask, 0, 0);
   // The satin rolls under at its edges: the outside, blurred, darkens a soft rim just inside the letters.
   if ('filter' in c) {
-    const rim = new OffscreenCanvas(W, H), r = rim.getContext('2d');
+    const rim = new OffscreenCanvas(W, H), r = ctx2d(rim);
     r.fillStyle = 'rgba(12,22,38,0.55)'; r.fillRect(0, 0, W, H); r.globalCompositeOperation = 'destination-out'; r.drawImage(mask, 0, 0);
     c.globalCompositeOperation = 'source-atop'; c.filter = `blur(${(K * 1.5).toFixed(1)}px)`; c.drawImage(rim, 0, 0); c.filter = 'none';
   }
   // The thread sits on the cloth: a soft shadow one pixel down, baked in here (an SVG filter over the
   // picture would cost the page a slow repaint every frame of the sewing).
-  const sh = new OffscreenCanvas(W, H), g = sh.getContext('2d');
+  const sh = new OffscreenCanvas(W, H), g = ctx2d(sh);
   g.fillStyle = 'rgba(11,21,34,0.32)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0);
-  const done = new OffscreenCanvas(W, H), f = done.getContext('2d');
+  const done = new OffscreenCanvas(W, H), f = ctx2d(done);
   if ('filter' in f) f.filter = `blur(${(K * 0.6).toFixed(1)}px)`;
   f.drawImage(sh, 0, K); f.filter = 'none'; f.drawImage(out, 0, 0);
   let blob = await done.convertToBlob({type: 'image/webp', quality: 0.92});

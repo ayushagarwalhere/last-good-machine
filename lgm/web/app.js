@@ -138,7 +138,8 @@ function walkBeats(r, m) {
   if (m.halves.length) beats.push({key: 'bisect', caption: `The bisect halves the suspect stretch ${m.halves.length} ${m.halves.length === 1 ? 'time' : 'times'}, in the order the labs really ran.`});
   if (m.rewinds.length) beats.push({key: 'rewind', caption: `${m.rewinds.length === 1 ? 'A rewind was' : 'Rewinds were'} tested too: ${m.rewinds.map(f => `${f.name}, ${outcome(f)}`).join('; ')}. A rewind would throw away ${n.rewound}.`});
   if (c) beats.push({key: 'pulse', caption: `The culprit: action ${c.number}, confirmed by replaying it on the last good state.`});
-  if (c && m.applied && m.darn) beats.push({key: 'mend', caption: `Repaired: only action ${c.number} was re-stitched (${label(m.darn.p.proposal.op)} ${m.darn.p.proposal.path || ''}), then both checks ran again.`});
+  const retest = m.darn && (r.proposals || []).some(q => q.superseded_by === m.darn.p.id);
+  if (c && m.applied && m.darn) beats.push({key: 'mend', caption: `Repaired${retest ? ' after the round, on the owner\'s approval of a retest' : ''}: only action ${c.number} was re-stitched (${label(m.darn.p.proposal.op)} ${m.darn.p.proposal.path || ''}), then both checks ran again.`});
   else if (c) beats.push({key: 'why', caption: notRepairedWhy(r)});
   if (checks) beats.push({key: 'end', caption: checks.a?.passed && checks.b?.passed ? `Both checks green: ${n.kept}, ${n.b} back.` : `Final checks: ${n.a} ${checks.a?.passed ? 'passes' : 'fails'}, ${n.b} ${checks.b?.passed ? 'passes' : 'fails'}.`});
   return beats;
@@ -161,8 +162,10 @@ function labWords(b, n) {
   if (b.kind === 'replay') return [`Replay action ${b.culprit}`, `${n.it} ${b.passed ? 'works' : 'breaks'}`, b.passed ? 'good' : 'bad'];
   const tone = c => c.a && c.b ? 'good' : c.b ? 'mixed' : 'bad';
   if (b.kind === 'rewind') return [b.name.replace('Rewind to the ', 'Rewind: ').replace(' checkpoint', ''), `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, tone(b.checks)];
-  const kept = b.applied && b.passed && b.attempt === b.of;
-  return [kept ? `Repair ${b.attempt}: applied` : `Repair, try ${b.attempt}`, `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, kept ? 'gold' : tone(b.checks)];
+  // A repair held for the owner and later superseded reads "held"; the one that replaced it is the retest.
+  const kept = b.applied && b.passed && b.attempt === b.of, what = b.retest ? 'Retest' : 'Repair';
+  const title = kept ? `${what} ${b.attempt}: applied` : b.status === 'superseded' ? `Repair ${b.attempt} (held)` : `${what}, try ${b.attempt}`;
+  return [title, `T ${t(b.checks.a)} · B ${t(b.checks.b)}`, kept ? 'gold' : tone(b.checks)];
 }
 const fit = (s, px) => { const max = Math.max(6, Math.floor(px / 7.6)); return s.length > max ? s.slice(0, max - 1) + '…' : s; };
 function renderWalk(r) {
@@ -353,7 +356,7 @@ function forkTreeOf(r) {
   for (const p of r?.proposals || []) {
     if (isRewind(p)) { branches.push({kind: 'rewind', name: rewindName(p), from: p.proposal?.checkpoint || '', lab: lab(p.isolation), at: p.checks?.a?.created_at || p.created_at, checks: two(p.checks), status: p.status}); continue; }
     const tries = p.verification || [];
-    tries.forEach((v, i) => branches.push({kind: 'repair', name: REPAIRS[p.proposal?.op] || 'LGM: ' + label(p.proposal?.op), op: p.proposal?.op, from: 'end', lab: lab(v.isolation), at: v.checks?.a?.created_at || p.created_at, checks: two(v.checks), passed: v.passed === true, attempt: i + 1, of: tries.length, status: p.status, applied: r.application?.status === 'applied' && r.application.proposal_id === p.id}));
+    tries.forEach((v, i) => branches.push({kind: 'repair', name: REPAIRS[p.proposal?.op] || 'LGM: ' + label(p.proposal?.op), op: p.proposal?.op, from: 'end', lab: lab(v.isolation), at: v.checks?.a?.created_at || p.created_at, checks: two(v.checks), passed: v.passed === true, attempt: i + 1, of: tries.length, status: p.status, retest: (r.proposals || []).some(q => q.superseded_by === p.id), applied: r.application?.status === 'applied' && r.application.proposal_id === p.id}));
   }
   const app = r?.application?.status === 'applied' ? {at: r.application.started_at, before: r.application.before_checkpoint, after: r.final_checkpoint, checks: two(r.application.verification?.checks), op: (r.proposals || []).find(p => p.id === r.application.proposal_id)?.proposal?.op} : null;
   const ss = r?.night?.second_session;
@@ -741,7 +744,7 @@ async function loadAudit() {
   if (staticMode) {
     box.replaceChildren(el('p', '', 'This is a recorded copy, so nothing can be approved here. The recorded owner approval is under Receipt.'));
     if (LIVE_DESK) box.append(link(LIVE_DESK + '/#track=workos', 'Try to approve on the live desk'));
-    $('audit-trail').hidden = true; return;
+    $('audit-trail').hidden = $('trail-note').hidden = true; return;
   }
   const a = await maybe('/api/public/audit');
   if (!a) { box.replaceChildren(el('p', 'note', "The approval trail didn't load. The recorded owner approval is under Receipt.")); return; }
@@ -765,7 +768,7 @@ function renderAudit(a) {
     tr.children[1].className = 'd-' + (t.decision || '').replace(/[^a-z]/g, '');
     rows.append(tr);
   });
-  $('audit-trail').hidden = !rows.children.length;
+  $('audit-trail').hidden = $('trail-note').hidden = !rows.children.length;
 }
 // The recorded step-up approval of round 6 night 9, from examples/workos (times IST).
 function renderApprovalLog() {
@@ -1257,6 +1260,18 @@ async function loadNights() {
   whenNear($('nights'), () => { renderNights(false); window.ScrollTrigger?.refresh(); }, '800px');
 }
 
+// Pinecone's record, from the committed result files the desk reads (pub.pinecone); the static lines stay if it is missing.
+function renderPinecone() {
+  const p = pub?.pinecone;
+  if (!p?.recall || !p.blocking?.length) return;
+  const src = name => link(`${REPO}/tree/main/examples/${name}`, 'Eval');
+  const r = p.recall, recall = $('pc-recall');
+  recall.replaceChildren(`Recall, ${r.bench}: the right past incident ranked first for ${r.held_out_right_first} of ${r.held_out} held-out symptoms; ${r.decoys_refused} of ${r.decoys} decoys refused. `, src('pinecone-bench-v4'));
+  recall.classList.remove('hidden');
+  const b = p.blocking.at(-1);
+  $('pc-blocking').replaceChildren(`Blocking, ${b.eval} (${b.note}), cutoff ${b.cutoff}: ${b.caught} of ${b.repeats} held-out repeats caught, ${b.false_review} of ${b.lookalikes} lookalikes wrongly sent to review${b.target_met ? '' : '; its target was not met'}. `, src(b.eval));
+}
+
 // ---------- read-only MCP ----------
 function renderMcp() {
   const origin = staticMode ? LIVE_DESK : location.origin, url = origin ? origin + '/mcp' : '';
@@ -1309,10 +1324,10 @@ function setupMotion() {
     const rot = parseFloat(getComputedStyle(c).getPropertyValue('--rot')) || 0;
     gs.fromTo(c, {rotate: rot - 1.6, y: 12, opacity: 0}, {rotate: rot, y: 0, opacity: 1, duration: 1.1, ease: 'elastic.out(1, 0.7)', clearProps: 'transform,opacity', scrollTrigger: {trigger: c, start: 'top 88%', once: true, onEnter: () => Stitch.sewFrame(f)}});
   });
-  // Section titles are embroidered a screen before they scroll in (less work on load), then sewn on entry.
+  // Section titles are embroidered just before they scroll in (less work on load), then sewn on entry.
   document.querySelectorAll('.sec-title, .foot-title').forEach(h => {
     const sew = E => { Stitch.hold(E); ScrollTrigger.create({trigger: h, start: 'top 85%', once: true, onEnter: () => Stitch.sewLettering(E, null, 0, 0.9)}); };
-    ScrollTrigger.create({trigger: h, start: 'top bottom+=900', once: true, onEnter: () => Stitch.embroider(h).then(sew)});
+    ScrollTrigger.create({trigger: h, start: 'top bottom+=300', once: true, onEnter: () => Stitch.embroider(h).then(sew)});
   });
 }
 function drawStatic() {
@@ -1472,7 +1487,7 @@ async function boot() {
   if (operator) await refresh();
   else if (pub.featured) { run = pub.featured; renderRun(); }
   else { text('caption', 'No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.'); text('sewn-tag', 'NO NIGHT ON THIS DESK'); renderWalk(null); buttonState(); }
-  renderBox(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit();
+  renderBox(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit();
   routeHash();
 }
 boot().catch(e => showError(e, boot));

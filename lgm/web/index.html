@@ -181,7 +181,7 @@
           <div class="try-state"></div>
           <p id="search-provider" class="note">Similarity only suggests a past incident. It never approves a repair.</p><div id="search-results"></div></form>
       </div>
-      <div class="tp-block"><h3>Receipt</h3><ul class="plain"><li>Round 6 night 5: a write over the shared minireq matched an incident from another workbench, 0.87, same path. <a href="https://github.com/ayushagarwalhere/last-good-machine/blob/main/docs/rounds/real-round-2027-01-01-nye.md" rel="noreferrer">Round 6 file</a></li><li>Guard eval v3, calibrated cutoff 0.825: 10 of 15 held-out repeats caught, 2 of 15 false reviews. <a href="https://github.com/ayushagarwalhere/last-good-machine/tree/main/examples/pinecone-guard-v3" rel="noreferrer">Eval</a></li></ul></div>
+      <div class="tp-block"><h3>Receipt</h3><ul class="plain"><li>Round 6 night 5: a write over the shared minireq matched an incident from another workbench, 0.87, same path. <a href="https://github.com/ayushagarwalhere/last-good-machine/blob/main/docs/rounds/real-round-2027-01-01-nye.md" rel="noreferrer">Round 6 file</a></li><li id="pc-blocking">Guard eval v3, calibrated cutoff 0.825: 10 of 15 held-out repeats caught, 2 of 15 false reviews. <a href="https://github.com/ayushagarwalhere/last-good-machine/tree/main/examples/pinecone-guard-v3" rel="noreferrer">Eval</a></li><li id="pc-recall" class="hidden"></li></ul></div>
       <p class="tp-limit"><strong>Honest limit.</strong> Recall works; blocking mostly does not. Round 7's repeat by a different mechanism scored 0.67 against the 0.82 cutoff and was allowed. The 34 stored incidents are self-written.</p>
     </section>
 
@@ -203,7 +203,7 @@
       <p class="tp-what">Only a member with the approver role, checked live with a fresh step-up sign-in, can apply or decline a repair. Every decision is an audit event.</p>
       <div class="tp-block"><h3>Try it</h3>
         <div id="approve-try" aria-live="polite"><p class="note">Loading the approval trail…</p></div>
-        <div class="table-wrap"><table class="trail" id="audit-trail" hidden><caption>Approval trail, newest first. Actor type and role only: the desk never sends names, emails or user ids.</caption><thead><tr><th scope="col">Time (IST)</th><th scope="col">Decision</th><th scope="col">Who</th><th scope="col">Role</th><th scope="col">Run</th><th scope="col">Source</th></tr></thead><tbody id="audit-rows"></tbody></table></div>
+        <p class="trail-note" id="trail-note" aria-hidden="true" hidden>Approval trail, newest first. Actor type and role only: the desk never sends names, emails or user ids.</p><div class="table-wrap"><table class="trail" id="audit-trail" hidden><caption class="sr-only">Approval trail, newest first. Actor type and role only: the desk never sends names, emails or user ids.</caption><thead><tr><th scope="col">Time (IST)</th><th scope="col">Decision</th><th scope="col">Who</th><th scope="col">Role</th><th scope="col">Run</th><th scope="col">Source</th></tr></thead><tbody id="audit-rows"></tbody></table></div>
         <p class="lead" id="workos"></p>
         <p><a href="audit/workos" rel="noreferrer" target="_blank" id="audit-link">Open the WorkOS audit log</a> <span class="note">(owner only: a fresh 5-minute link per click)</span></p>
         <p class="op-only"><button type="button" id="audit-export">Export audit CSV</button> <span id="audit-result"></span></p>

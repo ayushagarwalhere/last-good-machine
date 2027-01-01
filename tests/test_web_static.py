@@ -152,7 +152,8 @@ console.log(JSON.stringify([nightTag(real, false), nightTag(real, true), nightTa
 def test_fork_tree_is_drawn_only_from_the_run():
     html, app = read("index.html"), read("app.js")
     assert 'id="forktree"' in html and 'id="ft-table"' in html
-    assert "renderForkTree(run)" in app
+    # Drawn from the featured run once the walk's end is near (showForkTree defers, never skips it).
+    assert "showForkTree(run)" in app and "renderForkTree(treeRun)" in app
     node = shutil.which("node")
     if not node:
         import pytest
@@ -338,6 +339,12 @@ def test_judge_hooks_are_wired():
     assert "pub?.recorded?.connectors" in app
     # Lane F's voice session 2 steps link to the old Briefing tab.
     assert "'tab-briefing': 'deepgram'" in app and 'id="record-boundary"' in html
+    # Pinecone's receipt reads the desk's committed record (recall and blocking), never a fixed number.
+    assert (
+        "pub?.pinecone" in app
+        and 'id="pc-blocking"' in html
+        and 'id="pc-recall"' in html
+    )
 
 
 def test_guard_review_is_never_shown_as_allowed():
