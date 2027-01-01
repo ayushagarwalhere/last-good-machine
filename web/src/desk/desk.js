@@ -742,14 +742,16 @@ $('sound').onclick = () => setSound(!soundOn());
 // The Box card (docs/box-card.md): what your Box holds and decided, from GET /api/public/box. That
 // endpoint reads receipts only; when it is missing (an older desk, or the static replay) the card stays hidden.
 async function renderBoxCard() {
-  const card = $('box-card'), d = staticMode ? null : await maybe('/api/public/box');
-  card.classList.toggle('hidden', !d);
+  const got = staticMode ? null : await maybe('/api/public/box');
+  // Only a well-formed answer is drawn: anything else (404, an older desk, a broken body) hides the card.
+  const d = got && typeof got === 'object' && Number.isInteger(got.owner_nights_run) ? got : null;
+  $('box-card').classList.toggle('hidden', !d);
   $('cards').classList.toggle('hidden', !d);
   if (!d) return;
   const body = $('box-card-body'), row = (title, ...kids) => { const r = el('div', 'bc-row'); r.append(el('h4', '', title), ...kids); return r; };
   const proofLink = p => { const a = el('a', '', 'proof'); a.href = `${REPO}/blob/main/${p}`; a.rel = 'noreferrer'; return a; };
   const rows = [el('p', 'bc-sub', `${d.label || 'Owner-governed nights from Box'} · ${d.owner_nights_run} night${d.owner_nights_run === 1 ? '' : 's'} you started from Box`)];
-  if (/^https:\/\/app\.box\.com\/s\//.test(d.shared_link || '')) { const a = el('a', 'bc-open', 'Open the real case files in Box'); a.href = d.shared_link; a.rel = 'noreferrer'; a.target = '_blank'; rows.push(a); }
+  if (/^https:\/\/app\.box\.com\/s\/[A-Za-z0-9]+$/.test(d.shared_link || '')) { const a = el('a', 'bc-open', 'Open the real case files in Box'); a.href = d.shared_link; a.rel = 'noreferrer'; a.target = '_blank'; rows.push(a); }
   const acts = el('ul', 'bc-list');
   for (const x of d.last_owner_actions || []) {
     const li = el('li', '', x.what); li.append(el('small', '', x.line || ''));
@@ -843,16 +845,43 @@ function renderRefusal(r) {
 let me = null; // the WorkOS-signed-in owner, from auth/me
 const canDecide = () => operator || Boolean(me?.signed_in);
 // Owner actions go through the session cookie, never a token; operators use the normal job queue.
+// Both wait for the job itself and resolve with its result (undefined when another job was running).
 async function ownerAct(operation, data) {
   if (operator) return job(operation, data);
+  if (busy) return undefined;
   busy = true; buttonState(); notice(`${label(operation)} is running…`);
   try {
-    await api('/api/jobs', {method: 'POST', body: JSON.stringify({operation, data: {...data, run_id: run?.id}})});
-    for (let i = 0; i < 20; i++) { await sleep(1500); const fresh = await maybe('/api/public'); if (fresh?.featured && JSON.stringify(fresh.featured) !== JSON.stringify(pub.featured)) { pub = fresh; break; } }
+    let work = await api('/api/jobs', {method: 'POST', body: JSON.stringify({operation, data: {...data, run_id: run?.id}})});
+    for (const started = Date.now(); ['queued', 'running'].includes(work.status);) {
+      if (Date.now() - started > 60000) throw new Error(`${label(operation)} is taking over a minute. Reload later to see it.`);
+      await sleep(750); work = await api('/api/jobs/' + encodeURIComponent(work.id));
+    }
+    if (work.status !== 'complete') throw new Error(work.error || `${label(operation)} did not complete. Nothing was changed.`);
     notice(`${label(operation)} recorded.`);
-    if (pub.featured) { run = pub.featured; renderRun(); }
+    const fresh = await maybe('/api/public');
+    if (fresh) { const changed = JSON.stringify(fresh.featured) !== JSON.stringify(pub?.featured); pub = fresh; if (changed && pub.featured) { run = pub.featured; renderRun(); } }
     renderExtras();
+    return work.result;
   } finally { busy = false; buttonState(); }
+}
+// What Mine (or a morning-note answer) saved, in one line: the path, whose it is, and where the note lives.
+const boundarySaved = (s, owner = 'mine') => `saved: ${s.path} is ${owner === 'mine' ? 'yours' : 'fair game for the agent'} · written to ${s.saved_to === 'box' ? 'your boundaries note in Box' : "this desk's boundaries note"}`;
+// Mine after a readback: the button says it is saving, then is replaced by what was saved, or comes back with the error.
+function mineButton(path, requestId) {
+  const wrap = el('p', 'mine'), b = el('button', 'small', 'Mine'); b.type = 'button';
+  const off = !canDecide() || staticMode; b.disabled = off;
+  wrap.append(b);
+  if (off) wrap.append(el('span', 'note', staticMode ? ' Mine works on the live desk.' : ' Sign in as the owner (or unlock the desk) to press Mine.'));
+  b.onclick = () => {
+    b.disabled = true; b.textContent = 'Saving…'; b.setAttribute('aria-busy', 'true');
+    ownerAct('boundary', {path, owner: 'mine', request_id: requestId}).then(saved => {
+      if (!saved?.path) { b.disabled = false; b.textContent = 'Mine'; b.removeAttribute('aria-busy'); notice('Another action is still running. Press Mine again when it finishes.'); return; }
+      const done = el('p', 'mine saved'); done.setAttribute('role', 'status');
+      done.append(el('span', 'mine-tick', '✓'), el('span', '', ' ' + boundarySaved(saved)));
+      wrap.replaceWith(done);
+    }).catch(e => { b.disabled = false; b.textContent = 'Mine'; b.removeAttribute('aria-busy'); showError(e, () => b.click()); });
+  };
+  return wrap;
 }
 const DECIDE = {'Keep the repair': 'keep', 'Undo it': 'undo', 'Show me': 'show'};
 function renderExtras() {
@@ -869,7 +898,7 @@ function renderExtras() {
     $('note-ask').classList.toggle('hidden', !ask);
     if (ask) {
       text('note-question', brief.text.includes(ask.question) ? '' : ask.question);
-      document.querySelectorAll('[data-owner]').forEach(b => { b.disabled = !canDecide() || staticMode; b.onclick = () => ownerAct('boundary', {path: ask.path, owner: b.dataset.owner}).catch(e => showError(e)); });
+      document.querySelectorAll('[data-owner]').forEach(b => { b.disabled = !canDecide() || staticMode; b.onclick = () => ownerAct('boundary', {path: ask.path, owner: b.dataset.owner}).then(saved => { if (saved?.path) text('note-state', boundarySaved(saved, b.dataset.owner)); }).catch(e => showError(e)); });
     }
     const decision = run?.owner_decision?.choice;
     text('note-state', brief.read_only ? 'A recorded night: there is nothing to answer.' : decision ? `You chose: ${label(decision)}.` : '');
@@ -909,7 +938,7 @@ function renderAudit(a) {
   const rows = $('audit-rows'); rows.replaceChildren();
   (a.trail || []).forEach(t => {
     const recorded = /^recorded/i.test(t.source || ''), tr = el('tr', recorded ? 'recorded' : '');
-    [t.time_ist, t.decision + (t.step_up ? ' (step-up)' : ''), t.actor_type, t.role, t.run_id, recorded ? t.source : 'live journal'].forEach(v => tr.append(el('td', '', String(v ?? ''))));
+    [t.time_ist, t.decision + (t.step_up ? ' (step-up)' : ''), t.actor_type, [t.role, t.via].filter(Boolean).join(' · '), t.run_id, recorded ? t.source : 'live journal'].forEach(v => tr.append(el('td', '', String(v ?? ''))));
     tr.children[1].className = 'd-' + (t.decision || '').replace(/[^a-z]/g, '');
     rows.append(tr);
   });
@@ -1030,11 +1059,7 @@ function showResult(operation, result) {
   if (operation === 'ask' || operation === 'voice') {
     const ids = operation === 'ask' ? ['answer', 'citations', 'audio'] : ['voice-answer', 'voice-citations', 'voice-audio'];
     if (operation === 'voice') renderHeard(result);
-    if (result.boundary_path) {
-      const b = el('button', 'small', 'Mine'); b.disabled = !canDecide() || staticMode;
-      b.onclick = () => ownerAct('boundary', {path: result.boundary_path, owner: 'mine', request_id: result.request_id}).catch(e => showError(e));
-      $('heard').append(b);
-    }
+    if (result.boundary_path) $('heard').append(mineButton(result.boundary_path, result.request_id));
     text(ids[0], (result.question ? `You asked: “${result.question}”. ` : '') + (result.answer || ''));
     text(ids[1], result.citations?.length ? 'Receipts: ' + result.citations.join(' · ') : '');
     const src = result.audio ? `data:${result.audio_type};base64,${result.audio}` : result.fallback_audio?.replace(/^\//, '');
@@ -1051,6 +1076,7 @@ async function job(operation, data = {}) {
     while (['queued', 'running'].includes(work.status)) { await sleep(800); await refresh(); work = await api('/api/jobs/' + work.id); }
     if (work.status !== 'complete') throw new Error(work.error || 'The operation did not complete.');
     notice(`${label(operation)} completed.`); showResult(operation, work.result); await refresh();
+    return work.result;
   } finally { busy = false; if (state) renderMemory(); buttonState(); }
 }
 async function publicCall(operation, data) {
@@ -1195,6 +1221,8 @@ $('drill-form').onsubmit = async event => {
     const work = await api('/api/public/drill', {method: 'POST', body: JSON.stringify({option: choice.value})});
     await pollDrill(work.id, picked, started);
     tryState('drill', 'ok');
+    // the result lands under the fold of the sheet: bring it up, so the finished drill is seen
+    $('drill-result').scrollIntoView({block: 'nearest', behavior: reduced() ? 'auto' : 'smooth'});
   } catch (e) {
     const busyNow = [400, 409].includes(e.status) && /already running/i.test(e.data?.error || '');
     tryState('drill', 'idle');
@@ -1490,14 +1518,22 @@ document.addEventListener('click', e => {
   const id = a.getAttribute('href').slice(1);
   if (HASH_TRACK[id]) { e.preventDefault(); openTrack(HASH_TRACK[id], a); if (id === 'try') history.replaceState(null, '', '#try'); return; }
   const target = id && $(id); if (!target || target.closest('dialog')) return;
-  e.preventDefault(); history.pushState(null, '', '#' + id);
-  if (lenis) lenis.scrollTo(target, {offset: -8}); else target.scrollIntoView({behavior: reduced() ? 'auto' : 'smooth'});
+  e.preventDefault(); history.pushState(null, '', '#' + id); scrollToNode(target);
 });
+// Lenis owns the scroll when it runs; a native scrollIntoView would be undone by its next frame.
+function scrollToNode(target, instant = false) {
+  if (lenis) lenis.scrollTo(target, {offset: -8, immediate: instant});
+  else target.scrollIntoView({behavior: instant || reduced() ? 'auto' : 'smooth'});
+}
 function routeHash() {
   const h = location.hash.slice(1), key = h.startsWith('track=') ? h.slice(6) : HASH_TRACK[h];
   // the section was called #tracks before it became #product; old links still land on it
-  if (h === 'tracks') $('product').scrollIntoView();
-  if (key && TRACKS.some(t => t.key === key)) openTrack(key);
+  if (h === 'tracks') { history.replaceState(null, '', '#product'); scrollToNode($('product'), true); }
+  if (!key || !TRACKS.some(t => t.key === key)) return;
+  // the part's own place on the page sits behind its sheet, so closing the sheet lands on it
+  const part = document.querySelector(`#track-grid .part-${key}`);
+  if (part) scrollToNode(part, true);
+  openTrack(key, part?.querySelector('[data-track]') || null);
 }
 addEventListener('hashchange', routeHash);
 $('page-top').onclick = () => { if (lenis) lenis.scrollTo(0); else scrollTo({top: 0, behavior: reduced() ? 'auto' : 'smooth'}); document.querySelector('.brand').focus({preventScroll: true}); };

@@ -245,8 +245,12 @@ class HealthRoute(PublicDesk):
 
 WEB = Path(server_module.__file__).parent / "web"
 # the built bundles carry content hashes in their names: find the entry ones
-BUNDLE_JS = next(p for p in sorted(WEB.glob("assets/index-*.js"))).relative_to(WEB).as_posix()
-BUNDLE_CSS = next(p for p in sorted(WEB.glob("assets/index-*.css"))).relative_to(WEB).as_posix()
+BUNDLE_JS = (
+    next(p for p in sorted(WEB.glob("assets/index-*.js"))).relative_to(WEB).as_posix()
+)
+BUNDLE_CSS = (
+    next(p for p in sorted(WEB.glob("assets/index-*.css"))).relative_to(WEB).as_posix()
+)
 NIGHT_RUN = "run-918f0c7731cb"
 
 

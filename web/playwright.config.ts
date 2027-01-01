@@ -1,9 +1,23 @@
 import { defineConfig } from '@playwright/test';
 
-// One browser check against the real desk server serving the built lgm/web (npm run build first).
+// Browser checks against the real desk server serving the built lgm/web (npm run build first).
+// LGM_E2E_PORT moves it off 8766 when another worktree's run holds that port.
+const port = Number(process.env.LGM_E2E_PORT ?? 8766);
+const baseURL = `http://127.0.0.1:${port}`;
+
 export default defineConfig({
   testDir: 'e2e',
-  timeout: 60_000,
-  use: { baseURL: 'http://127.0.0.1:8766', viewport: { width: 1440, height: 900 } },
-  webServer: { command: 'python -m lgm serve --port 8766', cwd: '..', url: 'http://127.0.0.1:8766/', reuseExistingServer: false, timeout: 30_000 },
+  // recording a video doubles the work of a slow laptop: more room then
+  timeout: process.env.LGM_E2E_VIDEO === 'on' ? 180_000 : 60_000,
+  // the checks share one desk server (and its per-client rate limits): one at a time
+  workers: 1,
+  use: {
+    baseURL,
+    viewport: { width: 1440, height: 900 },
+    // LGM_E2E_VIDEO=on records each test (the evidence clips under docs/ui-evidence/)
+    video: process.env.LGM_E2E_VIDEO === 'on' ? { mode: 'on', size: { width: 1440, height: 900 } } : 'off',
+    // a fake microphone, so the voice flow runs end to end without a person
+    launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
+  },
+  webServer: { command: `python -m lgm serve --port ${port}`, cwd: '..', url: `${baseURL}/`, reuseExistingServer: false, timeout: 30_000 },
 });

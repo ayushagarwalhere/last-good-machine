@@ -30,9 +30,9 @@ test('the hero wordmark sews itself, letter by letter, with the thread on the ne
   await expect(hero).toHaveAttribute('data-state', 'sewn', { timeout: 20_000 });
 });
 
-test('reduced motion: finished art, no thread, no loader', async ({ browser }) => {
+test('reduced motion: finished art, no thread, no loader', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
-  await page.goto('http://127.0.0.1:8766/');
+  await page.goto(`${baseURL}/`);
   await expect(page.locator('.loader')).toHaveCount(0);
   await expect(page.locator('.thread-overlay')).toHaveCount(0);
   await expect(page.locator('#hero svg.stitch')).toHaveAttribute('data-state', 'sewn');
@@ -64,6 +64,7 @@ test('the Box card shows what the endpoint returns, and hides when there is none
   await page.goto('/');
   const card = page.locator('#box-card');
   await expect(card).toBeVisible({ timeout: 20_000 });
+  await card.scrollIntoViewIfNeeded();
   await expect(card.getByRole('link', { name: 'Open the real case files in Box' })).toHaveAttribute('href', BOX.shared_link);
   await expect(card).toContainText('No case file yet');
   await expect(card).toContainText('15 passed, 0 failed');
