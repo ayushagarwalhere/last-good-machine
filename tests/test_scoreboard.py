@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -28,6 +29,14 @@ class ScoreboardTests(unittest.TestCase):
         )
         r9 = got["Round 9 (N6), 1 Jan"]
         self.assertEqual((r9["held"], r9["false"]), (1, 2))
+
+    def test_desk_counts_are_current(self):
+        web = ROOT / "lgm" / "web" / "scoreboard.json"
+        self.assertEqual(web.read_text(encoding="utf-8"), scoreboard.desk_json())
+        total = json.loads(web.read_text(encoding="utf-8"))["pre_registered"]
+        pre = [r for _, kind, _, r in scoreboard.rows() if kind == "pre-registered"]
+        self.assertEqual(total["caught"], sum(r["caught"] for r in pre))
+        self.assertEqual(total["nights"], sum(r["nights"] for r in pre))
 
     def test_runner_reviews_are_not_guard_holds(self):
         actions = [

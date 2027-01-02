@@ -100,7 +100,7 @@ class OwnerNoteAtNight(unittest.TestCase):
 class SpokenRefusalAndLabels(unittest.TestCase):
     def test_refusal_points_to_the_workos_step_up_button(self):
         self.assertIn("WorkOS", REFUSAL_LINE)
-        app_js = (ROOT / "lgm/web/app.js").read_text(encoding="utf-8")
+        app_js = (ROOT / "web/src/desk/desk.js").read_text(encoding="utf-8")
         self.assertIn("Approve with a fresh WorkOS sign-in", app_js)
         self.assertIn("Approve with a fresh WorkOS sign-in", REFUSAL_LINE)
         self.assertNotIn("token", REFUSAL_LINE.lower())

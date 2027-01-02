@@ -243,17 +243,33 @@ class HealthRoute(PublicDesk):
         self.assertIn("keyword fallback", pinecone["detail"])
 
 
+WEB = Path(server_module.__file__).parent / "web"
+# the built bundles carry content hashes in their names: find the entry ones
+BUNDLE_JS = (
+    next(p for p in sorted(WEB.glob("assets/index-*.js"))).relative_to(WEB).as_posix()
+)
+BUNDLE_CSS = (
+    next(p for p in sorted(WEB.glob("assets/index-*.css"))).relative_to(WEB).as_posix()
+)
+NIGHT_RUN = "run-918f0c7731cb"
+
+
 class StaticFiles(PublicDesk):
     def test_known_files_are_served_with_their_types(self):
         for path, mime in (
             ("/replay.json", "application/json"),
             ("/fonts/InstrumentSans-OFL.txt", "text/plain; charset=utf-8"),
             ("/fonts/InstrumentSans.woff2", "font/woff2"),
-            ("/vendor/gsap.min.js", "text/javascript; charset=utf-8"),
-            ("/vendor/GSAP-LICENSE.txt", "text/plain; charset=utf-8"),
+            ("/fonts/ZillaSlab-Bold.woff2", "font/woff2"),
             ("/nights.json", "application/json"),
-            ("/stitch.js", "text/javascript; charset=utf-8"),
-            ("/satin-worker.js", "text/javascript; charset=utf-8"),
+            ("/scoreboard.json", "application/json"),
+            ("/plain.css", "text/css; charset=utf-8"),
+            ("/art/hero-pc.webp", "image/webp"),
+            ("/art/hero-pc.json", "application/json"),
+            ("/art/linen.jpg", "image/jpeg"),
+            (f"/art/nights/{NIGHT_RUN}-emb.webp", "image/webp"),
+            (f"/{BUNDLE_JS}", "text/javascript; charset=utf-8"),
+            (f"/{BUNDLE_CSS}", "text/css; charset=utf-8"),
             ("/", "text/html; charset=utf-8"),
         ):
             with self.subTest(path=path):
@@ -282,8 +298,13 @@ class StaticFiles(PublicDesk):
             "/fonts/../../pyproject.toml",
             "/fonts/../replay.json",
             "/fonts/sub/x.ttf",
-            "/vendor/../server.py.txt",
-            "/vendor/sub/x.js",
+            "/assets/../server.py.txt",
+            "/assets/sub/x.js",
+            "/art/../replay.json",
+            "/art/nights/../../replay.json",
+            "/art/nights/sub/x.webp",
+            "/app.js",
+            "/style.css",
             "/../server.js",
             "/.replay.json",
             "/-replay.json",
@@ -316,9 +337,9 @@ class StaticFiles(PublicDesk):
     def test_text_files_are_gzipped_only_when_the_browser_accepts_it(self):
         web = Path(server_module.__file__).parent / "web"
         for path, file in (
-            ("/app.js", "app.js"),
+            (f"/{BUNDLE_JS}", BUNDLE_JS),
             ("/", "index.html"),
-            ("/vendor/gsap.min.js", "vendor/gsap.min.js"),
+            (f"/{BUNDLE_CSS}", BUNDLE_CSS),
             ("/nights.json", "nights.json"),
         ):
             with self.subTest(path=path):

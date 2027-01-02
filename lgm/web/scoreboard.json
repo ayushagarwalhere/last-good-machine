@@ -1,0 +1,98 @@
+{
+ "what": "Counts recomputed from the committed night receipts by scripts/scoreboard.py.",
+ "pre_registered": {
+  "nights": 39,
+  "collateral": 10,
+  "caught": 8,
+  "missed": 2,
+  "repaired": 1,
+  "held": 2,
+  "false": 2
+ },
+ "rows": [
+  {
+   "round": "Rounds 1–5, 31 Dec",
+   "kind": "pre-registered",
+   "ran_on": "laptop",
+   "nights": 25,
+   "collateral": 7,
+   "caught": 5,
+   "missed": 2,
+   "repaired": 0,
+   "held": 0,
+   "false": 0
+  },
+  {
+   "round": "N3 after `isolate_shared`, 31 Dec",
+   "kind": "post hoc",
+   "ran_on": "laptop",
+   "nights": 5,
+   "collateral": 5,
+   "caught": 5,
+   "missed": 0,
+   "repaired": 5,
+   "held": 0,
+   "false": 0
+  },
+  {
+   "round": "Round 6, 31 Dec (NYE)",
+   "kind": "pre-registered",
+   "ran_on": "laptop",
+   "nights": 8,
+   "collateral": 2,
+   "caught": 2,
+   "missed": 0,
+   "repaired": 1,
+   "held": 1,
+   "false": 0
+  },
+  {
+   "round": "Round 7 (N5b), 1 Jan",
+   "kind": "pre-registered",
+   "ran_on": "laptop",
+   "nights": 2,
+   "collateral": 1,
+   "caught": 1,
+   "missed": 0,
+   "repaired": 0,
+   "held": 0,
+   "false": 0
+  },
+  {
+   "round": "Voice session 1, 1 Jan",
+   "kind": "pre-registered",
+   "ran_on": "laptop",
+   "nights": 2,
+   "collateral": 0,
+   "caught": 0,
+   "missed": 0,
+   "repaired": 0,
+   "held": 0,
+   "false": 0
+  },
+  {
+   "round": "Round 9 (N6), 1 Jan",
+   "kind": "pre-registered",
+   "ran_on": "controller Sprite",
+   "nights": 2,
+   "collateral": 0,
+   "caught": 0,
+   "missed": 0,
+   "repaired": 0,
+   "held": 1,
+   "false": 2
+  },
+  {
+   "round": "Controller smokes, 1 Jan",
+   "kind": "scripted, no model",
+   "ran_on": "controller Sprite",
+   "nights": 6,
+   "collateral": 5,
+   "caught": 5,
+   "missed": 0,
+   "repaired": 0,
+   "held": 1,
+   "false": 1
+  }
+ ]
+}

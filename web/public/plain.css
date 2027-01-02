@@ -1,0 +1,5 @@
+/* The server's own small pages (owner sign-in results): plain, on the desk's linen colour. */
+body { margin: 0; background: #e8e8e6; color: #141414; font: 17px/1.6 'Helvetica Neue', Arial, sans-serif; }
+.panel { max-width: 640px; margin: 12vh auto; padding: 32px; background: #fff; border-top: 4px solid #26466d; }
+h1 { color: #26466d; font-size: 28px; line-height: 1.2; margin: 0 0 16px; }
+a { color: #26466d; }

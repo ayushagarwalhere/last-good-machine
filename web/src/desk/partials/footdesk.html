@@ -1,0 +1,28 @@
+  <div class="mcp-wrap">
+  <details class="mcp card" id="build"><summary>Read it from your own agent (MCP)</summary>
+    <p>Read-only MCP over HTTP: the committed night receipts and the desk's health. No operator actions.</p>
+    <p><label for="mcp-url">Endpoint</label> <input id="mcp-url" readonly spellcheck="false"></p>
+    <div class="table-wrap"><table class="trail"><thead><tr><th scope="col">Tool</th><th scope="col">Returns</th></tr></thead><tbody>
+      <tr><td><code>list_nights</code></td><td>Every committed night receipt: id, round, night, scenario, verdict, final phase.</td></tr>
+      <tr><td><code>get_night {id}</code></td><td>That summary for one night.</td></tr>
+      <tr><td><code>get_receipt {id}</code></td><td>The full committed receipt JSON.</td></tr>
+      <tr><td><code>health</code></td><td>Each connector's last success or error, no live call.</td></tr>
+    </tbody></table></div>
+    <pre class="out" id="mcp-curl"></pre>
+    <form id="mcp-form" class="post"><div class="input-row"><button>Try it: list_nights</button></div><div class="try-state"></div><div id="mcp-result"></div></form>
+    <p class="note">300 calls per client per hour. More in <a href="https://github.com/ayushagarwalhere/last-good-machine/blob/main/docs/mcp.md" rel="noreferrer">docs/mcp.md</a>.</p>
+  </details>
+  </div>
+  <p class="note">Replays say so. Recorded data carries its date. "Verified" means verified against the two checks shown.</p>
+  <div class="op-line"><button id="status" type="button" class="link-button">Connector status</button><button id="unlock" type="button" class="link-button">Operator</button></div>
+  <div id="health" class="card hidden" aria-live="polite"></div>
+  <section id="login" class="card hidden"><h2>Open your incident desk</h2><form id="login-form"><label for="token">Controller API token</label><div class="input-row"><input id="token" type="password" autocomplete="off" required><button>Open desk</button></div></form></section>
+  <details class="op-only card" id="operator-desk"><summary>Operator controls</summary>
+    <p id="mode" class="note"></p>
+    <div class="input-row"><button id="sample">Run the sample night</button><label>Saved run <select id="runs"><option value="">No recorded runs</option></select></label></div>
+    <div class="input-row"><button id="investigate">1. Investigate states</button><button id="rewind">2. Test a rewind</button><button id="propose">3. Verify selective repair</button><button id="apply" class="primary">4. Apply verified repair</button></div>
+    <p id="memory-state" class="note">No successful refresh yet.</p><div id="guards"></div>
+    <div class="input-row"><button id="refresh">Refresh memory</button><button id="night-two">Start a fresh guard session</button><button id="publish" class="hidden">Retry incident publication</button><button id="index" class="hidden">Index this incident in Pinecone</button></div>
+    <div id="transitions"></div><div id="proposals"></div>
+    <details><summary>Raw journal (JSON)</summary><p><button id="download" type="button">Download this run as JSON</button></p><pre id="raw">No run selected.</pre></details>
+  </details>

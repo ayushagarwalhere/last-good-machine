@@ -795,7 +795,7 @@ def publish(found, receipts, status):
         ],
         check=True,
     )
-    suite = 'python -m ruff check lgm tests && python -m ruff format --check lgm tests && node --check lgm/web/app.js && python -m pytest -q -m "not slow" && python -m pytest -q -m slow && python -m unittest discover -s tests'
+    suite = 'python -m ruff check lgm tests && python -m ruff format --check lgm tests && node --check web/src/desk/desk.js && python -m pytest -q -m "not slow" && python -m pytest -q -m slow && python -m unittest discover -s tests'
     if subprocess.run(suite, shell=True, cwd=WT).returncode:
         sys.exit(
             f"suite failed in {WT}: results are committed on lane/f-voice2, not merged"

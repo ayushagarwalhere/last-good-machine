@@ -5,6 +5,7 @@ views, rate-limited reads, and a disposable local drill. It never touches the fe
 """
 
 import base64
+import functools
 import gzip
 import hashlib
 import hmac
@@ -13,6 +14,7 @@ import json
 import re
 import secrets
 import shutil
+import sys
 import threading
 import time
 import urllib.parse
@@ -50,6 +52,15 @@ except ImportError:  # the drill is optional; the public desk works without it
     run_drill, DRILL_OPTIONS = None, []
 
 STATIC = Path(__file__).parent / "web"
+# The Vite build names its bundles by content hash (assets/index-<hash>.js), so a browser may keep one
+# for a year; every other file keeps its name across builds and is never cached.
+IMMUTABLE = "public, max-age=31536000, immutable"
+
+
+@functools.lru_cache(maxsize=64)
+def gzipped(path, mtime_ns, size):
+    """One static text file, gzipped once per version (keyed by mtime and size), not on every request."""
+    return gzip.compress(Path(path).read_bytes(), 6)
 
 
 def accepts_gzip(header):
@@ -217,6 +228,16 @@ class Limiter:
 
 class IncidentServer(ThreadingHTTPServer):
     daemon_threads = True
+    # The page opens ~20 files at once (bundles, fonts, art); the default backlog of 5 makes some
+    # connections refused (Windows) or retried after a second (Linux) while the rest are served.
+    request_queue_size = 128
+
+    def handle_error(self, request, client_address):
+        # A browser that leaves mid-download (a reload, a closed tab) is not a server fault:
+        # no traceback for it. Anything else is still reported.
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return
+        super().handle_error(request, client_address)
 
     def __init__(
         self,
@@ -1568,7 +1589,7 @@ class Handler(BaseHTTPRequestHandler):
     def page(self, code, message, title="Owner sign-in"):
         body = (
             '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Last Good Machine</title>'
-            '<link rel="stylesheet" href="/style.css"></head><body><main class="panel"><h1>'
+            '<link rel="stylesheet" href="/plain.css"></head><body><main class="panel"><h1>'
             + html.escape(title)
             + "</h1><p>"
             + html.escape(message)
@@ -1672,7 +1693,14 @@ class Handler(BaseHTTPRequestHandler):
             header, "Bearer " + self.server.token
         )
 
-    def send(self, code, body, content_type="application/json", encoding=None):
+    def send(
+        self,
+        code,
+        body,
+        content_type="application/json",
+        encoding=None,
+        cache="no-store",
+    ):
         if isinstance(body, (dict, list)):
             body = json.dumps(body).encode()
         self.send_response(code)
@@ -1681,7 +1709,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Encoding", encoding)
             self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header(
@@ -1692,13 +1720,16 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def send_static(self, name, content_type):
-        body = (STATIC / name).read_bytes()
-        # Text compresses about 4x; fonts and video are already compressed.
+        file = STATIC / name
+        cache = IMMUTABLE if name.startswith("assets/") else "no-store"
+        # Text compresses about 4x; fonts, images and video are already compressed.
         if content_type.startswith(("text/", "application/json")) and accepts_gzip(
             self.headers.get("Accept-Encoding")
         ):
-            return self.send(200, gzip.compress(body, 6), content_type, "gzip")
-        return self.send(200, body, content_type)
+            stat = file.stat()
+            body = gzipped(str(file), stat.st_mtime_ns, stat.st_size)
+            return self.send(200, body, content_type, "gzip", cache)
+        return self.send(200, file.read_bytes(), content_type, cache=cache)
 
     def do_GET(self):
         if not self.host_ok():
@@ -1709,11 +1740,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.auth_get(path, parts.query)
         if path == "/audit/workos":
             return self.audit_portal()
-        files = {
-            "/": ("index.html", "text/html; charset=utf-8"),
-            "/style.css": ("style.css", "text/css; charset=utf-8"),
-            "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-        }
+        files = {"/": ("index.html", "text/html; charset=utf-8")}
         if path in files:
             file, mime = files[path]
             return self.send_static(file, mime)
@@ -1722,15 +1749,20 @@ class Handler(BaseHTTPRequestHandler):
             ".woff2": "font/woff2",
             ".txt": "text/plain; charset=utf-8",
             ".js": "text/javascript; charset=utf-8",
+            ".css": "text/css; charset=utf-8",
             ".mp4": "video/mp4",
+            ".webp": "image/webp",
+            ".jpg": "image/jpeg",
         }
         name = path.lstrip("/")
         if (
             Path(name).suffix in static
-            and re.fullmatch(r"(?:fonts/|vendor/)?[A-Za-z0-9][A-Za-z0-9._-]*", name)
+            and re.fullmatch(
+                r"(?:fonts/|assets/|art/|art/nights/)?[A-Za-z0-9][A-Za-z0-9._-]*", name
+            )
             and (STATIC / name).is_file()
         ):
-            # Fixed folders, no "..": replay.json, fonts, vendored scripts and their licences.
+            # Fixed folders, no "..": the built bundles (assets/), the embroidery (art/), fonts, data files.
             return self.send_static(name, static[Path(name).suffix])
         if path == "/live-receipts.json":
             receipts = STATIC / "live-receipts.json"
@@ -1802,6 +1834,9 @@ class Handler(BaseHTTPRequestHandler):
                 if self.server.local
                 else {"token_required": True},
             )
+        if path.startswith("/api/public/"):
+            # The public side never asks for a token: a route this desk lacks is a 404, not a 401.
+            return self.send(404, {"error": "Not found"})
         token_ok = self.authorized()
         if not token_ok and not (path.startswith("/api/jobs/") and self.owner()):
             return self.send(401, {"error": "API token required"})
