@@ -107,6 +107,15 @@ export const PANELS: Panel[] = [
 ];
 export const NIGHT9_FILE = NIGHT9;
 
+/** Night 9's woven label, read from its raw receipt (content.test.ts checks each against the file). */
+export const NIGHT9_LABEL = {
+  model: 'claude-haiku-5-5',
+  started: '2026-12-31T23:12',
+  finished: '2026-12-31T23:21',
+  actions: 10,
+  source: RECEIPT,
+};
+
 /** Footer marquee: lines from night 9's receipts and journal, and the owner's spoken boundary, as written. */
 export const JOURNAL_LINES: { text: string; source: string }[] = [
   { text: 'I’ll start by looking at what’s in the project.', source: RECEIPT },

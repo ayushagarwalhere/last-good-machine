@@ -6,7 +6,10 @@ import { threads } from './store';
 
 const NS = 'http://www.w3.org/2000/svg';
 
-type Live = { rope: Rope; shadow: SVGPathElement; line: SVGPathElement; needle: SVGGElement; fade: number };
+type Live = { rope: Rope; shadow: SVGPathElement; line: SVGPathElement; needle: SVGGElement; doneAt: number };
+
+/** A let-go thread fades out over this long, then it is removed (well inside the 400 ms the page allows). */
+const LET_GO_MS = 200;
 
 export function ThreadOverlay() {
   const ref = useRef<SVGSVGElement>(null);
@@ -20,13 +23,16 @@ export function ThreadOverlay() {
         line = document.createElementNS(NS, 'path');
       shadow.setAttribute('class', 'thread-shadow');
       line.setAttribute('class', 'thread-line');
+      line.dataset.key = key;
       line.style.stroke = color;
       const needle = (document.getElementById('needle-sprite') as unknown as SVGGElement).cloneNode(true) as SVGGElement;
       needle.removeAttribute('id');
       needle.setAttribute('class', 'needle');
-      svg.append(shadow, line, needle);
+      // a bare thread is the needle alone: no rope crossing the text
+      if (t.bare) svg.append(needle);
+      else svg.append(shadow, line, needle);
       svg.style.willChange = 'contents';
-      return { rope: makeRope(t.anchor(), t.needle), shadow, line, needle, fade: 1 };
+      return { rope: makeRope(t.anchor(), t.needle), shadow, line, needle, doneAt: 0 };
     };
     const frame = (now: number) => {
       for (const [key, t] of threads) {
@@ -35,10 +41,12 @@ export function ThreadOverlay() {
           l = make(key, t.color);
           live.set(key, l);
         }
+        let fade = 1;
         if (t.done) {
-          // the thread is let go: it fades in a fifth of a second, then the drawing's thread is removed
-          l.fade -= 0.08;
-          if (l.fade <= 0) {
+          // the thread is let go: it fades by the clock (not per frame, so a slow frame rate cannot hold it up), then it is removed
+          l.doneAt ||= now;
+          fade = 1 - (now - l.doneAt) / LET_GO_MS;
+          if (fade <= 0) {
             l.shadow.remove();
             l.line.remove();
             l.needle.remove();
@@ -46,12 +54,14 @@ export function ThreadOverlay() {
             threads.delete(key);
             continue;
           }
-        } else l.fade = 1;
-        stepRope(l.rope, t.anchor(), t.needle);
-        const d = ropePath(l.rope.pts);
-        l.line.setAttribute('d', d);
-        l.shadow.setAttribute('d', d);
-        l.line.style.opacity = l.shadow.style.opacity = l.needle.style.opacity = String(l.fade);
+        } else l.doneAt = 0;
+        if (!t.bare) {
+          stepRope(l.rope, t.anchor(), t.needle);
+          const d = ropePath(l.rope.pts);
+          l.line.setAttribute('d', d);
+          l.shadow.setAttribute('d', d);
+        }
+        l.line.style.opacity = l.shadow.style.opacity = l.needle.style.opacity = String(fade);
         // the needle dips through the cloth and back about 14 times a second
         const bob = Math.sin(now / 11) * 2.2;
         l.needle.setAttribute('transform', `translate(${t.needle.x.toFixed(1)} ${(t.needle.y + bob).toFixed(1)})`);

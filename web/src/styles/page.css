@@ -316,7 +316,7 @@
 /* ---------- movie ---------- */
 .movie {
   position: relative;
-  padding: calc(24 * var(--u)) calc(14 * var(--u)) calc(40 * var(--u));
+  padding: calc(24 * var(--u)) calc(14 * var(--u)) var(--sec);
 }
 .movie::before {
   content: '';
@@ -338,19 +338,47 @@
 }
 .movie-art {
   width: calc(900 * var(--u));
-  margin: calc(60 * var(--u)) auto 0;
+  margin: calc(48 * var(--u)) auto 0;
+  /* the hill art runs off its own artboard at the left, right and bottom: the mask closes it into one
+     patch, its cut edge roughened like the ends of fill stitches (the art file itself is untouched) */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 980 430' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-2%' y='-2%' width='104%' height='104%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .9' numOctaves='1' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='5' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' fill='%23fff' d='M-10 -10H990V168L966 174C968 240 958 316 934 358C906 404 830 404 740 396C620 385 540 418 420 416C300 414 210 394 130 402C66 408 30 384 20 340C10 300 8 240 18 188L-10 180Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 980 430' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-2%' y='-2%' width='104%' height='104%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .9' numOctaves='1' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='5' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' fill='%23fff' d='M-10 -10H990V168L966 174C968 240 958 316 934 358C906 404 830 404 740 396C620 385 540 418 420 416C300 414 210 394 130 402C66 408 30 384 20 340C10 300 8 240 18 188L-10 180Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+.movie-foot {
+  width: calc(900 * var(--u));
+  margin: calc(20 * var(--u)) auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(28 * var(--u));
+}
+.film-note {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: right;
+  color: #33333a;
 }
 .movie .play {
-  position: absolute;
-  right: calc(24 * var(--u));
-  bottom: calc(40 * var(--u));
-  width: calc(260 * var(--u));
+  flex: none;
+  width: calc(230 * var(--u));
   min-width: 150px;
+  height: auto;
   padding: 8px;
+  border-radius: 0;
   background: none;
   border: 0;
   box-shadow: none;
   cursor: pointer;
+}
+.movie .play .stitch {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: translate 0.3s var(--ease);
 }
 .movie .play::before {
   display: none;
@@ -359,16 +387,12 @@
 .movie .play:focus-visible .stitch {
   translate: 0 -2px;
 }
-.film-box {
-  max-width: calc(900 * var(--u));
-  margin: var(--s3) auto 0;
-}
 
 /* ---------- generic sections ---------- */
 .section {
   max-width: calc(1240 * var(--u));
   margin: 0 auto;
-  padding: calc(110 * var(--u)) var(--s3) var(--s4);
+  padding: var(--sec) var(--s3);
 }
 .section.frame-run::before,
 .concept-sec::before {
@@ -625,13 +649,21 @@
   .journal {
     grid-template-columns: 1fr;
   }
-  .movie-art {
+  .movie-art,
+  .movie-foot {
     width: 100%;
   }
+  .movie-foot {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+  }
   .movie .play {
-    position: static;
-    margin: 12px 0 0 auto;
-    display: block;
+    width: 170px;
+  }
+  .film-note {
+    text-align: left;
   }
   .concept {
     grid-template-columns: 1fr;
@@ -640,7 +672,7 @@
     display: none;
   }
   .section {
-    padding: 64px 16px 32px;
+    padding: var(--sec) 16px;
   }
   .journal-side {
     writing-mode: horizontal-tb;
@@ -690,7 +722,6 @@
 .track-card,
 .night-card,
 .progress,
-.film-poster,
 .steps-box {
   background-color: transparent;
   background-image: url('/art/run-h.webp'), url('/art/run-h.webp'), url('/art/run-v.webp'), url('/art/run-v.webp');

@@ -38,6 +38,8 @@ export type Thread = {
   color: string;
   /** Set when the drawing completes: the overlay lets the thread go. */
   done: boolean;
+  /** Needle only, no rope: a touch screen's thread would hang from the top edge across the text. */
+  bare: boolean;
 };
 
 /** key -> live thread. One drawing per key: starting a drawing again replaces its thread. */
