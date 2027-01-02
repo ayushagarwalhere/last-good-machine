@@ -51,6 +51,17 @@ class NightFeed(PublicDesk):
         assert "at the owner's request" in night["governance"]
         assert "not a pre-registered round" in night["governance"]
         assert "written by the operator at the owner's request" in night["title"]
+        night2 = dict(
+            receipt,
+            title="Night N5 boot, written by the operator at the owner's request)",
+        )
+        (Path(self.nights.name) / "run-0fbbed0ce563.json").write_text(
+            json.dumps(night2)
+        )
+        [night] = json.loads(self.request("GET", "/api/public/nights")[1])["nights"]
+        assert night["title"] == (
+            "Owner-governed night (task from Box, written by the operator at the owner's request)"
+        )  # nights 2 and 3 were recorded with this broken title
         owner = dict(receipt, task_written_by="box-user")
         (Path(self.nights.name) / "run-0fbbed0ce563.json").write_text(json.dumps(owner))
         [night] = json.loads(self.request("GET", "/api/public/nights")[1])["nights"]
