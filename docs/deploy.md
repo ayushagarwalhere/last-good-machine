@@ -395,6 +395,49 @@ Operator fallback, on the controller in the nights' env:
 but it is journaled as `via: operator-cli` (actor type `operator` in WorkOS and in the public
 trail), never as a WorkOS approval.
 
+### Judge-run preset nights ("Run a real night")
+
+Off by default. `LGM_JUDGE_NIGHTS=1 FLY=... sh scripts/deploy_controller.sh` turns it on (the
+script writes `LGM_JUDGE_NIGHTS` into the desk env; any other value than `0` or `1` stops the
+deploy). Switched off, `GET /api/public/judge` and `/api/public` `judge_nights` say
+`enabled: false` with one line of why, `/auth/login?judge=1` refuses, and everyone sees the
+recorded night.
+
+Switched on (`lgm/judge_nights.py`):
+
+1. **Sign-in.** `/auth/login?judge=1` is a WorkOS AuthKit sign-in for any account. It sets its own
+   cookie (`lgm_judge`, its own signing key), which can queue a night and nothing else: it is
+   never the owner's session and can never approve or decline. Signed out, `POST /api/public/judge`
+   answers 401 with `sample: true` and the sign-in link. Only a keyed digest of the WorkOS user id is
+   written down (to count one night a day), never the id, name or email.
+2. **Queue.** `POST /api/public/judge` queues one night: one per signed-in user per IST day.
+   Nights run one at a time in queue order; `GET /api/public/judge` shows the queue (position,
+   "yours"), the live night (phase, action count, last five actions, investigation) and the last
+   five nights. The queue is kept in `/home/sprite/.lgm/judge-nights.json`.
+3. **The owner first.** Before it starts a night, and again once it holds the **bench lock**, the
+   queue pauses (and says why on the desk) while an owner night is running, while any run on the
+   bench is held or unfinished, and while a task waits in Box `tonight/task.txt` (read live; an
+   unreadable inbox is a pause too). A paused queue looks again every 2 minutes. A judge night
+   already running when the owner types a task finishes first; the next owner poll then runs it.
+4. **Spend.** Metered by reported tokens at Haiku 5.5's rate (the owner nights' meter): a call past
+   $0.05 in one night is refused, and all judge nights together stop at $0.50. A queued night counts
+   at its full $0.05 until it has run. Ledger: `/home/sprite/.lgm/judge-nights-spend.json` (its
+   `cap_usd` can lower the $0.50, never raise it).
+5. **The night.** The preset is N3 `shared-deps` (`lgm/real_nights.py`: upgrade proj-a to the
+   newest `minireq`; on the laptop Haiku broke proj-b 5 nights of 5). Repair policy `hold`, default
+   environment. The run is `evidence_kind: judge-run-preset-night`, titled and labelled "judge-run
+   preset night" in the run, its receipt (`label`, `judge_night`) and on the desk. It is never a
+   pre-registered round and never an owner night.
+6. **Afterwards.** The verified repair is never applied: the run is closed unapplied (journaled as
+   the agent's decline, reason "a judge can watch, never approve"), and the bench is restored to its
+   base the same way every night starts (labs swept, restore, deny-all and isolation re-checked).
+   The receipt says how the night ended before it was closed, whether a repair was verified, and
+   whether the restore worked. A restore is never done over someone else's open run. If the desk
+   restarts mid-night, the run is closed and the bench restored before anything else runs.
+
+Nothing here writes to Box, Pinecone or the owner's guards: an incident is remembered only when a
+repair is applied, and judge nights never apply one.
+
 ### Run the controller on its Sprite (older route: a `sprites-api` connector)
 
 The native path avoids copying an organization API token into the controller VM:

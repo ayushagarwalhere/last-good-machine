@@ -105,6 +105,11 @@ these nights are not a pre-registered round). The counts come from receipts; the
 - **"Break it yourself" on the desk is a scripted local sample by design:** recorded replays plus one
   live local run, never a Sprite night, so a public button can't take the owner's only Sprite slot
   ([why](docs/deploy.md)). The real Sprite path is the owner's own nights and round 9.
+- **"Run a real night" for judges is built and switched off** (`LGM_JUDGE_NIGHTS=0`) while the owner runs
+  phone nights on the one bench. Switched on, a judge signed in with WorkOS queues the N3 task as a
+  *judge-run preset night*: one at a time, behind every owner night, $0.05 a night and $0.50 in all, one a day
+  per judge. Its repair is never applied and the bench goes back to its base ([how](docs/deploy.md#judge-run-preset-nights-run-a-real-night)).
+  None has run yet; signed out, you watch the recorded night.
 - **Owner-governed nights are built but none has run yet**; a held one is decided on the desk with WorkOS step-up, tested with a fake WorkOS, not yet live.
 - **No unscripted controller night has broken the bystander**, so the controller's bisect and repair are
   shown only by scripted smokes.
