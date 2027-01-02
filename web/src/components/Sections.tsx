@@ -150,10 +150,7 @@ export function MovieBlock() {
       <h2 id="film-title" className="movie-title">
         “Last Good Machine”: one night, sewn back together.
       </h2>
-      <div className="movie-art">
-        <Stitch art="movie" label="Embroidered night landscape: a hill under a crescent moon" />
-      </div>
-      {/* until the film is cut, PLAY plays the recorded night walk (desk.js adds the night's recorded date to the note) */}
+      {/* the stitched PLAY opens the published film; with no FILM_URL it plays the recorded night walk */}
       <div className="movie-foot">
         <p className="film-note" id="film-note">
           {FILM_URL
@@ -292,7 +289,7 @@ export function Product() {
             <button type="button" className="track-card how-open" data-track={p.key} aria-haspopup="dialog">
               <span className="how-open-word">{p.open}</span>
               <span className="tc-state">
-                <span className="bulb"></span>
+                <span className="bulb" aria-hidden="true"></span>
                 <span className="tc-word"></span>
               </span>
             </button>

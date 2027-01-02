@@ -480,6 +480,24 @@ class BoxCard(unittest.TestCase):
         self.assertEqual(card["last_owner_actions"][0]["recorded"], "31 Dec 2026")
         self.assertEqual(card["sha1_checks"]["sources"][0]["passed"], 0)
 
+    def test_the_card_says_who_wrote_each_task(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            for i in range(3):
+                (folder / f"run-00000000000{i}.json").write_text(
+                    json.dumps(owner_receipt(task_written_by="operator"))
+                )
+            (folder / "run-000000000009.json").write_text(json.dumps(owner_receipt()))
+            card = box_card(folder)
+        self.assertEqual(
+            (
+                card["owner_nights_run"],
+                card["tasks_by_operator"],
+                card["tasks_by_owner"],
+            ),
+            (4, 3, 1),
+        )
+
     def test_owner_receipts_fill_the_card_and_other_receipts_are_left_out(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)

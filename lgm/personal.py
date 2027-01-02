@@ -68,6 +68,12 @@ def ist_clock(stamp):
         return None
 
 
+STOPPED = {
+    "blocked": "blocked",
+    "review_required": "held for review",
+}  # guard outcomes: the action never ran
+
+
 def _culprits(run):
     record = run.get("incident") or {}
     transitions = record.get("transitions") or (run.get("investigation") or {}).get(
@@ -158,15 +164,28 @@ def brief(run, book=None, asked=None):
     culprits = _culprits(run)
     parts = ["This is the sample replay, not a real night."] if is_sample(run) else []
     if actions:
-        fine = len(actions) - len(culprits)
+        # actions the guard stopped never ran, so they were not what you asked for either
+        stopped = [
+            a
+            for a in actions
+            if a.get("status") in STOPPED and a.get("id") not in culprits
+        ]
+        fine = len(actions) - len(culprits) - len(stopped)
         parts.append(
             f"While you slept your agent took {_plural(len(actions), 'action')}."
         )
-        parts.append(
-            "All of them were what you asked for."
-            if not culprits
-            else f"{fine} {'was' if fine == 1 else 'were'} what you asked for."
-        )
+        if not culprits and not stopped:
+            parts.append("All of them were what you asked for.")
+        elif not stopped:
+            parts.append(f"{fine} {'was' if fine == 1 else 'were'} what you asked for.")
+        else:
+            said = ", ".join(
+                f"action {a.get('number', '?')} was {STOPPED[a['status']]}"
+                for a in stopped
+            )
+            parts.append(
+                f"{fine} of {len(actions)} {'was' if fine == 1 else 'were'} what you asked for; {said}."
+            )
     else:
         parts.append("I checked your night run.")
     for action in actions:

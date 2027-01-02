@@ -78,6 +78,11 @@ export function App() {
             <line x1="0" y1="0.7" x2="3.4" y2="0.7" stroke="#5E7BA3" strokeWidth="0.6" />
             <line x1="0" y1="2.4" x2="3.4" y2="2.4" stroke="#2C4462" strokeWidth="1.1" />
           </pattern>
+          {/* the weave of a woven label (the night walk's lab tags): fine warp and weft over the tape's own colour */}
+          <pattern id="weave" width="3" height="2" patternUnits="userSpaceOnUse">
+            <rect width="1" height="2" fill="#fff" fillOpacity="0.08" />
+            <rect y="1" width="3" height="1" fill="#000" fillOpacity="0.05" />
+          </pattern>
           <pattern id="satin-gold" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
             <rect width="3" height="3" fill="#B8891A" />
             <line x1="0" y1="0.8" x2="3" y2="0.8" stroke="#E2C15A" strokeWidth="0.7" />

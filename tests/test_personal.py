@@ -66,6 +66,28 @@ class Brief(unittest.TestCase):
         )
         self.assertIsNone(brief["asked_once"])
 
+    def test_blocked_and_held_actions_are_not_counted_as_asked_for(self):
+        actions = [
+            {
+                "id": f"action-{i}",
+                "number": i,
+                "status": "done",
+                "input": {"kind": "run_command"},
+            }
+            for i in range(1, 10)
+        ]
+        actions[7]["status"] = "blocked"
+        run = {"actions": actions}
+        self.assertIn(
+            "8 of 9 were what you asked for; action 8 was blocked.",
+            personal.brief(run)["text"],
+        )
+        actions[2]["status"] = "review_required"
+        self.assertIn(
+            "7 of 9 were what you asked for; action 3 was held for review, action 8 was blocked.",
+            personal.brief(run)["text"],
+        )
+
     def test_red_check_is_named_and_samples_say_so(self):
         run = fixture_run(
             backend="local-simulation", evidence_kind="scripted-local-fixture"

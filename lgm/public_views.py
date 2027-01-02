@@ -418,6 +418,11 @@ def box_card(receipts_folder):
     case = (last or {}).get("box_case_files") or {}
     return {
         "owner_nights_run": len(nights),
+        # who wrote each night's task into tonight/task.txt: the operator at the owner's request, or the owner
+        "tasks_by_operator": sum(
+            n.get("task_written_by") == "operator" for n in nights
+        ),
+        "tasks_by_owner": sum(n.get("task_written_by") != "operator" for n in nights),
         "shared_link": BOX_SHARED_LINK,
         "label": "Owner-governed nights from Box: not a pre-registered round",
         "last_owner_actions": actions
