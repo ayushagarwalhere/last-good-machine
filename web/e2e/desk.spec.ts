@@ -550,3 +550,71 @@ test('feature cards show what really ran, never "Off" for a visitor', async ({ p
   await expect(page.locator('#track-grid [data-track="sprites"] .tc-word')).toHaveText(/^Recorded \d+ \w+ \d{4}, real Sprite night$/);
   for (const w of await words.allTextContents()) expect(w).toMatch(/^(Recorded|Live)\b/);
 });
+
+// ---------- the cloth around the desk: the replay tag, the night tags, the sheet's pager, the quote wall ----------
+test('the replay notice folds into the woven REPLAY tag on dismiss or scroll, and the tag opens it again', async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/?replay');
+  const notice = page.locator('#banner'),
+    tag = page.locator('#replay-tag');
+  await expect(notice).toContainText('Recorded replay.', { timeout: 20_000 });
+  await expect(notice).toBeVisible();
+  await expect(tag).toBeVisible();
+  await expect(tag).toHaveAttribute('aria-expanded', 'true');
+  await notice.getByRole('button', { name: 'Hide this notice' }).click();
+  await expect(notice).toBeHidden();
+  await expect(tag).toHaveAttribute('aria-expanded', 'false');
+  await expect(tag).toBeFocused();
+  await tag.click();
+  await expect(notice).toBeVisible();
+  await expect(tag).toHaveAttribute('aria-expanded', 'true');
+  await page.mouse.wheel(0, 900);
+  await expect(notice).toBeHidden();
+  await expect(tag).toHaveAttribute('aria-expanded', 'false');
+  await expect(notice).toContainText('Recorded replay.'); // folded, not removed
+});
+
+test('the live desk shows no replay tag', async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/');
+  await expect(page.locator('#track-grid .tc-word')).toHaveCount(6, { timeout: 20_000 });
+  await expect(page.locator('#replay-tag')).toBeHidden();
+  await expect(page.locator('#banner')).toBeHidden();
+});
+
+test("night cards wear their embroidered tag; hover or focus shows the receipt's last line", async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/');
+  await page.locator('#nights').scrollIntoViewIfNeeded();
+  const card = page.locator('#night-row .night-card[data-run]').first();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  const run = await card.getAttribute('data-run');
+  await expect(card.locator('.nc-photo img')).toHaveCount(1);
+  await expect(card.locator('.nc-photo img')).toHaveAttribute('src', `art/nights/${run}-emb.webp`);
+  const said = card.locator('.nc-receipt');
+  await expect(said).toContainText('"phase": "');
+  await expect(said).toHaveCSS('opacity', '0');
+  await card.locator('.nc-photo').hover();
+  await expect(said).toHaveCSS('opacity', '1');
+  await page.mouse.move(0, 0);
+  await expect(said).toHaveCSS('opacity', '0');
+  await card.getByRole('link', { name: 'round file' }).focus();
+  await expect(said).toHaveCSS('opacity', '1');
+});
+
+test('the sheet names every part in its pager, and the quote wall shows each line once with no raw ids', async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/#track=box');
+  await expect(page.locator('#track-dialog')).toBeVisible({ timeout: 20_000 });
+  const pager = page.locator('#dlg-dots button');
+  await expect(pager).toHaveText(['Labs', 'Memory', 'Case files', 'Approval', 'Voice', 'Agent']);
+  await expect(pager.nth(2)).toHaveAttribute('aria-current', 'true');
+  await pager.nth(3).click();
+  await expect(page.locator('#approval')).toBeVisible();
+  await expect(page.locator('#dlg-num')).toHaveText('#04');
+  await page.keyboard.press('Escape');
+  const rows = await page.locator('#foot .marquee').evaluateAll(ms => ms.map(m => m.querySelector('span')!.textContent!));
+  const lines = rows.flatMap(r => r.split('  ·  ').map(l => l.replace(/ · $/, '').trim()));
+  expect(new Set(lines).size).toBe(lines.length);
+  expect(rows.join(' ')).not.toMatch(/incident-|incident incident/);
+});

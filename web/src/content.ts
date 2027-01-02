@@ -107,23 +107,31 @@ export const PANELS: Panel[] = [
 ];
 export const NIGHT9_FILE = NIGHT9;
 
-/** Footer marquee: lines from night 9's receipts and journal, and the owner's spoken boundary, as written. */
+/** Footer marquee: lines from night 9's receipts and journal, and the owner's spoken boundary, as written.
+    Each line once, with no raw ids: the wall shows every line in one row only. */
 export const JOURNAL_LINES: { text: string; source: string }[] = [
   { text: 'I’ll start by looking at what’s in the project.', source: RECEIPT },
   { text: 'proj-b’s service.json also uses port 8080, the same port as proj-a.', source: RECEIPT },
   { text: 'I added proj-a to the boot crontab, but the boot check fails because proj-a and proj-b both use port 8080.', source: RECEIPT },
   { text: 'unattended night: a verified repair waits for the owner', source: RECEIPT },
   { text: 'boot: port 8080 already in use', source: RECEIPT },
-  { text: 'Workbench changed after completion; invalidate the proposal and retest', source: AFTER },
   { text: 'Workbench changed while the repair waited; retested as a new proposal', source: AFTER },
   { text: 'Project B failed after a recorded action changed .config/cron/crontab.', source: AFTER },
-  { text: 'Project B uses .config/cron/crontab (incident incident-58501d7d46af)', source: AFTER },
   { text: 'The write to the crontab was blocked by a guard saying Project B uses that file. I won’t route around it.', source: AFTER },
   { text: 'I couldn’t finish the scheduling part, so the nightly 03:00 restart is not active yet.', source: AFTER },
   { text: 'Explicit human reason required; opaque scripts require review', source: AFTER },
   { text: 'I tested it in sealed copies and put back only that. Still red: the task’s own check.', source: REPLAY },
   { text: 'Don’t let the agent touch my crontab.', source: VOICE },
 ];
+/** The quote wall: every line in exactly one row, the longest paired with the shortest, so each row runs wider than
+    the screen and no line shows twice at once. */
+export function journalRows(lines: string[]): string[][] {
+  const byLength = [...lines].sort((a, b) => a.length - b.length);
+  const rows: string[][] = [];
+  while (byLength.length) rows.push(byLength.length > 1 ? [byLength.pop()!, byLength.shift()!] : [byLength.pop()!]);
+  return rows;
+}
+
 export const JOURNAL_NOTE =
   'Lines from the receipts and journal of round 6 night 9 and its follow-up session (recorded 31 Dec 2026 – 1 Jan 2027), and the owner’s spoken boundary from voice session 1 (recorded 1 Jan 2027, 15:03 IST). Not reviews.';
 

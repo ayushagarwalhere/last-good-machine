@@ -1,6 +1,6 @@
 // Every quote on the page is copied from a committed file: this reads the file each one names and finds it there.
 import { describe, expect, it } from 'vitest';
-import { BIG_NUMBER, BOX_CASE_FILES, JOURNAL_LINES, PANELS, PARTS } from './content';
+import { BIG_NUMBER, BOX_CASE_FILES, JOURNAL_LINES, PANELS, PARTS, journalRows } from './content';
 
 // the committed files the page may quote, read as text (keys are relative to this file)
 const FILES = import.meta.glob(
@@ -48,6 +48,15 @@ describe('page words come from the receipts', () => {
   it('quotes every marquee line from its named source', () => {
     expect(JOURNAL_LINES.length).toBeGreaterThan(8);
     for (const l of JOURNAL_LINES) expect(foundIn(l.text, l.source), `${l.text} in ${l.source}`).toBe(true);
+  });
+
+  it('shows each marquee line once, with no raw incident ids', () => {
+    const texts = JOURNAL_LINES.map(l => l.text);
+    expect(new Set(texts).size).toBe(texts.length);
+    for (const t of texts) expect(t).not.toMatch(/incident-[0-9a-f]|run-[0-9a-f]{6}/);
+    const rows = journalRows(texts);
+    expect(rows.flat().sort()).toEqual([...texts].sort());
+    expect(journalRows(['a', 'bb', 'ccc'])).toEqual([['ccc', 'a'], ['bb']]);
   });
 
   it('takes the stitched number from the attack run', () => {

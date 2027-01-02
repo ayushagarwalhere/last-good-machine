@@ -78,6 +78,10 @@ export function Header() {
       <nav className="nav" aria-label="Sections">
         <Nav current={current} />
         <div className="top-right">
+          {/* the folded replay notice (desk.js shows it on a recorded copy and opens the notice again) */}
+          <button id="replay-tag" type="button" className="woven-tag hidden" aria-controls="banner" aria-expanded="false">
+            Replay<span className="sr-only"> notice</span>
+          </button>
           <a id="auth-login" className="owner-link hidden" href="auth/login">
             Owner sign-in
           </a>

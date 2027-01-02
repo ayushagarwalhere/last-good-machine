@@ -9,6 +9,7 @@ import {
   PARTS,
   JOURNAL_LINES,
   JOURNAL_NOTE,
+  journalRows,
   NIGHT9_FILE,
   PANELS,
   REPO,
@@ -314,8 +315,8 @@ export function Nights() {
           <Stitch art="nights-title" label="The nights" />
         </div>
         <p className="nts-sub" id="nights-sub">
-          Every graded night, from the committed receipts. Misses sit next to the hits. Each card’s photo is a screenshot of that night’s
-          receipt; hover it for the embroidered version.
+          Every graded night, from the committed receipts. Misses sit next to the hits. Each card wears its night’s embroidered tag; hover
+          or focus it for the line that night’s receipt ends on.
         </p>
       </div>
       <Island html={nights} className="nts-deck" />
@@ -368,14 +369,7 @@ export function DenimFooter() {
       nearing.disconnect();
     };
   }, []);
-  // twelve rows, each starting further along the same real lines, so the wall of quotes never lines up
-  const rows = Array.from({ length: 12 }, (_, k) => {
-    const at = (k * 5) % JOURNAL_LINES.length;
-    return JOURNAL_LINES.slice(at)
-      .concat(JOURNAL_LINES.slice(0, at))
-      .map(l => l.text);
-  });
-  const sizes = ['m', 's', 'l', 's', 's', 'm', 's', 'l', 's', 'm', 's', 's'] as const;
+  const rows = journalRows(JOURNAL_LINES.map(l => l.text));
   return (
     <footer className={'foot denim' + (near ? ' woven' : '')} id="foot" ref={ref}>
       <div className="foot-top">
@@ -385,7 +379,7 @@ export function DenimFooter() {
           </p>
           <div className={'marquees' + (moving ? ' moving' : '')}>
             {rows.map((r, i) => (
-              <Marquee key={i} lines={r} reverse={i % 2 === 1} size={sizes[i]} />
+              <Marquee key={i} lines={r} reverse={i % 2 === 1} size={i % 2 ? 'm' : 'l'} />
             ))}
           </div>
           <ul className="sr-only">

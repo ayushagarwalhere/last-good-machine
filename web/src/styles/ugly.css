@@ -95,8 +95,7 @@ html[data-ugly='on'] .bauble + .bauble::after {
   background: radial-gradient(circle at 35% 35%, #fff 0 18%, #8ee59f 30%, var(--yarn-green) 62%, #12622a 100%);
 }
 html[data-ugly='on'] .top-right .ugly-toggle {
-  color: var(--yarn-red);
-  text-decoration-color: var(--yarn-green);
+  background: var(--yarn-red);
 }
 
 /* the jingle on the snag: the bystander's bauble rings when the culprit breaks it (sound: desk.js) */

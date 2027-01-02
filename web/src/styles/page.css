@@ -413,31 +413,73 @@
 
 /* the big number */
 
-/* the nights carousel: each card's photo swaps to its embroidered twin on hover */
+/* the nights carousel: each card's face is its embroidered tag; hover or focus shows the receipt's last line */
 .nc-photo {
   position: relative;
   margin: 0 0 var(--s2);
   aspect-ratio: 280 / 150;
   overflow: hidden;
-  background: var(--white);
-  outline: 1px solid rgb(38 70 109 / 0.25);
-}
-.nc-photo img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.nc-photo .nc-emb {
-  opacity: 0;
-  transition: opacity 0.45s ease;
   background: var(--linen) url('/art/linen.jpg') repeat;
   background-size: 336px 336px;
 }
-.night-card:hover .nc-emb,
-.night-card:focus-within .nc-emb {
+.nc-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.nc-receipt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  text-align: center;
+  background: rgb(232 232 230 / 0.94);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.nc-said {
+  font: 700 14px/1 var(--slab);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--thread);
+}
+.nc-receipt code {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.night-card:hover .nc-receipt,
+.night-card:focus-within .nc-receipt {
   opacity: 1;
+}
+/* no hover on a touch screen: the line sits under the tag instead */
+@media (hover: none) {
+  .nc-photo {
+    aspect-ratio: auto;
+  }
+  .nc-photo img {
+    height: auto;
+    aspect-ratio: 280 / 150;
+  }
+  .nc-receipt {
+    position: static;
+    opacity: 1;
+    padding: 8px 10px 10px;
+    gap: 4px;
+    background: none;
+  }
+  .nc-receipt code {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc-receipt {
+    transition: none;
+  }
 }
 .filters .button,
 .filters button {
@@ -553,8 +595,27 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
-  font-size: 15px;
+  gap: 4px 22px;
+}
+/* small white-thread slab wordmarks on a running-stitch line, sewn solid on hover and focus */
+.foot-nav a {
+  display: inline-block;
+  padding: 8px 0 9px;
+  color: #fff;
+  font: 700 15px/1 var(--slab);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.75) 0 5px, transparent 5px 9px) left bottom / 100% 1.5px no-repeat;
+}
+.foot-nav a:hover {
+  color: #fff;
+  background-image: linear-gradient(#fff, #fff);
+}
+.foot-nav a:focus-visible {
+  outline: 2px dashed #fff;
+  outline-offset: 4px;
 }
 .page-top {
   display: flex;
@@ -775,19 +836,62 @@
   box-shadow: inset 0 0 0 1.4px var(--thread);
   border-radius: 999px;
 }
-.top-right .sound-toggle,
-.top-right .ugly-toggle {
+/* Header controls are small woven tags: a stitched outline when off, a navy woven label when on.
+   They stay real buttons with the page's dashed focus ring. */
+.top-right .toggle,
+.woven-tag {
   min-height: 32px;
-  padding: 4px 0;
-  font: 600 14px/1 var(--font);
+  padding: 7px 12px 6px;
+  font: 700 14px/1 var(--slab);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--thread);
-  background: none;
+  background: rgb(255 255 255 / 0.35);
   box-shadow: none;
-  text-decoration: underline;
-  text-decoration-style: dashed;
-  text-underline-offset: 4px;
+  border-radius: 0;
+  outline: 1.4px dashed rgb(38 70 109 / 0.8);
+  outline-offset: -4px;
 }
-.top-right .sound-toggle::before,
-.top-right .ugly-toggle::before {
+.top-right .toggle::before,
+.woven-tag::before {
   display: none;
+}
+.top-right .toggle[aria-pressed='true'],
+.woven-tag {
+  color: #fff;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 2px), var(--thread);
+  outline-color: rgb(255 255 255 / 0.55);
+  box-shadow: 0 1px 0 rgb(11 21 34 / 0.3);
+}
+.top-right .toggle:hover,
+.woven-tag:hover {
+  outline-style: solid;
+}
+.top-right .toggle:focus-visible,
+.woven-tag:focus-visible {
+  outline: 2px dashed var(--thread);
+  outline-offset: 3px;
+}
+/* the folded replay notice: open, the tag reads as pressed in */
+.woven-tag[aria-expanded='true'] {
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.35);
+}
+@media (max-width: 767px) {
+  .top-right {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .top-right .toggle,
+  .woven-tag {
+    padding: 7px 9px 6px;
+    letter-spacing: 0.03em;
+  }
+  /* the longest tag takes the first row, so the three fit in two rows above the hero */
+  .top-right .ugly-toggle {
+    order: -1;
+  }
 }

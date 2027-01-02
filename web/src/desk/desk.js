@@ -1395,12 +1395,12 @@ async function loadReceipts() {
 // The product's parts, each in its own words; the service behind it is a small credit, never the headline.
 // Keys and panels are stable: #track=<key> deep links and the voice session scripts open them.
 const TRACKS = [
-  {key: 'sprites', n: '01', name: 'Every try runs in a throwaway copy of your machine', credit: 'Fly Sprites', line: 'Each action is checkpointed; every test forks a locked-down lab from one and deletes it after.', panel: 'proof'},
-  {key: 'pinecone', n: '02', name: 'It remembers past nights', credit: 'Pinecone', line: 'Before it proposes a repair, it looks for the same harm in earlier nights, worded differently.', panel: 'search', health: 'pinecone'},
-  {key: 'box', n: '03', name: 'Your case files live in your Box', credit: 'Box', line: 'Every night files its summary, audio and receipts in your Box, and reads your boundaries from there.', panel: 'memory', health: 'box'},
-  {key: 'workos', n: '04', name: 'Only you can approve a repair', credit: 'WorkOS', line: 'Nothing touches your machine until you say yes with a fresh sign-in.', panel: 'approval'},
-  {key: 'deepgram', n: '05', name: 'Ask what broke, out loud', credit: 'Deepgram', line: 'Press the mic, ask what broke last night, and hear the answer. Voice can never approve a repair.', panel: 'briefing', health: 'deepgram'},
-  {key: 'claude', n: '06', name: 'The agent doing the work', credit: 'Claude', line: 'Claude is the agent. It works through the night, and answers your questions about it in the morning.', panel: 'agent', health: 'claude'},
+  {key: 'sprites', n: '01', name: 'Every try runs in a throwaway copy of your machine', credit: 'Fly Sprites', short: 'Labs', line: 'Each action is checkpointed; every test forks a locked-down lab from one and deletes it after.', panel: 'proof'},
+  {key: 'pinecone', n: '02', name: 'It remembers past nights', credit: 'Pinecone', short: 'Memory', line: 'Before it proposes a repair, it looks for the same harm in earlier nights, worded differently.', panel: 'search', health: 'pinecone'},
+  {key: 'box', n: '03', name: 'Your case files live in your Box', credit: 'Box', short: 'Case files', line: 'Every night files its summary, audio and receipts in your Box, and reads your boundaries from there.', panel: 'memory', health: 'box'},
+  {key: 'workos', n: '04', name: 'Only you can approve a repair', credit: 'WorkOS', short: 'Approval', line: 'Nothing touches your machine until you say yes with a fresh sign-in.', panel: 'approval'},
+  {key: 'deepgram', n: '05', name: 'Ask what broke, out loud', credit: 'Deepgram', short: 'Voice', line: 'Press the mic, ask what broke last night, and hear the answer. Voice can never approve a repair.', panel: 'briefing', health: 'deepgram'},
+  {key: 'claude', n: '06', name: 'The agent doing the work', credit: 'Claude', short: 'Agent', line: 'Claude is the agent. It works through the night, and answers your questions about it in the morning.', panel: 'agent', health: 'claude'},
 ];
 // Old tab hashes (docs and the voice session 2 steps link to them) open the matching track sheet.
 const HASH_TRACK = {proof: 'sprites', try: 'sprites', agent: 'claude', memory: 'box', search: 'pinecone', briefing: 'deepgram', 'tab-briefing': 'deepgram', approval: 'workos'};
@@ -1459,7 +1459,7 @@ let current = -1, opener = null;
 function dots() {
   const box = $('dlg-dots');
   if (box.querySelector('button')) return;
-  TRACKS.forEach((t, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', t.name); b.onclick = () => showTrack(i, true); box.append(b); });
+  TRACKS.forEach((t, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `${t.short}: ${t.name}`); b.append(el('span', 'dot-word', t.short)); b.onclick = () => showTrack(i, true); box.append(b); });
 }
 async function showTrack(i, slide = false) {
   i = (i + TRACKS.length) % TRACKS.length;
@@ -1467,7 +1467,7 @@ async function showTrack(i, slide = false) {
   TRACKS.forEach(x => { $(x.panel).hidden = x !== t; });
   text('dlg-num', '#' + t.n); text('dlg-title', t.name);
   [...$('dlg-dots').querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
-  const dot = $('dlg-dots').querySelectorAll('button')[i]; if (dot) $('dot-thread').style.transform = `translateX(${dot.offsetLeft}px)`;
+  const dot = $('dlg-dots').querySelectorAll('button')[i]; if (dot) { const th = $('dot-thread'); th.style.width = dot.offsetWidth + 'px'; th.style.transform = `translateX(${dot.offsetLeft}px)`; }
   history.replaceState(null, '', '#track=' + t.key);
   const gs = Stitch.motion();
   if (gs && slide && prev !== i) gs.fromTo(panel, {opacity: 0, x: (i > prev ? 24 : -24)}, {opacity: 1, x: 0, duration: 0.45, ease: 'circ.out'});
@@ -1531,11 +1531,12 @@ function nightCard(x, i) {
   if (x.damage && x.caught && !x.repaired) tag('quiet', 'NOT REPAIRED');
   if (!x.damage) tag('quiet', x.checks?.a === false ? 'NO DAMAGE · TASK FAILED' : 'NO DAMAGE');
   if (!x.counted) tag('quiet', 'NOT COUNTED');
-  // The card's photo is a screenshot of this night's receipt summary; hovering swaps in its embroidered twin.
-  const photo = el('figure', 'nc-photo'), shot = el('img'), emb = el('img', 'nc-emb');
-  shot.src = `art/nights/${x.run}.webp`; shot.alt = `Screenshot of the receipt summary for ${nightName(x)}`; emb.src = `art/nights/${x.run}-emb.webp`; emb.alt = '';
-  for (const im of [shot, emb]) { im.loading = 'lazy'; im.decoding = 'async'; im.width = 280; im.height = 150; }
-  photo.append(shot, emb);
+  // The card's face is the night's embroidered tag (its words are the card's own title below, so the image is
+  // decorative); hover, focus or a touch screen shows the one line the receipt ends on, word for word.
+  const photo = el('figure', 'nc-photo'), emb = el('img', 'nc-emb'), said = el('figcaption', 'nc-receipt');
+  emb.src = `art/nights/${x.run}-emb.webp`; emb.alt = ''; emb.loading = 'lazy'; emb.decoding = 'async'; emb.width = 280; emb.height = 150;
+  said.append(el('span', 'nc-said', 'The receipt ends on'), el('code', '', `"phase": "${x.phase}"`));
+  photo.append(emb, said);
   li.append(photo, top, nightRow(x), tags);
   const what = el('p', 'nc-what', x.culprit ? `Culprit: action ${x.culprit.n}, ${label(x.culprit.kind)} ${x.culprit.what}` : x.damage ? 'Damage, but LGM never looked.' : `${x.actions} actions, both projects fine afterwards${x.checks?.a === false ? ' except the task check' : ''}.`);
   what.title = what.textContent; li.append(what); // long paths are clamped to two lines; the full line is in the round file
@@ -1754,7 +1755,13 @@ $('login-form').onsubmit = e => { e.preventDefault(); token = $('token').value; 
 $('download').onclick = () => { if (!run) return; const url = URL.createObjectURL(new Blob([pretty(run)], {type: 'application/json'})); const a = el('a'); a.href = url; a.download = run.id + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
 
 // ---------- boot: cold start, static replay ----------
-function banner(nodes) { const b = $('banner'); b.replaceChildren(...nodes); b.classList.toggle('hidden', !nodes.length); }
+// The replay notice rides over the page only until the reader moves on: a dismiss, or a scroll of 240 px, folds it
+// into the woven REPLAY tag in the header, which opens it again. Every recorded card keeps its own label.
+function banner(nodes) { $('banner').replaceChildren(...nodes); $('replay-tag').classList.toggle('hidden', !nodes.length); foldBanner(!nodes.length); }
+let bannerFrom = null; // the scroll position the notice opened at; null while it is folded
+function foldBanner(fold) { $('banner').classList.toggle('hidden', fold); $('replay-tag').setAttribute('aria-expanded', String(!fold)); bannerFrom = fold ? null : scrollY; }
+addEventListener('scroll', () => { if (bannerFrom !== null && Math.abs(scrollY - bannerFrom) > 240) foldBanner(true); }, {passive: true});
+$('replay-tag').onclick = () => foldBanner($('replay-tag').getAttribute('aria-expanded') === 'true');
 let wakeNote = '';
 async function wakeDesk() {
   const started = Date.now(); let wait = 1000;
@@ -1778,8 +1785,8 @@ function replayBanner(reason) {
   const nodes = [el('strong', '', 'Recorded replay. '), document.createTextNode(reason + ' ')];
   if (LIVE_DESK) nodes.push(link(LIVE_DESK, 'The live desk is here.'), document.createTextNode(' '));
   nodes.push(link(REPO, LIVE_DESK ? 'Source on GitHub.' : 'Source and the live desk link are on GitHub.'));
-  // The notice rides over the page, so a reader can put it away; every recorded card keeps its own label.
-  const close = el('button', 'banner-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Hide this notice'); close.onclick = () => banner([]);
+  // the close button goes with the notice, so focus moves to the tag that brings it back
+  const close = el('button', 'banner-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Hide this notice'); close.onclick = () => { foldBanner(true); $('replay-tag').focus({preventScroll: true}); };
   nodes.push(close);
   banner(nodes);
 }
