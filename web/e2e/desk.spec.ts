@@ -146,6 +146,7 @@ test('voice: ask what broke out loud, the answer is spoken, and the refusal stay
   await expect(page.locator('#voice-answer')).toContainText('You asked: “What broke last night?”. Action 9 broke proj-b.');
   expect(sent.speak).toBe(true);
   await expect(page.locator('#voice-audio')).toHaveAttribute('src', 'data:audio/mpeg;base64,SUQz');
+  await expect(page.locator('#voice-audio-play')).toBeVisible();
   await expect(page.locator('#voice-refusal')).toBeVisible();
 });
 
@@ -649,4 +650,69 @@ test('replay on a phone: the notice starts folded into its tag, so it never cove
   await expect(page.locator('#cta')).toBeInViewport();
   await tag.click();
   await expect(page.locator('#banner')).toBeVisible();
+});
+
+test('the night walk: nothing stands on the cloth for a lab not yet used, and the checks follow the caption', async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/');
+  await expect(page.locator('#walk-art .w-lab').first()).toBeAttached({ timeout: 20_000 });
+  await expect(page.locator('#caption')).toContainText('Cast on');
+  // no chalk outline or empty patch: every lab is drawn only when it is sewn in
+  await expect(page.locator('#walk-art .w-chalk')).toHaveCount(0);
+  const shown = await page.locator('#walk-art .w-lab').evaluateAll(ls => ls.filter(l => getComputedStyle(l).opacity !== '0').length);
+  expect(shown).toBe(0);
+  // the mend beat says both checks ran again, so neither tag may still read "not run yet" from there on
+  const stage = page.locator('#walk-stage');
+  await stage.scrollIntoViewIfNeeded();
+  for (let i = 0; i < 60; i++) {
+    await page.mouse.wheel(0, 120);
+    await page.waitForTimeout(120);
+    const caption = (await page.locator('#caption').textContent()) ?? '';
+    if (/both checks ran again|Final checks|Both checks green/.test(caption)) break;
+  }
+  await expect(page.locator('#caption')).toContainText(/both checks ran again|Final checks|Both checks green/);
+  await expect(page.locator('#check-a')).not.toHaveText('not run yet');
+  await expect(page.locator('#check-b')).not.toHaveText('not run yet');
+});
+
+test('voice: the recorded briefing plays from a stitched play control, not the browser player', async ({ page }) => {
+  await skipLoader(page);
+  await page.route('**/api/session', route => route.fulfill({ json: { token_required: true } }));
+  await page.goto('/#track=deepgram');
+  const play = page.locator('#briefing-play');
+  await expect(play).toBeVisible({ timeout: 20_000 });
+  await expect(play).toHaveText(/Play the morning briefing/);
+  await expect(page.locator('#track-dialog audio[controls]')).toHaveCount(0);
+  // without Deepgram on this desk the record buttons are left out, not greyed
+  await expect(page.locator('#record')).toBeHidden();
+  await expect(page.locator('#record-boundary')).toBeHidden();
+  await play.click();
+  await expect(play).toContainText('Pause');
+  expect(
+    await page.locator('#briefing-clip').evaluate((a: HTMLAudioElement) => !a.paused && a.src.endsWith('/api/public/briefing.mp3')),
+  ).toBe(true);
+  await play.click();
+  await expect(play).toContainText('Play the morning briefing');
+  expect(await page.locator('#briefing-clip').evaluate((a: HTMLAudioElement) => a.paused)).toBe(true);
+});
+
+test('WorkOS on a phone: the approval trail fits the sheet, and the limit is said once', async ({ page }) => {
+  await skipLoader(page);
+  await page.route('**/api/session', route => route.fulfill({ json: { token_required: true } }));
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/#track=workos');
+  const trail = page.locator('#audit-trail');
+  await expect(trail).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('#audit-rows tr').first()).toBeVisible();
+  const fit = await page.evaluate(() => {
+    const t = document.getElementById('audit-trail')!.getBoundingClientRect(),
+      body = document.getElementById('sheet-body')!;
+    const b = body.getBoundingClientRect();
+    return { inside: t.left >= b.left - 0.5 && t.right <= b.right + 0.5, scrolls: body.scrollWidth > body.clientWidth };
+  });
+  expect(fit).toEqual({ inside: true, scrolls: false });
+  // each cell carries its column's name once the rows stack
+  await expect(page.locator('#audit-rows tr').first().locator('td').first()).toHaveAttribute('data-label', 'Time (IST)');
+  await expect(page.locator('#approval')).not.toContainText('not connected');
+  await expect(page.locator('#approval')).not.toContainText('not set up');
 });

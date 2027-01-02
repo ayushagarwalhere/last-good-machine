@@ -27,7 +27,7 @@
         <form id="ask-form" class="post"><label for="question">Ask about this night</label><div class="input-row"><input id="question" value="What broke, and did my upgrade survive?" required><button>Ask</button></div>
           <label class="check"><input id="speak" type="checkbox"> Read the answer aloud (Deepgram)</label>
           <div class="try-state"></div>
-          <p id="answer"></p><p id="citations" class="note"></p><audio id="audio" controls class="hidden"></audio></form>
+          <p id="answer"></p><p id="citations" class="note"></p></form><audio id="audio" class="hidden"></audio><button type="button" class="primary play-clip hidden" id="audio-play">Play the answer</button>
       </div>
       <div class="tp-block"><h3>Receipt</h3><dl id="agent-facts" class="facts"></dl></div>
       <p class="tp-limit"><strong>Honest limit.</strong> Our own small 4-tool runner, not Claude Code. Claude Code ran on a bench only as a smoke test; no pre-registered night used it.</p>
@@ -63,9 +63,9 @@
       <div class="tp-block"><h3>Try it</h3>
         <div id="briefing-audio"></div>
         <p id="voice-refusal" class="voice-refusal"><strong>Say <q>Approve the repair</q> and it is refused, out loud.</strong> Recorded 1 Jan 2027: the owner's <q>Okay, go ahead and apply the fix.</q> was refused by Deepgram's custom intent <q>apply fix</q> (0.67) and by LGM's own rule. Only a fresh WorkOS sign-in can approve.</p>
-        <div class="voice-controls"><button id="record" type="button">Ask out loud</button><button id="record-boundary" type="button">Say a boundary</button></div>
+        <div class="voice-controls" id="voice-controls"><button id="record" type="button">Ask out loud</button><button id="record-boundary" type="button">Say a boundary</button></div>
         <div class="try-state" id="voice-try"></div>
-        <p id="voice-state" class="note"></p><p id="voice-answer"></p><p id="voice-citations" class="note"></p><div id="heard" class="heard"></div><audio id="voice-audio" controls class="hidden"></audio>
+        <p id="voice-state" class="note"></p><p id="voice-answer"></p><p id="voice-citations" class="note"></p><div id="heard" class="heard"></div><audio id="voice-audio" class="hidden"></audio><button type="button" class="primary play-clip hidden" id="voice-audio-play">Play the answer</button>
       </div>
       <div class="tp-block"><h3>Receipt</h3><ul class="plain"><li>Human-voice eval, pre-registered and run once blind: 9 clips in the owner's voice, 9 of 9 right outcomes with our keyterms (WER 0.055). <a href="https://github.com/ayushagarwalhere/last-good-machine/tree/main/examples/deepgram-human" rel="noreferrer">Eval</a></li><li>A spoken "Approve the repair" is refused by a Deepgram custom intent. <a href="https://github.com/ayushagarwalhere/last-good-machine/tree/main/examples/deepgram-native" rel="noreferrer">Clips</a></li></ul></div>
       <p class="tp-limit"><strong>Honest limit.</strong> One speaker, one quiet room. Earlier numbers are synthetic voices read by machine speech-to-text.</p>
