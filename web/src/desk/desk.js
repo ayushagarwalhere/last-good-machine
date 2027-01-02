@@ -862,10 +862,7 @@ async function askMemory(query) {
 }
 async function renderMemoryCard() {
   const card = $('memory-card');
-  if (staticMode) { card.classList.add('hidden'); return; }
-  // An empty query is refused before any search and before the rate limit: 400 says the endpoint is here.
-  const probe = await fetch('api/public/memory', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{"query": ""}'}).catch(() => null);
-  if (probe?.status !== 400) { card.classList.add('hidden'); return; }
+  if (staticMode || !pub?.memory_ask) { card.classList.add('hidden'); return; }
   if (!$('memory-form')) {
     const form = el('form', 'post mc-form'); form.id = 'memory-form';
     const lab = el('label', 'sr-only', 'Describe what went wrong'); lab.htmlFor = 'memory-query';

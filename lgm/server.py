@@ -886,6 +886,8 @@ class IncidentServer(ThreadingHTTPServer):
             "others_nights": personal.others_nights(),
             # Pinecone's record in one object: recall works, blocking does not (lgm/personal.py).
             "pinecone": personal.pinecone_record(),
+            # The desk shows its Ask the memory card only when this server has POST /api/public/memory.
+            "memory_ask": True,
             "features": {
                 "box": getattr(self.app.authority, "kind", "").startswith("box"),
                 **features,

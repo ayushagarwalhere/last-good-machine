@@ -113,6 +113,7 @@ class RedactionAndHosts(PublicDesk):
         self.assertEqual(
             set(data["features"]), {"box", "pinecone", "deepgram", "claude", "workos"}
         )
+        self.assertIs(data["memory_ask"], True)
         self.assertEqual(
             set(data["drill"]),
             {"enabled", "busy", "options", "left_this_hour", "replays"},

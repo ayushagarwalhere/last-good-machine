@@ -257,7 +257,7 @@ test('deep links: #track=<key> opens that part, and #tracks lands on #product', 
   await expect(page.locator('#product')).toBeInViewport();
 });
 
-// Ask the memory (docs/memory-card.md). The desk answers an empty query with 400 when it has the endpoint.
+// Ask the memory (docs/memory-card.md). /api/public says memory_ask: true when the server has the endpoint.
 const MEMORY_HIT = {
   query: 'something stole a port at boot',
   memory: 'pinecone',
@@ -291,7 +291,7 @@ const MEMORY_HIT = {
   ],
 };
 
-/** Answers the probe (empty query, 400) like the desk, then hands each real ask to `ask`. */
+/** Refuses an empty query (400) like the desk, then hands each real ask to `ask`. */
 async function memoryRoute(page: Page, ask: (query: string) => { status?: number; json: unknown }) {
   const asked: string[] = [];
   await page.route('**/api/public/memory', route => {
@@ -304,23 +304,32 @@ async function memoryRoute(page: Page, ask: (query: string) => { status?: number
   return asked;
 }
 
-test('Ask the memory: the card appears when the desk has it, and stays hidden when it does not', async ({ page, request }) => {
+test('Ask the memory: the card appears when the desk has it, and stays hidden when it does not', async ({ page }) => {
   await skipLoader(page);
-  // against the real local server: no endpoint yet (404) means no card; with it, a real ask answers
-  const probe = await request.post('/api/public/memory', { data: { query: '' } });
+  // no quiet probe: the page never posts an empty query (it would log a 400 in every visitor's console)
+  const empty: string[] = [];
+  page.on('request', r => {
+    if (r.url().endsWith('/api/public/memory') && !r.postDataJSON()?.query) empty.push(r.url());
+  });
   await page.goto('/');
   await expect(page.locator('#track-grid [data-track]').first()).toBeVisible({ timeout: 20_000 });
   const card = page.locator('#memory-card');
-  if (probe.status() === 404) {
-    await page.waitForTimeout(3000);
-    await expect(card).toBeHidden();
-    await expect(card).toBeEmpty();
-    return;
-  }
-  expect(probe.status()).toBe(400);
   await expect(card).toBeVisible({ timeout: 20_000 });
   await card.getByRole('button', { name: 'a boot fix overwrote my crontab' }).click();
   await expect(card.locator('.mc-row, .mc-none').first()).toBeVisible({ timeout: 60_000 });
+  expect(empty).toEqual([]);
+});
+
+test('Ask the memory: an older server without the flag shows no card', async ({ page }) => {
+  await skipLoader(page);
+  await patchPublic(page, pub => {
+    delete pub.memory_ask;
+  });
+  await page.goto('/');
+  await expect(page.locator('#track-grid [data-track]').first()).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(3000);
+  await expect(page.locator('#memory-card')).toBeHidden();
+  await expect(page.locator('#memory-card')).toBeEmpty();
 });
 
 test('Ask the memory: three incidents at most, each Box-checked, in product words', async ({ page }) => {
