@@ -44,3 +44,15 @@ export type Thread = {
 
 /** key -> live thread. One drawing per key: starting a drawing again replaces its thread. */
 export const threads = new Map<string, Thread>();
+
+const wakers = new Set<() => void>();
+/** Put up (or refresh) a live thread and wake whatever draws threads: their loops sleep while none are live. */
+export function liveThread(key: string, t: Thread) {
+  threads.set(key, t);
+  for (const wake of wakers) wake();
+}
+/** Be called whenever a thread goes up; returns the unsubscribe. */
+export function onThread(wake: () => void) {
+  wakers.add(wake);
+  return () => void wakers.delete(wake);
+}

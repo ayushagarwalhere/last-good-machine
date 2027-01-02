@@ -15,7 +15,7 @@ import {
   type Poly,
   type Pt,
 } from './math';
-import { threads, useStitchStore } from './store';
+import { liveThread, useStitchStore } from './store';
 import { tick } from './sound';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -131,7 +131,7 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
   };
   const first = paths[0] ? screen(pointAt(geoOf(paths[0]), 0)) : { x: 0, y: 0 };
   const thread = { anchor, needle: first, color: o.color ?? '#3b587b', done: Boolean(o.scrub), bare: o.anchor !== 'shuttle' && touch() };
-  threads.set(o.key, thread);
+  liveThread(o.key, thread);
 
   // One clock for the whole drawing, each path sewn in turn at its own speed: a single tween, not one per
   // path, because building a thousand tweens was a long task before the loader's first stitch.
@@ -161,7 +161,7 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
     clearTimeout(rest);
     thread.done = t <= 0 || t >= total;
     if (thread.done) return;
-    threads.set(o.key, thread);
+    liveThread(o.key, thread);
     rest = window.setTimeout(() => (thread.done = true), SCRUB_REST_MS);
   };
   const render = (t: number) => {

@@ -129,6 +129,55 @@ test('the first scroll skips the opening and the page scrolls at once', async ({
   await expect(page.locator('.loader')).toHaveCount(0, { timeout: 5000 });
 });
 
+test('with no gesture at all, the opening leaves by its cap and the hero buttons take clicks by 3 s', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.loader')).toBeVisible();
+  // measured in the page, from navigation start: the first moment the button is what a click would hit
+  const at = await page.evaluate(
+    () =>
+      new Promise<number>(done => {
+        const look = () => {
+          const b = document.getElementById('cta')!.getBoundingClientRect();
+          const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+          if (hit?.closest('#cta')) return done(performance.now());
+          setTimeout(look, 20);
+        };
+        look();
+      }),
+  );
+  expect(at).toBeLessThan(3000);
+  await expect(page.locator('html')).not.toHaveClass(/\bloading\b/);
+  await page.locator('#watch-night').click();
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000 }).toBeGreaterThan(0);
+  await expect(page.locator('.loader')).toHaveCount(0);
+});
+
+test('reduced motion: the prerendered opening is never shown, even before the script runs', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto(`${baseURL}/`);
+  await expect(page.locator('.loader')).toBeAttached();
+  await expect(page.locator('.loader')).toBeHidden();
+  await expect(page.locator('#cta')).toBeVisible();
+  await ctx.close();
+});
+
+test('on a software renderer the WebGL linen never mounts and the static linen stays', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('lgm-loader-seen', '1'));
+  await page.goto('/');
+  // headless Chromium renders WebGL in software (SwiftShader); a browser with a real GPU cannot check this
+  const renderer = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    return gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : 'none';
+  });
+  test.skip(!/swiftshader|llvmpipe|software|basic render|none/i.test(renderer), `a hardware renderer: ${renderer}`);
+  // the linen would mount within the idle callback's 4 s timeout of the page opening
+  await page.waitForTimeout(6000);
+  await expect(page.locator('canvas')).toHaveCount(0);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).toContain('linen.jpg');
+});
+
 test('after the opening the wheel scrolls the page', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('lgm-loader-seen', '1'));
   await page.goto('/');

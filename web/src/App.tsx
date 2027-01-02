@@ -23,39 +23,43 @@ import { ThreadOverlay } from './stitch/ThreadOverlay';
 import { useStitchStore } from './stitch/store';
 import { prefersReducedMotion, useReducedMotion } from './stitch/useReducedMotion';
 import { startScroll, type Scroller } from './scroll';
+import { hardwareGL } from './gpu';
 import dialog from './desk/partials/dialog.html?raw';
 import cert from './desk/partials/cert.html?raw';
 import notice from './desk/partials/notice.html?raw';
 
 gsap.registerPlugin(ScrollTrigger);
 // The WebGL linen is decoration: loaded once the opening has left and the page is idle, on fine pointers,
-// with motion allowed (the opening covers the cloth, and three.js would otherwise load while it sews).
+// with motion allowed and a hardware GPU (the opening covers the cloth, and three.js would otherwise load
+// while it sews). Everyone else, and a GPU the linen finds too slow, keeps the static linen of the stylesheet.
 const Fabric = lazy(() => import('./components/Fabric'));
 
 let scroller: Scroller | null = null;
 let deskStarted = false;
 
-export function App() {
-  const reduced = useReducedMotion();
-  const [fabric, setFabric] = useState(false);
-  const introDone = useStitchStore(s => s.introDone);
+/** Starts the desk once the opening is under way. Its own component: the store change re-renders nothing else. */
+function DeskStart() {
   const opened = useStitchStore(s => s.opened);
-  useEffect(() => {
-    // Started here, not by a wrapper component: the scroller exists before anything reads it.
-    scroller ??= startScroll(prefersReducedMotion());
-  }, []);
   useEffect(() => {
     if (!opened || deskStarted) return;
     deskStarted = true;
     // The desk (its script, then its data) waits until the opening is under way: the opening covers the
-    // desk, and on a slow line its bytes would otherwise hold back the opening's own drawing.
+    // desk, and on a slow line its bytes would otherwise hold back the opening's own drawing. The import
+    // resolves after App's effect has started the scroller.
     import('./desk/desk.js').then(m =>
       m.startDesk({ lenis: scroller, film: FILM_URL, onSound: on => useStitchStore.getState().setSound(on) }),
     );
   }, [opened]);
+  return null;
+}
+
+/** The WebGL linen, once the opening has left. Its own component, so the opening's end re-renders only this. */
+function Linen({ reduced }: { reduced: boolean }) {
+  const [fabric, setFabric] = useState(false);
+  const introDone = useStitchStore(s => s.introDone);
   useEffect(() => {
     if (!introDone || reduced || matchMedia('(pointer: coarse)').matches) return;
-    const go = () => setFabric(true);
+    const go = () => hardwareGL() && setFabric(true);
     const id = 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 2500);
     return () => {
       if ('cancelIdleCallback' in window) cancelIdleCallback(id as number);
@@ -63,12 +67,24 @@ export function App() {
     };
   }, [introDone, reduced]);
   return (
+    fabric && (
+      <Suspense fallback={null}>
+        <Fabric onSlow={() => setFabric(false)} />
+      </Suspense>
+    )
+  );
+}
+
+export function App() {
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    // Started here, not by a wrapper component: the scroller exists before anything reads it.
+    scroller ??= startScroll(prefersReducedMotion());
+  }, []);
+  return (
     <>
-      {fabric && (
-        <Suspense fallback={null}>
-          <Fabric />
-        </Suspense>
-      )}
+      <Linen reduced={reduced} />
+      <DeskStart />
       {!reduced && <ThreadOverlay />}
       {/* thread patterns the night walk and the fork tree paint with (indigo satin, gold only for an applied repair) */}
       <svg className="defs" aria-hidden="true" focusable="false" width="0" height="0">

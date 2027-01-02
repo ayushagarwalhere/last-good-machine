@@ -1,10 +1,16 @@
 // The linen as a lit surface (React Three Fiber): the same woven tile as the CSS background, with a
 // normal taken from the weave so the light shifts a little with the cursor, and a small pucker where
 // the needle pierces the cloth. It scrolls with the page, like the cloth it replaces.
+// It draws only when something it shows has changed (the scroll, the cursor, a live needle), and it gives
+// itself up, leaving the static linen, if its first frames show the GPU cannot keep up.
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NoColorSpace, RepeatWrapping, ShaderMaterial, TextureLoader, Vector2 } from 'three';
-import { threads, useStitchStore } from '../stitch/store';
+import { median, SLOW_FRAME_MS } from '../gpu';
+import { onThread, threads, useStitchStore } from '../stitch/store';
+
+/** How many frames the slow-GPU probe times once the cloth's texture is in. */
+const PROBE_FRAMES = 12;
 
 const TILE = 336; // CSS px: the size of art/linen.jpg
 
@@ -42,9 +48,12 @@ void main() {
 }
 `;
 
-function Cloth() {
-  const { size, viewport, gl } = useThree();
+function Cloth({ onSlow }: { onSlow: () => void }) {
+  const { size, viewport, gl, invalidate } = useThree();
   const [loaded, setLoaded] = useState(false);
+  // frame times while probing, then null once the GPU has passed
+  const probe = useRef<number[] | null>([]);
+  const last = useRef(0);
   const material = useMemo(() => {
     // the cloth fades in only once its texture is here (an unloaded texture samples black)
     const map = new TextureLoader().load('art/linen.jpg', () => setLoaded(true));
@@ -72,9 +81,39 @@ function Cloth() {
     },
     [material],
   );
+  // Draw on demand: a scroll, a cursor move or a needle going up asks for one frame (none while the tab is hidden).
+  useEffect(() => {
+    const ask = () => {
+      if (!document.hidden) invalidate();
+    };
+    const opts = { passive: true } as const;
+    addEventListener('scroll', ask, opts);
+    addEventListener('mousemove', ask, opts);
+    document.addEventListener('visibilitychange', ask);
+    const off = onThread(ask);
+    return () => {
+      removeEventListener('scroll', ask);
+      removeEventListener('mousemove', ask);
+      document.removeEventListener('visibilitychange', ask);
+      off();
+    };
+  }, [invalidate]);
+  // the texture is in: draw, and start the probe
+  useEffect(() => {
+    if (loaded) invalidate();
+  }, [loaded, invalidate]);
   // three.js uniforms (and the canvas's ready flag) are mutable by design: written every frame, outside render
   /* eslint-disable react-hooks/immutability */
   useFrame(() => {
+    if (loaded && probe.current) {
+      // the probe: time back-to-back frames; a GPU that cannot hold ~25 fps here would drag every scroll
+      const now = performance.now();
+      if (last.current) probe.current.push(now - last.current);
+      last.current = now;
+      if (probe.current.length < PROBE_FRAMES) invalidate();
+      else if (median(probe.current) > SLOW_FRAME_MS) return onSlow();
+      else probe.current = null;
+    }
     const u = material.uniforms;
     u.res.value.set(size.width, size.height);
     u.dpr.value = viewport.dpr;
@@ -89,7 +128,9 @@ function Cloth() {
         on = 1;
       }
     u.needleOn.value += (on - u.needleOn.value) * 0.2;
-    if (loaded) gl.domElement.dataset.ready = '1';
+    // a live needle, or its dimple still easing out, keeps the frames coming
+    if (on || u.needleOn.value > 0.002) invalidate();
+    if (loaded && !probe.current) gl.domElement.dataset.ready = '1';
   });
   /* eslint-enable react-hooks/immutability */
   return (
@@ -99,10 +140,10 @@ function Cloth() {
   );
 }
 
-export default function Fabric() {
+export default function Fabric({ onSlow }: { onSlow: () => void }) {
   return (
-    <Canvas className="fabric" dpr={[1, 1.5]} gl={{ antialias: false, powerPreference: 'low-power' }} aria-hidden="true" frameloop="always">
-      <Cloth />
+    <Canvas className="fabric" dpr={[1, 1.5]} gl={{ antialias: false, powerPreference: 'low-power' }} aria-hidden="true" frameloop="demand">
+      <Cloth onSlow={onSlow} />
     </Canvas>
   );
 }

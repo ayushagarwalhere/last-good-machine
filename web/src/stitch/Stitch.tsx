@@ -73,9 +73,11 @@ export function Stitch({
   const meta = ART[id];
   if (!meta) throw new Error(`unknown art ${id}: run npm run art`);
   const reduced = useReducedMotion();
-  const introDone = useStitchStore(s => s.introDone);
+  // Only the drawings that wait on the opening follow it: every other drawing (and its thousand-odd mask
+  // paths) is left alone when the opening ends, instead of re-rendering and restarting its trigger.
+  const introDone = useStitchStore(s => play === 'intro' && s.introDone);
   // the drawings the opening covers load once it is under way, so they never hold its own drawing back
-  const opened = useStitchStore(s => s.opened);
+  const opened = useStitchStore(s => play === 'intro' && s.opened);
   const maskId = 'm' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const svgRef = useRef<SVGSVGElement>(null);
   const [data, setData] = useState<Art | null>(null);

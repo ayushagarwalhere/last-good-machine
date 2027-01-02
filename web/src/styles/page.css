@@ -214,6 +214,28 @@
   background-size: 336px 336px;
   display: grid;
   place-items: center;
+  /* the backstop for the hard cap: should the script be slow to take over, the opening still goes */
+  animation: loader-cap 0.3s ease-out 2.6s forwards;
+}
+/* the script took over in time: it sews and wipes the opening itself */
+.loader.live {
+  animation: none;
+}
+.loader.leaving {
+  pointer-events: none;
+}
+@keyframes loader-cap {
+  to {
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* reduced motion: no opening at all, not even for the moment before the script takes over */
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    display: none;
+  }
 }
 .loader-art {
   width: 100vw;

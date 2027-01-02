@@ -2,7 +2,7 @@
 // anchor to the needle, its soft shadow on the cloth, and a silver needle that bobs at stitch frequency.
 import { useEffect, useRef } from 'react';
 import { makeRope, ropePath, stepRope, type Rope } from './rope';
-import { threads } from './store';
+import { onThread, threads } from './store';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -34,7 +34,9 @@ export function ThreadOverlay() {
       svg.style.willChange = 'contents';
       return { rope: makeRope(t.anchor(), t.needle), shadow, line, needle, doneAt: 0 };
     };
+    // The loop runs only while a thread is up: an idle overlay asks for no frames at all.
     const frame = (now: number) => {
+      raf = 0;
       for (const [key, t] of threads) {
         let l = live.get(key);
         if (!l) {
@@ -66,11 +68,18 @@ export function ThreadOverlay() {
         const bob = Math.sin(now / 11) * 2.2;
         l.needle.setAttribute('transform', `translate(${t.needle.x.toFixed(1)} ${(t.needle.y + bob).toFixed(1)})`);
       }
-      if (!threads.size && svg.style.willChange) svg.style.willChange = '';
-      raf = requestAnimationFrame(frame);
+      if (threads.size) raf = requestAnimationFrame(frame);
+      else svg.style.willChange = '';
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    const wake = () => {
+      raf ||= requestAnimationFrame(frame);
+    };
+    const off = onThread(wake);
+    wake();
+    return () => {
+      off();
+      cancelAnimationFrame(raf);
+    };
   }, []);
   return (
     <svg ref={ref} className="thread-overlay" aria-hidden="true" focusable="false">
