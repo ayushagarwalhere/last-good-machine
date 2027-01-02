@@ -1,6 +1,6 @@
 // <Stitch>: one embroidered picture (a build-time photo-real embroidery image) revealed through a mask
 // made of its own needle path, so it sews itself stitch by stitch.
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { startTransition, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import index from '../art/index.json';
 import { finish, sew, unsew, type Controller } from './engine';
 import { layoutFor } from './math';
@@ -47,30 +47,52 @@ export type StitchProps = {
   /** The words the art shows, if they differ from the art's own label. */
   label?: string;
   decorative?: boolean;
+  /** Called once the drawing's image has loaded and been painted. */
+  onShown?: () => void;
   onDone?: () => void;
 };
 
-export function Stitch({ art, play = 'scroll', speed, anchor, groupMs, threadColor, className, label, decorative, onDone }: StitchProps) {
+export function Stitch({
+  art,
+  play = 'scroll',
+  speed,
+  anchor,
+  groupMs,
+  threadColor,
+  className,
+  label,
+  decorative,
+  onShown,
+  onDone,
+}: StitchProps) {
   const layout = useLayout();
   const id = typeof art === 'string' ? art : art[layout];
+  // While hydrating, a phone still renders the prerendered desktop art and swaps on the next render:
+  // fetching before then would load both drawings.
+  const settled = typeof art === 'string' || art[wide()] === id;
   const meta = ART[id];
   if (!meta) throw new Error(`unknown art ${id}: run npm run art`);
   const reduced = useReducedMotion();
   const introDone = useStitchStore(s => s.introDone);
+  // the drawings the opening covers load once it is under way, so they never hold its own drawing back
+  const opened = useStitchStore(s => s.opened);
   const maskId = 'm' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const svgRef = useRef<SVGSVGElement>(null);
   const [data, setData] = useState<Art | null>(null);
-  const [near, setNear] = useState(play === 'now' || play === 'intro');
+  const [near, setNear] = useState(play === 'now');
+  const wanted = near || (play === 'intro' && opened);
   const [sewn, setSewn] = useState(false);
   const ctl = useRef<Controller | null>(null);
   const done = useRef(onDone);
+  const shown = useRef(onShown);
   useEffect(() => {
     done.current = onDone;
-  }, [onDone]);
+    shown.current = onShown;
+  }, [onDone, onShown]);
 
   // Fetch the mask and image only when the picture is within a screen of the viewport.
   useEffect(() => {
-    if (near || !svgRef.current) return;
+    if (near || play === 'intro' || !svgRef.current) return;
     const io = new IntersectionObserver(
       es => {
         if (es.some(e => e.isIntersecting)) {
@@ -82,13 +104,14 @@ export function Stitch({ art, play = 'scroll', speed, anchor, groupMs, threadCol
     );
     io.observe(svgRef.current);
     return () => io.disconnect();
-  }, [near]);
+  }, [near, play]);
   useEffect(() => {
-    if (!near) return;
+    if (!wanted || !settled) return;
     let live = true;
     loadArt(id).then(
       a => {
-        if (live) setData(a);
+        // a transition, so rendering a drawing's thousand-odd mask paths yields to input between slices
+        if (live) startTransition(() => setData(a));
       },
       () => {
         if (live) setData(null);
@@ -97,7 +120,7 @@ export function Stitch({ art, play = 'scroll', speed, anchor, groupMs, threadCol
     return () => {
       live = false;
     };
-  }, [id, near]);
+  }, [id, wanted, settled]);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -149,6 +172,10 @@ export function Stitch({ art, play = 'scroll', speed, anchor, groupMs, threadCol
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a drawing restarts only when its art, data or trigger changes
   }, [data, reduced, play, introDone]);
 
+  // the image is in and the next frame has painted it (a failed image counts too: nothing may wait forever)
+  const painted = () => {
+    if (shown.current) requestAnimationFrame(() => requestAnimationFrame(() => shown.current?.()));
+  };
   const words = label ?? meta.label;
   return (
     <svg
@@ -176,7 +203,17 @@ export function Stitch({ art, play = 'scroll', speed, anchor, groupMs, threadCol
           ))}
         </mask>
       </defs>
-      {data && <image href={data.src} width={meta.w} height={meta.h} preserveAspectRatio="none" mask={`url(#${maskId})`} />}
+      {data && (
+        <image
+          href={data.src}
+          width={meta.w}
+          height={meta.h}
+          preserveAspectRatio="none"
+          mask={`url(#${maskId})`}
+          onLoad={painted}
+          onError={painted}
+        />
+      )}
     </svg>
   );
 }

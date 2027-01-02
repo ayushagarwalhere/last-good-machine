@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anchorFor, DRAW_SPEED, durationFor, layoutFor, sewnLength, swingsIn, toScreen } from './math';
+import { anchorFor, DRAW_SPEED, durationFor, layoutFor, parsePoly, pointAt, sewnLength, swingsIn, toScreen, upperBound } from './math';
 import { makeRope, ropeLength, ropePath, stepRope } from './rope';
 
 describe('stitch math', () => {
@@ -53,5 +53,44 @@ describe('thread rope', () => {
   it('draws as one smooth path starting at the anchor', () => {
     const rope = makeRope({ x: 1, y: 2 }, { x: 50, y: 80 });
     expect(ropePath(rope.pts).startsWith('M1')).toBe(true);
+  });
+});
+
+describe('polyline measuring', () => {
+  it('measures length, top and points along an M/L path the way SVG does', () => {
+    const p = parsePoly('M0 10L3 14L3 4');
+    expect(p.length).toBe(15);
+    expect(p.top).toBe(4);
+    expect(pointAt(p, 0)).toEqual({ x: 0, y: 10 });
+    expect(pointAt(p, 2.5)).toEqual({ x: 1.5, y: 12 });
+    expect(pointAt(p, 10)).toEqual({ x: 3, y: 9 });
+    expect(pointAt(p, 99)).toEqual({ x: 3, y: 4 });
+    expect(pointAt(p, -1)).toEqual({ x: 0, y: 10 });
+  });
+  it('adds no length for a move, and reads implicit line-tos after M', () => {
+    expect(parsePoly('M0 0L3 4M100 100L100 110').length).toBe(15);
+    expect(parsePoly('M0 0 3 4').length).toBe(5);
+    expect(parsePoly('').length).toBe(0);
+  });
+  it('refuses curves and relative commands rather than mismeasure them', () => {
+    expect(() => parsePoly('M0 0C1 1 2 2 3 3')).toThrow();
+    expect(() => parsePoly('M0 0l3 4')).toThrow();
+  });
+  it('can measure every built drawing', () => {
+    const arts = import.meta.glob<{ paths?: { d: string }[] }>('../../../lgm/web/art/*.json', { eager: true, import: 'default' });
+    expect(Object.keys(arts).length).toBeGreaterThan(10);
+    for (const art of Object.values(arts)) for (const path of art.paths ?? []) expect(parsePoly(path.d).length).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('the sewing clock', () => {
+  it('finds the path the clock is in: the count of start times at or before it', () => {
+    const starts = [0, 0.5, 0.5, 2];
+    expect(upperBound(starts, -1)).toBe(0);
+    expect(upperBound(starts, 0)).toBe(1);
+    expect(upperBound(starts, 0.5)).toBe(3); // a zero-length path shares its start with the next
+    expect(upperBound(starts, 1.9)).toBe(3);
+    expect(upperBound(starts, 9)).toBe(4);
+    expect(upperBound([], 1)).toBe(0);
   });
 });

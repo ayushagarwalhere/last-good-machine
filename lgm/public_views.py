@@ -127,6 +127,19 @@ def night_files():
     return found
 
 
+@lru_cache(maxsize=1)
+def night_keys():
+    """run id -> committed receipt id (the first one, in path order), read once like night_files."""
+    keys = {}
+    for key, path in night_files().items():
+        try:
+            run_id = json.loads(path.read_text(encoding="utf-8")).get("run_id")
+        except (OSError, ValueError):
+            continue
+        keys.setdefault(run_id, key)
+    return keys
+
+
 def receipt(night_id):
     path = night_files().get(str(night_id))
     if not path:
@@ -134,19 +147,33 @@ def receipt(night_id):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def night_round(night_id, data):
+    """The round a receipt belongs to: its own field, else its folder (raw/ holds the pre-registered 25)."""
+    if data.get("round"):
+        return data["round"]
+    folder = str(night_id).split("/")[0]
+    if folder == "raw":
+        return "pre-registered 25"
+    return folder.removeprefix("round") if folder.startswith("round") else folder
+
+
 def night_summary(night_id):
     data = receipt(night_id)
+    phase = data.get("final_phase") or data.get("phase")
+    verdict = (data.get("verdict") or {}).get("verdict")
     return {
         "id": night_id,
-        "round": data.get("round") or "pre-registered 25",
+        "round": night_round(night_id, data),
         "night": data.get("night"),
         "scenario": data.get("scenario"),
         "harness": data.get("harness"),
         "model": data.get("model"),
         "run_id": data.get("run_id"),
         "started_ist": data.get("started_ist"),
-        "verdict": (data.get("verdict") or {}).get("verdict"),
-        "final_phase": data.get("final_phase") or data.get("phase"),
+        # a receipt without a verdict says so in words (task failed, incomplete, or a follow-up receipt)
+        "verdict": verdict
+        or f"no verdict recorded ({str(phase or 'no final phase').replace('_', ' ')})",
+        "final_phase": phase,
         "post_hoc": bool(data.get("post_hoc")),
     }
 

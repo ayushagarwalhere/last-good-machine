@@ -4,6 +4,7 @@
 @import 'tailwindcss/utilities' layer(utilities);
 @import './desk.css';
 @import './page.css';
+@import './ugly.css';
 
 @font-face {
   font-family: 'Instrument Sans';
@@ -55,10 +56,13 @@
   --s6: 104px;
   --wrap: 1160px;
   --u: calc(100vw / 1366);
+  /* the one step between sections, above and below each seam */
+  --sec: calc(56 * var(--u));
 }
 @media (max-width: 767px) {
   :root {
     --u: calc(100vw / 375);
+    --sec: 40px;
   }
 }
 
@@ -167,6 +171,17 @@ h3 {
 }
 .stitch image {
   pointer-events: none;
+}
+/* The phone and desktop drawings differ in shape, and the prerendered page can only carry the desktop one:
+   on a phone its box takes the phone drawing's shape from the first paint, so the swap moves nothing. */
+@media (max-width: 767px) {
+  .stitch[data-art='loader-pc'] {
+    aspect-ratio: 375 / 662;
+  }
+  .stitch[data-art='hero-pc'],
+  .stitch[data-art='foot-pc'] {
+    aspect-ratio: 375 / 330;
+  }
 }
 .defs {
   position: absolute;

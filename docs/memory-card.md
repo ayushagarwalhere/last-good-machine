@@ -61,6 +61,7 @@ Answer (HTTP 200; the values below show the shape only, they are not a recorded 
 
 ## Card (for the desk UI)
 
+- The card shows only when `/api/public` says `memory_ask: true` (this server has the endpoint); the page never posts an empty query to find out.
 - Title: **Ask the memory**. One line under it: "It remembers past nights. Describe what went
   wrong."
 - One text box (max 300 characters, show the count), **pre-filled with `something stole a port at boot`**, and one button **Ask**. Do not ask on page load: every ask counts against the shared limit of 120 per hour. The visitor presses Ask. Suggested prompts as

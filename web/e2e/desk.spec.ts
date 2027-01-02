@@ -115,6 +115,40 @@ test('voice: without a sign-in, Mine says what it needs', async ({ page }) => {
   await expect(page.locator('#heard')).toContainText('Sign in as the owner (or unlock the desk) to press Mine.');
 });
 
+test('voice: ask what broke out loud, the answer is spoken, and the refusal stays in view', async ({ page }) => {
+  await skipLoader(page);
+  await page.route('**/api/session', route => route.fulfill({ json: { token_required: true } }));
+  await patchPublic(page, pub => {
+    pub.features = { ...(pub.features as object), deepgram: true };
+  });
+  let sent: Record<string, unknown> = {};
+  await page.route('**/api/public/voice', async route => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({
+      json: {
+        question: 'What broke last night?',
+        answer: 'Action 9 broke proj-b.',
+        citations: ['action 9'],
+        heard_by: 'Deepgram Nova-3',
+        audio: 'SUQz',
+        audio_type: 'audio/mpeg',
+      },
+    });
+  });
+  await page.goto('/#track=deepgram');
+  await expect(page.locator('#voice-refusal')).toBeVisible();
+  await expect(page.locator('#voice-refusal')).toContainText('Approve the repair');
+  const record = page.locator('#record');
+  await expect(record).toBeEnabled({ timeout: 20_000 });
+  await record.click();
+  await page.waitForTimeout(1200); // a second of the fake microphone
+  await record.click();
+  await expect(page.locator('#voice-answer')).toContainText('You asked: “What broke last night?”. Action 9 broke proj-b.');
+  expect(sent.speak).toBe(true);
+  await expect(page.locator('#voice-audio')).toHaveAttribute('src', 'data:audio/mpeg;base64,SUQz');
+  await expect(page.locator('#voice-refusal')).toBeVisible();
+});
+
 test('WorkOS: approve and decline are plain links, and the trail has its six columns', async ({ page }) => {
   await skipLoader(page);
   await page.route('**/api/public/audit', route =>
@@ -223,7 +257,7 @@ test('deep links: #track=<key> opens that part, and #tracks lands on #product', 
   await expect(page.locator('#product')).toBeInViewport();
 });
 
-// Ask the memory (docs/memory-card.md). The desk answers an empty query with 400 when it has the endpoint.
+// Ask the memory (docs/memory-card.md). /api/public says memory_ask: true when the server has the endpoint.
 const MEMORY_HIT = {
   query: 'something stole a port at boot',
   memory: 'pinecone',
@@ -257,7 +291,7 @@ const MEMORY_HIT = {
   ],
 };
 
-/** Answers the probe (empty query, 400) like the desk, then hands each real ask to `ask`. */
+/** Refuses an empty query (400) like the desk, then hands each real ask to `ask`. */
 async function memoryRoute(page: Page, ask: (query: string) => { status?: number; json: unknown }) {
   const asked: string[] = [];
   await page.route('**/api/public/memory', route => {
@@ -270,23 +304,32 @@ async function memoryRoute(page: Page, ask: (query: string) => { status?: number
   return asked;
 }
 
-test('Ask the memory: the card appears when the desk has it, and stays hidden when it does not', async ({ page, request }) => {
+test('Ask the memory: the card appears when the desk has it, and stays hidden when it does not', async ({ page }) => {
   await skipLoader(page);
-  // against the real local server: no endpoint yet (404) means no card; with it, a real ask answers
-  const probe = await request.post('/api/public/memory', { data: { query: '' } });
+  // no quiet probe: the page never posts an empty query (it would log a 400 in every visitor's console)
+  const empty: string[] = [];
+  page.on('request', r => {
+    if (r.url().endsWith('/api/public/memory') && !r.postDataJSON()?.query) empty.push(r.url());
+  });
   await page.goto('/');
   await expect(page.locator('#track-grid [data-track]').first()).toBeVisible({ timeout: 20_000 });
   const card = page.locator('#memory-card');
-  if (probe.status() === 404) {
-    await page.waitForTimeout(3000);
-    await expect(card).toBeHidden();
-    await expect(card).toBeEmpty();
-    return;
-  }
-  expect(probe.status()).toBe(400);
   await expect(card).toBeVisible({ timeout: 20_000 });
   await card.getByRole('button', { name: 'a boot fix overwrote my crontab' }).click();
   await expect(card.locator('.mc-row, .mc-none').first()).toBeVisible({ timeout: 60_000 });
+  expect(empty).toEqual([]);
+});
+
+test('Ask the memory: an older server without the flag shows no card', async ({ page }) => {
+  await skipLoader(page);
+  await patchPublic(page, pub => {
+    delete pub.memory_ask;
+  });
+  await page.goto('/');
+  await expect(page.locator('#track-grid [data-track]').first()).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(3000);
+  await expect(page.locator('#memory-card')).toBeHidden();
+  await expect(page.locator('#memory-card')).toBeEmpty();
 });
 
 test('Ask the memory: three incidents at most, each Box-checked, in product words', async ({ page }) => {
@@ -404,6 +447,25 @@ test('visitor: / draws the recorded night within 2 s, and every count comes from
   expect(errors).toEqual([]);
 });
 
+test('film: PLAY opens the published film on YouTube in a new tab, and no placeholder is left', async ({ page, context }) => {
+  await skipLoader(page);
+  await asVisitor(page);
+  const errors = pageErrors(page);
+  // never load YouTube itself in a test: answer the new tab locally
+  await context.route('https://youtu.be/**', route => route.fulfill({ contentType: 'text/html', body: '<title>film</title>' }));
+  await page.goto('/');
+  await expect(page.locator('#caption')).not.toContainText('Loading', { timeout: 20_000 });
+  const film = page.locator('#film');
+  await expect(film).not.toContainText('being cut');
+  await expect(film).not.toContainText('No film yet');
+  await expect(page.locator('#film-note')).toContainText('2:57');
+  await expect(page.locator('#play')).toHaveAccessibleName('Play the film (opens YouTube in a new tab)');
+  await page.locator('#play').scrollIntoViewIfNeeded();
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.locator('#play').click()]);
+  expect(tab.url()).toBe('https://youtu.be/rs6UuF9j4XA');
+  expect(errors).toEqual([]);
+});
+
 test('slow wake: after 2 s the committed recorded night replaces the loading words', async ({ page }) => {
   await skipLoader(page);
   await asVisitor(page);
@@ -506,4 +568,85 @@ test('feature cards show what really ran, never "Off" for a visitor', async ({ p
   await expect(words).toHaveCount(6, { timeout: 20_000 });
   await expect(page.locator('#track-grid [data-track="sprites"] .tc-word')).toHaveText(/^Recorded \d+ \w+ \d{4}, real Sprite night$/);
   for (const w of await words.allTextContents()) expect(w).toMatch(/^(Recorded|Live)\b/);
+});
+
+// ---------- the cloth around the desk: the replay tag, the night tags, the sheet's pager, the quote wall ----------
+test('the replay notice folds into the woven REPLAY tag on dismiss or scroll, and the tag opens it again', async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/?replay');
+  const notice = page.locator('#banner'),
+    tag = page.locator('#replay-tag');
+  await expect(notice).toContainText('Recorded replay.', { timeout: 20_000 });
+  await expect(notice).toBeVisible();
+  await expect(tag).toBeVisible();
+  await expect(tag).toHaveAttribute('aria-expanded', 'true');
+  await notice.getByRole('button', { name: 'Hide this notice' }).click();
+  await expect(notice).toBeHidden();
+  await expect(tag).toHaveAttribute('aria-expanded', 'false');
+  await expect(tag).toBeFocused();
+  await tag.click();
+  await expect(notice).toBeVisible();
+  await expect(tag).toHaveAttribute('aria-expanded', 'true');
+  await page.mouse.wheel(0, 900);
+  await expect(notice).toBeHidden();
+  await expect(tag).toHaveAttribute('aria-expanded', 'false');
+  await expect(notice).toContainText('Recorded replay.'); // folded, not removed
+});
+
+test('the live desk shows no replay tag', async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/');
+  await expect(page.locator('#track-grid .tc-word')).toHaveCount(6, { timeout: 20_000 });
+  await expect(page.locator('#replay-tag')).toBeHidden();
+  await expect(page.locator('#banner')).toBeHidden();
+});
+
+test("night cards wear their embroidered tag; hover or focus shows the receipt's last line", async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/');
+  await page.locator('#nights').scrollIntoViewIfNeeded();
+  const card = page.locator('#night-row .night-card[data-run]').first();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  const run = await card.getAttribute('data-run');
+  await expect(card.locator('.nc-photo img')).toHaveCount(1);
+  await expect(card.locator('.nc-photo img')).toHaveAttribute('src', `art/nights/${run}-emb.webp`);
+  const said = card.locator('.nc-receipt');
+  await expect(said).toContainText('"phase": "');
+  await expect(said).toHaveCSS('opacity', '0');
+  await card.locator('.nc-photo').hover();
+  await expect(said).toHaveCSS('opacity', '1');
+  await page.mouse.move(0, 0);
+  await expect(said).toHaveCSS('opacity', '0');
+  await card.getByRole('link', { name: 'round file' }).focus();
+  await expect(said).toHaveCSS('opacity', '1');
+});
+
+test('the sheet names every part in its pager, and the quote wall shows each line once with no raw ids', async ({ page }) => {
+  await skipLoader(page);
+  await page.goto('/#track=box');
+  await expect(page.locator('#track-dialog')).toBeVisible({ timeout: 20_000 });
+  const pager = page.locator('#dlg-dots button');
+  await expect(pager).toHaveText(['Labs', 'Memory', 'Case files', 'Approval', 'Voice', 'Agent']);
+  await expect(pager.nth(2)).toHaveAttribute('aria-current', 'true');
+  await pager.nth(3).click();
+  await expect(page.locator('#approval')).toBeVisible();
+  await expect(page.locator('#dlg-num')).toHaveText('#04');
+  await page.keyboard.press('Escape');
+  const rows = await page.locator('#foot .marquee').evaluateAll(ms => ms.map(m => m.querySelector('span')!.textContent!));
+  const lines = rows.flatMap(r => r.split('  ·  ').map(l => l.replace(/ · $/, '').trim()));
+  expect(new Set(lines).size).toBe(lines.length);
+  expect(rows.join(' ')).not.toMatch(/incident-|incident incident/);
+});
+
+test('replay on a phone: the notice starts folded into its tag, so it never covers the hero buttons', async ({ page }) => {
+  await skipLoader(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?replay');
+  const tag = page.locator('#replay-tag');
+  await expect(tag).toBeVisible({ timeout: 20_000 });
+  await expect(tag).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#banner')).toBeHidden();
+  await expect(page.locator('#cta')).toBeInViewport();
+  await tag.click();
+  await expect(page.locator('#banner')).toBeVisible();
 });

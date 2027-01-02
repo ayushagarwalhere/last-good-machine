@@ -339,37 +339,12 @@ button.small {
 .play:focus-visible .play-ring {
   stroke-dasharray: 9 3;
 }
-.film-poster {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  justify-items: center;
-  gap: var(--s2);
-  text-align: center;
-  max-width: 560px;
-  padding: var(--s4) var(--s3);
-  background: none;
-  margin: 0 auto;
-}
-.fp-title {
-  margin: 0;
-  font: 700 32px/1.15 var(--slab);
-  color: var(--thread);
-}
-.fp-line {
-  margin: 0 0 var(--s1);
-  font-size: 17px;
-  color: #33333a;
-}
-.film-note {
-  position: absolute;
-  bottom: 24px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  margin: 0;
-  font-size: 15px;
-  z-index: 2;
+
+/* the reveal mask of a sewn data line (stitch-dom.js maskedPath): white, wide enough to uncover the whole line */
+.mask-line {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 10;
 }
 
 /* ---------- night walk ---------- */
@@ -380,11 +355,10 @@ button.small {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 300px;
-  gap: var(--s3);
+  gap: var(--s4);
   align-items: start;
   background: transparent;
-  padding: var(--s3);
-  min-height: 520px;
+  padding: var(--s4) var(--s4) var(--s3);
 }
 .walk-art svg {
   display: block;
@@ -406,39 +380,91 @@ button.small {
 .checks {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
+}
+/* the two checks, the care label and the owner's stamp are woven labels sewn on the cloth: a woven tape
+   (the weave drawn in two fine gradients), the lettering in thread, a running stitch across each end */
+.bauble,
+.care,
+.stamp,
+.tag {
+  --tape: #f6f3ec;
+  --lettering: var(--indigo-ink);
+  --stitch: rgb(38 70 109 / 0.55);
+  position: relative;
+  margin: 0;
+  color: var(--lettering);
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 2px), var(--tape);
+  box-shadow:
+    0 1.5px 0 rgb(11 21 34 / 0.16),
+    0 3px 8px rgb(11 21 34 / 0.1);
+}
+.bauble::before,
+.bauble::after,
+.care::before,
+.stamp::after,
+.tag::before,
+.tag::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: 1px;
+  background: repeating-linear-gradient(180deg, var(--stitch) 0 3px, transparent 3px 6px);
+}
+.bauble::before,
+.care::before,
+.tag::before {
+  left: 7px;
+}
+.bauble::after,
+.stamp::after,
+.tag::after {
+  right: 7px;
 }
 .bauble {
-  background: var(--cotton);
-  padding: 10px 12px;
+  padding: 10px 18px 12px;
   display: grid;
-  gap: 2px;
-  box-shadow: inset 0 0 0 1.4px var(--pale);
+  gap: 4px;
+  align-content: start;
+  rotate: -0.8deg;
+}
+.bauble + .bauble {
+  rotate: 0.9deg;
 }
 .bauble small {
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #4a4a52;
+  opacity: 0.8;
 }
 .bauble strong {
-  font-size: 18px;
-  color: var(--indigo);
+  font: 700 18px/1.2 var(--slab);
 }
 .bauble:not(.pass):not(.fail) strong {
-  font-size: 15px;
-  font-weight: 600;
-  color: #4a4a52;
+  font: 600 15px/1.2 var(--font);
+  opacity: 0.8;
 }
-.bauble.fail strong {
-  color: var(--red);
+.bauble.pass,
+.stamp {
+  --tape: var(--thread);
+  --lettering: #fff;
+  --stitch: rgb(255 255 255 / 0.45);
 }
+.bauble.fail {
+  --tape: var(--red);
+  --lettering: #fff;
+  --stitch: rgb(255 255 255 / 0.45);
+}
+/* the care label is a satin ribbon: whiter, finer, folded over at its top */
 .care {
+  --tape: #fbfbf9;
   font-size: 15px;
-  background: var(--cotton);
-  padding: 10px 12px;
-  margin: 0;
-  border-left: 3px solid var(--indigo);
+  line-height: 1.45;
+  padding: 12px 16px 12px 22px;
+  border-top: 3px solid #e3e1da;
 }
 /* the care label keeps its room while hidden: the pinned stage is measured once, so nothing may grow inside it later */
 #care.hidden,
@@ -448,17 +474,13 @@ button.small {
 }
 /* the owner's approval, stamped in the pinned stage from the beat the repair is applied */
 .stamp {
-  margin: 0;
   font-size: 15px;
   font-weight: 600;
-  color: var(--indigo-ink);
-  padding: 8px 12px;
-  box-shadow: inset 0 0 0 1.4px var(--indigo);
-  background: var(--white);
+  padding: 10px 22px 10px 16px;
+  rotate: 0.6deg;
 }
 .stamp::before {
   content: '✓ ';
-  color: var(--indigo);
 }
 .labels {
   display: grid;
@@ -472,16 +494,19 @@ button.small {
   color: #4a4a52;
   margin: 0;
 }
+/* the seam every action is sewn along, a running stitch across the whole stage from the first frame */
 .w-row {
   fill: none;
-  stroke: var(--pale);
-  stroke-width: 1.2;
-  stroke-dasharray: 3 5;
+  stroke: var(--thread-mid);
+  stroke-width: 1.6;
+  stroke-dasharray: 7 6;
+  stroke-linecap: round;
+  opacity: 0.55;
 }
 .w-st path.st-thread {
   fill: none;
   stroke: url(#satin-a);
-  stroke-width: 8;
+  stroke-width: 10;
   stroke-linecap: round;
 }
 .w-st.read path.st-thread {
@@ -548,10 +573,10 @@ button.small {
 }
 /* tailor's chalk: the outline of every lab tile before it is sewn */
 .w-chalk rect {
-  fill: none;
-  stroke: var(--pale);
-  stroke-width: 1.2;
-  stroke-dasharray: 2 5;
+  fill: rgb(255 255 255 / 0.4);
+  stroke: rgb(38 70 109 / 0.35);
+  stroke-width: 1.4;
+  stroke-dasharray: 0.1 5;
   stroke-linecap: round;
 }
 .w-tk-n {
@@ -568,26 +593,37 @@ button.small {
 .w-ticker.hot .w-tk-what {
   fill: var(--red);
 }
-.w-lab rect {
-  fill: var(--cotton);
-  stroke: var(--indigo);
-  stroke-width: 1.4;
-  stroke-dasharray: 6 4;
+/* a lab is an embroidered patch: twill, a satin edge in the verdict's thread, a running stitch inside */
+.w-lab {
+  --edge: var(--indigo);
+  --twill: #f6f3ec;
 }
-.w-lab.bad rect {
-  stroke: var(--red);
+.w-lab.bad {
+  --edge: var(--red);
+  --twill: #f7ece9;
 }
-.w-lab.good rect {
-  stroke: var(--indigo);
+.w-lab.mixed {
+  --edge: var(--indigo-2);
 }
-.w-lab.mixed rect {
-  stroke: var(--indigo-2);
+.w-lab.gold {
+  --edge: var(--gold);
+  --twill: #f8efd2;
 }
-.w-lab.gold rect {
-  fill: #fbf3dd;
-  stroke: var(--gold);
-  stroke-width: 1.8;
-  stroke-dasharray: none;
+.w-lab .lab-shade {
+  fill: rgb(11 21 34 / 0.12);
+}
+.w-lab .lab-patch {
+  fill: var(--twill);
+  stroke: var(--edge);
+  stroke-width: 3;
+}
+.w-lab .lab-run {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1.1;
+  stroke-dasharray: 3.5 3;
+  stroke-linecap: round;
+  opacity: 0.7;
 }
 .w-lab text {
   font: 600 14px var(--font);
@@ -643,21 +679,19 @@ button.small {
   gap: 10px;
 }
 .tag {
-  background: var(--white);
-  padding: 8px 12px;
+  padding: 9px 20px;
   font-size: 15px;
-  box-shadow: inset 0 0 0 1.4px var(--pale);
 }
 .tag.darn-tag {
-  box-shadow: inset 0 0 0 1.6px var(--indigo);
   font-weight: 600;
 }
 .tag.darn-tag.gold {
-  box-shadow: inset 0 0 0 1.8px var(--gold);
-  color: var(--gold-ink);
+  --tape: #f3e4b5;
+  --lettering: var(--gold-ink);
+  --stitch: rgb(110 80 10 / 0.55);
 }
 .tag.bad {
-  color: var(--red);
+  --lettering: var(--red);
 }
 .hook-line {
   font-size: 16px;
@@ -716,7 +750,9 @@ pre {
 
 /* ---------- fork tree (detail) ---------- */
 .forktree {
-  padding-top: var(--s4);
+  /* it continues the walk above it: the walk's own bottom step is the gap */
+  padding-top: 0;
+  padding-bottom: var(--sec);
 }
 .ft-head {
   display: flex;
@@ -1227,37 +1263,88 @@ pre {
   }
 }
 
-/* ---------- track sheet (modal) ---------- */
+/* ---------- track sheet (modal): a piece of linen sewn onto the page ---------- */
 .sheet {
   border: 0;
   padding: 0;
   background: transparent;
-  max-width: 860px;
+  max-width: 880px;
   width: calc(100% - 48px);
   max-height: calc(100svh - 48px);
   overflow: visible;
   color: var(--ink);
 }
 .sheet::backdrop {
-  background: rgb(36 56 79 / 0.42);
+  background: rgb(27 45 68 / 0.55);
 }
 .sheet-inner {
-  background: var(--white);
+  position: relative;
+  background: var(--linen) url('/art/linen.jpg') repeat;
+  background-size: 336px 336px;
   max-height: calc(100svh - 48px);
   display: grid;
   grid-template-rows: auto 1fr auto;
   grid-template-columns: minmax(0, 1fr);
+  box-shadow:
+    0 2px 0 rgb(11 21 34 / 0.18),
+    0 24px 60px rgb(11 21 34 / 0.35);
+}
+/* the running stitch that holds the sheet on: the same stitch art as every sewn border on the page */
+.sheet-inner::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  background:
+    url('/art/run-h.webp') repeat-x left top / 240px 10px,
+    url('/art/run-h.webp') repeat-x left bottom / 240px 10px,
+    url('/art/run-v.webp') repeat-y left top / 10px 240px,
+    url('/art/run-v.webp') repeat-y right top / 10px 240px;
 }
 .sheet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--s2) var(--s3) 0;
+  padding: 26px 34px 0;
 }
-.sheet-num {
-  font-weight: 700;
+/* the part's number, on a small woven label */
+.sheet-num,
+.tp-block > h3 {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  margin: 0;
+  padding: 7px 16px 6px;
+  color: #fff;
+  font: 700 14px/1 var(--slab);
   letter-spacing: 0.12em;
-  color: var(--indigo);
+  text-transform: uppercase;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 2px), var(--thread);
+  box-shadow: 0 1px 0 rgb(11 21 34 / 0.3);
+}
+.sheet-num::before,
+.sheet-num::after,
+.tp-block > h3::before,
+.tp-block > h3::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 1px;
+  background: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.5) 0 3px, transparent 3px 6px);
+}
+.sheet-num::before,
+.tp-block > h3::before {
+  left: 5px;
+}
+.sheet-num::after,
+.tp-block > h3::after {
+  right: 5px;
+}
+.sheet-num:empty {
+  visibility: hidden;
 }
 .close {
   width: 44px;
@@ -1268,13 +1355,13 @@ pre {
 }
 .sheet-body {
   overflow-y: auto;
-  padding: var(--s2) var(--s3);
+  padding: 12px 34px var(--s2);
   overscroll-behavior: contain;
 }
 .track-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s2);
+  gap: var(--s3);
 }
 .track-panel > *,
 .tp-block > * {
@@ -1283,27 +1370,160 @@ pre {
 .track-panel[hidden] {
   display: none;
 }
+.tp-title {
+  margin: 0;
+  font: 700 clamp(26px, 3vw, 34px) / 1.15 var(--slab);
+  color: var(--thread);
+  text-wrap: balance;
+}
 .tp-what {
   font-size: 18px;
-  margin: 0;
+  line-height: 1.55;
+  margin: -8px 0 0;
+  max-width: 64ch;
 }
+/* each block is a patch: a running-stitch seam on top, its woven label sewn onto the seam */
 .tp-block {
-  background: var(--cotton);
-  padding: var(--s2) var(--s3);
+  position: relative;
+  padding: 30px 0 4px;
+  background: url('/art/run-h.webp') repeat-x left 18px / 240px 10px;
+}
+.tp-block > h3 {
+  position: absolute;
+  top: 10px;
+  left: 18px;
+}
+.tp-block > h3 + * {
+  margin-top: 14px;
 }
 .tp-limit {
   font-size: 15px;
+  line-height: 1.55;
   margin: 0;
-  padding: 12px 14px;
-  border-left: 3px solid var(--red);
-  background: #fbf4f3;
+  padding: 4px 0 4px 18px;
+  background: repeating-linear-gradient(180deg, var(--red) 0 6px, transparent 6px 10px) left top / 2.5px 100% no-repeat;
 }
+.tp-limit strong {
+  color: var(--red);
+}
+/* the controls, stitched: inputs sit on a running-stitch line, buttons carry an inner stitch */
+.sheet input[type='text'],
+.sheet input:not([type]),
+.sheet input[type='password'],
+.sheet select {
+  background: rgb(255 255 255 / 0.7);
+  box-shadow: none;
+  border-radius: 0;
+  border-bottom: 2px dashed var(--thread);
+  padding-bottom: 8px;
+}
+.sheet input:focus-visible,
+.sheet select:focus-visible {
+  outline: 2px solid var(--thread);
+  outline-offset: 2px;
+  border-bottom-style: solid;
+}
+.sheet button:not(.close, .arrow, .link-button, .dots button)::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed currentColor;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.sheet button.primary::after {
+  border-color: rgb(255 255 255 / 0.7);
+  opacity: 1;
+}
+.sheet button:not(.primary, .dots button) {
+  background: rgb(255 255 255 / 0.55);
+}
+.sheet .drill-options {
+  gap: 0;
+}
+.sheet .drill-option {
+  background: none;
+  padding: 12px 4px;
+  border-bottom: 1px dashed rgb(38 70 109 / 0.45);
+}
+.sheet .drill-option:first-child {
+  border-top: 1px dashed rgb(38 70 109 / 0.45);
+}
+.sheet .drill-option:has(input:checked) {
+  color: var(--thread);
+  font-weight: 600;
+}
+/* a radio is a stitched ring; the chosen one is filled with satin stitch */
+.sheet input[type='radio'],
+.sheet input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  border: 1.6px dashed var(--thread);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.6);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.sheet input[type='checkbox'] {
+  border-radius: 3px;
+}
+.sheet input[type='radio']::before,
+.sheet input[type='checkbox']::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: inherit;
+  background: repeating-linear-gradient(38deg, var(--thread) 0 1.2px, #5e7ba3 1.2px 2.2px);
+  scale: 0;
+  transition: scale 0.2s var(--ease);
+}
+.sheet input:checked {
+  border-style: solid;
+}
+.sheet input:checked::before {
+  scale: 1;
+}
+.sheet input[type='radio']:focus-visible,
+.sheet input[type='checkbox']:focus-visible {
+  outline: 2px dashed var(--thread);
+  outline-offset: 3px;
+}
+.sheet .voice-refusal {
+  background: rgb(255 255 255 / 0.55);
+  border-left: 0;
+  padding-left: 18px;
+  background-image: repeating-linear-gradient(180deg, var(--red) 0 6px, transparent 6px 10px);
+  background-size: 2.5px 100%;
+  background-repeat: no-repeat;
+}
+.sheet .trail {
+  background: rgb(255 255 255 / 0.6);
+}
+.sheet .out {
+  background: rgb(255 255 255 / 0.6);
+}
+/* the pager: one woven tab per part, the thread under the open one */
 .sheet-nav {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s2);
-  padding: var(--s2) var(--s3);
+  padding: 14px 34px 26px;
+}
+.sheet-nav::before {
+  content: '';
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  top: 0;
+  height: 10px;
+  background: url('/art/run-h.webp') repeat-x left center / 240px 10px;
+  opacity: 0.6;
 }
 .arrow {
   width: 44px;
@@ -1315,19 +1535,32 @@ pre {
 .dots {
   position: relative;
   display: flex;
-  gap: 14px;
-  padding-bottom: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding-bottom: 8px;
 }
 .dots button {
-  width: 24px;
-  height: 24px;
-  min-height: 24px;
-  padding: 0;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.6px var(--indigo);
+  min-height: 36px;
+  padding: 6px 10px;
+  font: 700 14px/1 var(--slab);
+  letter-spacing: 0.04em;
+  color: var(--thread);
+  background: none;
+  box-shadow: none;
+}
+.dots button::before {
+  display: none;
+}
+.dots button:hover {
+  text-decoration: underline dashed;
+  text-underline-offset: 5px;
 }
 .dots button[aria-current='true'] {
-  background: var(--indigo);
+  color: #fff;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 2px), var(--thread);
 }
 .dot-thread {
   position: absolute;
@@ -1335,8 +1568,10 @@ pre {
   bottom: 0;
   width: 24px;
   height: 2px;
-  background: repeating-linear-gradient(90deg, var(--indigo) 0 5px, transparent 5px 8px);
-  transition: transform 0.5s var(--ease);
+  background: repeating-linear-gradient(90deg, var(--thread) 0 5px, transparent 5px 8px);
+  transition:
+    transform 0.5s var(--ease),
+    width 0.5s var(--ease);
 }
 .input-row {
   display: flex;
@@ -1547,6 +1782,14 @@ legend {
 }
 .approval-log li.applied b {
   color: var(--gold-ink);
+}
+/* A spoken approval is refused: kept in view on the voice card, not only after someone tries it */
+.voice-refusal {
+  font-size: 15px;
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--red);
+  background: #fbf4f3;
 }
 .voice-controls {
   display: flex;
@@ -1955,13 +2198,6 @@ body.operator p.op-only {
     font-size: 34px;
     line-height: 42px;
   }
-  .tp-title {
-    height: 40px;
-  }
-  .tp-title:not(.embroidered) {
-    font-size: 32px;
-    line-height: 40px;
-  }
   .hero-grid {
     grid-template-columns: 1fr;
     gap: var(--s3);
@@ -2027,7 +2263,7 @@ body.operator p.op-only {
     display: none;
   }
   .bauble {
-    padding: 8px 10px;
+    padding: 8px 16px 10px;
   }
   .bauble strong {
     font-size: 16px;
@@ -2060,23 +2296,51 @@ body.operator p.op-only {
     max-height: 100svh;
     height: 100svh;
   }
+  .sheet-inner::before {
+    inset: 6px;
+  }
+  .sheet-head {
+    padding: 18px 20px 0;
+  }
   .sheet-body {
-    padding: var(--s2);
+    padding: 10px 20px var(--s2);
+  }
+  .tp-what {
+    font-size: 16px;
   }
   .sheet-nav {
-    padding: 12px var(--s2);
-    gap: 8px;
+    padding: 12px 16px 18px;
+    gap: 6px;
+  }
+  .sheet-nav::before {
+    left: 16px;
+    right: 16px;
   }
   .dots {
-    gap: 8px;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2px;
   }
-  .dots button {
-    width: 22px;
-    height: 22px;
-    min-height: 22px;
+  /* a phone has room for one word: the open part is named, the others are stitched rings */
+  .dots button:not([aria-current='true']) {
+    width: 28px;
+    min-height: 36px;
+    padding: 0;
+    justify-content: center;
   }
-  .tp-block {
-    padding: var(--s2);
+  .dots button:not([aria-current='true']) .dot-word {
+    display: none;
+  }
+  .dots button:not([aria-current='true'])::after {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border: 1.6px dashed var(--thread);
+    border-radius: 50%;
+  }
+  .dots button[aria-current='true'] {
+    padding: 6px 8px;
+    white-space: nowrap;
   }
   .night-card {
     flex-basis: 82vw;
@@ -2100,10 +2364,6 @@ body.operator p.op-only {
   }
   .ft-scroll {
     padding: 8px;
-  }
-  .film-note {
-    position: static;
-    padding: 0 12px 12px;
   }
   .film {
     aspect-ratio: auto;
@@ -2267,5 +2527,51 @@ body.operator p.op-only {
   font-weight: 600;
 }
 .mc-none {
+  font-weight: 600;
+}
+
+/* ---------- the night's sweater: chart downloads and the share page link, under the walk ---------- */
+.sweater-links {
+  margin: var(--s2) 0 0;
+  font-size: 15px;
+}
+
+/* ---------- Run a real night (judge-run preset nights): a sewn card under the walk; quiet while switched off ---------- */
+.judge-card {
+  margin-top: var(--s3);
+  padding: var(--s3);
+  max-width: 760px;
+}
+.judge-card h3 {
+  margin: 0 0 8px;
+  font: 700 20px/1.2 var(--slab);
+  color: var(--thread);
+}
+.judge-card h4 {
+  margin: var(--s2) 0 6px;
+  font: 700 16px/1.2 var(--slab);
+  color: var(--thread);
+}
+.judge-card.quiet h3 {
+  font-size: 17px;
+}
+.jn-label {
+  font-size: 14px;
+  color: #45454d;
+}
+.jn-paused {
+  font-weight: 600;
+  color: var(--indigo-ink);
+}
+.jn-status:empty {
+  display: none;
+}
+.jn-list,
+.jn-actions {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 15px;
+}
+.jn-mine {
   font-weight: 600;
 }

@@ -435,6 +435,14 @@ Switched on (`lgm/judge_nights.py`):
    whether the restore worked. A restore is never done over someone else's open run. If the desk
    restarts mid-night, the run is closed and the bench restored before anything else runs.
 
+On the desk, the **Run a real night** card sits under the night walk (`#judge-card`, filled from
+`/api/public` `judge_nights`, then `GET /api/public/judge`). Switched off it says why in quiet type and
+points back to the recorded night, with no sign-in. Switched on: signed out, "Sign in to run one"
+(`/auth/login?judge=1`); signed in, one Queue button, the queue, the live night, the last five nights,
+any pause and the caps from the API, re-read every 15 s while a night is queued. Every state carries the
+label "judge-run preset night, never pre-registered, never an owner night" and "a judge can watch,
+never approve". Checks: `web/e2e/judge.spec.ts`.
+
 Nothing here writes to Box, Pinecone or the owner's guards: an incident is remembered only when a
 repair is applied, and judge nights never apply one.
 
@@ -590,6 +598,9 @@ Public routes (no token, redacted, rate limited):
 | `POST /api/public/guard` `{command}` | guard check only, never executes |
 | `POST /api/public/drill` `{option}`, `GET /api/public/drill/<id>` | a fresh scripted local night with the culprit you pick, recovered on a disposable copy (deleted after; only the redacted receipt is kept, in memory) |
 | `GET /api/public/drill/replay-<option>` | the recorded replay of that option (scripted local sample, labelled `recorded <date>`), to show before any live drill |
+| `GET /api/public/nights/<run>/knit.svg`, `knit.png` | the night's sweater (`lgm/knit.py`): a knit chart drawn from that night's receipt, one row per action, the culprit a dropped stitch, one loose thread per lab, the gold darn only when the receipt says the repair was applied; the lettering says `recorded <date>`, `post hoc`, `voided attempt` or `sample: not a real night`. Public nights only: the featured one, the committed round 6 and real-night receipts, and this desk's unattended night receipts; anything else is 404. Stdlib PNG, no image package |
+| `GET /api/public/nights/<run>/wear.png` | the same chart as a 1200x630 share card (Open Graph image) |
+| `GET /nights/<run>` | the night's share page: the chart, its downloads, how to read it, and `og:image` / `twitter:card` tags pointing at `wear.png` (served with the same CSP: no inline style or script) |
 | `GET /live-receipts.json` | the static live-receipt summary |
 
 Everything else stays token-only: state, runs, jobs, sample, propose, apply,

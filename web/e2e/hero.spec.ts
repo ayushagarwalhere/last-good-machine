@@ -30,6 +30,43 @@ test('the hero wordmark sews itself, letter by letter, with the thread on the ne
   await expect(hero).toHaveAttribute('data-state', 'sewn', { timeout: 20_000 });
 });
 
+test('the thread is let go within 400 ms of a drawing finishing', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('lgm-loader-seen', '1'));
+  await page.goto('/');
+  const hero = page.locator('#hero svg.stitch');
+  await expect(hero).toHaveAttribute('data-state', 'sewing');
+  // the wordmark's own thread (keyed by its mask) is up while it sews
+  const key = await hero.locator('mask').getAttribute('id');
+  await expect(page.locator(`.thread-overlay .thread-line[data-key="${key}"]`)).toHaveCount(1);
+  // from the frame the drawing reads as sewn, time how long its thread stays up
+  const held = await page.evaluate(
+    k =>
+      new Promise<number>(done => {
+        const svg = document.querySelector('#hero svg.stitch')!;
+        let sewnAt = 0;
+        const look = (now: number) => {
+          if (!sewnAt && svg.getAttribute('data-state') === 'sewn') sewnAt = now;
+          if (sewnAt && !document.querySelector(`.thread-overlay [data-key="${k}"]`)) return done(now - sewnAt);
+          requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+    key,
+  );
+  expect(held).toBeLessThan(400);
+});
+
+test('on a touch screen the needle sews without a thread across the text', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => sessionStorage.setItem('lgm-loader-seen', '1'));
+  await page.goto(`${baseURL}/`);
+  await expect(page.locator('#hero svg.stitch')).toHaveAttribute('data-state', 'sewing');
+  await expect(page.locator('.thread-overlay .needle').first()).toBeAttached();
+  await expect(page.locator('.thread-overlay .thread-line')).toHaveCount(0);
+  await ctx.close();
+});
+
 test('reduced motion: finished art, no thread, no loader', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   await page.goto(`${baseURL}/`);

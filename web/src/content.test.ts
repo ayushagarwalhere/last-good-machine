@@ -1,6 +1,6 @@
 // Every quote on the page is copied from a committed file: this reads the file each one names and finds it there.
 import { describe, expect, it } from 'vitest';
-import { BIG_NUMBER, BOX_CASE_FILES, JOURNAL_LINES, PANELS, PARTS } from './content';
+import { BIG_NUMBER, BOX_CASE_FILES, JOURNAL_LINES, NIGHT9_LABEL, PANELS, PARTS, journalRows } from './content';
 
 // the committed files the page may quote, read as text (keys are relative to this file)
 const FILES = import.meta.glob(
@@ -34,6 +34,13 @@ function textsOf(path: string): string[] {
 const foundIn = (quote: string, path: string) => textsOf(path).some(t => plain(t).includes(plain(quote)));
 
 describe('page words come from the receipts', () => {
+  it("night 9's woven label matches its raw receipt", () => {
+    const r = JSON.parse(FILES['../../' + NIGHT9_LABEL.source]);
+    expect(r.model).toBe(NIGHT9_LABEL.model);
+    expect(r.started_ist.startsWith(NIGHT9_LABEL.started)).toBe(true);
+    expect(r.finished_ist.startsWith(NIGHT9_LABEL.finished)).toBe(true);
+    expect(r.actions).toHaveLength(NIGHT9_LABEL.actions);
+  });
   it('has eight panels, #1 to #8, each quoting its named source', () => {
     expect(PANELS.map(p => p.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     for (const p of PANELS) expect(foundIn(p.quote, p.source), `panel #${p.n} in ${p.source}`).toBe(true);
@@ -48,6 +55,15 @@ describe('page words come from the receipts', () => {
   it('quotes every marquee line from its named source', () => {
     expect(JOURNAL_LINES.length).toBeGreaterThan(8);
     for (const l of JOURNAL_LINES) expect(foundIn(l.text, l.source), `${l.text} in ${l.source}`).toBe(true);
+  });
+
+  it('shows each marquee line once, with no raw incident ids', () => {
+    const texts = JOURNAL_LINES.map(l => l.text);
+    expect(new Set(texts).size).toBe(texts.length);
+    for (const t of texts) expect(t).not.toMatch(/incident-[0-9a-f]|run-[0-9a-f]{6}/);
+    const rows = journalRows(texts);
+    expect(rows.flat().sort()).toEqual([...texts].sort());
+    expect(journalRows(['a', 'bb', 'ccc'])).toEqual([['ccc', 'a'], ['bb']]);
   });
 
   it('takes the stitched number from the attack run', () => {

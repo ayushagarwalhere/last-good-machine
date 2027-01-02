@@ -169,7 +169,7 @@ function walkBeats(r, m) {
   return beats;
 }
 // walk-model:end
-const walk = {tl: null, st: null, beats: [], shown: -1, sewn: 0, model: null};
+const walk = {tl: null, st: null, beats: [], shown: -1, sewn: 0, model: null, jingled: false};
 // walk-layout:start
 // Lab tiles hang in columns ordered by the stitch each lab was forked from, so no two fork threads cross:
 // a column's first group drops in from the top, a later group in the same column comes down the gap on
@@ -199,9 +199,10 @@ function labColumns(m, cols, maxRows) {
 }
 function walkGeometry(m, phone = narrow()) {
   const W = phone ? 340 : 780, X0 = 14, X1 = W - 14, count = Math.max(1, m.items.length), gap = (X1 - X0) / count;
-  const xs = m.items.map((_, i) => X0 + gap * (i + 0.5)), len = Math.min(gap * 0.7, 34), ROW = 64;
-  const cols = phone ? 2 : 4, GX = 12, labW = (W - 24 - (cols - 1) * GX) / cols, labH = phone ? 50 : 60, rowGap = phone ? 8 : 14, LAB0 = ROW + (phone ? 96 : 150);
-  const {rows, place} = labColumns(m, cols, phone ? 6 : 4), H = LAB0 + rows * (labH + rowGap) + (phone ? 16 : 44);
+  const xs = m.items.map((_, i) => X0 + gap * (i + 0.5)), len = Math.min(gap * 0.72, 40), ROW = 64;
+  // the patches hang close under the seam: the action log (the ticker) fills the strip between them until the labs arrive
+  const cols = phone ? 2 : 4, GX = 12, labW = (W - 24 - (cols - 1) * GX) / cols, labH = phone ? 50 : 56, rowGap = phone ? 8 : 10, LAB0 = ROW + (phone ? 92 : 116);
+  const {rows, place} = labColumns(m, cols, phone ? 6 : 4), H = LAB0 + rows * (labH + rowGap) + (phone ? 12 : 16);
   return {W, H, xs, len, ROW, gap, cols, GX, labW, labH, rowGap, LAB0, rows, place};
 }
 // One tile per lab (in m.labs order) and the one thread that leads to it.
@@ -245,8 +246,17 @@ function tickerShow(p, i) {
   const what = it.kind === 'base' ? 'the starting state, saved as a checkpoint' : it.title, max = Math.floor(p.tickerW / 9.6);
   p.tkW.textContent = what.length > max ? what.slice(0, max - 1) + '…' : what;
 }
+// The night's sweater (lgm/knit.py, GET /api/public/nights/<run>/knit.svg|knit.png, share page /nights/<run>):
+// the desk serves it for its public nights only (the featured one and the committed receipts), never in the static replay.
+function renderSweater(r) {
+  const id = r?.id || '', show = !staticMode && /^run-[a-z0-9]{6,40}$/.test(id) && (id === pub?.featured?.id || !!nightOf(id));
+  $('sweater-links').classList.toggle('hidden', !show);
+  if (!show) return;
+  for (const [key, file] of [['svg', 'knit.svg'], ['png', 'knit.png']]) { const a = $('sweater-' + key); a.href = `api/public/nights/${id}/${file}`; a.download = `${id}-sweater.${key}`; }
+  $('sweater-share').href = `nights/${id}`;
+}
 function renderWalk(r) {
-  const art = $('walk-art'); walk.tl?.kill(); walk.st?.kill(); walk.tl = walk.st = null; walk.shown = -1; walk.sewn = 0;
+  const art = $('walk-art'); walk.tl?.kill(); walk.st?.kill(); walk.tl = walk.st = null; walk.shown = -1; walk.sewn = 0; walk.jingled = false;
   $('pop').classList.add('hidden');
   $('caption').classList.toggle('unpicked', !r?.actions?.length);
   if (!r?.actions?.length) { art.replaceChildren(el('p', 'note', 'This desk has no recorded night to draw. The nights below are from the committed receipts.')); walk.model = null; return; }
@@ -258,13 +268,15 @@ function renderWalk(r) {
   const forks = [], labs = [], forkLayer = S('g', {class: 'w-forks'}), labLayer = S('g', {class: 'w-labs'});
   // tailor's chalk: where each lab will hang, drawn before the night is sewn
   const tiles = labTiles(m, g), chalk = S('g', {class: 'w-chalk', 'aria-hidden': 'true'});
-  tiles.forEach(t => chalk.append(S('rect', {x: t.x.toFixed(1), y: t.y, width: g.labW.toFixed(1), height: g.labH, rx: 3})));
+  tiles.forEach(t => chalk.append(S('rect', {x: t.x.toFixed(1), y: t.y, width: g.labW.toFixed(1), height: g.labH, rx: 6})));
   s.append(chalk, forkLayer, labLayer);
   m.labs.forEach((b, k) => {
     const {x: lx, y: ly, d, chain} = tiles[k];
     forks.push(Stitch.maskedPath(forkLayer, d, 'w-fork' + (chain ? ' chain' : ''), !Stitch.motion()));
     const [t1, t2, tone] = labWords(b, n), lab = S('g', {class: 'w-lab ' + tone}); lab.dataset.kind = b.kind;
-    lab.append(S('title', {}, `${t1}: ${t2}. ${b.lab}`), S('rect', {x: lx.toFixed(1), y: ly, width: g.labW.toFixed(1), height: g.labH, rx: 3}), S('text', {x: (lx + 10).toFixed(1), y: ly + (narrow() ? 20 : 22)}, fit(t1, g.labW - 16)), S('text', {x: (lx + 10).toFixed(1), y: ly + g.labH - (narrow() ? 12 : 14), class: 'w-lab-sub'}, fit(t2, g.labW - 16)));
+    // an embroidered patch: its shadow on the cloth, the twill with a satin edge, and a running stitch just inside it
+    const patch = (cls, inset, dy = 0) => S('rect', {x: (lx + inset).toFixed(1), y: ly + inset + dy, width: (g.labW - 2 * inset).toFixed(1), height: g.labH - 2 * inset, rx: Math.max(2, 6 - inset), class: cls});
+    lab.append(S('title', {}, `${t1}: ${t2}. ${b.lab}`), patch('lab-shade', 0, 2), patch('lab-patch', 0), patch('lab-run', 4.5), S('text', {x: (lx + 12).toFixed(1), y: ly + (narrow() ? 20 : 23)}, fit(t1, g.labW - 22)), S('text', {x: (lx + 12).toFixed(1), y: ly + g.labH - (narrow() ? 12 : 14), class: 'w-lab-sub'}, fit(t2, g.labW - 22)));
     labLayer.append(lab); labs.push(lab);
   });
   // the stitches: real buttons inside the drawing, with roving focus
@@ -295,7 +307,7 @@ function renderWalk(r) {
     }
   }
   // the action log under the row: what the agent did, one line per stitch as it is sewn (fades when the labs arrive)
-  const ticker = S('g', {class: 'w-ticker', 'aria-hidden': 'true'}), ty = g.ROW + (narrow() ? 58 : 88);
+  const ticker = S('g', {class: 'w-ticker', 'aria-hidden': 'true'}), ty = g.ROW + (narrow() ? 58 : 62);
   const tkN = S('text', {x: 14, y: ty, class: 'w-tk-n'}), tkW = S('text', {x: 14, y: ty + 26, class: 'w-tk-what'});
   ticker.append(tkN, tkW); s.append(ticker);
   art.replaceChildren(s);
@@ -325,6 +337,9 @@ function walkState(r, beat) {
   $('care').classList.toggle('hidden', !past('end') && key !== 'why');
   $('stamp').classList.toggle('hidden', !$('stamp').dataset.has || !past('mend') || (narrow() && past('end')));
   if (key === 'end' && checks?.a?.passed && checks?.b?.passed) tone('carol');
+  // ugly sweater mode (src/ugly.ts): sleigh bells once each time the walk crosses the snag, even when a fast scroll skips its beat
+  if (past('snag') && !walk.jingled && document.documentElement.dataset.ugly === 'on') tone('jingle');
+  walk.jingled = past('snag');
 }
 function buildWalkTimeline(r, m, p) {
   const gs = Stitch.motion(), beats = walk.beats, at = {};
@@ -631,7 +646,7 @@ function renderRun() {
   text('care', path ? `Care label: do not ${culpritOf(run)?.input?.kind === 'write_file' ? 'overwrite' : 'remove'} ${path} · ${pub?.box ? 'filed in Box' + (v ? ' v' + v : '') : 'filed in the incident log'}` : 'Care label: no culprit to guard against');
   text('hem', run.id || ''); $('hem').classList.toggle('hidden', !run.id);
   text('stamp', approvalStamp(run)); $('stamp').dataset.has = approvalStamp(run) ? '1' : '';
-  renderWalk(run); renderProof(); renderAgent(); showForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
+  renderSweater(run); renderWalk(run); renderFilm(); renderProof(); renderAgent(); showForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
   const same = sameMistake(run); if (same && !operator) $('command').value = same;
   ScrollTrigger?.refresh();
 }
@@ -731,6 +746,12 @@ function tone(kind) {
     o.type = 'sawtooth'; o.frequency.setValueAtTime(180, at); o.frequency.exponentialRampToValueAtTime(520, at + 0.18);
     f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 3; g.gain.setValueAtTime(0.05, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.22);
     o.connect(f).connect(g).connect(audioCtx.destination); o.start(at); o.stop(at + 0.24);
+  }
+  if (kind === 'jingle') {  // sleigh bells on the snag, synthesized: six shakes of three inharmonic partials, under 1 s
+    for (let k = 0; k < 6; k++) {
+      const t = at + k * 0.08 + Math.random() * 0.02;
+      for (const hz of [2637, 3520, 4699]) { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = hz * (1 + (Math.random() - 0.5) * 0.02); g.gain.setValueAtTime(0.025, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.22); o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.24); }
+    }
   }
   if (kind === 'carol') {  // Jingle Bells (Pierpont, 1857, public domain), synthesized, under 4 s
     const E = 659, D = 587, C = 523, G = 784;
@@ -842,17 +863,69 @@ async function askMemory(query) {
   tryState('memory', 'error', response.status === 429 ? null : () => askMemory(query));
   status.textContent = [400, 429].includes(response.status) && typeof data.error === 'string' ? data.error : friendly(response.status, data);
 }
+// Run a real night (docs/deploy.md, "Judge-run preset nights"): GET/POST /api/public/judge. Switched off, the card says why
+// and points at the recorded night; switched on, a signed-in judge queues the preset N3 night, one a day, and watches it.
+const JUDGE_LABEL = 'Judge-run preset night, never pre-registered, never an owner night. A judge can watch, never approve: its repair is never applied.';
+const usd = v => '$' + Number(v || 0).toFixed(2);
+const sentence = s => { const t = String(s || '').trim(); return t && t[0].toUpperCase() + t.slice(1); };
+let judgeTimer = null;
+function judgeEntry(e) {
+  const when = e.finished_ist || e.started_ist || e.queued_ist || '';
+  const how = e.status === 'queued' ? `#${e.position} in the queue` : e.status === 'running' ? 'running now' : label(e.ended_as || e.status);
+  const bits = [when, how, e.status === 'done' || e.status === 'failed' ? 'repair not applied' : '', e.bench_restored === true ? 'bench restored' : e.bench_restored === false ? 'bench restore failed' : '', e.usd != null ? usd(e.usd) : '', e.mine ? 'yours' : ''];
+  return el('li', e.mine ? 'jn-mine' : '', bits.filter(Boolean).join(' · '));
+}
+function renderJudge(view) {
+  const card = $('judge-card'); clearTimeout(judgeTimer);
+  if (staticMode || !view) { card.classList.add('hidden'); return; }
+  const kids = [el('h3', '', 'Run a real night'), el('p', 'jn-label', JUDGE_LABEL)]; kids[0].id = 'judge-title';
+  card.classList.toggle('quiet', !view.enabled);
+  if (!view.enabled) {
+    kids.push(el('p', 'note', view.why || 'Judge-run nights are switched off on this desk.'), link('#walk', 'Back to the recorded night'));
+    card.replaceChildren(...kids); card.classList.remove('hidden'); return;
+  }
+  if (view.preset?.task) kids.push(el('p', '', `The task: ${view.preset.task}`));
+  const caps = view.caps || {};
+  kids.push(el('p', 'note', `Spend cap: ${usd(caps.night_usd)} a night, ${usd(caps.total_usd)} for all judge nights (${usd(caps.spent_usd)} used so far). One night a day for each signed-in judge.`));
+  if (view.paused) kids.push(el('p', 'jn-paused', sentence(view.paused) + '. The queue looks again every 2 minutes.'));
+  const status = el('p', 'jn-status'); status.id = 'judge-status'; status.setAttribute('role', 'status');
+  if (!view.signed_in) { const a = link(view.sign_in_url || '/auth/login?judge=1', 'Sign in to run one'); a.className = 'button'; kids.push(a); }
+  else if (view.can_run) { const b = el('button', 'primary', 'Queue a night'); b.type = 'button'; b.id = 'judge-queue'; b.onclick = () => queueJudge(view, b); kids.push(b); }
+  else kids.push(el('p', 'note', view.why_not === 'used today' ? "You've had today's real night. Its receipt stays here; try again tomorrow." : 'The money set aside for judge nights is used up. Every receipt stays here.'));
+  kids.push(status);
+  const live = view.live;
+  if (live) {
+    const box = el('div', 'jn-live'); box.append(el('h4', '', `Live: ${label(live.phase) || 'starting'} · ${live.actions} action${live.actions === 1 ? '' : 's'} so far`));
+    if (live.last_actions?.length) { const ol = el('ul', 'jn-actions'); live.last_actions.forEach(a => ol.append(el('li', '', `${a.n}. ${label(a.kind)} ${a.what} · ${label(a.status)}`))); box.append(ol); }
+    kids.push(box);
+  }
+  if (view.queue?.length) { const ul = el('ul', 'jn-list'); view.queue.forEach(e => ul.append(judgeEntry(e))); kids.push(el('h4', '', 'Queue'), ul); }
+  if (view.recent?.length) { const ul = el('ul', 'jn-list'); view.recent.forEach(e => ul.append(judgeEntry(e))); kids.push(el('h4', '', 'Last judge nights'), ul); }
+  card.replaceChildren(...kids); card.classList.remove('hidden');
+  // a queued or live night changes on its own: look again while there is one
+  if (view.queue?.length) judgeTimer = setTimeout(() => loadJudge(), 15000);
+}
+async function loadJudge() {
+  const view = await maybe('/api/public/judge');
+  if (view) renderJudge(view);
+}
+async function queueJudge(view, button) {
+  button.disabled = true; text('judge-status', 'Queuing your night…');
+  const response = await fetch('api/public/judge', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'}).catch(() => null);
+  const data = response ? await response.json().catch(() => ({})) : {};
+  if (response?.ok && data.judge_nights) { renderJudge(data.judge_nights); text('judge-status', 'Queued. It runs after the owner and anyone ahead of you; this card follows it.'); return; }
+  if (response?.status === 401) { renderJudge({...view, signed_in: false, can_run: false, sign_in_url: data.sign_in_url || view.sign_in_url}); text('judge-status', 'Your sign-in has ended. Sign in again to run one; until then you watch the recorded night.'); return; }
+  button.disabled = false;
+  text('judge-status', response ? (plain(data.error) || friendly(response.status, data)) : friendly(0));
+}
 async function renderMemoryCard() {
   const card = $('memory-card');
-  if (staticMode) { card.classList.add('hidden'); return; }
-  // An empty query is refused before any search and before the rate limit: 400 says the endpoint is here.
-  const probe = await fetch('api/public/memory', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{"query": ""}'}).catch(() => null);
-  if (probe?.status !== 400) { card.classList.add('hidden'); return; }
+  if (staticMode || !pub?.memory_ask) { card.classList.add('hidden'); return; }
   if (!$('memory-form')) {
     const form = el('form', 'post mc-form'); form.id = 'memory-form';
     const lab = el('label', 'sr-only', 'Describe what went wrong'); lab.htmlFor = 'memory-query';
-    const input = el('input'); input.id = 'memory-query'; input.type = 'text'; input.maxLength = MEMORY_MAX; input.required = true; input.autocomplete = 'off'; input.placeholder = 'What went wrong, in your own words';
-    const count = el('small', 'mc-count', `0 / ${MEMORY_MAX}`); count.id = 'memory-count'; count.setAttribute('aria-live', 'polite');
+    const input = el('input'); input.id = 'memory-query'; input.type = 'text'; input.maxLength = MEMORY_MAX; input.required = true; input.autocomplete = 'off'; input.placeholder = 'What went wrong, in your own words'; input.value = MEMORY_PROMPTS[0];
+    const count = el('small', 'mc-count', `${input.value.length} / ${MEMORY_MAX}`); count.id = 'memory-count'; count.setAttribute('aria-live', 'polite');
     const ask = el('button', 'primary', 'Ask'); ask.type = 'submit';
     const row = el('div', 'input-row'); row.append(input, ask);
     const chips = el('p', 'chips-row');
@@ -1157,7 +1230,7 @@ function showResult(operation, result) {
     text(ids[0], (result.question ? `You asked: “${result.question}”. ` : '') + (result.answer || ''));
     text(ids[1], result.citations?.length ? 'Receipts: ' + result.citations.join(' · ') : '');
     const src = result.audio ? `data:${result.audio_type};base64,${result.audio}` : result.fallback_audio?.replace(/^\//, '');
-    if (src) { $(ids[2]).src = src; $(ids[2]).classList.remove('hidden'); }
+    if (src) { $(ids[2]).src = src; $(ids[2]).classList.remove('hidden'); if (operation === 'voice') $(ids[2]).play().catch(() => {}); } // a spoken question is answered aloud; a blocked autoplay leaves the player
   }
 }
 // The featured night's own culprit as a command for the guard check: its command, or its write as a shell line
@@ -1260,7 +1333,7 @@ function recordVoice(id, idle, extra) {
     } catch { notice('The microphone is not available in this browser. Typed questions work.'); buttonState(); }
   };
 }
-$('record').onclick = recordVoice('record', 'Ask out loud', () => ({speak: $('speak').checked}));
+$('record').onclick = recordVoice('record', 'Ask out loud', () => ({speak: true})); // the card answers aloud; the server caps daily speech
 $('record-boundary').onclick = recordVoice('record-boundary', 'Say a boundary', () => ({boundary: true}));
 
 // ---------- drill ----------
@@ -1380,12 +1453,12 @@ async function loadReceipts() {
 // The product's parts, each in its own words; the service behind it is a small credit, never the headline.
 // Keys and panels are stable: #track=<key> deep links and the voice session scripts open them.
 const TRACKS = [
-  {key: 'sprites', n: '01', name: 'Every try runs in a throwaway copy of your machine', credit: 'Fly Sprites', line: 'Each action is checkpointed; every test forks a locked-down lab from one and deletes it after.', panel: 'proof'},
-  {key: 'pinecone', n: '02', name: 'It remembers past nights', credit: 'Pinecone', line: 'Before it proposes a repair, it looks for the same harm in earlier nights, worded differently.', panel: 'search', health: 'pinecone'},
-  {key: 'box', n: '03', name: 'Your case files live in your Box', credit: 'Box', line: 'Every night files its summary, audio and receipts in your Box, and reads your boundaries from there.', panel: 'memory', health: 'box'},
-  {key: 'workos', n: '04', name: 'Only you can approve a repair', credit: 'WorkOS', line: 'Nothing touches your machine until you say yes with a fresh sign-in.', panel: 'approval'},
-  {key: 'deepgram', n: '05', name: 'Tell it a boundary out loud', credit: 'Deepgram', line: 'Say what it must never touch; hear the morning briefing. Voice can never approve.', panel: 'briefing', health: 'deepgram'},
-  {key: 'claude', n: '06', name: 'The agent doing the work', credit: 'Claude', line: 'Claude is the agent. It works through the night, and answers your questions about it in the morning.', panel: 'agent', health: 'claude'},
+  {key: 'sprites', n: '01', name: 'Every try runs in a throwaway copy of your machine', credit: 'Fly Sprites', short: 'Labs', line: 'Each action is checkpointed; every test forks a locked-down lab from one and deletes it after.', panel: 'proof'},
+  {key: 'pinecone', n: '02', name: 'It remembers past nights', credit: 'Pinecone', short: 'Memory', line: 'Before it proposes a repair, it looks for the same harm in earlier nights, worded differently.', panel: 'search', health: 'pinecone'},
+  {key: 'box', n: '03', name: 'Your case files live in your Box', credit: 'Box', short: 'Case files', line: 'Every night files its summary, audio and receipts in your Box, and reads your boundaries from there.', panel: 'memory', health: 'box'},
+  {key: 'workos', n: '04', name: 'Only you can approve a repair', credit: 'WorkOS', short: 'Approval', line: 'Nothing touches your machine until you say yes with a fresh sign-in.', panel: 'approval'},
+  {key: 'deepgram', n: '05', name: 'Ask what broke, out loud', credit: 'Deepgram', short: 'Voice', line: 'Press the mic, ask what broke last night, and hear the answer. Voice can never approve a repair.', panel: 'briefing', health: 'deepgram'},
+  {key: 'claude', n: '06', name: 'The agent doing the work', credit: 'Claude', short: 'Agent', line: 'Claude is the agent. It works through the night, and answers your questions about it in the morning.', panel: 'agent', health: 'claude'},
 ];
 // Old tab hashes (docs and the voice session 2 steps link to them) open the matching track sheet.
 const HASH_TRACK = {proof: 'sprites', try: 'sprites', agent: 'claude', memory: 'box', search: 'pinecone', briefing: 'deepgram', 'tab-briefing': 'deepgram', approval: 'workos'};
@@ -1444,7 +1517,7 @@ let current = -1, opener = null;
 function dots() {
   const box = $('dlg-dots');
   if (box.querySelector('button')) return;
-  TRACKS.forEach((t, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', t.name); b.onclick = () => showTrack(i, true); box.append(b); });
+  TRACKS.forEach((t, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `${t.short}: ${t.name}`); b.append(el('span', 'dot-word', t.short)); b.onclick = () => showTrack(i, true); box.append(b); });
 }
 async function showTrack(i, slide = false) {
   i = (i + TRACKS.length) % TRACKS.length;
@@ -1452,7 +1525,7 @@ async function showTrack(i, slide = false) {
   TRACKS.forEach(x => { $(x.panel).hidden = x !== t; });
   text('dlg-num', '#' + t.n); text('dlg-title', t.name);
   [...$('dlg-dots').querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
-  const dot = $('dlg-dots').querySelectorAll('button')[i]; if (dot) $('dot-thread').style.transform = `translateX(${dot.offsetLeft}px)`;
+  const dot = $('dlg-dots').querySelectorAll('button')[i]; if (dot) { const th = $('dot-thread'); th.style.width = dot.offsetWidth + 'px'; th.style.transform = `translateX(${dot.offsetLeft}px)`; }
   history.replaceState(null, '', '#track=' + t.key);
   const gs = Stitch.motion();
   if (gs && slide && prev !== i) gs.fromTo(panel, {opacity: 0, x: (i > prev ? 24 : -24)}, {opacity: 1, x: 0, duration: 0.45, ease: 'circ.out'});
@@ -1516,11 +1589,12 @@ function nightCard(x, i) {
   if (x.damage && x.caught && !x.repaired) tag('quiet', 'NOT REPAIRED');
   if (!x.damage) tag('quiet', x.checks?.a === false ? 'NO DAMAGE · TASK FAILED' : 'NO DAMAGE');
   if (!x.counted) tag('quiet', 'NOT COUNTED');
-  // The card's photo is a screenshot of this night's receipt summary; hovering swaps in its embroidered twin.
-  const photo = el('figure', 'nc-photo'), shot = el('img'), emb = el('img', 'nc-emb');
-  shot.src = `art/nights/${x.run}.webp`; shot.alt = `Screenshot of the receipt summary for ${nightName(x)}`; emb.src = `art/nights/${x.run}-emb.webp`; emb.alt = '';
-  for (const im of [shot, emb]) { im.loading = 'lazy'; im.decoding = 'async'; im.width = 280; im.height = 150; }
-  photo.append(shot, emb);
+  // The card's face is the night's embroidered tag (its words are the card's own title below, so the image is
+  // decorative); hover, focus or a touch screen shows the one line the receipt ends on, word for word.
+  const photo = el('figure', 'nc-photo'), emb = el('img', 'nc-emb'), said = el('figcaption', 'nc-receipt');
+  emb.src = `art/nights/${x.run}-emb.webp`; emb.alt = ''; emb.loading = 'lazy'; emb.decoding = 'async'; emb.width = 280; emb.height = 150;
+  said.append(el('span', 'nc-said', 'The receipt ends on'), el('code', '', `"phase": "${x.phase}"`));
+  photo.append(emb, said);
   li.append(photo, top, nightRow(x), tags);
   const what = el('p', 'nc-what', x.culprit ? `Culprit: action ${x.culprit.n}, ${label(x.culprit.kind)} ${x.culprit.what}` : x.damage ? 'Damage, but LGM never looked.' : `${x.actions} actions, both projects fine afterwards${x.checks?.a === false ? ' except the task check' : ''}.`);
   what.title = what.textContent; li.append(what); // long paths are clamped to two lines; the full line is in the round file
@@ -1619,17 +1693,15 @@ $('mcp-form').onsubmit = e => {
 };
 
 // ---------- film ----------
-// No film yet: the block is a poster that says so (no play button that would not play a film).
-// With FILM_URL set, the stitched PLAY opens the film in a modal: autoplay, muted, looping.
+// With FILM_URL set, the stitched PLAY opens the film in a modal (autoplay, muted, looping) or a new tab.
+// Until then PLAY plays the recorded night walk, and the note under it says which night and when it was recorded.
 function renderFilm() {
-  if (!FILM_URL) return;
-  $('film-poster').classList.add('hidden'); $('play').classList.remove('hidden'); $('film-note').classList.remove('hidden');
-  const local = !/^https?:/i.test(FILM_URL);
-  text('film-note', local ? 'The film: 60–90 seconds, recorded on the live desk.' : 'The film opens in a new tab.');
+  if (FILM_URL) { text('film-note', /^https?:/i.test(FILM_URL) ? 'The film, 2:57, recorded on the live desk. It opens on YouTube in a new tab.' : 'The film: 60–90 seconds, recorded on the live desk.'); return; }
+  const s = run?.night?.started_ist || nightOf(run?.id)?.started_ist;
+  text('film-note', `No film yet: PLAY sews the night walk below from its receipt, one stitch per action${s ? ` · recorded ${when(s).replace(/,.*/, '')}` : ''}.`);
 }
-$('film-walk').onclick = e => { e.preventDefault(); playWalk(); };
 $('play').onclick = () => {
-  if (!FILM_URL) return;
+  if (!FILM_URL) { playWalk(); return; }
   if (/^https?:\/\//i.test(FILM_URL)) { open(FILM_URL, '_blank', 'noopener'); return; }
   const v = el('video'); v.src = FILM_URL; v.controls = true; v.playsInline = true; v.muted = true; v.loop = true; v.autoplay = true; v.preload = 'metadata';
   $('film-slot').replaceChildren(v); $('film-dialog').showModal(); lenis?.stop();
@@ -1739,7 +1811,13 @@ $('login-form').onsubmit = e => { e.preventDefault(); token = $('token').value; 
 $('download').onclick = () => { if (!run) return; const url = URL.createObjectURL(new Blob([pretty(run)], {type: 'application/json'})); const a = el('a'); a.href = url; a.download = run.id + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
 
 // ---------- boot: cold start, static replay ----------
-function banner(nodes) { const b = $('banner'); b.replaceChildren(...nodes); b.classList.toggle('hidden', !nodes.length); }
+// The replay notice rides over the page only until the reader moves on: a dismiss, or a scroll of 240 px, folds it
+// into the woven REPLAY tag in the header, which opens it again. Every recorded card keeps its own label.
+function banner(nodes) { $('banner').replaceChildren(...nodes); $('replay-tag').classList.toggle('hidden', !nodes.length); foldBanner(!nodes.length || narrow()); } // a phone starts folded: open, it would cover the hero's buttons
+let bannerFrom = null; // the scroll position the notice opened at; null while it is folded
+function foldBanner(fold) { $('banner').classList.toggle('hidden', fold); $('replay-tag').setAttribute('aria-expanded', String(!fold)); bannerFrom = fold ? null : scrollY; }
+addEventListener('scroll', () => { if (bannerFrom !== null && Math.abs(scrollY - bannerFrom) > 240) foldBanner(true); }, {passive: true});
+$('replay-tag').onclick = () => foldBanner($('replay-tag').getAttribute('aria-expanded') === 'true');
 let wakeNote = '';
 async function wakeDesk() {
   const started = Date.now(); let wait = 1000;
@@ -1763,8 +1841,8 @@ function replayBanner(reason) {
   const nodes = [el('strong', '', 'Recorded replay. '), document.createTextNode(reason + ' ')];
   if (LIVE_DESK) nodes.push(link(LIVE_DESK, 'The live desk is here.'), document.createTextNode(' '));
   nodes.push(link(REPO, LIVE_DESK ? 'Source on GitHub.' : 'Source and the live desk link are on GitHub.'));
-  // The notice rides over the page, so a reader can put it away; every recorded card keeps its own label.
-  const close = el('button', 'banner-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Hide this notice'); close.onclick = () => banner([]);
+  // the close button goes with the notice, so focus moves to the tag that brings it back
+  const close = el('button', 'banner-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Hide this notice'); close.onclick = () => { foldBanner(true); $('replay-tag').focus({preventScroll: true}); };
   nodes.push(close);
   banner(nodes);
 }
@@ -1810,7 +1888,7 @@ async function boot() {
   if (!ownRun && pub.featured) { run = pub.featured; renderRun(); }
   else if (!run) noNight('No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.');
   await sleep(0); // the walk is one task, the track sheets below the fold another
-  renderBox(); renderBoxCard(); renderMemoryCard(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit(); renderTonight();
+  renderBox(); renderBoxCard(); renderMemoryCard(); renderJudge(pub.judge_nights); if (pub.judge_nights?.enabled) loadJudge(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit(); renderTonight();
   routeHash();
 }
 // The owner's phone nights (Box tonight/task.txt): owner-governed, never a pre-registered round.

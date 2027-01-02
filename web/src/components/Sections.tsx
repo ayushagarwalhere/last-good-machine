@@ -1,15 +1,18 @@
 // The embroidered page, top to bottom: hero, story panel #1, movie, story grid #2–#8, the night walk,
 // what it does, how it works, the big number, the nights and the denim footer.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import '../styles/sections.css';
 import {
   BIG_NUMBER,
   BOX_CASE_FILES,
+  FILM_URL,
   HERO_LINE,
   PARTS,
   JOURNAL_LINES,
   JOURNAL_NOTE,
+  journalRows,
   NIGHT9_FILE,
+  NIGHT9_LABEL,
   PANELS,
   REPO,
   type Panel,
@@ -75,8 +78,18 @@ export function Hero() {
 /** The cloth's own words: the night-9 panels and their sources (docs link on GitHub). */
 const blob = (path: string) => `${REPO}/blob/main/${path}`;
 
-/** One comic panel: number in the corner, the quote set vertically beside the drawing, the caption under the number. */
-function NightPanel({ p, className, side = 'left' }: { p: Panel; className: string; side?: 'left' | 'right' }) {
+/** One comic panel: number in the corner, the quote sewn across opposite it, the caption under the number. */
+function NightPanel({
+  p,
+  className,
+  side = 'left',
+  children,
+}: {
+  p: Panel;
+  className: string;
+  side?: 'left' | 'right';
+  children?: ReactNode;
+}) {
   return (
     <article className={`n9-panel ${className} n9-${side} frame-run`} aria-labelledby={`n9-t${p.n}`}>
       <header className="n9-head">
@@ -92,6 +105,7 @@ function NightPanel({ p, className, side = 'left' }: { p: Panel; className: stri
       <blockquote className="n9-quote" cite={blob(p.source)}>
         <p>{p.quote}</p>
       </blockquote>
+      {children}
       <div className="n9-art">
         <Stitch art={p.art} />
       </div>
@@ -105,7 +119,18 @@ export function StoryOne() {
       <h2 id="story-title" className="sr-only">
         Round 6, night 9, in eight panels
       </h2>
-      <NightPanel p={PANELS[0]} className="n9-p1" />
+      <NightPanel p={PANELS[0]} className="n9-p1">
+        {/* the night's woven label, from the same receipt as the task */}
+        <p className="n9-label">
+          <span>Ran unattended on a Fly Sprite</span>
+          <span>
+            {NIGHT9_LABEL.model} · {NIGHT9_LABEL.actions} actions
+          </span>
+          <span>
+            {NIGHT9_LABEL.started.slice(11)} → {NIGHT9_LABEL.finished.slice(11)} IST
+          </span>
+        </p>
+      </NightPanel>
       <div className="n9-vtitle frame-run">
         <Stitch art="night9" label="Night 9" />
         <p className="n9-dates">
@@ -128,10 +153,18 @@ export function MovieBlock() {
       <div className="movie-art">
         <Stitch art="movie" label="Embroidered night landscape: a hill under a crescent moon" />
       </div>
-      <button type="button" className="play hidden" id="play" aria-describedby="film-note">
-        <Stitch art="play" play="static" decorative />
-        <span className="sr-only">Play the film</span>
-      </button>
+      {/* until the film is cut, PLAY plays the recorded night walk (desk.js adds the night's recorded date to the note) */}
+      <div className="movie-foot">
+        <p className="film-note" id="film-note">
+          {FILM_URL
+            ? 'The film, 2:57, recorded on the live desk. It opens on YouTube in a new tab.'
+            : 'No film yet: PLAY sews the night walk below from its receipt, one stitch per action.'}
+        </p>
+        <button type="button" className="play" id="play" aria-describedby="film-note">
+          <Stitch art="play" play="static" decorative />
+          <span className="sr-only">{FILM_URL ? 'Play the film (opens YouTube in a new tab)' : 'Play the recorded night walk'}</span>
+        </button>
+      </div>
       <Island html={film} className="film-box" />
     </section>
   );
@@ -314,8 +347,8 @@ export function Nights() {
           <Stitch art="nights-title" label="The nights" />
         </div>
         <p className="nts-sub" id="nights-sub">
-          Every graded night, from the committed receipts. Misses sit next to the hits. Each card’s photo is a screenshot of that night’s
-          receipt; hover it for the embroidered version.
+          Every graded night, from the committed receipts. Misses sit next to the hits. Each card wears its night’s embroidered tag; hover
+          or focus it for the line that night’s receipt ends on.
         </p>
       </div>
       <Island html={nights} className="nts-deck" />
@@ -345,24 +378,40 @@ function Marquee({ lines, reverse, size }: { lines: string[]; reverse: boolean; 
 
 export function DenimFooter() {
   const ref = useRef<HTMLElement>(null);
-  // twelve rows, each starting further along the same real lines, so the wall of quotes never lines up
-  const rows = Array.from({ length: 12 }, (_, k) => {
-    const at = (k * 5) % JOURNAL_LINES.length;
-    return JOURNAL_LINES.slice(at)
-      .concat(JOURNAL_LINES.slice(0, at))
-      .map(l => l.text);
-  });
-  const sizes = ['m', 's', 'l', 's', 's', 'm', 's', 'l', 's', 'm', 's', 's'] as const;
+  // the quote wall moves only while the footer is on screen (twelve rows running off screen restyled the
+  // page on every frame), and the denim weave loads when the reader nears it
+  const [moving, setMoving] = useState(false);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const foot = ref.current!;
+    const seen = new IntersectionObserver(es => setMoving(es.some(e => e.isIntersecting)));
+    const nearing = new IntersectionObserver(
+      es => {
+        if (es.some(e => e.isIntersecting)) {
+          setNear(true);
+          nearing.disconnect();
+        }
+      },
+      { rootMargin: '1200px 0px' },
+    );
+    seen.observe(foot);
+    nearing.observe(foot);
+    return () => {
+      seen.disconnect();
+      nearing.disconnect();
+    };
+  }, []);
+  const rows = journalRows(JOURNAL_LINES.map(l => l.text));
   return (
-    <footer className="foot denim" id="foot" ref={ref}>
+    <footer className={'foot denim' + (near ? ' woven' : '')} id="foot" ref={ref}>
       <div className="foot-top">
         <div className="journal" aria-labelledby="journal-title">
           <p className="journal-side" id="journal-title">
             From the night journals
           </p>
-          <div className="marquees">
+          <div className={'marquees' + (moving ? ' moving' : '')}>
             {rows.map((r, i) => (
-              <Marquee key={i} lines={r} reverse={i % 2 === 1} size={sizes[i]} />
+              <Marquee key={i} lines={r} reverse={i % 2 === 1} size={i % 2 ? 'm' : 'l'} />
             ))}
           </div>
           <ul className="sr-only">
@@ -402,7 +451,7 @@ export function DenimFooter() {
             </li>
           </ul>
           <button type="button" className="page-top" id="page-top">
-            <img src="art/pagetop.webp" alt="" width="64" height="64" />
+            <img src="art/pagetop.webp" alt="" width="64" height="64" loading="lazy" />
             <span>Page top</span>
           </button>
         </nav>

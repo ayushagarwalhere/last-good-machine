@@ -169,6 +169,36 @@ class BuiltAssets(PublicDesk):
         self.assertNotRegex(html, r"\sstyle=\"")
         self.assertNotIn("<style", html)
 
+    def test_head_answers_like_get_without_a_body(self):
+        for path in (
+            "/",
+            "/api/public",
+            next(p for p in references() if p.endswith(".css")),
+        ):
+            get, body = self.fetch(path, "identity")
+            connection = http.client.HTTPConnection(
+                "127.0.0.1", self.server.server_port, timeout=10
+            )
+            try:
+                connection.request(
+                    "HEAD", path, headers={"Host": SHORT, "Accept-Encoding": "identity"}
+                )
+                head = connection.getresponse()
+                self.assertEqual(head.status, get.status, path)
+                self.assertEqual(
+                    head.getheader("Content-Type"), get.getheader("Content-Type"), path
+                )
+                self.assertEqual(head.getheader("Content-Length"), str(len(body)), path)
+                self.assertEqual(head.read(), b"", path)
+            finally:
+                connection.close()
+
+    def test_stylesheets_reach_the_art_relatively(self):
+        # the replay site serves the build under a sub-path, where /art/… would miss
+        for path in (p for p in references() if p.endswith(".css")):
+            css = (WEB / path.lstrip("/")).read_text(encoding="utf-8")
+            self.assertNotRegex(css, r"url\(\s*['\"]?/", path)
+
     def test_gzip_is_computed_once_per_file_version(self):
         server_module.gzipped.cache_clear()
         path = next(p for p in references() if p.endswith(".js"))
