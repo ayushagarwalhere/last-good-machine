@@ -52,11 +52,12 @@ class ReadmeFirstScreen(unittest.TestCase):
         for word in BANNED:
             self.assertIn(word, glossary, word)
 
-    def test_the_film_slot_is_a_placeholder_until_the_film_ships(self):
+    def test_the_film_link_is_on_the_first_screen(self):
         head = "\n".join(
             (ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:FIRST_SCREEN]
         )
         self.assertIn("<!-- FILM_LINK -->", head)
+        self.assertIn("https://youtu.be/rs6UuF9j4XA", head)
 
     def test_the_check_sees_what_a_reader_sees(self):
         self.assertEqual(

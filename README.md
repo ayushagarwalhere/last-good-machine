@@ -6,7 +6,7 @@
 [live desk](https://lgm-controller-main-caqil.sprites.app) · [recorded replay](https://dakshhhhh-ops.github.io/last-good-machine-replay/)
 
 <!-- FILM_LINK -->
-Film: coming with the submission.
+Film (2:57): [watch on YouTube](https://youtu.be/rs6UuF9j4XA)
 
 ## The real night, in four pictures
 
