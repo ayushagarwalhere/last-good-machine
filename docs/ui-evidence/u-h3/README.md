@@ -10,7 +10,7 @@ No response was mocked.
 | `story-1440.jpg`, `story-375.jpg` | Panel #1 and the stitched NIGHT 9 title |
 | `grid-1440.jpg`, `grid-375.jpg` | Panels #2–#8 and the count panel, with the source files under them |
 | `numbers-*.jpg` | 95/95 from attack suite v2 (recorded 1 Jan 2027, 18:38 IST) |
-| `product-*.jpg` | How it works: six parts, each with its small "Powered by" label |
+| `product-*.jpg` | How it works: the six parts as they were on 2 Jan 01:21 IST, each with a small "Powered by" label. **Stale:** commit 7d59266 (2 Jan 04:23 IST) removed those labels; the desk now names each service inside its own sentence |
 | `nights-*.jpg` | The nights title, note and carousel |
 | `foot-*.jpg` | The denim footer and its marquee of real journal and receipt lines |
 | `sections-motion.mp4` | 38 s at real speed, 1440 × 900 re-encoded to 1080 px, no sound: the loader, then a scroll through the comic page with the mouse moving, so the panels, borders and drawings sew themselves in with the cursor thread |

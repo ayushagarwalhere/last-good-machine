@@ -122,7 +122,7 @@ The desk source now lives in `web/` (React + Vite) and builds into `lgm/web/` wi
 (`startDesk()`), run once after hydration; every hook above keeps its id.
 
 - The product parts replace the numbered track sheets. They sit in `#product` ("How it works"),
-  one `li.part` per service in product words, with a small "Powered by" credit. Each part's
+  one `li.part` per service in product words (the small "Powered by" credit was removed on 2 Jan, commit 7d59266; each part now names its service in its own sentence). Each part's
   button (`button.part-open[data-track=<key>]`) still opens the same sheet, so
   `#track=<key>` deep links keep working, and the old `#tracks` hash scrolls to `#product`.
 - The WorkOS sheet keeps "Try to approve" (a plain link to `approve_url`), the six-column trail

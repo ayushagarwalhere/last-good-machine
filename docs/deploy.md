@@ -363,9 +363,13 @@ in the nights' store (`lgm/automation.py` `owner_night`):
    (`BoxMemory.precedent`); the result is on the proposal and in the receipt.
    `GET /api/public/box` is the desk's Box card ([spec](box-card.md)).
 
-While Pinecone's rerank quota is used up (429), the guard's lookalike check runs on the cosine
-fallback and sends lookalike writes to review. Expect some actions held for review on these nights.
-A held action does not run, so the night can end `task_failed` with nothing broken.
+While Pinecone's rerank quota is used up (429), the lookalike search falls back to cosine
+similarity, and since guard v5 an uncalibrated score (cosine, cosine fallback, BM25, keyword) never
+holds an action (`CALIBRATED_GUARD_KINDS` in `lgm/integrations.py`). Only a reranked score of 0.825 or more,
+or the effect check (same resource, same moment, e.g. `port:8080@boot`), sends a write to
+review; round 9's three holds, two of them false, came from the cosine fallback before this change
+([round 9](rounds/real-round-2027-01-01-n6.md)). A held action does not run, so the night can end
+`task_failed` with nothing broken.
 
 `lgm cloud bench-status` (on the controller, nights' env) prints whether the bench is free, in use
 or held.
@@ -617,10 +621,17 @@ second global limit):
 
 | Operation | Global | Per client |
 |---|---|---|
-| ask | 240/h | 60/h |
+| ask | 1000/h | 120/h |
 | search, guard | 120/h | 30/h |
-| voice | 60/day | 15/day |
-| drill | 1 at a time, 6/h, 40/day | 3/h |
+| memory (Ask the memory) | 120/h | 20/h |
+| voice | 100/day | 10/day |
+| drill | 1 at a time, 6/h, 40/day | (global only: the peer IP is unreliable behind the Sprite proxy) |
+| login | 120/h | 20/h |
+| audit_portal (WorkOS audit link) | 60/h | 5/h |
+| mcp | 3000/h | 300/h |
+
+These are `LIMITS` in `lgm/server.py`. Deepgram also has daily caps across all visitors: 15 minutes of
+speech-to-text and 15,000 text-to-speech characters (`VOICE_SECONDS_PER_DAY`, `TTS_CHARS_PER_DAY`).
 
 Over a limit the API answers 429 "Public demo limit reached...".
 
