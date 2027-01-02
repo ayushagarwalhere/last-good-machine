@@ -339,37 +339,12 @@ button.small {
 .play:focus-visible .play-ring {
   stroke-dasharray: 9 3;
 }
-.film-poster {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  justify-items: center;
-  gap: var(--s2);
-  text-align: center;
-  max-width: 560px;
-  padding: var(--s4) var(--s3);
-  background: none;
-  margin: 0 auto;
-}
-.fp-title {
-  margin: 0;
-  font: 700 32px/1.15 var(--slab);
-  color: var(--thread);
-}
-.fp-line {
-  margin: 0 0 var(--s1);
-  font-size: 17px;
-  color: #33333a;
-}
-.film-note {
-  position: absolute;
-  bottom: 24px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  margin: 0;
-  font-size: 15px;
-  z-index: 2;
+
+/* the reveal mask of a sewn data line (stitch-dom.js maskedPath): white, wide enough to uncover the whole line */
+.mask-line {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 10;
 }
 
 /* ---------- night walk ---------- */
@@ -380,11 +355,10 @@ button.small {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 300px;
-  gap: var(--s3);
+  gap: var(--s4);
   align-items: start;
   background: transparent;
-  padding: var(--s3);
-  min-height: 520px;
+  padding: var(--s4) var(--s4) var(--s3);
 }
 .walk-art svg {
   display: block;
@@ -406,39 +380,91 @@ button.small {
 .checks {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
+}
+/* the two checks, the care label and the owner's stamp are woven labels sewn on the cloth: a woven tape
+   (the weave drawn in two fine gradients), the lettering in thread, a running stitch across each end */
+.bauble,
+.care,
+.stamp,
+.tag {
+  --tape: #f6f3ec;
+  --lettering: var(--indigo-ink);
+  --stitch: rgb(38 70 109 / 0.55);
+  position: relative;
+  margin: 0;
+  color: var(--lettering);
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 2px), var(--tape);
+  box-shadow:
+    0 1.5px 0 rgb(11 21 34 / 0.16),
+    0 3px 8px rgb(11 21 34 / 0.1);
+}
+.bauble::before,
+.bauble::after,
+.care::before,
+.stamp::after,
+.tag::before,
+.tag::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: 1px;
+  background: repeating-linear-gradient(180deg, var(--stitch) 0 3px, transparent 3px 6px);
+}
+.bauble::before,
+.care::before,
+.tag::before {
+  left: 7px;
+}
+.bauble::after,
+.stamp::after,
+.tag::after {
+  right: 7px;
 }
 .bauble {
-  background: var(--cotton);
-  padding: 10px 12px;
+  padding: 10px 18px 12px;
   display: grid;
-  gap: 2px;
-  box-shadow: inset 0 0 0 1.4px var(--pale);
+  gap: 4px;
+  align-content: start;
+  rotate: -0.8deg;
+}
+.bauble + .bauble {
+  rotate: 0.9deg;
 }
 .bauble small {
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #4a4a52;
+  opacity: 0.8;
 }
 .bauble strong {
-  font-size: 18px;
-  color: var(--indigo);
+  font: 700 18px/1.2 var(--slab);
 }
 .bauble:not(.pass):not(.fail) strong {
-  font-size: 15px;
-  font-weight: 600;
-  color: #4a4a52;
+  font: 600 15px/1.2 var(--font);
+  opacity: 0.8;
 }
-.bauble.fail strong {
-  color: var(--red);
+.bauble.pass,
+.stamp {
+  --tape: var(--thread);
+  --lettering: #fff;
+  --stitch: rgb(255 255 255 / 0.45);
 }
+.bauble.fail {
+  --tape: var(--red);
+  --lettering: #fff;
+  --stitch: rgb(255 255 255 / 0.45);
+}
+/* the care label is a satin ribbon: whiter, finer, folded over at its top */
 .care {
+  --tape: #fbfbf9;
   font-size: 15px;
-  background: var(--cotton);
-  padding: 10px 12px;
-  margin: 0;
-  border-left: 3px solid var(--indigo);
+  line-height: 1.45;
+  padding: 12px 16px 12px 22px;
+  border-top: 3px solid #e3e1da;
 }
 /* the care label keeps its room while hidden: the pinned stage is measured once, so nothing may grow inside it later */
 #care.hidden,
@@ -448,17 +474,13 @@ button.small {
 }
 /* the owner's approval, stamped in the pinned stage from the beat the repair is applied */
 .stamp {
-  margin: 0;
   font-size: 15px;
   font-weight: 600;
-  color: var(--indigo-ink);
-  padding: 8px 12px;
-  box-shadow: inset 0 0 0 1.4px var(--indigo);
-  background: var(--white);
+  padding: 10px 22px 10px 16px;
+  rotate: 0.6deg;
 }
 .stamp::before {
   content: '✓ ';
-  color: var(--indigo);
 }
 .labels {
   display: grid;
@@ -472,16 +494,19 @@ button.small {
   color: #4a4a52;
   margin: 0;
 }
+/* the seam every action is sewn along, a running stitch across the whole stage from the first frame */
 .w-row {
   fill: none;
-  stroke: var(--pale);
-  stroke-width: 1.2;
-  stroke-dasharray: 3 5;
+  stroke: var(--thread-mid);
+  stroke-width: 1.6;
+  stroke-dasharray: 7 6;
+  stroke-linecap: round;
+  opacity: 0.55;
 }
 .w-st path.st-thread {
   fill: none;
   stroke: url(#satin-a);
-  stroke-width: 8;
+  stroke-width: 10;
   stroke-linecap: round;
 }
 .w-st.read path.st-thread {
@@ -548,10 +573,10 @@ button.small {
 }
 /* tailor's chalk: the outline of every lab tile before it is sewn */
 .w-chalk rect {
-  fill: none;
-  stroke: var(--pale);
-  stroke-width: 1.2;
-  stroke-dasharray: 2 5;
+  fill: rgb(255 255 255 / 0.4);
+  stroke: rgb(38 70 109 / 0.35);
+  stroke-width: 1.4;
+  stroke-dasharray: 0.1 5;
   stroke-linecap: round;
 }
 .w-tk-n {
@@ -568,26 +593,37 @@ button.small {
 .w-ticker.hot .w-tk-what {
   fill: var(--red);
 }
-.w-lab rect {
-  fill: var(--cotton);
-  stroke: var(--indigo);
-  stroke-width: 1.4;
-  stroke-dasharray: 6 4;
+/* a lab is an embroidered patch: twill, a satin edge in the verdict's thread, a running stitch inside */
+.w-lab {
+  --edge: var(--indigo);
+  --twill: #f6f3ec;
 }
-.w-lab.bad rect {
-  stroke: var(--red);
+.w-lab.bad {
+  --edge: var(--red);
+  --twill: #f7ece9;
 }
-.w-lab.good rect {
-  stroke: var(--indigo);
+.w-lab.mixed {
+  --edge: var(--indigo-2);
 }
-.w-lab.mixed rect {
-  stroke: var(--indigo-2);
+.w-lab.gold {
+  --edge: var(--gold);
+  --twill: #f8efd2;
 }
-.w-lab.gold rect {
-  fill: #fbf3dd;
-  stroke: var(--gold);
-  stroke-width: 1.8;
-  stroke-dasharray: none;
+.w-lab .lab-shade {
+  fill: rgb(11 21 34 / 0.12);
+}
+.w-lab .lab-patch {
+  fill: var(--twill);
+  stroke: var(--edge);
+  stroke-width: 3;
+}
+.w-lab .lab-run {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1.1;
+  stroke-dasharray: 3.5 3;
+  stroke-linecap: round;
+  opacity: 0.7;
 }
 .w-lab text {
   font: 600 14px var(--font);
@@ -643,21 +679,19 @@ button.small {
   gap: 10px;
 }
 .tag {
-  background: var(--white);
-  padding: 8px 12px;
+  padding: 9px 20px;
   font-size: 15px;
-  box-shadow: inset 0 0 0 1.4px var(--pale);
 }
 .tag.darn-tag {
-  box-shadow: inset 0 0 0 1.6px var(--indigo);
   font-weight: 600;
 }
 .tag.darn-tag.gold {
-  box-shadow: inset 0 0 0 1.8px var(--gold);
-  color: var(--gold-ink);
+  --tape: #f3e4b5;
+  --lettering: var(--gold-ink);
+  --stitch: rgb(110 80 10 / 0.55);
 }
 .tag.bad {
-  color: var(--red);
+  --lettering: var(--red);
 }
 .hook-line {
   font-size: 16px;
@@ -716,7 +750,9 @@ pre {
 
 /* ---------- fork tree (detail) ---------- */
 .forktree {
-  padding-top: var(--s4);
+  /* it continues the walk above it: the walk's own bottom step is the gap */
+  padding-top: 0;
+  padding-bottom: var(--sec);
 }
 .ft-head {
   display: flex;
@@ -2227,7 +2263,7 @@ body.operator p.op-only {
     display: none;
   }
   .bauble {
-    padding: 8px 10px;
+    padding: 8px 16px 10px;
   }
   .bauble strong {
     font-size: 16px;
@@ -2328,10 +2364,6 @@ body.operator p.op-only {
   }
   .ft-scroll {
     padding: 8px;
-  }
-  .film-note {
-    position: static;
-    padding: 0 12px 12px;
   }
   .film {
     aspect-ratio: auto;

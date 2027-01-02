@@ -56,10 +56,13 @@
   --s6: 104px;
   --wrap: 1160px;
   --u: calc(100vw / 1366);
+  /* the one step between sections, above and below each seam */
+  --sec: calc(56 * var(--u));
 }
 @media (max-width: 767px) {
   :root {
     --u: calc(100vw / 375);
+    --sec: 40px;
   }
 }
 

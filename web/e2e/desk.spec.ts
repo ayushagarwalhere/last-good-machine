@@ -447,6 +447,27 @@ test('visitor: / draws the recorded night within 2 s, and every count comes from
   expect(errors).toEqual([]);
 });
 
+test('film: with no film yet, PLAY plays the recorded night walk, and no placeholder is left', async ({ page }) => {
+  await skipLoader(page);
+  await asVisitor(page);
+  const errors = pageErrors(page);
+  await page.goto('/');
+  await expect(page.locator('#caption')).not.toContainText('Loading', { timeout: 20_000 });
+  const film = page.locator('#film');
+  await expect(film).not.toContainText('being cut');
+  await expect(film).not.toContainText('COMING');
+  await expect(page.locator('#film-note')).toContainText('recorded ');
+  await expect(page.locator('#play')).toHaveAccessibleName('Play the recorded night walk');
+  await page.locator('#play').scrollIntoViewIfNeeded();
+  await page.locator('#play').click();
+  // the page runs down to the walk, and the walk sews past cast-on by itself
+  await expect
+    .poll(() => page.evaluate(() => document.getElementById('walk-stage')!.getBoundingClientRect().top), { timeout: 8_000 })
+    .toBeLessThan(450);
+  await expect(page.locator('#caption')).not.toContainText('Cast on', { timeout: 12_000 });
+  expect(errors).toEqual([]);
+});
+
 test('slow wake: after 2 s the committed recorded night replaces the loading words', async ({ page }) => {
   await skipLoader(page);
   await asVisitor(page);

@@ -104,70 +104,133 @@
   display: none;
 }
 
-/* the quote is set vertically, beside the drawing, like the speech in a manga panel */
+/* the quote is a caption sewn on the panel, read across like the speech in a comic: it sits opposite the
+   number, above or beside the drawing. Only the short labels (the dates, NIGHT 9, a two-word quote) run down. */
 .n9-quote {
   position: absolute;
   z-index: 1;
-  top: calc(22 * var(--u));
+  top: calc(var(--qt, 24) * var(--u));
   right: calc(28 * var(--u));
+  width: calc(var(--qw, 360) * var(--u));
   margin: 0;
 }
 .n9-right .n9-quote {
   right: auto;
-  left: calc(34 * var(--u));
+  left: calc(28 * var(--u));
 }
 .n9-quote p {
   margin: 0;
-  writing-mode: vertical-rl;
-  /* every glyph turns with the line, so apostrophes and backticks sit where they do across */
-  text-orientation: sideways;
-  max-height: calc(var(--qh, 420) * var(--u));
-  font: 500 clamp(14px, calc(19 * var(--u)), 19px) / 1.75 var(--font);
-  letter-spacing: 0.03em;
+  padding-left: calc(16 * var(--u));
+  /* a running stitch down the caption's edge, the thread the words hang from */
+  background: url('/art/run-v.webp') repeat-y left top / 4px 192px;
+  font: 500 clamp(15px, calc(18 * var(--u)), 18px) / 1.55 var(--font);
   color: var(--thread);
   text-wrap: pretty;
 }
-/* the opening panel is wide: the task reads across beside the sleeper, like a caption sewn on the panel, not down it */
+/* the opening panel is wide: the task is set large across its right half, the night's woven label under it */
 .n9-p1 .n9-quote {
-  top: calc(170 * var(--u));
-  right: calc(56 * var(--u));
-  width: calc(380 * var(--u));
+  --qt: 190;
+  --qw: 360;
+  right: calc(48 * var(--u));
 }
 .n9-p1 .n9-quote p {
-  writing-mode: horizontal-tb;
-  max-height: none;
-  font: 700 clamp(20px, calc(32 * var(--u)), 32px) / 1.3 var(--slab);
-  letter-spacing: 0;
+  padding-left: 0;
+  background: none;
+  font: 700 clamp(22px, calc(34 * var(--u)), 34px) / 1.28 var(--slab);
 }
-.n9-p2 .n9-quote p,
-.n9-p3 .n9-quote p {
-  --qh: 440;
+.n9-p2 .n9-quote {
+  --qt: 30;
+  --qw: 380;
+}
+.n9-p3 .n9-quote {
+  --qt: 30;
+  --qw: 330;
+}
+.n9-p4 .n9-quote {
+  --qt: 140;
+  --qw: 280;
+  left: calc(20 * var(--u));
+  right: auto;
+}
+/* '"labs_forked": 9' is a two-word label: it keeps to the panel's edge, set down like the dates */
+.n9-p5 .n9-quote {
+  top: calc(20 * var(--u));
+  right: calc(18 * var(--u));
+  left: auto;
+  width: auto;
+}
+.n9-p5 .n9-quote p {
+  padding: 0;
+  background: none;
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+  font-size: clamp(14px, calc(15 * var(--u)), 15px);
+  letter-spacing: 0.04em;
+}
+.n9-p6 .n9-quote,
+.n9-p7 .n9-quote {
+  --qt: 112;
+  --qw: 250;
+  left: calc(20 * var(--u));
+  right: auto;
 }
 .n9-p6 .n9-quote p,
 .n9-p7 .n9-quote p {
-  --qh: 300;
-  font-size: clamp(13px, calc(17 * var(--u)), 17px);
+  font-size: clamp(14px, calc(16 * var(--u)), 16px);
+}
+.n9-p8 .n9-quote {
+  --qt: 30;
+  --qw: 330;
 }
 .n9-p8 .n9-quote p {
-  --qh: 520;
-  font-size: clamp(16px, calc(22 * var(--u)), 22px);
-}
-.n9-small .n9-quote {
-  top: calc(18 * var(--u));
-  right: calc(18 * var(--u));
-}
-.n9-small.n9-right .n9-quote {
-  right: calc(18 * var(--u));
-  left: auto;
-}
-.n9-small .n9-quote p {
-  --qh: 200;
-  font-size: clamp(12px, calc(15 * var(--u)), 15px);
+  font: 600 clamp(18px, calc(24 * var(--u)), 24px) / 1.35 var(--slab);
 }
 .n9-small.n9-right .n9-head {
   right: auto;
   left: calc(20 * var(--u));
   text-align: left;
+}
+
+/* a woven label stitched on the cloth: navy tape, white lettering, a running stitch across each end */
+.n9-label {
+  position: absolute;
+  z-index: 1;
+  top: calc(420 * var(--u));
+  right: calc(48 * var(--u));
+  width: calc(360 * var(--u));
+  margin: 0;
+  padding: 14px 22px;
+  display: grid;
+  gap: 4px;
+  font: 500 clamp(14px, calc(15 * var(--u)), 15px) / 1.35 var(--font);
+  letter-spacing: 0.02em;
+  color: #fff;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 2px), var(--thread);
+  box-shadow:
+    0 2px 0 rgb(11 21 34 / 0.25),
+    0 3px 8px rgb(11 21 34 / 0.18);
+  rotate: -1.2deg;
+}
+.n9-label::before,
+.n9-label::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: 1px;
+  background: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.4) 0 3px, transparent 3px 6px);
+}
+.n9-label::before {
+  left: 8px;
+}
+.n9-label::after {
+  right: 8px;
+}
+.n9-label span:first-child {
+  font: 700 clamp(14px, calc(16 * var(--u)), 16px) / 1.3 var(--slab);
+  letter-spacing: 0.04em;
 }
 
 /* the drawing stands on the seam below, cut off by it like a portrait in a comic frame */
@@ -287,8 +350,8 @@
   justify-content: center;
   align-items: center;
   gap: calc(72 * var(--u));
-  /* how it works, the number and the nights share one spacing step above and below: 72 artboard px (48 px on a phone) */
-  padding: calc(72 * var(--u)) calc(60 * var(--u));
+  /* every section shares one spacing step above and below (--sec: 56 artboard px, 40 px on a phone) */
+  padding: var(--sec) calc(60 * var(--u));
 }
 .tally::after,
 .nts::after {
@@ -326,7 +389,7 @@
    edge (.frame-run), the page sews its own right and bottom edge. A part whose live card answers
    takes a whole row, and the areas below re-tile so no row is left with a hole. */
 .how {
-  padding: calc(72 * var(--u)) calc(44 * var(--u));
+  padding: var(--sec) calc(44 * var(--u));
 }
 .how-head {
   width: calc(900 * var(--u));
@@ -589,7 +652,7 @@
 
 /* ---------- the nights: a stitched title, a short note, then the carousel ---------- */
 .nts {
-  padding: calc(72 * var(--u)) calc(44 * var(--u));
+  padding: var(--sec) calc(44 * var(--u));
 }
 .nts-head {
   display: grid;
@@ -699,9 +762,15 @@
     display: block;
   }
   .n9-quote {
+    width: auto;
     margin-top: 12px;
-    padding-left: 12px;
-    box-shadow: inset 2px 0 0 var(--thread-pale);
+  }
+  .n9-label {
+    position: static;
+    align-self: flex-start;
+    width: auto;
+    max-width: 100%;
+    margin-top: 14px;
   }
   .n9-p1 .n9-quote {
     width: auto;
@@ -748,11 +817,11 @@
     gap: 24px;
   }
   .tally {
-    padding: 48px 16px;
+    padding: var(--sec) 16px;
   }
   .how,
   .nts {
-    padding: 48px 16px;
+    padding: var(--sec) 16px;
   }
   .how-parts {
     grid-template-columns: 1fr;

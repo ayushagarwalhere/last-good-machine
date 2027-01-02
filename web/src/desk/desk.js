@@ -199,9 +199,10 @@ function labColumns(m, cols, maxRows) {
 }
 function walkGeometry(m, phone = narrow()) {
   const W = phone ? 340 : 780, X0 = 14, X1 = W - 14, count = Math.max(1, m.items.length), gap = (X1 - X0) / count;
-  const xs = m.items.map((_, i) => X0 + gap * (i + 0.5)), len = Math.min(gap * 0.7, 34), ROW = 64;
-  const cols = phone ? 2 : 4, GX = 12, labW = (W - 24 - (cols - 1) * GX) / cols, labH = phone ? 50 : 60, rowGap = phone ? 8 : 14, LAB0 = ROW + (phone ? 96 : 150);
-  const {rows, place} = labColumns(m, cols, phone ? 6 : 4), H = LAB0 + rows * (labH + rowGap) + (phone ? 16 : 44);
+  const xs = m.items.map((_, i) => X0 + gap * (i + 0.5)), len = Math.min(gap * 0.72, 40), ROW = 64;
+  // the patches hang close under the seam: the action log (the ticker) fills the strip between them until the labs arrive
+  const cols = phone ? 2 : 4, GX = 12, labW = (W - 24 - (cols - 1) * GX) / cols, labH = phone ? 50 : 56, rowGap = phone ? 8 : 10, LAB0 = ROW + (phone ? 92 : 116);
+  const {rows, place} = labColumns(m, cols, phone ? 6 : 4), H = LAB0 + rows * (labH + rowGap) + (phone ? 12 : 16);
   return {W, H, xs, len, ROW, gap, cols, GX, labW, labH, rowGap, LAB0, rows, place};
 }
 // One tile per lab (in m.labs order) and the one thread that leads to it.
@@ -267,13 +268,15 @@ function renderWalk(r) {
   const forks = [], labs = [], forkLayer = S('g', {class: 'w-forks'}), labLayer = S('g', {class: 'w-labs'});
   // tailor's chalk: where each lab will hang, drawn before the night is sewn
   const tiles = labTiles(m, g), chalk = S('g', {class: 'w-chalk', 'aria-hidden': 'true'});
-  tiles.forEach(t => chalk.append(S('rect', {x: t.x.toFixed(1), y: t.y, width: g.labW.toFixed(1), height: g.labH, rx: 3})));
+  tiles.forEach(t => chalk.append(S('rect', {x: t.x.toFixed(1), y: t.y, width: g.labW.toFixed(1), height: g.labH, rx: 6})));
   s.append(chalk, forkLayer, labLayer);
   m.labs.forEach((b, k) => {
     const {x: lx, y: ly, d, chain} = tiles[k];
     forks.push(Stitch.maskedPath(forkLayer, d, 'w-fork' + (chain ? ' chain' : ''), !Stitch.motion()));
     const [t1, t2, tone] = labWords(b, n), lab = S('g', {class: 'w-lab ' + tone}); lab.dataset.kind = b.kind;
-    lab.append(S('title', {}, `${t1}: ${t2}. ${b.lab}`), S('rect', {x: lx.toFixed(1), y: ly, width: g.labW.toFixed(1), height: g.labH, rx: 3}), S('text', {x: (lx + 10).toFixed(1), y: ly + (narrow() ? 20 : 22)}, fit(t1, g.labW - 16)), S('text', {x: (lx + 10).toFixed(1), y: ly + g.labH - (narrow() ? 12 : 14), class: 'w-lab-sub'}, fit(t2, g.labW - 16)));
+    // an embroidered patch: its shadow on the cloth, the twill with a satin edge, and a running stitch just inside it
+    const patch = (cls, inset, dy = 0) => S('rect', {x: (lx + inset).toFixed(1), y: ly + inset + dy, width: (g.labW - 2 * inset).toFixed(1), height: g.labH - 2 * inset, rx: Math.max(2, 6 - inset), class: cls});
+    lab.append(S('title', {}, `${t1}: ${t2}. ${b.lab}`), patch('lab-shade', 0, 2), patch('lab-patch', 0), patch('lab-run', 4.5), S('text', {x: (lx + 12).toFixed(1), y: ly + (narrow() ? 20 : 23)}, fit(t1, g.labW - 22)), S('text', {x: (lx + 12).toFixed(1), y: ly + g.labH - (narrow() ? 12 : 14), class: 'w-lab-sub'}, fit(t2, g.labW - 22)));
     labLayer.append(lab); labs.push(lab);
   });
   // the stitches: real buttons inside the drawing, with roving focus
@@ -304,7 +307,7 @@ function renderWalk(r) {
     }
   }
   // the action log under the row: what the agent did, one line per stitch as it is sewn (fades when the labs arrive)
-  const ticker = S('g', {class: 'w-ticker', 'aria-hidden': 'true'}), ty = g.ROW + (narrow() ? 58 : 88);
+  const ticker = S('g', {class: 'w-ticker', 'aria-hidden': 'true'}), ty = g.ROW + (narrow() ? 58 : 62);
   const tkN = S('text', {x: 14, y: ty, class: 'w-tk-n'}), tkW = S('text', {x: 14, y: ty + 26, class: 'w-tk-what'});
   ticker.append(tkN, tkW); s.append(ticker);
   art.replaceChildren(s);
@@ -643,7 +646,7 @@ function renderRun() {
   text('care', path ? `Care label: do not ${culpritOf(run)?.input?.kind === 'write_file' ? 'overwrite' : 'remove'} ${path} · ${pub?.box ? 'filed in Box' + (v ? ' v' + v : '') : 'filed in the incident log'}` : 'Care label: no culprit to guard against');
   text('hem', run.id || ''); $('hem').classList.toggle('hidden', !run.id);
   text('stamp', approvalStamp(run)); $('stamp').dataset.has = approvalStamp(run) ? '1' : '';
-  renderSweater(run); renderWalk(run); renderProof(); renderAgent(); showForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
+  renderSweater(run); renderWalk(run); renderFilm(); renderProof(); renderAgent(); showForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
   const same = sameMistake(run); if (same && !operator) $('command').value = same;
   ScrollTrigger?.refresh();
 }
@@ -1635,17 +1638,15 @@ $('mcp-form').onsubmit = e => {
 };
 
 // ---------- film ----------
-// No film yet: the block is a poster that says so (no play button that would not play a film).
-// With FILM_URL set, the stitched PLAY opens the film in a modal: autoplay, muted, looping.
+// With FILM_URL set, the stitched PLAY opens the film in a modal (autoplay, muted, looping) or a new tab.
+// Until then PLAY plays the recorded night walk, and the note under it says which night and when it was recorded.
 function renderFilm() {
-  if (!FILM_URL) return;
-  $('film-poster').classList.add('hidden'); $('play').classList.remove('hidden'); $('film-note').classList.remove('hidden');
-  const local = !/^https?:/i.test(FILM_URL);
-  text('film-note', local ? 'The film: 60–90 seconds, recorded on the live desk.' : 'The film opens in a new tab.');
+  if (FILM_URL) { text('film-note', /^https?:/i.test(FILM_URL) ? 'The film opens in a new tab.' : 'The film: 60–90 seconds, recorded on the live desk.'); return; }
+  const s = run?.night?.started_ist || nightOf(run?.id)?.started_ist;
+  text('film-note', `No film yet: PLAY sews the night walk below from its receipt, one stitch per action${s ? ` · recorded ${when(s).replace(/,.*/, '')}` : ''}.`);
 }
-$('film-walk').onclick = e => { e.preventDefault(); playWalk(); };
 $('play').onclick = () => {
-  if (!FILM_URL) return;
+  if (!FILM_URL) { playWalk(); return; }
   if (/^https?:\/\//i.test(FILM_URL)) { open(FILM_URL, '_blank', 'noopener'); return; }
   const v = el('video'); v.src = FILM_URL; v.controls = true; v.playsInline = true; v.muted = true; v.loop = true; v.autoplay = true; v.preload = 'metadata';
   $('film-slot').replaceChildren(v); $('film-dialog').showModal(); lenis?.stop();

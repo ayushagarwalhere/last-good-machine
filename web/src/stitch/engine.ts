@@ -37,6 +37,9 @@ export type SewOptions = {
 
 export type Controller = { stop: () => void };
 
+/** How long a scrubbed drawing's thread stays up after the scroll stops moving it. */
+export const SCRUB_REST_MS = 150;
+
 // The art is polylines, measured in JS: the SVG geometry calls (getTotalLength, getBBox, getPointAtLength)
 // cost a long main-thread task for the loader's thousand-odd paths, and again on every frame.
 type Geo = Poly & { w: number };
@@ -127,7 +130,7 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
     return anchorFor(useStitchStore.getState().mouse, vw, vh, touch());
   };
   const first = paths[0] ? screen(pointAt(geoOf(paths[0]), 0)) : { x: 0, y: 0 };
-  const thread = { anchor, needle: first, color: o.color ?? '#3b587b', done: false };
+  const thread = { anchor, needle: first, color: o.color ?? '#3b587b', done: Boolean(o.scrub), bare: o.anchor !== 'shuttle' && touch() };
   threads.set(o.key, thread);
 
   // One clock for the whole drawing, each path sewn in turn at its own speed: a single tween, not one per
@@ -152,8 +155,18 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
   };
   let swings = 0,
     shown = 0; // the path the clock was last in; every path before it is sewn, every one after unsewn
+  // A scrubbed drawing has no end of its own: its thread is let go once the scroll has rested this long.
+  let rest = 0;
+  const moved = (t: number) => {
+    clearTimeout(rest);
+    thread.done = t <= 0 || t >= total;
+    if (thread.done) return;
+    threads.set(o.key, thread);
+    rest = window.setTimeout(() => (thread.done = true), SCRUB_REST_MS);
+  };
   const render = (t: number) => {
     if (!paths.length) return;
+    if (o.scrub) moved(t);
     const i = Math.max(0, upperBound(starts, t) - 1);
     // a jump (a nav jump, a scrub back) re-places every path it passed over, in either direction
     for (let k = Math.min(shown, i); k <= Math.max(shown, i); k++) place(paths[k], offsetAt(k, t));
@@ -216,10 +229,6 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
       invalidateOnRefresh: true,
       scrub: 0.4,
       animation: tl,
-      onUpdate: self => {
-        thread.done = self.progress <= 0.001 || self.progress >= 0.999;
-        if (!thread.done) threads.set(o.key, thread);
-      },
     });
   }
   const ctl = {
@@ -228,6 +237,7 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
       away?.disconnect();
       tl.kill();
       st?.kill();
+      clearTimeout(rest);
       thread.done = true;
       active.delete(o.key);
     },
