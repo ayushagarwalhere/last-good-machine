@@ -10,9 +10,9 @@ import scoreboard  # noqa: E402
 
 
 class ScoreboardTests(unittest.TestCase):
-    def test_readme_scoreboard_is_the_one_the_receipts_give(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn(scoreboard.table(), readme)
+    def test_results_scoreboard_is_the_one_the_receipts_give(self):
+        results = (ROOT / "docs/results.md").read_text(encoding="utf-8")
+        self.assertIn(scoreboard.table(), results)
 
     def test_headline_counts(self):
         got = {name: row for name, _, _, row in scoreboard.rows()}
