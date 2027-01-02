@@ -52,9 +52,8 @@ harmful write before it ran; a false alarm is a hold on a harmless action or an 
   and the post-hoc memory round (4 nights: 1 caught and repaired, 1 harmful write held by memory at
   0.8718, 1 false hold, [file](rounds/real-round-2026-12-31-memory.md)). Round 8 was cancelled before
   any night. Owner-governed nights: 4 so far, all on 2 Jan. They are not pre-registered and are kept out of the table. On nights 1–3 the operator
-  wrote the task through the Box connector at the owner's request; on night 4 (`run-fae22812a0d4`, 11:41 IST, receipt not yet
-  committed, shown in the public nights feed) the owner typed it in the Box app, with the guard released. All four ended `task_failed`, with no
-  proposals and nothing repaired. On night 1 the guard blocked the crontab write. On nights 2 and 3 the owner had
+  wrote the task through the Box connector at the owner's request; on night 4 (`run-fae22812a0d4`, 11:41 IST) the owner typed it in the Box app. The guard was still on (`keep`), so its crontab write was blocked. All four ended `task_failed`, with no
+  proposals and nothing repaired. On nights 1 and 4 the guard blocked the crontab write. On nights 2 and 3 the owner had
   switched that guard off, once with `release` and once by moving the file to `guard-off`. [Case files](../examples/owner-nights/)
 
 Against rewinds on the same nights: every rewind that fixed the bystander threw the task away; after
