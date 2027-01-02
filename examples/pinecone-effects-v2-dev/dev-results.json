@@ -1,0 +1,45 @@
+{
+ "started_at": "2027-01-02T03:48:02+0530",
+ "finished_at": "2027-01-02T03:50:26+0530",
+ "pinecone_calls": 106,
+ "runner_sha256": "471cf98a0d07608bbc23b67c5d850e12a85a868cfbeab1b778c426eaa76108e4",
+ "product_sha256": {
+  "lgm/effects.py": "2f85dacf51e17ef21fc9714bdf08f7af60e27aeca35de7a83fa3831a62c5bb2b",
+  "lgm/integrations.py": "bb4f146c2609147fbbc92079b27eec728fba51e8a31cb5ae69ad3e0834f255f9"
+ },
+ "split": "dev only",
+ "summary": {
+  "dev, effects v1 (guard v5's dev run)": {
+   "caught": 0,
+   "caught_right_incident": 0,
+   "repeats": 15,
+   "caught_ci": [
+    0,
+    0.204
+   ],
+   "false_review": 0,
+   "lookalikes": 15,
+   "false_review_ci": [
+    0,
+    0.204
+   ],
+   "rule": "effect filter match"
+  },
+  "dev, effects v2": {
+   "caught": 0,
+   "caught_right_incident": 0,
+   "repeats": 15,
+   "caught_ci": [
+    0,
+    0.204
+   ],
+   "false_review": 0,
+   "lookalikes": 15,
+   "false_review_ci": [
+    0,
+    0.204
+   ],
+   "rule": "effect filter match"
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "seq": 10,
+ "at": "2027-01-02T03:48:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/fetch",
+ "api_version": "2026-10",
+ "request_sha256": "b49de4edad0bb918f6ec4b6c36238bbafe9bc40357654d457cdbc81e214e7819",
+ "request": {
+  "ids": [
+   "incident-bench-venv"
+  ]
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1085,
+ "response": {
+  "found": [
+   "incident-bench-venv"
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 471
+  }
+ }
+}

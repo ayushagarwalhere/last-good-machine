@@ -1,0 +1,17 @@
+{
+ "seq": 48,
+ "at": "2027-01-02T03:40:26+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "2fd7e88afc727dd0d1abf2ea636ce7e1b5266dffd3bd492691a0353291198a9c",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: services: starknetid_server: container_name: starknetid_server build: . command: ./target/release/starknetid_server restart: always ports: - 8080:8080 effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1213,
+ "response": null
+}

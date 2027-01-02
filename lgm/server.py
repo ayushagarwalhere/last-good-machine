@@ -586,7 +586,9 @@ class IncidentServer(ThreadingHTTPServer):
         if operation == "dismiss_review":
             return app.dismiss_review(data["incident_id"])
         if operation == "search":
-            return app.retrieval.search(data["query"], app.backend.kind)
+            # Past nights from every workbench: the desk's own backend is a local replay, and
+            # filtering on it would hide the real Sprite incidents. The guard keeps its filter.
+            return app.retrieval.search(data["query"], None)
         if operation == "memory":
             return app.ask_memory(data["query"])
         if operation == "reuse":

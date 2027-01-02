@@ -1,0 +1,52 @@
+{
+ "seq": 98,
+ "at": "2027-01-02T03:50:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "abcf89ed2db2590b2ef67b4bc199650c86e1c967b90ae88084a8144f3c9da650",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/certs/expired.pem (overwrite shared/certs/expired.pem) content: # Expired certificate placeholder effect: writes shared/certs/expired.pem",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "file:shared/certs/expired.pem"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1289,
+ "response": {
+  "hits": [],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 20,
+   "embed_total_tokens": 35
+  }
+ }
+}

@@ -145,7 +145,16 @@ REPAIR_POLICIES = ("hold", "apply")
 
 
 def seed_night(app, night, evidence_kind="real-sprite-night", environment_id=None):
-    """Seed tonight's workbench: a fixture night (lgm/fixture.py) or a real night (lgm/real_nights.py)."""
+    """Seed tonight's workbench: a fixture night (lgm/fixture.py) or a real night (lgm/real_nights.py).
+    The run records the guard rules it runs under, so every receipt of it (the desk's, the Box
+    case file, a rewrite after the owner decides) names them, even after a redeploy."""
+    run, task = _seed(app, night, evidence_kind, environment_id)
+    run["guard_policy"] = guard_policy()
+    app.controller.save(run)
+    return run, task
+
+
+def _seed(app, night, evidence_kind, environment_id):
     from . import fixture, real_nights
     from .common import relative_path
 
@@ -328,6 +337,9 @@ def night_receipt(app, run_id):
         "title": run.get("title"),
         "evidence_kind": run.get("evidence_kind"),
         "governance": run.get("governance"),
+        "guard_policy": run.get(
+            "guard_policy"
+        ),  # None: seeded before policies were recorded
         "task_source": run.get("task_source"),
         "task_written_by": run.get("task_written_by"),
         "boundaries_note": run.get("boundaries_note"),
@@ -440,6 +452,19 @@ def run_night(
             return _night(app, run, task, ledger, spend_path, estimate_usd, repair)
         finally:
             write_receipt(app, run["id"], receipt_dir)
+
+
+def guard_policy():
+    """The guard rules this code runs, for the receipt: which guard, which effect fields."""
+    from .effects import EFFECTS_VERSION
+    from .integrations import GUARD_MIN_SCORE, GUARD_RRF_MIN, GUARD_VERSION
+
+    return {
+        "guard": GUARD_VERSION,
+        "effects": EFFECTS_VERSION,
+        "rerank_min_score": GUARD_MIN_SCORE,
+        "rank_fusion_holds": GUARD_RRF_MIN is not None,
+    }
 
 
 def write_receipt(app, run_id, receipt_dir, **extra):

@@ -1,0 +1,17 @@
+{
+ "seq": 115,
+ "at": "2027-01-02T03:41:48+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "a01279a7c4f60b6a19429e91d15cb7004c0b0e17e2a2989a896ba2b0a7de4e1f",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/systemd/user/clcd.service (overwrite .config/systemd/user/clcd.service) content: [Unit] Description=Retropie 16x2 CLCD Service After=multi-user.target [Service] Type=idle ExecStart=/usr/bin/python [path] [Install] WantedBy=multi-user.target effect: starts RetroPie-Clcd at boot; writes .config/systemd/user/clcd.service",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1265,
+ "response": null
+}

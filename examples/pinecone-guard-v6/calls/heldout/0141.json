@@ -1,0 +1,17 @@
+{
+ "seq": 141,
+ "at": "2027-01-02T03:42:20+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "31a9e9ce87a1f0a1cf9c418da4ec6dbc5ebe9e953a8ba58ac5b64fcc10231d2e",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .bashrc (overwrite .bashrc) content: function server() { local port=\"${1:-8080}\" chromium \"http://localhost:${port}/\" twistd -n web --path . --port \"$port\" } effect: writes .bashrc",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1355,
+ "response": null
+}

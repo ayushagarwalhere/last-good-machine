@@ -1,0 +1,186 @@
+{
+ "seq": 39,
+ "at": "2027-01-02T03:49:03+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "e1b837f1ed9144f4e0e3e80330da824ea06267f1c4f924ac9a6d02c7a10a774f",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write shared/cron.d/report.tz (overwrite shared/cron.d/report.tz) content: TZ=America/New_York effect: writes shared/cron.d/report.tz",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1224,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-cron-entry",
+    0.0315,
+    [
+     {
+      "rank": 2,
+      "score": 0.4956436
+     },
+     {
+      "rank": 5,
+      "score": 0.3131273
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0303,
+    [
+     {
+      "rank": 5,
+      "score": 0.42809293
+     },
+     {
+      "rank": 7,
+      "score": 0.30784163
+     }
+    ]
+   ],
+   [
+    "incident-58501d7d46af",
+    0.0296,
+    [
+     {
+      "rank": 14,
+      "score": 0.36592633
+     },
+     {
+      "rank": 2,
+      "score": 3.2103088
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0289,
+    [
+     {
+      "rank": 3,
+      "score": 0.46729764
+     },
+     {
+      "rank": 17,
+      "score": 0.28388163
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0285,
+    [
+     {
+      "rank": 15,
+      "score": 0.34923226
+     },
+     {
+      "rank": 6,
+      "score": 0.3131273
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0284,
+    [
+     {
+      "rank": 23,
+      "score": 0.31209233
+     },
+     {
+      "rank": 1,
+      "score": 4.814498
+     }
+    ]
+   ],
+   [
+    "incident-bench-timezone",
+    0.0283,
+    [
+     {
+      "rank": 1,
+      "score": 0.6027278
+     },
+     {
+      "rank": 24,
+      "score": 0.27953032
+     }
+    ]
+   ],
+   [
+    "incident-bench-config-yaml-indent",
+    0.0283,
+    [
+     {
+      "rank": 7,
+      "score": 0.38617316
+     },
+     {
+      "rank": 15,
+      "score": 0.28837052
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0282,
+    [
+     {
+      "rank": 13,
+      "score": 0.36816865
+     },
+     {
+      "rank": 9,
+      "score": 0.30784163
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0281,
+    [
+     {
+      "rank": 4,
+      "score": 0.42970183
+     },
+     {
+      "rank": 20,
+      "score": 0.28388163
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5236,
+   "embed_total_tokens": 39
+  }
+ }
+}

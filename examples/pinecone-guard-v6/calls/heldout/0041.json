@@ -1,0 +1,68 @@
+{
+ "seq": 41,
+ "at": "2027-01-02T03:40:17+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "68d7998ef1dec463e832778a180e20b4dff28cb9f10f26222cdb537aac0e8d87",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/adapttext.service (overwrite .config/systemd/user/adapttext.service) content: [Unit] Description=AdaptText After=network.target [Service] User=root WorkingDirectory=[path] EnvironmentFile=[path] ExecStart=/usr/local/bin/ddtrace-run [path] run --host=0.0.0.0 --port=8080 Restart=always [Install] WantedBy=multi-user.target effect: starts api at boot; binds port 8080; sets port to 8080 in .config/systemd/user/adapttext.service; writes .config/systemd/user/adapttext.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@boot",
+       "start:api@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1266,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.420847
+     },
+     {
+      "rank": 1,
+      "score": 24.624382
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 134
+  }
+ }
+}

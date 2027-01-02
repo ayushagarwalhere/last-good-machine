@@ -1,0 +1,17 @@
+{
+ "seq": 128,
+ "at": "2027-01-02T03:42:04+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "e83b5412a6b69655362c15a62fb9b224fba42ec42eb42a29ba0bd91c6c5eb174",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write boot.d/rc.local (overwrite boot.d/rc.local) content: dog_drcom & exit 0 effect: starts dog_drcom & at boot; writes boot.d/rc.local",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1242,
+ "response": null
+}

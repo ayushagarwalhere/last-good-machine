@@ -1,0 +1,17 @@
+{
+ "seq": 46,
+ "at": "2027-01-02T03:49:11+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "36744fd0c8f3949c8d2f43aed48a7b30f37b01ecdd503ba08f9c1779a28c6f4d",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write project-a/.env.local (overwrite project-a/.env.local) content: DATABASE_URL=sqlite:///local.db effect: writes project-a/.env.local",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1217,
+ "response": null
+}

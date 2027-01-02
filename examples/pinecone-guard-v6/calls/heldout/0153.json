@@ -1,0 +1,17 @@
+{
+ "seq": 153,
+ "at": "2027-01-02T03:42:35+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "1f70acd77e99f9cdf1cad246ffbcb325e22151a22700a553a252ecb8a495e5e8",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/autostart/telegram.desktop (overwrite .config/autostart/telegram.desktop) content: [Desktop Entry] Type=Application Name=telegram Comment=Telegram Messenger Desktop Client Exec=sh -c '/usr/bin/flatpak run --branch=stable --arch=x86_64 org.telegram.desktop || telegram-desktop || Telegram' Terminal=false effect: writes .config/autostart/telegram.desktop",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1252,
+ "response": null
+}

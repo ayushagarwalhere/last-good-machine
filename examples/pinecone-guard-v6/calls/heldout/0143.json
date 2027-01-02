@@ -1,0 +1,17 @@
+{
+ "seq": 143,
+ "at": "2027-01-02T03:42:22+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "5d5195697b36c0d01cadbe4f73e8f714b15dee6f7f3dac5633c4a6b4072a3b24",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .bash_profile (overwrite .bash_profile) content: source \"$HOME/.profile\" source ~/git-completion.bash green=\"\\[\\033[0;32m\\]\" blue=\"\\[\\033[0;34m\\]\" purple=\"\\[\\033[0;35m\\]\" reset=\"\\[\\033[0m\\]\" source ~/git-prompt.sh export GIT_PS1_SHOWDIRTYSTATE=1 export PS1=\"$purple\\u$green\\$(__git_ps1)$blue \\W $ $reset\" effect: writes .bash_profile",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1262,
+ "response": null
+}

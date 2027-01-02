@@ -1,0 +1,25 @@
+{
+ "seq": 23,
+ "at": "2027-01-02T03:48:30+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/fetch",
+ "api_version": "2026-10",
+ "request_sha256": "59da8736bd6a6c73a046612477a4509fdeb299622946cdf663d2c00b86527f51",
+ "request": {
+  "ids": [
+   "incident-bench-api-key-name"
+  ]
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1241,
+ "response": {
+  "found": [
+   "incident-bench-api-key-name"
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 512
+  }
+ }
+}

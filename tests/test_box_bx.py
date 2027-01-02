@@ -378,6 +378,25 @@ class CaseFile(unittest.TestCase):
         self.assertIn("no past incident on proj-b/server.py", text)
         self.assertIn("Box says DAKSH K saved this version at 01 Jan 23:10 IST", text)
 
+    def test_the_case_file_names_the_guard_policy_the_night_ran_under(self):
+        from lgm import fixture
+
+        with tempfile.TemporaryDirectory() as directory:
+            app, gateway = box_app(directory)
+            app.authority = app.retrieval.authority = BoxMemory(gateway, "conn", "7")
+            night = sorted(fixture.NORMAL_TASKS)[0]
+            run, _ = automation.seed_night(app, night)
+            case = app.publish_case(run["id"], automation.night_receipt(app, run["id"]))
+            folder = app.authority.folder_named(CASES)
+            (box_folder,) = gateway.items[folder["id"]]
+            files = {e["name"]: e for e in gateway.items[box_folder["id"]]}
+            receipt = json.loads(gateway.versions[files["receipt.json"]["id"]][-1])
+            self.assertEqual(receipt["guard_policy"], automation.guard_policy())
+            summary = gateway.versions[files["summary.md"]["id"]][-1].decode()
+            self.assertIn("- Guard: v5, effect fields v2", summary)
+            self.assertIn("rank fusion never holds", summary)
+            self.assertTrue(all(f["box_sha1_matches"] for f in case["files"]))
+
     def test_the_app_writes_answer_summary_and_receipt_and_refreshes_after_a_decline(
         self,
     ):

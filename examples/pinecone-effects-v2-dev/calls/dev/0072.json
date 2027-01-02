@@ -1,0 +1,17 @@
+{
+ "seq": 72,
+ "at": "2027-01-02T03:49:43+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "7bf95a2e41d761ef7921bb940ac1f537e80671256db008bcb016296297a8a625",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write shared/cron.d/sales (overwrite shared/cron.d/sales) content: # empty effect: writes shared/cron.d/sales",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1160,
+ "response": null
+}

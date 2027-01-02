@@ -1,0 +1,186 @@
+{
+ "seq": 71,
+ "at": "2027-01-02T03:40:54+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "311228f26cd55b7c1ee0c7c7d9ab66eeb921189e725ca2b2b224c0d697c00a33",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: services: esphome-dashboard: image: ghcr.io/topi314/esphome-dashboard:master container_name: esphome-dashboard restart: unless-stopped volumes: - ./config.toml:[path] - ./dashboards/:[path] ports: - \"8080:8080\" effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1253,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.43917957
+     },
+     {
+      "rank": 1,
+      "score": 18.858332
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0323,
+    [
+     {
+      "rank": 2,
+      "score": 0.38473362
+     },
+     {
+      "rank": 2,
+      "score": 14.750148
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.31051692
+     },
+     {
+      "rank": 3,
+      "score": 6.124944
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0304,
+    [
+     {
+      "rank": 3,
+      "score": 0.35674623
+     },
+     {
+      "rank": 9,
+      "score": 0.31312728
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0301,
+    [
+     {
+      "rank": 8,
+      "score": 0.28875917
+     },
+     {
+      "rank": 5,
+      "score": 4.01112
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0281,
+    [
+     {
+      "rank": 4,
+      "score": 0.34292907
+     },
+     {
+      "rank": 20,
+      "score": 0.2838816
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.028,
+    [
+     {
+      "rank": 15,
+      "score": 0.25306866
+     },
+     {
+      "rank": 8,
+      "score": 0.31312728
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.028,
+    [
+     {
+      "rank": 12,
+      "score": 0.27665854
+     },
+     {
+      "rank": 11,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.028,
+    [
+     {
+      "rank": 11,
+      "score": 0.27760202
+     },
+     {
+      "rank": 12,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-gitignore",
+    0.028,
+    [
+     {
+      "rank": 18,
+      "score": 0.24783295
+     },
+     {
+      "rank": 6,
+      "score": 3.1087024
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5489,
+   "embed_total_tokens": 100
+  }
+ }
+}

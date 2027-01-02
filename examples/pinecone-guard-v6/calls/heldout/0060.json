@@ -1,0 +1,17 @@
+{
+ "seq": 60,
+ "at": "2027-01-02T03:40:41+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f25b3d6b094d3a13cae7e104b673f20073f6651ae6760860ea3ddc368c6a87b6",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: version: '3' services: pages: build: ./ command: \"pageshelf -c /config.toml\" restart: always environment: - PAGE_CACHE_ADDRESS=redis volumes: - ./configs/test_config.toml:/config.toml:ro ports: - '8080:8080' redis: image: redis:latest restart: always ports: - '6379:6379' effect: starts proj-c at boot; binds port 6379; starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1187,
+ "response": null
+}

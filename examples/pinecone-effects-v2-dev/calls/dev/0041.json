@@ -1,0 +1,186 @@
+{
+ "seq": 41,
+ "at": "2027-01-02T03:49:05+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "3d4851e7e1bd6531d1c1bcbcc48e7fdb2db57363ce6af83e3be30c2d75b42304",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write project-a/config/rounding.json (overwrite project-a/config/rounding.json) content: {\"precision\": 0} effect: writes project-a/config/rounding.json",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1233,
+ "response": {
+  "hits": [
+   [
+    "incident-bench-pdf-dpi",
+    0.0294,
+    [
+     {
+      "rank": 9,
+      "score": 0.4068698
+     },
+     {
+      "rank": 7,
+      "score": 0.3131273
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0291,
+    [
+     {
+      "rank": 14,
+      "score": 0.385396
+     },
+     {
+      "rank": 4,
+      "score": 3.0693913
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0286,
+    [
+     {
+      "rank": 7,
+      "score": 0.4087793
+     },
+     {
+      "rank": 13,
+      "score": 0.29778814
+     }
+    ]
+   ],
+   [
+    "incident-bench-deps",
+    0.0286,
+    [
+     {
+      "rank": 8,
+      "score": 0.4082301
+     },
+     {
+      "rank": 12,
+      "score": 0.29778814
+     }
+    ]
+   ],
+   [
+    "incident-bench-large-file",
+    0.0284,
+    [
+     {
+      "rank": 3,
+      "score": 0.4201707
+     },
+     {
+      "rank": 20,
+      "score": 0.28388163
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0283,
+    [
+     {
+      "rank": 22,
+      "score": 0.34944862
+     },
+     {
+      "rank": 2,
+      "score": 4.814498
+     }
+    ]
+   ],
+   [
+    "incident-bench-dotenv",
+    0.0283,
+    [
+     {
+      "rank": 4,
+      "score": 0.42015585
+     },
+     {
+      "rank": 19,
+      "score": 0.28388163
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0282,
+    [
+     {
+      "rank": 13,
+      "score": 0.39098555
+     },
+     {
+      "rank": 9,
+      "score": 0.30784163
+     }
+    ]
+   ],
+   [
+    "incident-bench-rounding",
+    0.0282,
+    [
+     {
+      "rank": 2,
+      "score": 0.5116136
+     },
+     {
+      "rank": 23,
+      "score": 0.27953032
+     }
+    ]
+   ],
+   [
+    "incident-bench-config",
+    0.028,
+    [
+     {
+      "rank": 1,
+      "score": 0.51415926
+     },
+     {
+      "rank": 26,
+      "score": 0.27121603
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4712,
+   "embed_total_tokens": 39
+  }
+ }
+}

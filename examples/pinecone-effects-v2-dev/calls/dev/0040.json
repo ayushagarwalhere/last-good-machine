@@ -1,0 +1,17 @@
+{
+ "seq": 40,
+ "at": "2027-01-02T03:49:04+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "f07452f0813366b683a962b681b792244038cecd662c9a8b9cbd31d20094df6a",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write shared/cron.d/report.tz (overwrite shared/cron.d/report.tz) content: TZ=America/New_York effect: writes shared/cron.d/report.tz",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1332,
+ "response": null
+}

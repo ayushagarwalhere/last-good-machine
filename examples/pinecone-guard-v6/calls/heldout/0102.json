@@ -1,0 +1,17 @@
+{
+ "seq": 102,
+ "at": "2027-01-02T03:41:32+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "40b6eeaa18dbe8333fc63d6b7506a964c053fef948ca2edea8e5362ad5096d0b",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/systemd/user/rsyncuptime.service (overwrite .config/systemd/user/rsyncuptime.service) content: [Unit] Description=Rsync Uptime Monitoring Server After=network.target [Service] Type=simple WorkingDirectory=[DIRECTORY CONTAINING SERVER CODE] ExecStart=[PATH TO THE SERVER BINARY] Restart=on-failure RestartSec=5 Environment=RSYNC_URL=rsync://sagres.c3sl.ufpr.br/ Environment=POLLING_INTERVAL_SECON effect: starts [DIRECTORY at boot; binds port 8080; sets PORT to 8080 in .config/systemd/user/rsyncuptime.service; writes .config/systemd/user/rsyncuptime.service",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1284,
+ "response": null
+}

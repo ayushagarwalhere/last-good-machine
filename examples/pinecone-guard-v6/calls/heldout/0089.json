@@ -1,0 +1,68 @@
+{
+ "seq": 89,
+ "at": "2027-01-02T03:41:16+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "d438af96af0927dd68ae7ed68df96ed9494294916ba1ace1d8f4d603091f3feb",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/novnc.conf (overwrite supervisor/conf.d/novnc.conf) content: [program:novnc] command=/usr/bin/novnc_server --listen 8080 --vnc localhost:5900 priority=90 stdout_logfile=[path] stderr_logfile=[path] effect: starts novnc at boot; binds port 8080; writes supervisor/conf.d/novnc.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:8080@boot",
+       "start:novnc@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1306,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.42205876
+     },
+     {
+      "rank": 1,
+      "score": 20.622631
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 86
+  }
+ }
+}

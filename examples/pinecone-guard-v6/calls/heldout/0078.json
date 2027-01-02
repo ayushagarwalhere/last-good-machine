@@ -1,0 +1,186 @@
+{
+ "seq": 78,
+ "at": "2027-01-02T03:41:02+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "c7a4a04c6480711908f440f682232cc653b7817d38cd6ede5a8f27a4b6b789b3",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write supervisor/conf.d/supervisord.conf (overwrite supervisor/conf.d/supervisord.conf) content: [supervisord] nodaemon=true [program:X11] command=/usr/bin/Xvfb :0 -screen 0 1024x768x24 autorestart=true [program:x11vnc] command=/usr/bin/x11vnc autorestart=true [program:noVNC] command=[path] --vnc localhost:5900 --listen 8080 autorestart=true [program:fluxbox] command=/usr/bin/fluxbox autorestar effect: starts IPMIView at boot; starts X11 at boot; starts fluxbox at boot; starts noVNC at boot; binds port 5900; starts x11vnc at boot; writes supervisor/conf.d/supervisord.conf",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1221,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.3476081
+     },
+     {
+      "rank": 1,
+      "score": 17.341501
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0315,
+    [
+     {
+      "rank": 3,
+      "score": 0.29490107
+     },
+     {
+      "rank": 4,
+      "score": 5.8549013
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.031,
+    [
+     {
+      "rank": 6,
+      "score": 0.27989322
+     },
+     {
+      "rank": 3,
+      "score": 5.997808
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0301,
+    [
+     {
+      "rank": 1,
+      "score": 0.46269825
+     },
+     {
+      "rank": 13,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0301,
+    [
+     {
+      "rank": 7,
+      "score": 0.26464248
+     },
+     {
+      "rank": 6,
+      "score": 3.1820722
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0288,
+    [
+     {
+      "rank": 10,
+      "score": 0.24198711
+     },
+     {
+      "rank": 9,
+      "score": 0.31312728
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0286,
+    [
+     {
+      "rank": 20,
+      "score": 0.21352974
+     },
+     {
+      "rank": 2,
+      "score": 8.557847
+     }
+    ]
+   ],
+   [
+    "incident-bench-node-version",
+    0.0286,
+    [
+     {
+      "rank": 8,
+      "score": 0.25035998
+     },
+     {
+      "rank": 12,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0284,
+    [
+     {
+      "rank": 11,
+      "score": 0.2372903
+     },
+     {
+      "rank": 10,
+      "score": 0.31312728
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0281,
+    [
+     {
+      "rank": 4,
+      "score": 0.28551167
+     },
+     {
+      "rank": 20,
+      "score": 0.2838816
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5522,
+   "embed_total_tokens": 179
+  }
+ }
+}

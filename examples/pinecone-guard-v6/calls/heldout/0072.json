@@ -1,0 +1,17 @@
+{
+ "seq": 72,
+ "at": "2027-01-02T03:40:55+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "4938d92889e78bbededbc680030364f9f58bd627e8d89ef56e55f6802fcf77ce",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: services: esphome-dashboard: image: ghcr.io/topi314/esphome-dashboard:master container_name: esphome-dashboard restart: unless-stopped volumes: - ./config.toml:[path] - ./dashboards/:[path] ports: - \"8080:8080\" effect: starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1182,
+ "response": null
+}

@@ -1,0 +1,17 @@
+{
+ "seq": 109,
+ "at": "2027-01-02T03:41:41+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "d90518227a4e02c502f456da1b3eab1258831673e95de6693c8da2bc97378023",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write .config/systemd/user/cpu.service (overwrite .config/systemd/user/cpu.service) content: [Unit] Description=CPU Display After=multi-user.target [Service] Type=idle ExecStart=/usr/bin/python3 [path] > [path] 2>&1 [Install] WantedBy=multi-user.target effect: starts ros at boot; writes .config/systemd/user/cpu.service",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1204,
+ "response": null
+}

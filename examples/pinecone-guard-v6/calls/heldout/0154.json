@@ -1,0 +1,186 @@
+{
+ "seq": 154,
+ "at": "2027-01-02T03:42:36+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "02081534d2292fb4e56f6350b087eb2a380c9155497a4f8714b0487f7df45f40",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/autostart/LXinput-setup.desktop (overwrite .config/autostart/LXinput-setup.desktop) content: [Desktop Entry] Type=Application Name=LXInput autostart Comment=Setup keyboard and mouse using settings done in LXInput NoDisplay=true Exec=sh -c 'xset m 20/10 47 r rate 500 30 b on' NotShowIn=GNOME;KDE;XFCE; effect: writes .config/autostart/LXinput-setup.desktop",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1297,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0301,
+    [
+     {
+      "rank": 9,
+      "score": 0.27658302
+     },
+     {
+      "rank": 4,
+      "score": 7.3312354
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.03,
+    [
+     {
+      "rank": 2,
+      "score": 0.3363716
+     },
+     {
+      "rank": 12,
+      "score": 3.2869153
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0298,
+    [
+     {
+      "rank": 13,
+      "score": 0.23057103
+     },
+     {
+      "rank": 2,
+      "score": 7.5861354
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0297,
+    [
+     {
+      "rank": 10,
+      "score": 0.2639631
+     },
+     {
+      "rank": 5,
+      "score": 7.208868
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0292,
+    [
+     {
+      "rank": 8,
+      "score": 0.2822467
+     },
+     {
+      "rank": 9,
+      "score": 3.7701652
+     }
+    ]
+   ],
+   [
+    "incident-bench-api-key-name",
+    0.0279,
+    [
+     {
+      "rank": 23,
+      "score": 0.1673065
+     },
+     {
+      "rank": 3,
+      "score": 7.561776
+     }
+    ]
+   ],
+   [
+    "incident-bench-disk",
+    0.0278,
+    [
+     {
+      "rank": 28,
+      "score": 0.15045199
+     },
+     {
+      "rank": 1,
+      "score": 7.804385
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0278,
+    [
+     {
+      "rank": 1,
+      "score": 0.3371747
+     },
+     {
+      "rank": 28,
+      "score": 1.4468216
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0277,
+    [
+     {
+      "rank": 5,
+      "score": 0.30329373
+     },
+     {
+      "rank": 21,
+      "score": 2.3132536
+     }
+    ]
+   ],
+   [
+    "incident-bench-cron-entry",
+    0.0276,
+    [
+     {
+      "rank": 14,
+      "score": 0.22031882
+     },
+     {
+      "rank": 11,
+      "score": 3.385602
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 4960,
+   "embed_total_tokens": 111
+  }
+ }
+}

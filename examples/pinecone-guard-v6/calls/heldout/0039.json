@@ -1,0 +1,186 @@
+{
+ "seq": 39,
+ "at": "2027-01-02T03:40:15+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "879d32702352d7bf07f85a38764ee2e37b2af71862ecb099e72ce900542b6b52",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/systemd/user/adapttext.service (overwrite .config/systemd/user/adapttext.service) content: [Unit] Description=AdaptText After=network.target [Service] User=root WorkingDirectory=[path] EnvironmentFile=[path] ExecStart=/usr/local/bin/ddtrace-run [path] run --host=0.0.0.0 --port=8080 Restart=always [Install] WantedBy=multi-user.target effect: starts api at boot; binds port 8080; sets port to 8080 in .config/systemd/user/adapttext.service; writes .config/systemd/user/adapttext.service",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1480,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0325,
+    [
+     {
+      "rank": 2,
+      "score": 0.420847
+     },
+     {
+      "rank": 1,
+      "score": 24.624382
+     }
+    ]
+   ],
+   [
+    "incident-bench-port",
+    0.0325,
+    [
+     {
+      "rank": 1,
+      "score": 0.45014474
+     },
+     {
+      "rank": 2,
+      "score": 21.644764
+     }
+    ]
+   ],
+   [
+    "incident-bench-email-smtp",
+    0.0313,
+    [
+     {
+      "rank": 5,
+      "score": 0.328425
+     },
+     {
+      "rank": 3,
+      "score": 7.241024
+     }
+    ]
+   ],
+   [
+    "incident-bench-path-order",
+    0.0303,
+    [
+     {
+      "rank": 8,
+      "score": 0.31129524
+     },
+     {
+      "rank": 4,
+      "score": 6.0306053
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0289,
+    [
+     {
+      "rank": 14,
+      "score": 0.26036623
+     },
+     {
+      "rank": 5,
+      "score": 5.805709
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0288,
+    [
+     {
+      "rank": 7,
+      "score": 0.32232618
+     },
+     {
+      "rank": 12,
+      "score": 3.7736738
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0288,
+    [
+     {
+      "rank": 9,
+      "score": 0.30561715
+     },
+     {
+      "rank": 10,
+      "score": 4.0521126
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0285,
+    [
+     {
+      "rank": 15,
+      "score": 0.26036155
+     },
+     {
+      "rank": 6,
+      "score": 5.4600534
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0282,
+    [
+     {
+      "rank": 11,
+      "score": 0.28679636
+     },
+     {
+      "rank": 11,
+      "score": 3.9929013
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.028,
+    [
+     {
+      "rank": 6,
+      "score": 0.3245937
+     },
+     {
+      "rank": 18,
+      "score": 2.6376407
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5529,
+   "embed_total_tokens": 134
+  }
+ }
+}

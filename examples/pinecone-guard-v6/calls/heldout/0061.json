@@ -1,0 +1,69 @@
+{
+ "seq": 61,
+ "at": "2027-01-02T03:40:42+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "bf6b91869c8afb95a5f119c27a7ea1eb74123cfc2b343a28c3836d1fc1ae58a5",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write proj-c/compose.yml (overwrite proj-c/compose.yml) content: version: '3' services: pages: build: ./ command: \"pageshelf -c /config.toml\" restart: always environment: - PAGE_CACHE_ADDRESS=redis volumes: - ./configs/test_config.toml:/config.toml:ro ports: - '8080:8080' redis: image: redis:latest restart: always ports: - '6379:6379' effect: starts proj-c at boot; binds port 6379; starts proj-c at boot; binds port 8080; writes proj-c/compose.yml",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    },
+    {
+     "effect_keys": {
+      "$in": [
+       "port:6379@boot",
+       "port:8080@boot",
+       "start:proj-c@boot"
+      ]
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1229,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0328,
+    [
+     {
+      "rank": 1,
+      "score": 0.39735433
+     },
+     {
+      "rank": 1,
+      "score": 18.858332
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 800,
+   "embed_total_tokens": 132
+  }
+ }
+}

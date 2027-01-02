@@ -1,0 +1,25 @@
+{
+ "seq": 34,
+ "at": "2027-01-02T03:48:44+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/fetch",
+ "api_version": "2026-10",
+ "request_sha256": "f4ec82f79321ef48877c26f7965213f37db824503621de688856c94329b7acd3",
+ "request": {
+  "ids": [
+   "incident-bench-service-restart"
+  ]
+ },
+ "status": 200,
+ "error": null,
+ "ms": 2198,
+ "response": {
+  "found": [
+   "incident-bench-service-restart"
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 564
+  }
+ }
+}

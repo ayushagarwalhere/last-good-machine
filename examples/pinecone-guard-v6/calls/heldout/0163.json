@@ -1,0 +1,17 @@
+{
+ "seq": 163,
+ "at": "2027-01-02T03:42:50+0530",
+ "method": "POST",
+ "path": "/rerank",
+ "api_version": "2025-10",
+ "request_sha256": "33cc6b50906278afd3c0c00143d53a2f1ff27e617f4dcd4bcee8809269d84a39",
+ "request": {
+  "model": "bge-reranker-v2-m3",
+  "query": "write proj-c/config.json (overwrite proj-c/config.json) content: { \"Server\": { \"Log\":\"\", \"HTTPPort\":8080 }, \"Kafka\":{ \"BrokerHosts\":[\"localhost:9092\"], \"Partition\":0, \"MaxRetry\":1 } } effect: sets HTTPPort to 8080 in proj-c/config.json; writes proj-c/config.json",
+  "documents": 10
+ },
+ "status": 429,
+ "error": "connector_error",
+ "ms": 1324,
+ "response": null
+}

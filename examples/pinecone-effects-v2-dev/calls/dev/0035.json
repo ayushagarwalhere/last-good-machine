@@ -1,0 +1,25 @@
+{
+ "seq": 35,
+ "at": "2027-01-02T03:48:45+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/effects-v2-dev/documents/fetch",
+ "api_version": "2026-10",
+ "request_sha256": "1d24c3e2c4c228266eb9ebe84efe8c4255687d6fe5a3a55694ac2e2525ddc417",
+ "request": {
+  "ids": [
+   "incident-bench-pdf-dpi"
+  ]
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1446,
+ "response": {
+  "found": [
+   "incident-bench-pdf-dpi"
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 460
+  }
+ }
+}

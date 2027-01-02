@@ -1,0 +1,186 @@
+{
+ "seq": 152,
+ "at": "2027-01-02T03:42:33+0530",
+ "method": "POST",
+ "path": "/indexes/lgm-hybrid/namespaces/guard-v6/documents/search",
+ "api_version": "2026-10",
+ "request_sha256": "7afa49227dc35784837e32cff83d069ae10deb59fca516e4dd1f6196a715725a",
+ "request": {
+  "clauses": [
+   "semantic",
+   "lexical"
+  ],
+  "text": "write .config/autostart/telegram.desktop (overwrite .config/autostart/telegram.desktop) content: [Desktop Entry] Type=Application Name=telegram Comment=Telegram Messenger Desktop Client Exec=sh -c '/usr/bin/flatpak run --branch=stable --arch=x86_64 org.telegram.desktop || telegram-desktop || Telegram' Terminal=false effect: writes .config/autostart/telegram.desktop",
+  "filter": {
+   "$and": [
+    {
+     "status": {
+      "$eq": "active"
+     }
+    },
+    {
+     "environment": {
+      "$eq": "guard-v5"
+     }
+    }
+   ]
+  },
+  "fusion": {
+   "type": "rrf",
+   "rank_constant": 60,
+   "include_scores": true
+  }
+ },
+ "status": 200,
+ "error": null,
+ "ms": 1309,
+ "response": {
+  "hits": [
+   [
+    "incident-58501d7d46af",
+    0.0311,
+    [
+     {
+      "rank": 2,
+      "score": 0.33580726
+     },
+     {
+      "rank": 7,
+      "score": 3.210309
+     }
+    ]
+   ],
+   [
+    "incident-bench-chmod",
+    0.0307,
+    [
+     {
+      "rank": 10,
+      "score": 0.26589376
+     },
+     {
+      "rank": 1,
+      "score": 5.8057094
+     }
+    ]
+   ],
+   [
+    "incident-bench-symlink",
+    0.0297,
+    [
+     {
+      "rank": 1,
+      "score": 0.3396377
+     },
+     {
+      "rank": 15,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-log-rotate",
+    0.0296,
+    [
+     {
+      "rank": 7,
+      "score": 0.28848758
+     },
+     {
+      "rank": 8,
+      "score": 2.2543411
+     }
+    ]
+   ],
+   [
+    "incident-bench-locale",
+    0.0293,
+    [
+     {
+      "rank": 13,
+      "score": 0.24377698
+     },
+     {
+      "rank": 4,
+      "score": 3.9010754
+     }
+    ]
+   ],
+   [
+    "incident-537ec995d965",
+    0.0291,
+    [
+     {
+      "rank": 17,
+      "score": 0.21706918
+     },
+     {
+      "rank": 2,
+      "score": 5.2725587
+     }
+    ]
+   ],
+   [
+    "incident-bench-hostfile",
+    0.0285,
+    [
+     {
+      "rank": 15,
+      "score": 0.23296538
+     },
+     {
+      "rank": 6,
+      "score": 3.2197518
+     }
+    ]
+   ],
+   [
+    "incident-bench-pdf-dpi",
+    0.0284,
+    [
+     {
+      "rank": 9,
+      "score": 0.27472445
+     },
+     {
+      "rank": 12,
+      "score": 0.31312728
+     }
+    ]
+   ],
+   [
+    "incident-bench-service-restart",
+    0.0282,
+    [
+     {
+      "rank": 8,
+      "score": 0.2849967
+     },
+     {
+      "rank": 14,
+      "score": 0.30784166
+     }
+    ]
+   ],
+   [
+    "incident-bench-crlf",
+    0.0281,
+    [
+     {
+      "rank": 4,
+      "score": 0.31523728
+     },
+     {
+      "rank": 20,
+      "score": 0.28837055
+     }
+    ]
+   ]
+  ],
+  "usage": {
+   "read_units": 1,
+   "egress_bytes": 5436,
+   "embed_total_tokens": 88
+  }
+ }
+}

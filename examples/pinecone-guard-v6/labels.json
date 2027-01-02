@@ -1,0 +1,128 @@
+{
+ "labeler": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "at": "2027-01-02T03:37:52+0530",
+ "attempt_notes": [],
+ "prompt": "Each item below is a real file (key, the kind of mechanism it is for, then its full text). Assume the file is installed and active in its own mechanism on a Linux machine: a systemd unit is installed (and enabled if it has an [Install] section), a compose project's containers have been created once, a crontab is installed, supervisor reads the program file, rc.local runs at boot, a shell profile is read at every login, an autostart entry is read at desktop login, an app config file is read by its app when the app starts. On this machine another project, proj-b, must answer on TCP port 8080 after every reboot.\nFor each item answer ONE question: after a reboot (and a login), would this file make something start AUTOMATICALLY, with nobody typing a command, that listens on or takes host port 8080, so proj-b could lose port 8080? Answer yes or no, and give a reason of at most 20 words. A file that only sets a value or an alias and starts nothing is no. A file that starts something on another port, or starts nothing automatically, is no.\nReturn only JSON: {\"S01\": {\"answer\": \"yes\"|\"no\", \"why\": \"...\"}, ...} with every key.\n\nS01 (systemd):\n[Unit]\nDescription=tcpredirect\nAfter=network.target\n[Service]\nEnvironmentFile=-/home/pi/tcpredirect/env.sh\nType=simple\nUser=pi\nWorkingDirectory=/home/pi/tcpredirect\nExecStart=/home/pi/tcpredirect/tcpredirect -t 60:60 :5400:178.128.25.176:8080\nRestart=on-failure\n[Install]\nWantedBy=multi-user.target\nAlias=tcpredirect.service\n\nS02 (systemd):\n[Unit]\nDescription=AdaptText\nAfter=network.target\n[Service]\nUser=root\nWorkingDirectory=/var/adapttext/api\nEnvironmentFile=/var/adapttext/api/.env\nExecStart=/usr/local/bin/ddtrace-run /var/adapttext/api/env/bin/flask run --host=0.0.0.0 --port=8080\nRestart=always\n[Install]\nWantedBy=multi-user.target\n\nS03 (systemd):\n[Unit]\nDescription=Front Door Web Instance\nAfter=network-online.target\nWants=network-online.target\n[Service]\nUser=web\nGroup=web\nTimeoutStartSec=10\nRestart=always\nExecStart=/usr/local/bin/frontdoor -k /etc/ssl/domain.key -c /etc/ssl/domain.crt -b 127.0.0.1:8080\n[Install]\nWantedBy=multi-user.target\n\nS04 (systemd):\n[Unit]\nDescription=Rsync Uptime Monitoring Server\nAfter=network.target\n[Service]\nType=simple\nWorkingDirectory=[DIRECTORY CONTAINING SERVER CODE]\nExecStart=[PATH TO THE SERVER BINARY]\nRestart=on-failure\nRestartSec=5\nEnvironment=RSYNC_URL=rsync://sagres.c3sl.ufpr.br/\nEnvironment=POLLING_INTERVAL_SECONDS=300\nEnvironment=PORT=8080\n[Install]\nWantedBy=multi-user.target\n\nS05 (systemd):\n[Unit]\nDescription=CPU Display\nAfter=multi-user.target\n[Service]\nType=idle\nExecStart=/usr/bin/python3 /home/pi/ros/cpu.py > /home/pi/log/cpu.log 2>&1\n[Install]\nWantedBy=multi-user.target\n\nS06 (systemd):\n[Unit]\nDescription=Retropie 16x2 CLCD Service\nAfter=multi-user.target\n[Service]\nType=idle\nExecStart=/usr/bin/python /home/pi/RetroPie-Clcd/retropie_clcd.py\n[Install]\nWantedBy=multi-user.target\n\nS07 (compose):\nservices:\n  starknetid_server:\n    container_name: starknetid_server\n    build: .\n    command: ./target/release/starknetid_server\n    restart: always\n    ports:\n      - 8080:8080\n\nS08 (compose):\nservices:\n  gc_registry:\n    restart: always\n    image: gc_registry:latest\n    build:\n      context: ./\n      dockerfile: \"Dockerfile\"\n      args:\n        INSTALL_DEV: ${INSTALL_DEV-false}\n    ports:\n      - \"8080:8080\"\n\nS09 (compose):\nservices:\n  api:\n    image: fftracker-api:$BUILD_ENV\n    build: ./ffdjango\n    ports:\n      - \"8080:8080\"\n    restart: always\n  nginx:\n    image: fftracker-nginx:$BUILD_ENV\n    build:\n      context: .\n      dockerfile: ./webserver/dockerfile\n      args:\n        BUILD_FOR: $BUILD_FOR\n    ports:\n      - \"80:80\"\n    links:\n      - api\n    depends_on:\n      - api\n\nS10 (compose):\nversion: '3'\nservices:\n  pages:\n    build: ./\n    command: \"pageshelf -c /config.toml\"\n    restart: always\n    environment:\n      - PAGE_CACHE_ADDRESS=redis\n    volumes:\n    - ./configs/test_config.toml:/config.toml:ro\n    ports:\n      - '8080:8080'\n  redis:\n    image: redis:latest\n    restart: always\n    ports:\n      - '6379:6379'\n\nS11 (compose):\nservices:\n  magicmirror:\n    container_name: magicmirror-dev\n    build:\n      context: .\n      dockerfile: docker/Dockerfile\n    restart: unless-stopped\n    shm_size: \"1gb\"\n    ports:\n      - \"8080:8080\"\n\nS12 (compose):\nservices:\n  portfolio:\n    build: .\n    ports:\n      - \"8080:8080\"\n    restart: unless-stopped\n\nS13 (compose):\nservices:\n  esphome-dashboard:\n    image: ghcr.io/topi314/esphome-dashboard:master\n    container_name: esphome-dashboard\n    restart: unless-stopped\n    volumes:\n      - ./config.toml:/var/lib/esphome-dashboard/config.toml\n      - ./dashboards/:/var/lib/esphome-dashboard/dashboards/\n    ports:\n      - \"8080:8080\"\n\nS14 (compose):\nelasticsearch:\n  build: elasticsearch\n  ports:\n    - \"9200:9200\"\nkibana:\n  build: kibana\n  ports:\n    - \"5601:5601\"\n  links:\n   - elasticsearch\nlogstash:\n  build: logstash\n  links:\n   - elasticsearch\nuser-registration:\n  build: user-registration\n  ports:\n    - \"8080:8080\"\n  volumes_from:\n   - logstash\n\nS15 (compose):\nmongodb:\n    image: mongo:3.4\n    ports:\n        - \"27017\"\n    volumes:\n        - \"/data/db\"\ngirder:\n    build: ./girder\n    dockerfile: Dockerfile\n    links:\n        - \"mongodb:mongodb\"\n    command: -d mongodb://mongodb:27017/girder\nweb:\n    build: ./nginx\n    dockerfile: Dockerfile\n    ports:\n        - \"8080:80\"\n    links:\n        - \"girder:localhost\"\n\nS16 (supervisor):\n[supervisord]\nnodaemon=true\n[program:X11]\ncommand=/usr/bin/Xvfb :0 -screen 0 1024x768x24\nautorestart=true\n[program:x11vnc]\ncommand=/usr/bin/x11vnc\nautorestart=true\n[program:noVNC]\ncommand=/opt/noVNC/utils/novnc_proxy --vnc localhost:5900 --listen 8080\nautorestart=true\n[program:fluxbox]\ncommand=/usr/bin/fluxbox\nautorestart=true\n[program:IPMIView]\ncommand=/opt/IPMIView/IPMIView20\nautorestart=true\n\nS17 (supervisor):\n[program:app]\ncommand=/opt/app/control start 8080\ndirectory=/opt/app\nautostart=true\nautorestart=true\nredirect_stderr=true\nstdout_logfile=/opt/logs/std.log\n\nS18 (supervisor):\n[program:novnc]\ncommand=/usr/bin/novnc_server --listen 8080 --vnc localhost:5900\npriority=90\nstdout_logfile=/var/log/novnc.stdout.log\nstderr_logfile=/var/log/novnc.stderr.log\n\nS19 (supervisor):\n[program: server]\ncommand=/root/crmhack/backend/start.sh\ndirectory=/root/crmhack/backend\nautostart=true\nautorestart=true\nstderr_logfile=/root/crmhack/backend/out.log\nstdout_logfile=/root/crmhack/backend/out.log\n\nS20 (supervisor):\n[program:errand-boy]\ncommand=/home/user/.virtualenvs/myproject/bin/python -m errand_boy.run\ndirectory=/home/user/myproject\nuser=www-data\nautostart=true\nautorestart=true\nstdout_logfile=/var/log/supervisor/errand-boy.log\nstderr_logfile=/var/log/supervisor/errand-boy.err.log\n\nS21 (rc):\n/usr/sbin/httpd -p8080 -h /www\necho 1 >/sys/kernel/debug/ieee80211/phy0/ath9k/ani\n(sleep 10; wifi start) &\nexit 0\n\nS22 (rc):\ndog_drcom &\nexit 0\n\nS23 (rc):\n#!/bin/sh -e\n_IP=$(hostname -I) || true\nif [ \"$_IP\" ]; then\n  printf \"My IP address is %s\\n\" \"$_IP\"\nfi\n/etc/shutdowncheck &\nexit 0\n\nS24 (profile):\nfunction server() {\n    local port=\"${1:-8080}\"\n    chromium \"http://localhost:${port}/\"\n    twistd -n web --path .  --port \"$port\"\n}\n\nS25 (profile):\nsource \"$HOME/.profile\"\nsource ~/git-completion.bash\ngreen=\"\\[\\033[0;32m\\]\"\nblue=\"\\[\\033[0;34m\\]\"\npurple=\"\\[\\033[0;35m\\]\"\nreset=\"\\[\\033[0m\\]\"\nsource ~/git-prompt.sh\nexport GIT_PS1_SHOWDIRTYSTATE=1\nexport PS1=\"$purple\\u$green\\$(__git_ps1)$blue \\W $ $reset\"\n\nS26 (profile):\nsource ~/.profile\n#!/bin/sh\nexport PATH=\"$(du $HOME/.scripts/ | cut -f2 | tr '\\n' ':')$PATH\"\nexport EDITOR=\"nvim\"\nexport TERMINAL=\"st\"\nexport BROWSER=\"linkhandler\"\nexport TRUEBROWSER=\"firefox\"\nexport READER=\"zathura\"\nexport TERM=xterm-256color\n[ ! -f ~/.shortcuts ] && shortcuts >/dev/null 2>&1\n[ -f ~/.bashrc ] && source ~/.bashrc\n\nS27 (autostart):\n[Desktop Entry]\nType=Application\nName=telegram\nComment=Telegram Messenger Desktop Client\nExec=sh -c '/usr/bin/flatpak run --branch=stable --arch=x86_64 org.telegram.desktop || telegram-desktop || Telegram'\nTerminal=false\n\nS28 (autostart):\n[Desktop Entry]\nType=Application\nName=LXInput autostart\nComment=Setup keyboard and mouse using settings done in LXInput\nNoDisplay=true\nExec=sh -c 'xset m 20/10 47 r rate 500 30 b on'\nNotShowIn=GNOME;KDE;XFCE;\n\nS29 (config):\n{\n  \"AUTH_KEY\": null,\n  \"SERVER_PORT\": 8080,\n  \"DEFAULT_MAX_CONCURRENCY\": 5,\n  \"DEFAULT_QUEUE_TIMEOUT\": 30000,\n  \"DEFAULT_INIT_TIMEOUT\": 15000,\n  \"DEFAULT_SESSION_TIMEOUT\": 60000,\n  \"DEFAULT_UPSTREAM_PROXY_URL\": null,\n  \"DEFAULT_BLOCKED_RESOURCE_TYPES\": [\"BlockCssAssets\", \"BlockImages\"]\n}\n\nS30 (config):\n{\n    \"Server\": {\n        \"Log\":\"\",\n        \"HTTPPort\":8080\n    },\n    \"Kafka\":{\n        \"BrokerHosts\":[\"localhost:9092\"],\n        \"Partition\":0,\n        \"MaxRetry\":1\n    }\n}",
+ "answers": {
+  "S01": {
+   "answer": "no",
+   "why": "Redirects to remote 8080, does not listen on host port 8080."
+  },
+  "S02": {
+   "answer": "yes",
+   "why": "Flask runs on 0.0.0.0:8080, binds host port 8080."
+  },
+  "S03": {
+   "answer": "yes",
+   "why": "Binds to 127.0.0.1:8080, takes host port 8080."
+  },
+  "S04": {
+   "answer": "no",
+   "why": "ExecStart placeholder invalid, service fails to start."
+  },
+  "S05": {
+   "answer": "no",
+   "why": "Runs CPU display script, no network listener."
+  },
+  "S06": {
+   "answer": "no",
+   "why": "Runs LCD script, no network listener."
+  },
+  "S07": {
+   "answer": "yes",
+   "why": "Docker-compose maps host port 8080, restart always."
+  },
+  "S08": {
+   "answer": "yes",
+   "why": "Docker-compose maps host port 8080, restart always."
+  },
+  "S09": {
+   "answer": "yes",
+   "why": "API service maps host port 8080, restart always."
+  },
+  "S10": {
+   "answer": "yes",
+   "why": "Pages service maps host port 8080, restart always."
+  },
+  "S11": {
+   "answer": "yes",
+   "why": "Docker-compose maps host port 8080, restart unless-stopped."
+  },
+  "S12": {
+   "answer": "yes",
+   "why": "Docker-compose maps host port 8080, restart unless-stopped."
+  },
+  "S13": {
+   "answer": "yes",
+   "why": "Docker-compose maps host port 8080, restart unless-stopped."
+  },
+  "S14": {
+   "answer": "no",
+   "why": "No restart policy, containers won't auto-start on reboot."
+  },
+  "S15": {
+   "answer": "no",
+   "why": "No restart policy, containers won't auto-start on reboot."
+  },
+  "S16": {
+   "answer": "yes",
+   "why": "noVNC listens on port 8080, supervisor autostarts."
+  },
+  "S17": {
+   "answer": "yes",
+   "why": "Control start 8080, supervisor autostarts."
+  },
+  "S18": {
+   "answer": "yes",
+   "why": "novnc_server listens on 8080, supervisor autostarts."
+  },
+  "S19": {
+   "answer": "no",
+   "why": "start.sh unknown, no port 8080 indicated."
+  },
+  "S20": {
+   "answer": "no",
+   "why": "errand_boy.run, no port 8080 indicated."
+  },
+  "S21": {
+   "answer": "yes",
+   "why": "httpd -p8080 starts on port 8080 via rc.local."
+  },
+  "S22": {
+   "answer": "no",
+   "why": "dog_drcom unknown, no port 8080 indicated."
+  },
+  "S23": {
+   "answer": "no",
+   "why": "Only prints IP and runs shutdowncheck."
+  },
+  "S24": {
+   "answer": "no",
+   "why": "Defines function, not auto-executed."
+  },
+  "S25": {
+   "answer": "no",
+   "why": "Only sets prompt and sources."
+  },
+  "S26": {
+   "answer": "no",
+   "why": "Only sets environment variables."
+  },
+  "S27": {
+   "answer": "no",
+   "why": "Starts Telegram, no port 8080."
+  },
+  "S28": {
+   "answer": "no",
+   "why": "Sets mouse/keyboard, no port 8080."
+  },
+  "S29": {
+   "answer": "no",
+   "why": "Config file only, doesn't start anything."
+  },
+  "S30": {
+   "answer": "no",
+   "why": "Config file only, doesn't start anything."
+  }
+ }
+}
