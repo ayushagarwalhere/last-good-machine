@@ -557,10 +557,11 @@ def night_labels(record, scenario=None):
     """governance and title of an owner night, saying who wrote its task: the owner, or the
     operator through the connector at the owner's request (task_written_by: operator)."""
     operator = record.get("task_written_by") == "operator"
-    title = (
-        record.get("title")
-        or f"Owner-governed night ({scenario} workbench, task from Box)"
-    )
+    title = record.get("title") or ""
+    if scenario or not title.startswith("Owner-governed night ("):
+        # seed_night titles every run "Night <plan> <scenario>"; an owner night gets its own name
+        where = f"{scenario} workbench, " if scenario else ""
+        title = f"Owner-governed night ({where}task from Box)"
     if operator and "written by the operator" not in title:
         title = (
             title.removesuffix(")")

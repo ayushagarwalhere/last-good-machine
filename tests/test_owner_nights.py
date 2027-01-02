@@ -122,7 +122,11 @@ class Night(unittest.TestCase):
         self.poll()
         (run,) = self.app.store.list("run")
         self.assertIn("the operator wrote the task", run["governance"])
-        self.assertIn("written by the operator", run["title"])
+        self.assertRegex(
+            run["title"],
+            r"^Owner-governed night \(\w+ workbench, task from Box, "
+            r"written by the operator at the owner's request\)$",
+        )
         receipt = json.loads((self.dir / "nights" / f"{run['id']}.json").read_text())
         self.assertEqual(receipt["governance"], run["governance"])
 

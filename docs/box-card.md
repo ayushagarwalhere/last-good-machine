@@ -9,7 +9,7 @@ It never calls Box per request, and it never mixes in sample data.
 
 ```json
 {
-  "owner_nights_run": 0,
+  "owner_nights_run": 3,
   "shared_link": "https://app.box.com/s/xx1ef8ixcqc99zauqumhlcia3w8w3mpb",
   "label": "Owner-governed nights from Box: not a pre-registered round",
   "last_owner_actions": [
@@ -38,7 +38,8 @@ It never calls Box per request, and it never mixes in sample data.
 }
 ```
 
-Before the first owner night, `owner_nights_run` is 0, `last_file_written`, `owner_note_block` and
+On 2 Jan 2027 three owner nights had run, so `owner_nights_run` reads 3. The tasks for all three were written by the operator at the owner's
+request ([case files](../examples/owner-nights/)). Before the first owner night, `owner_nights_run` is 0, `last_file_written`, `owner_note_block` and
 `search_before_repair` are `null`, and `last_owner_actions` holds one committed, recorded owner move
 (with `recorded` and `proof` set). Any row with `recorded` must show that date.
 

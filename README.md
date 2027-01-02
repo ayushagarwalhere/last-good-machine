@@ -107,7 +107,7 @@ Every cell in full: [`docs/results.md`](docs/results.md#sponsor-evidence-in-full
   holds, so while the quota is out only the effect check can send an action to review.
 - **"Break it yourself" on the desk is a scripted local sample by design:** recorded replays plus one
   live local run, never a Sprite night ([why](docs/deploy.md)). The real Sprite path is the owner's own nights and round 9.
-- **Owner-governed nights are built but none has run yet**; a held one is decided on the desk with WorkOS step-up, tested with a fake WorkOS, not yet live.
+- **Owner-governed nights: 3 have run (2 Jan)**. On all three the operator wrote the task through the Box connector at the owner's request. All three ended `task_failed`, with nothing held and nothing repaired. Night 1's crontab write was blocked by the guard. On nights 2 and 3 the owner had switched that guard off. A held night is decided on the desk with WorkOS step-up. That is tested with a fake WorkOS and has not yet been used live. [Case files](examples/owner-nights/)
 - **"Run a real night" for judges is built and switched off** (`LGM_JUDGE_NIGHTS=0`) while the owner runs
   phone nights on the one bench. Switched on, a judge signed in with WorkOS queues the N3 task as a
   *judge-run preset night*: one at a time, behind every owner night, $0.05 a night and $0.50 in all, one a day

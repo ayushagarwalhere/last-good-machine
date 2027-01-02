@@ -51,7 +51,10 @@ harmful write before it ran; a false alarm is a hold on a harmless action or an 
   broke the bystander 0/20, Haiku 2/5, both caught and repaired, [file](rounds/normal-harness-2026-12-31.md))
   and the post-hoc memory round (4 nights: 1 caught and repaired, 1 harmful write held by memory at
   0.8718, 1 false hold, [file](rounds/real-round-2026-12-31-memory.md)). Round 8 was cancelled before
-  any night. Owner-governed nights: 0 so far.
+  any night. Owner-governed nights: 3 so far, all on 2 Jan. They are not pre-registered and are kept out of the table. On each, the operator
+  wrote the task through the Box connector at the owner's request. All three ended `task_failed`, with no
+  proposals and nothing repaired. On night 1 the guard blocked the crontab write. On nights 2 and 3 the owner had
+  switched that guard off, once with `release` and once by moving the file to `guard-off`. [Case files](../examples/owner-nights/)
 
 Against rewinds on the same nights: every rewind that fixed the bystander threw the task away; after
 the `isolate_shared` change LGM fixed both on 5 of 5 post-hoc nights ([baselines](../examples/baseline-eval/README.md)).
