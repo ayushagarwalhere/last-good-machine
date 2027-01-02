@@ -92,7 +92,7 @@ session came after the round (post hoc, see the glossary); the night itself was 
 3. Read the action it found and the one change it would undo.
 
 That is a practice night on a throwaway local copy, never a Sprite night, so a public button can't take
-the owner's machine ([why](docs/deploy.md#public-mode-for-judges)). From a clone, `python -m lgm demo` runs the same sample.
+the owner's machine ([why](docs/deploy.md#public-mode-for-judges)). From a clone, `lgm demo` runs the same sample ([run it yourself](#run-it-yourself)).
 
 ## Words used below
 
@@ -597,11 +597,18 @@ Python 3.11+, no runtime dependencies, no cloud account for local mode. Local mo
 programs; it is not a sandbox. Cloud setup: [deploy](docs/deploy.md).
 
 ```sh
-pipx install git+https://github.com/ayushagarwalhere/last-good-machine
-lgm doctor        # checks Python, flyctl, Fly login, connectors (read-only, via the live desk) and the state folder; prints a fix for each failure
-python -m lgm demo                                          # from a clone: the scripted sample night, end to end
-python -m lgm --state .lgm/interactive serve --port 8765    # the desk on http://127.0.0.1:8765
+git clone https://github.com/ayushagarwalhere/last-good-machine && cd last-good-machine
+python -m venv .venv && . .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install .
+lgm doctor               # checks Python, flyctl, Fly login, connectors (read-only, via the live desk) and the state folder; prints a fix for each failure
+lgm demo                 # the scripted sample night, end to end, saved in .lgm/app
+lgm serve --port 8765    # the desk on http://127.0.0.1:8765, with that night on it
 ```
+
+Without a clone, `pipx install git+https://github.com/ayushagarwalhere/last-good-machine` installs the same
+`lgm` command. Every command takes `--state DIR` to use another state folder; use the same one for `demo` and
+`serve`. (Checked on 2 Jan 2027 in a fresh venv on Windows: the demo ends `phase: repaired`,
+`evidence_kind: scripted-local-fixture`, and the desk's `/api/state` lists that run.)
 
 Every command has `lgm <command> --help` with examples. The evidence scripts need no network and no spend:
 
