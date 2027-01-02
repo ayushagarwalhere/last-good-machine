@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import personal, public_views
+from . import judge_nights, personal, public_views
 from .automation import OWNER_EVIDENCE, decide_held
 from .common import LGMError, digest, identifier, now
 from .integrations import (
@@ -146,12 +146,22 @@ REPAIR_DECISIONS = {"apply", "decline"}
 LOGIN_TTL, SESSION_TTL, MAX_PENDING_LOGINS = 600, 12 * HOUR, 200
 STEP_UP_SECONDS = 300  # an approval needs a sign-in at most this old (WorkOS auth_time)
 SESSION_COOKIE = "lgm_session"
+# A judge's sign-in (any WorkOS account): may press "Run a real night", nothing else. Its own
+# cookie and key, so it can never pass for the owner's session.
+JUDGE_COOKIE = "lgm_judge"
+JUDGE_SIGNED_IN = object()  # finish_login's message for a judge sign-in
 
 
 class Limited(LGMError):
     def __init__(self, message, **extra):
         super().__init__(message)
         self.extra = {k: v for k, v in extra.items() if v}
+
+
+class SignedOut(LGMError):
+    def __init__(self, message, **extra):
+        super().__init__(message)
+        self.extra = extra
 
 
 class Busy(LGMError):
@@ -343,8 +353,29 @@ class IncidentServer(ThreadingHTTPServer):
         # stepup: every repair needs its own fresh sign-in (max_age=0), bound to that repair's digest.
         self.step_up = settings.get("LGM_REPAIR_APPROVAL") == "stepup"
         self.workos_only = settings.get("LGM_REPAIR_APPROVAL") in {"workos", "stepup"}
+        self.judge_key = hashlib.sha256(b"lgm-judge|" + self.token.encode()).digest()
+        # Judge-run preset nights (lgm/judge_nights.py): off unless LGM_JUDGE_NIGHTS=1, and only
+        # with the owner-nights store, its receipts and its status file to stand behind.
+        self.judges = None
+        if settings.get("LGM_JUDGE_NIGHTS") == "1":
+            if self.nights and self.night_receipts and self.owner_nights_file:
+                self.judges = judge_nights.JudgeNights(
+                    self.nights,
+                    self.owner_nights_file.parent,
+                    self.night_receipts,
+                    self.owner_nights_file,
+                    self.judge_key,
+                )
+            else:
+                print(
+                    "Judge nights stay off: they need the owner-nights store, "
+                    "LGM_NIGHT_RECEIPTS and LGM_OWNER_NIGHTS_STATUS",
+                    flush=True,
+                )
         self.recover()
         super().__init__(address, Handler)
+        if self.judges:
+            self.judges.start()
 
     @staticmethod
     def load_json(path):
@@ -437,6 +468,8 @@ class IncidentServer(ThreadingHTTPServer):
             self.app.store.release_lock(lock["name"], lock["owner"])
 
     def server_close(self):
+        if self.judges:
+            self.judges.stop()
         self.executor.shutdown(wait=True, cancel_futures=True)
         self.drill_executor.shutdown(wait=True, cancel_futures=True)
         super().server_close()
@@ -856,7 +889,19 @@ class IncidentServer(ThreadingHTTPServer):
             # Committed rounds, connector receipts and WorkOS events, each "recorded <date>".
             "recorded": self.recorded,
             "tonight": self.owner_nights(),
+            "judge_nights": self.judge_view(),
         }
+
+    def judge_view(self, uid=None):
+        """The "Run a real night" card: off with its reason, or the queue, caps and live night."""
+        if not self.judges:
+            return {
+                "enabled": False,
+                "label": judge_nights.LABEL,
+                "why": judge_nights.OFF_WHY,
+            }
+        view = self.judges.view(uid)
+        return self.public(view) | {"sign_in_url": "/auth/login?judge=1"}
 
     def owner_nights(self):
         """The owner's Box phone nights: bench free/busy/held, a waiting task, the last night.
@@ -907,6 +952,8 @@ class IncidentServer(ThreadingHTTPServer):
             "title",
             "evidence_kind",
             "governance",
+            "label",  # "judge-run preset night" on those nights
+            "judge_night",  # how a judge night ended, its repair (never applied) and restore
             "driver",
             "phase",
             "created_at",
@@ -1045,14 +1092,19 @@ class IncidentServer(ThreadingHTTPServer):
             "owner_night": home is not self.app,
         }
 
-    def start_login(self, redirect_uri, approve=None, decline=None):
-        """A sign-in; with approve or decline, a fresh one bound to that run's repair digest."""
+    def start_login(self, redirect_uri, approve=None, decline=None, judge=False):
+        """A sign-in; with approve or decline, a fresh one bound to that run's repair digest;
+        with judge, a judge's sign-in for "Run a real night" (any WorkOS account)."""
         run_id = approve or decline
+        if judge and not self.judges:
+            raise LGMError(judge_nights.OFF_WHY)
         pending = (
             dict(
                 self.pending_repair(run_id), decision="apply" if approve else "decline"
             )
             if run_id
+            else {"judge": True}
+            if judge
             else None
         )
         verifier, challenge = pkce_pair()
@@ -1066,7 +1118,7 @@ class IncidentServer(ThreadingHTTPServer):
                 )
             self.logins[state] = (verifier, at + LOGIN_TTL, pending)
         return self.app.workos.authorize_url(
-            redirect_uri, state, challenge, fresh=bool(pending)
+            redirect_uri, state, challenge, fresh=bool(pending and not judge)
         )
 
     def step_up_approve(self, user, pending, role=None):
@@ -1193,6 +1245,9 @@ class IncidentServer(ThreadingHTTPServer):
                 "This sign-in link expired or was already used. Start again."
             )
         user = self.app.workos.authenticate(code, verifier)
+        if pending and pending.get("judge"):
+            # Never the owner's session, whoever signs in: only the judge cookie follows.
+            return user, JUDGE_SIGNED_IN
         if self.approver_role:
             trusted, role = self.approver(user["id"])
             if trusted:
@@ -1230,7 +1285,7 @@ class IncidentServer(ThreadingHTTPServer):
             return user, self.step_up_approve(user, pending)
         return user, None
 
-    def session_cookie(self, user, at=None):
+    def session_cookie(self, user, at=None, key=None):
         payload = (
             base64.urlsafe_b64encode(
                 json.dumps(
@@ -1245,38 +1300,74 @@ class IncidentServer(ThreadingHTTPServer):
             .rstrip("=")
         )
         signature = hmac.new(
-            self.session_key, payload.encode(), hashlib.sha256
+            key or self.session_key, payload.encode(), hashlib.sha256
         ).hexdigest()
         return payload + "." + signature
 
-    def session(self, cookie_header, at=None):
-        """The owner's session from a Cookie header, or None. Owner is re-checked on every use."""
+    @staticmethod
+    def signed(cookie_header, cookie, key):
+        """The payload of a signed cookie from a Cookie header: dict, False if forged, None if absent."""
         for part in (cookie_header or "").split(";"):
             name, _, value = part.strip().partition("=")
-            if name != SESSION_COOKIE or "." not in value:
+            if name != cookie or "." not in value:
                 continue
             payload, _, signature = value.rpartition(".")
-            expected = hmac.new(
-                self.session_key, payload.encode(), hashlib.sha256
-            ).hexdigest()
+            expected = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
             if not hmac.compare_digest(signature, expected):
-                return None
+                return False
             try:
                 data = json.loads(
                     base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
                 )
             except ValueError:
-                return None
-            if (
-                # With a WorkOS role gate the role is re-read on every approval instead.
-                not (self.approver_role or self.owner_id)
-                or (not self.approver_role and data.get("uid") != self.owner_id)
-                or not isinstance(data.get("exp"), int)
-                or data["exp"] <= (at or time.time())
-            ):
-                return None
-            return data
+                return False
+            return data if isinstance(data, dict) else False
         return None
+
+    def judge_session(self, cookie_header, at=None):
+        """A judge's session (uid, name) from the judge cookie, or None."""
+        data = self.signed(cookie_header, JUDGE_COOKIE, self.judge_key)
+        if (
+            not data
+            or not isinstance(data.get("uid"), str)
+            or not isinstance(data.get("exp"), int)
+            or data["exp"] <= (at or time.time())
+        ):
+            return None
+        return data
+
+    def session(self, cookie_header, at=None):
+        """The owner's session from a Cookie header, or None. Owner is re-checked on every use."""
+        data = self.signed(cookie_header, SESSION_COOKIE, self.session_key)
+        if (
+            not data
+            # With a WorkOS role gate the role is re-read on every approval instead.
+            or not (self.approver_role or self.owner_id)
+            or (not self.approver_role and data.get("uid") != self.owner_id)
+            or not isinstance(data.get("exp"), int)
+            or data["exp"] <= (at or time.time())
+        ):
+            return None
+        return data
+
+    def queue_judge_night(self, judge):
+        """POST /api/public/judge: queue one judge-run preset night for a signed-in judge."""
+        if not self.judges:
+            raise Busy(judge_nights.OFF_WHY)
+        if not judge:
+            raise SignedOut(
+                "Sign in with WorkOS to run a real night. Signed out, you watch the recorded night.",
+                sign_in_url="/auth/login?judge=1",
+                sample=True,
+            )
+        try:
+            entry = self.judges.enqueue(judge["uid"])
+        except judge_nights.Refused as error:
+            raise Limited(str(error)) from None
+        return {
+            "queued": self.public(entry),
+            "judge_nights": self.judge_view(judge["uid"]),
+        }
 
     def drill_enabled(self):
         return bool(run_drill and DRILL_OPTIONS and not self.drill_off)
@@ -1468,16 +1559,24 @@ class Handler(BaseHTTPRequestHandler):
             else None
         )
 
-    def redirect(self, location, cookie=None):
-        self.send_response(303 if cookie is not None else 302)
+    def judge(self):
+        return (
+            self.server.judge_session(self.headers.get("Cookie"))
+            if self.same_origin()
+            else None
+        )
+
+    def redirect(self, location, cookies=None):
+        """cookies: {name: value}; an empty value clears that cookie."""
+        self.send_response(303 if cookies else 302)
         self.send_header("Location", location)
         self.send_header("Content-Length", "0")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "no-referrer")
-        if cookie is not None:
+        for name, value in (cookies or {}).items():
             self.send_header(
                 "Set-Cookie",
-                f"{SESSION_COOKIE}={cookie}; Path=/; Max-Age={SESSION_TTL if cookie else 0}; Secure; HttpOnly; SameSite=Lax",
+                f"{name}={value}; Path=/; Max-Age={SESSION_TTL if value else 0}; Secure; HttpOnly; SameSite=Lax",
             )
         self.end_headers()
 
@@ -1494,17 +1593,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def auth_get(self, path, query):
         if path == "/auth/me":
-            user = self.owner()
+            user, judge = self.owner(), self.judge()
             return self.send(
                 200,
                 {
                     "sign_in": self.server.sign_in_ready(),
                     "signed_in": bool(user),
                     "name": user and user["name"],
+                    "judge": bool(judge),
                 },
             )
         if path == "/auth/logout":
-            return self.redirect("/", "")
+            return self.redirect("/", {SESSION_COOKIE: "", JUDGE_COOKIE: ""})
         if not self.server.sign_in_ready():
             return self.page(404, "Owner sign-in is not configured on this desk.")
         if path == "/auth/login":
@@ -1516,12 +1616,15 @@ class Handler(BaseHTTPRequestHandler):
             params = urllib.parse.parse_qs(query)
             approve = (params.get("approve") or [None])[0]
             decline = (params.get("decline") or [None])[0]
+            judge = (params.get("judge") or [None])[0] == "1"
             try:
-                if approve and decline:
-                    raise LGMError("Approve or decline, not both. Nothing was changed.")
+                if [bool(approve), bool(decline), judge].count(True) > 1:
+                    raise LGMError(
+                        "One sign-in does one thing: approve, decline or run a night. Nothing was changed."
+                    )
                 return self.redirect(
                     self.server.start_login(
-                        origin.rstrip("/") + "/auth/callback", approve, decline
+                        origin.rstrip("/") + "/auth/callback", approve, decline, judge
                     )
                 )
             except Limited as error:
@@ -1544,9 +1647,20 @@ class Handler(BaseHTTPRequestHandler):
                 )
             if not user:
                 return self.page(403, message)
+            if message is JUDGE_SIGNED_IN:
+                return self.redirect(
+                    "/#real-night",
+                    {
+                        JUDGE_COOKIE: self.server.session_cookie(
+                            user, key=self.server.judge_key
+                        )
+                    },
+                )
             if message:  # a step-up approval: shown once, no long-lived cookie needed
                 return self.page(200, message)
-            return self.redirect("/", self.server.session_cookie(user))
+            return self.redirect(
+                "/", {SESSION_COOKIE: self.server.session_cookie(user)}
+            )
         return self.page(404, "Not found")
 
     def audit_portal(self):
@@ -1666,6 +1780,9 @@ class Handler(BaseHTTPRequestHandler):
                 200,
                 self.server.public(public_views.box_card(self.server.night_receipts)),
             )
+        if path == "/api/public/judge":
+            judge = self.judge()
+            return self.send(200, self.server.judge_view(judge and judge["uid"]))
         if path == "/api/public/health":
             return self.send(200, self.server.public(self.server.health_summary()))
         if path == "/api/public/patdown":
@@ -1759,6 +1876,18 @@ class Handler(BaseHTTPRequestHandler):
                 500, {"error": "That didn't work. Please try again in a minute."}
             )
 
+    def judge_post(self):
+        if not self.host_ok() or not self.same_origin():
+            return self.send(403, {"error": "Same-origin request required"})
+        try:
+            return self.send(202, self.server.queue_judge_night(self.judge()))
+        except SignedOut as error:
+            return self.send(401, {"error": str(error), **error.extra})
+        except Limited as error:
+            return self.send(429, {"error": str(error), **error.extra})
+        except Busy as error:
+            return self.send(409, {"error": str(error), **error.extra})
+
     def mcp_post(self):
         """Read-only MCP (JSON-RPC over HTTP): public receipts and health, never operator actions."""
         if not self.host_ok() or not self.same_origin():
@@ -1786,6 +1915,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urllib.parse.urlsplit(self.path).path
         if path == "/mcp":
             return self.mcp_post()
+        if path == "/api/public/judge":
+            return self.judge_post()
         if path.startswith("/api/public/"):
             return self.public_post(path.removeprefix("/api/public/"))
         if not self.host_ok():

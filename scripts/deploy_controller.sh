@@ -32,6 +32,9 @@ case "$URL" in https://*) ;; *) echo "no HTTPS Sprite URL: $URL" >&2; exit 1 ;; 
 # Fly serves the http service on the short URL above and on SERVICE--SPRITE--default--ORG.
 HOSTS=${LGM_PUBLIC_HOSTS:-http--$SPRITE--default--$ORG.sprites.app}
 DRILL_OFF=${LGM_DRILL_OFF:-0}
+# Judge-run preset nights (lgm/judge_nights.py): off unless LGM_JUDGE_NIGHTS=1 at deploy time.
+JUDGE_NIGHTS=${LGM_JUDGE_NIGHTS:-0}
+case "$JUDGE_NIGHTS" in 0|1) ;; *) echo "LGM_JUDGE_NIGHTS must be 0 or 1" >&2; exit 1 ;; esac
 FEATURED=${LGM_FEATURED_RUN:-}
 BACKEND=local
 if [ "${LGM_DESK_BACKEND:-local}" = sprites ]; then
@@ -67,6 +70,7 @@ printf 'LGM_BACKEND=%s\nLGM_CONTROLLER_LOCAL=1\nLGM_PUBLIC_ORIGIN=%s\nLGM_PUBLIC
 for kv in $IDS; do printf '%s\n' \"\$kv\" >> $ENVFILE; done; \
 printf 'LGM_NIGHT_RECEIPTS=/home/sprite/.lgm/nights\nLGM_OWNER_NIGHTS_STATUS=/home/sprite/.lgm/owner-nights.json\nLGM_BOX_WRITES=%s\n' '$BOX_WRITES' >> $ENVFILE; \
 printf 'LGM_OWNER_NIGHTS_STATE=/home/sprite/lgm-night-state\nLGM_OWNER_NIGHTS_ENV=/home/sprite/lgm-night.env\n' >> $ENVFILE; \
+printf 'LGM_JUDGE_NIGHTS=%s\n' '$JUDGE_NIGHTS' >> $ENVFILE; \
 [ -z '$FEATURED' ] || printf 'LGM_FEATURED_RUN=%s\n' '$FEATURED' >> $ENVFILE"
 
 # Nights run on this Sprite with their own env and state (lgm/automation.py): the sprite-env
@@ -105,5 +109,5 @@ if [ "$RESEED" = "--reseed" ]; then on_sprite "rm -rf $STATE"; fi
   -- python3 -m lgm --state "$STATE" --env-file "$ENVFILE" serve --host 0.0.0.0 --port 8080
 "$FLY" sprites services restart -o "$ORG" -s "$SPRITE" http >/dev/null 2>&1 || true
 
-echo "Deployed $SPRITE at $URL (URL auth unchanged). Hosts: $URL, $HOSTS. Drill off: $DRILL_OFF."
+echo "Deployed $SPRITE at $URL (URL auth unchanged). Hosts: $URL, $HOSTS. Drill off: $DRILL_OFF. Judge nights: $JUDGE_NIGHTS."
 echo "UI token: $FLY sprites exec -o $ORG -s $SPRITE -- grep LGM_UI_TOKEN $ENVFILE"
