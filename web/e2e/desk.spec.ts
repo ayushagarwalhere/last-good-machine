@@ -115,6 +115,40 @@ test('voice: without a sign-in, Mine says what it needs', async ({ page }) => {
   await expect(page.locator('#heard')).toContainText('Sign in as the owner (or unlock the desk) to press Mine.');
 });
 
+test('voice: ask what broke out loud, the answer is spoken, and the refusal stays in view', async ({ page }) => {
+  await skipLoader(page);
+  await page.route('**/api/session', route => route.fulfill({ json: { token_required: true } }));
+  await patchPublic(page, pub => {
+    pub.features = { ...(pub.features as object), deepgram: true };
+  });
+  let sent: Record<string, unknown> = {};
+  await page.route('**/api/public/voice', async route => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({
+      json: {
+        question: 'What broke last night?',
+        answer: 'Action 9 broke proj-b.',
+        citations: ['action 9'],
+        heard_by: 'Deepgram Nova-3',
+        audio: 'SUQz',
+        audio_type: 'audio/mpeg',
+      },
+    });
+  });
+  await page.goto('/#track=deepgram');
+  await expect(page.locator('#voice-refusal')).toBeVisible();
+  await expect(page.locator('#voice-refusal')).toContainText('Approve the repair');
+  const record = page.locator('#record');
+  await expect(record).toBeEnabled({ timeout: 20_000 });
+  await record.click();
+  await page.waitForTimeout(1200); // a second of the fake microphone
+  await record.click();
+  await expect(page.locator('#voice-answer')).toContainText('You asked: “What broke last night?”. Action 9 broke proj-b.');
+  expect(sent.speak).toBe(true);
+  await expect(page.locator('#voice-audio')).toHaveAttribute('src', 'data:audio/mpeg;base64,SUQz');
+  await expect(page.locator('#voice-refusal')).toBeVisible();
+});
+
 test('WorkOS: approve and decline are plain links, and the trail has its six columns', async ({ page }) => {
   await skipLoader(page);
   await page.route('**/api/public/audit', route =>

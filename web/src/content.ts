@@ -188,9 +188,9 @@ export const PARTS = [
   },
   {
     key: 'deepgram',
-    name: 'Tell it a boundary out loud',
-    line: 'Say what it must never touch and Deepgram writes it down and reads it back; in the morning it reads you the briefing. Voice can never approve.',
-    open: 'Say a boundary',
+    name: 'Ask what broke, out loud',
+    line: 'Press the mic, ask what broke last night, and Deepgram reads you the answer. Say what it must never touch and it reads the boundary back. Voice can never approve a repair.',
+    open: 'Ask out loud',
   },
   {
     key: 'claude',

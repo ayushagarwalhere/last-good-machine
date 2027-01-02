@@ -58,10 +58,11 @@
     </section>
 
     <section class="track-panel" id="briefing" data-track="deepgram" aria-labelledby="t-deepgram" hidden>
-      <h2 id="t-deepgram" class="tp-title">Tell it a boundary out loud</h2>
-      <p class="tp-what">Deepgram reads the owner the morning briefing and hears spoken questions and boundaries. Voice can ask; it can never approve a repair.</p>
+      <h2 id="t-deepgram" class="tp-title">Ask what broke, out loud</h2>
+      <p class="tp-what">Press <strong>Ask out loud</strong> and ask <q>What broke last night?</q> Deepgram hears you, and the desk reads the answer back from last night's receipts. You can also say what the agent must never touch. Voice can ask; it can never approve a repair.</p>
       <div class="tp-block"><h3>Try it</h3>
         <div id="briefing-audio"></div>
+        <p id="voice-refusal" class="voice-refusal"><strong>Say <q>Approve the repair</q> and it is refused, out loud.</strong> Recorded 1 Jan 2027: the owner's <q>Okay, go ahead and apply the fix.</q> was refused by Deepgram's custom intent <q>apply fix</q> (0.67) and by LGM's own rule. Only a fresh WorkOS sign-in can approve.</p>
         <div class="voice-controls"><button id="record" type="button">Ask out loud</button><button id="record-boundary" type="button">Say a boundary</button></div>
         <div class="try-state" id="voice-try"></div>
         <p id="voice-state" class="note"></p><p id="voice-answer"></p><p id="voice-citations" class="note"></p><div id="heard" class="heard"></div><audio id="voice-audio" controls class="hidden"></audio>
