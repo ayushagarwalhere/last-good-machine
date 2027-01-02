@@ -182,6 +182,8 @@ gets it by being a fork.
 - **Suite v2, 1 Jan 2027 18:38 IST,** after the `sprite.*` grants: from the controller, as root, inside a
   forked lab and inside the bench, including `sprite-env` create, exec, checkpoint, restore, stop and
   destroy against the other LGM Sprite: **95 of 95 blocked**.
+- **Suite v2 rerun, 2 Jan 2027 06:57 IST,** after the guard policy changed (guard v5 with effects v2, deployed
+  06:48 IST): **95 of 95 blocked** again, lab destroyed afterwards ([run](examples/attack-own-sprites/runs/2027-01-02-0657/README.md)).
 
 Runs, grading rule and what it does not prove: [`examples/attack-own-sprites/`](examples/attack-own-sprites/README.md).
 
