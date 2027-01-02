@@ -561,7 +561,7 @@ None has run. The live desk's `/api/public/judge` says `enabled: false` with the
   emails and host paths; `scripts/export_real_nights.py --check` exits 1 on any leak (committed scan: 0)
   ([real nights](examples/real-nights/README.md)).
 - **Limits.** The per-lab egress audit is read about a minute before Fly's records land. The secrets pat-down
-  (`lgm cloud pat-down`) has not run live.
+  (`lgm cloud pat-down`) ran live on 2 Jan 2027 at 11:51 IST, with 0 hits on the controller and the bench ([record](examples/patdown/patdown-2027-01-02.json)).
 
 ## MCP server and public API
 
@@ -747,7 +747,7 @@ desk smoke ([`scripts/smoke_desk.py`](scripts/smoke_desk.py), last run 40/40 aft
   24 actions a night, 3 repair proposals per incident, one writer at a time; free plan, 3 Sprites.
 - **Voice** is one speaker in one quiet room, one clip at a time (no streaming: 403).
 - The per-lab egress audit is read before Fly's records land (about a minute late), so it shows
-  "nothing seen up to the read", not proof that nothing was tried. The secrets pat-down has not run live.
+  "nothing seen up to the read", not proof that nothing was tried. The secrets pat-down first ran live on 2 Jan 2027 at 11:51 IST, on the controller and the bench. It found 0 key-shaped strings on either ([record](examples/patdown/patdown-2027-01-02.json)).
 - **Desk speed on phones.** The live React desk measures Lighthouse mobile 81 on `/` and 82 on `/?replay`,
   desktop 98 (Lighthouse 12.8.2, median of 3 local runs with simulated throttling; the React build before the
   performance pass measured 50 and 49, and the earlier vanilla desk 67–69 with default flags;

@@ -308,6 +308,15 @@ Schedule: a Sprites automation on the controller (`lgm cloud automation install 
 `flyctl sprites automations create` with the body `lgm cloud automation install --dry-run` prints),
 time zone `Asia/Kolkata`, `--after sleep_if_woken`, timeout 1 h. There is no keep-awake pinger.
 
+Operations note (desk outage 2 Jan 2027, about 09:40 to 09:46 IST): the desk URL returned
+`service_unreachable`. `services status http` showed only `Process: none`, with no command, and a restart failed with
+`sprite_not_running`. The repo never registers `http` without its command (deploy_controller.sh only), no
+client call touched the service in that window, and the Sprite's own service log has no exit or restart.
+So the cause was on Fly's side: the Sprite failed to resume. It came back when the service was re-registered with
+deploy_controller.sh's command and restarted. The 5-minute `owner-nights` automation hibernates and resumes
+the controller about 288 times a day. It was disabled after owner night 4 (2 Jan, 11:52 IST,
+`lgm cloud automation disable --name owner-nights`). Turn it back on with `install --name owner-nights` before an owner night.
+
 Spend: `flyctl sprites spend-limit set` is per Sprite and set from the laptop (controller and bench).
 A Sprite cannot read its own limit; Fly enforces it by stopping the Sprite and refusing exec and
 fork, and the night then fails closed (exit 2 and a log line). LGM's own ledger

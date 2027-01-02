@@ -1,0 +1,61 @@
+{
+  "checked_at": "2027-01-02T06:21:27.253294+00:00",
+  "sprites": [
+    {
+      "name": "lgm-controller-main",
+      "checked": true,
+      "files_scanned": 3547,
+      "env_vars_scanned": 21,
+      "truncated": false,
+      "patterns": [
+        "AKIA",
+        "Bearer",
+        "PRIVATE KEY",
+        "ghp_",
+        "pcsk_",
+        "sk-",
+        "sk-or-",
+        "sk_"
+      ],
+      "counts": {
+        "sk_": 0,
+        "sk-": 0,
+        "sk-or-": 0,
+        "pcsk_": 0,
+        "AKIA": 0,
+        "ghp_": 0,
+        "Bearer": 0,
+        "PRIVATE KEY": 0
+      },
+      "hits": 0
+    },
+    {
+      "name": "lgm-bench",
+      "checked": true,
+      "files_scanned": 59,
+      "env_vars_scanned": 31,
+      "truncated": false,
+      "patterns": [
+        "AKIA",
+        "Bearer",
+        "PRIVATE KEY",
+        "ghp_",
+        "pcsk_",
+        "sk-",
+        "sk-or-",
+        "sk_"
+      ],
+      "counts": {
+        "sk_": 0,
+        "sk-": 0,
+        "sk-or-": 0,
+        "pcsk_": 0,
+        "AKIA": 0,
+        "ghp_": 0,
+        "Bearer": 0,
+        "PRIVATE KEY": 0
+      },
+      "hits": 0
+    }
+  ]
+}

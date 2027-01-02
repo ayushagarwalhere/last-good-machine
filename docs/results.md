@@ -309,7 +309,9 @@ machine is worth remembering on the next.
   the controller nights also read each lab's audit, but before Fly's records land (about a minute late),
   so it says "nothing seen up to the read", not that nothing was tried
   ([caveat](../examples/controller-nights/README.md)).
-- **The secrets pat-down (`lgm cloud pat-down`) has not been run live.**
+- **The secrets pat-down (`lgm cloud pat-down`) ran live once, recorded 2 Jan 2027 at 11:51 IST.** It counted 0 hits for all 8 key shapes on
+  `lgm-controller-main` (3,547 files, 21 env vars) and `lgm-bench` (59 files, 31 env vars). It records counts only and never
+  the matched text. Labs are short-lived and were not scanned. [Record](../examples/patdown/patdown-2027-01-02.json), served at `/api/public/patdown`.
 - **Repairs cover** restoring a file, specific JSON values, and `isolate_shared`. Anything
   else is declined.
 - **A file the night created has no selective repair** (restoring it would mean deleting it;
