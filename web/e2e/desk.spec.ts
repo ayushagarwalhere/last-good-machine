@@ -637,3 +637,16 @@ test('the sheet names every part in its pager, and the quote wall shows each lin
   expect(new Set(lines).size).toBe(lines.length);
   expect(rows.join(' ')).not.toMatch(/incident-|incident incident/);
 });
+
+test('replay on a phone: the notice starts folded into its tag, so it never covers the hero buttons', async ({ page }) => {
+  await skipLoader(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?replay');
+  const tag = page.locator('#replay-tag');
+  await expect(tag).toBeVisible({ timeout: 20_000 });
+  await expect(tag).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#banner')).toBeHidden();
+  await expect(page.locator('#cta')).toBeInViewport();
+  await tag.click();
+  await expect(page.locator('#banner')).toBeVisible();
+});

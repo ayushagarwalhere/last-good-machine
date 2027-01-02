@@ -26,6 +26,12 @@ const artBefore = artHash();
 // hashed bundles from the last build would pile up: the assets folder is ours alone
 rmSync(out + 'assets', { recursive: true, force: true });
 await build({ root, logLevel: 'warn' });
+// Stylesheets name the art as /art/… (it lives beside the build, outside Vite's root, so Vite leaves it as written).
+// The built CSS sits in assets/, so ../art/ reaches it at the desk's root and under the replay site's sub-path alike.
+for (const f of readdirSync(out + 'assets').filter(n => n.endsWith('.css'))) {
+  const css = readFileSync(out + 'assets/' + f, 'utf8');
+  writeFileSync(out + 'assets/' + f, css.replaceAll('url(/art/', 'url(../art/'));
+}
 if (artHash() !== artBefore) throw new Error('the page build changed lgm/web/art: the committed art must stay as it is');
 await build({ root, logLevel: 'warn', build: { ssr: 'src/entry-server.tsx', outDir: tmp, emptyOutDir: true, copyPublicDir: false } });
 

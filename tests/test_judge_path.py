@@ -143,6 +143,18 @@ class ReadOnlyMCP(unittest.TestCase):
         self.assertIn("round6/night9-after-approval", ids)
         self.assertIn("raw/boot-builtin-1", ids)
         self.assertFalse(any("journals" in i or "calls" in i for i in ids))
+        # every row has a verdict in words, and only raw/ receipts call themselves the pre-registered 25
+        self.assertTrue(all(n["verdict"] for n in nights))
+        by_id = {n["id"]: n for n in nights}
+        self.assertEqual(
+            by_id["round9/run-7454620402d8"]["verdict"],
+            "no verdict recorded (task failed)",
+        )
+        self.assertEqual(by_id["round9/run-7454620402d8"]["round"], "9")
+        self.assertEqual(
+            by_id["memory-v5/receipt-run-8dbfcd775f7f"]["round"], "memory-v5"
+        )
+        self.assertEqual(by_id["raw/boot-builtin-1"]["round"], "pre-registered 25")
         night = self.tool("get_night", id="round6/night9-after-approval")
         summary = night["structuredContent"]["result"]
         self.assertEqual(

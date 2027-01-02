@@ -1813,7 +1813,7 @@ $('download').onclick = () => { if (!run) return; const url = URL.createObjectUR
 // ---------- boot: cold start, static replay ----------
 // The replay notice rides over the page only until the reader moves on: a dismiss, or a scroll of 240 px, folds it
 // into the woven REPLAY tag in the header, which opens it again. Every recorded card keeps its own label.
-function banner(nodes) { $('banner').replaceChildren(...nodes); $('replay-tag').classList.toggle('hidden', !nodes.length); foldBanner(!nodes.length); }
+function banner(nodes) { $('banner').replaceChildren(...nodes); $('replay-tag').classList.toggle('hidden', !nodes.length); foldBanner(!nodes.length || narrow()); } // a phone starts folded: open, it would cover the hero's buttons
 let bannerFrom = null; // the scroll position the notice opened at; null while it is folded
 function foldBanner(fold) { $('banner').classList.toggle('hidden', fold); $('replay-tag').setAttribute('aria-expanded', String(!fold)); bannerFrom = fold ? null : scrollY; }
 addEventListener('scroll', () => { if (bannerFrom !== null && Math.abs(scrollY - bannerFrom) > 240) foldBanner(true); }, {passive: true});

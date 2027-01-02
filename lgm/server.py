@@ -1841,7 +1841,8 @@ class Handler(BaseHTTPRequestHandler):
             "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'",
         )
         self.end_headers()
-        self.wfile.write(body)
+        if not self.head_only:
+            self.wfile.write(body)
 
     def send_static(self, name, content_type):
         file = STATIC / name
@@ -1854,6 +1855,17 @@ class Handler(BaseHTTPRequestHandler):
             body = gzipped(str(file), stat.st_mtime_ns, stat.st_size)
             return self.send(200, body, content_type, "gzip", cache)
         return self.send(200, file.read_bytes(), content_type, cache=cache)
+
+    head_only = (
+        False  # set while answering HEAD: the same status and headers as GET, no body
+    )
+
+    def do_HEAD(self):
+        self.head_only = True
+        try:
+            self.do_GET()
+        finally:
+            self.head_only = False
 
     def do_GET(self):
         if not self.host_ok():
