@@ -2,7 +2,7 @@
 
 Every night LGM watched with a real model, published whether or not anything broke. One table of every
 round, recomputed from the receipts (`python scripts/scoreboard.py`), with where each loop ran: the
-[README scoreboard](../../README.md#scoreboard). Rounds 1–7, the post-hoc and fixture rounds and voice session 1 ran their
+[scoreboard](../results.md#scoreboard). Rounds 1–7, the post-hoc and fixture rounds and voice session 1 ran their
 loop on a laptop over the public Sprites API; round 9 ran on the controller Sprite.
 
 ## Pre-registered real nights, rounds 1–5 (31 Dec 2026)

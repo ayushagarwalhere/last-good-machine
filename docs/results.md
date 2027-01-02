@@ -238,7 +238,7 @@ rewind fixes the bystander by throwing the task away; LGM declined instead. Afte
 | Desk's "Break it" drill and fallback night | **Scripted** local sample ([`lgm/fixture.py`](../lgm/fixture.py)): recorded replays of each option plus one live local run, never a Sprite night, by design ([why](deploy.md)) | labelled on the page |
 | Static replay site | Recorded copy of the desk showing the same real night | link above |
 | Recovery baselines | Measured on Sprites where LGM ran them; other cells computed locally from recorded actions | [`examples/baseline-eval/`](../examples/baseline-eval/README.md) |
-| Attack on our own Sprites | **Real** Sprites: suite v1 65/65 blocked in each of three runs (31 Dec), suite v2 95/95 with the `sprite.*` grants (1 Jan 18:38 IST) | [`examples/attack-own-sprites/`](../examples/attack-own-sprites/README.md) |
+| Attack on our own Sprites | **Real** Sprites: suite v1 65/65 blocked in each of three runs (31 Dec), suite v2 95/95 with the `sprite.*` grants (1 Jan 18:38 IST), and 95/95 again after the guard v5 deploy (2 Jan 06:57 IST) | [`examples/attack-own-sprites/`](../examples/attack-own-sprites/README.md) |
 | Docker comparison | Real Docker on a laptop, scripted night | [`examples/docker-baseline/`](../examples/docker-baseline/README.md) |
 | Raw night receipts, round renderer, Sprites timings | **Real**: the 30 nights' receipts as recorded (redacted, scan 0 leaks), the generator of the round files, timings from the nights' journals (desktop driver over the public API) | [`examples/real-nights/`](../examples/real-nights/README.md), [`examples/sprites-timings/`](../examples/sprites-timings/README.md) |
 
@@ -304,7 +304,10 @@ machine is worth remembering on the next.
   any night ran (plan, "Changes").
 - **LGM skipped nights where the task check failed.** That is why both N5 nights were missed.
   Fixed from round 6 (a red bystander is investigated either way); the old misses stay.
-- **The egress audit reads the workbench only**, not the labs.
+- **The per-lab egress audit is early.** The earlier rounds read Fly's egress audit for the workbench;
+  the controller nights also read each lab's audit, but before Fly's records land (about a minute late),
+  so it says "nothing seen up to the read", not that nothing was tried
+  ([caveat](../examples/controller-nights/README.md)).
 - **The secrets pat-down (`lgm cloud pat-down`) has not been run live.**
 - **Repairs cover** restoring a file, specific JSON values, and `isolate_shared`. Anything
   else is declined.
