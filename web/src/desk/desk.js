@@ -781,7 +781,10 @@ async function renderBoxCard() {
   const body = $('box-card-body'), row = (title, ...kids) => { const r = el('div', 'bc-row'); r.append(el('h4', '', title), ...kids); return r; };
   const proofLink = p => { const a = el('a', '', 'proof'); a.href = `${REPO}/blob/main/${p}`; a.rel = 'noreferrer'; return a; };
   // rows with nothing in them yet stay out: no "0 nights", no "no case file yet"
-  const rows = [el('p', 'bc-sub', `${d.label || 'Owner-governed nights from Box'}${d.owner_nights_run ? ` · ${d.owner_nights_run} night${d.owner_nights_run === 1 ? '' : 's'} you started from Box` : ''}`)];
+  const n = d.owner_nights_run, op = d.tasks_by_operator || 0, own = d.tasks_by_owner ?? n - op;
+  // who wrote each task, said plainly: the operator's tasks were written at the owner's request
+  const who = !n ? '' : op && own ? `: the operator wrote ${op === 1 ? 'one task' : op + ' of the tasks'} at your request, you typed ${own === 1 ? 'one' : own} yourself` : op ? ': the operator wrote the tasks at your request' : ': you typed every task yourself';
+  const rows = [el('p', 'bc-sub', `${d.label || 'Owner-governed nights from Box'}${n ? ` · ${n} night${n === 1 ? '' : 's'} ran from your Box${who}` : ''}`)];
   if (/^https:\/\/app\.box\.com\/s\/[A-Za-z0-9]+$/.test(d.shared_link || '')) { const a = el('a', 'bc-open', 'Open the real case files in Box'); a.href = d.shared_link; a.rel = 'noreferrer'; a.target = '_blank'; rows.push(a); }
   const acts = el('ul', 'bc-list');
   for (const x of d.last_owner_actions || []) {
@@ -1197,6 +1200,9 @@ function renderLedger() {
 }
 // ---------- pat-down: a cached search for keys on every LGM Sprite ----------
 const clock = d => new Date(d).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false}) + ' IST';
+// a time from an earlier IST day carries its date, so 14:48 from 31 Dec never reads as later today
+const istDay = d => new Date(d).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short'});
+const dayClock = d => (istDay(d) === istDay(Date.now()) ? '' : istDay(d) + ', ') + clock(d);
 function patdownWords(r) {
   const s = r.sprites || [], done = s.filter(x => x.checked !== false), hits = done.reduce((t, x) => t + (x.hits || 0), 0);
   const missed = s.filter(x => x.checked === false).map(x => x.name);
@@ -1516,7 +1522,7 @@ function bulbOf(t) {
     return past ? ['recorded', past[0]] : pub?.sign_in ? ['lit', 'sign-in ready'] : ['off', 'sign-in not set up on this desk'];
   }
   const c = staticMode ? null : health?.connectors?.[t.health];
-  if (c?.ok) return ['lit', 'answered ' + (c.last_success ? clock(c.last_success) : 'on this desk')];
+  if (c?.ok) return ['lit', 'answered ' + (c.last_success ? dayClock(c.last_success) : 'on this desk')];
   if (past) return ['recorded', past[0]];
   if (c?.ok === false) return ['off', 'its last call failed'];
   return features()[t.health] ? ['lit', 'connected, not called since the desk woke'] : ['off', 'not connected on this desk'];
