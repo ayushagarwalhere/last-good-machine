@@ -168,6 +168,17 @@ h3 {
 .stitch image {
   pointer-events: none;
 }
+/* The phone and desktop drawings differ in shape, and the prerendered page can only carry the desktop one:
+   on a phone its box takes the phone drawing's shape from the first paint, so the swap moves nothing. */
+@media (max-width: 767px) {
+  .stitch[data-art='loader-pc'] {
+    aspect-ratio: 375 / 662;
+  }
+  .stitch[data-art='hero-pc'],
+  .stitch[data-art='foot-pc'] {
+    aspect-ratio: 375 / 330;
+  }
+}
 .defs {
   position: absolute;
   width: 0;

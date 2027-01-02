@@ -250,3 +250,46 @@ uses `--indigo` (6.6:1).
 | Track cards | 8 | 8 | 8 | 7 | 8 | 9 | 9 | The hole in the 4 + 3 grid |
 | Nights | 8 | 8 | 7 | 7 | 7 | 9 | 8 | "N1 · night 1", "N2 · night 1" … in the ALL tab reads as a list of first nights |
 | Footer | 8 | 8 | 8 | 8 | 8 | 9 | 9 | |
+
+## Load performance of the React site (lane u-h5, 2 Jan 2027)
+
+Lighthouse 12.8.2, Chrome 159 on this laptop (busy with other builds; Lighthouse warned once that the CPU is
+slower than it expects), `lgm serve` locally, default simulated throttling. Mobile is 375 × 812 at 2×,
+desktop is `--preset=desktop` at 1440 × 900. Three runs each; the score is the median, the metrics are
+the medians of each metric. **Before** = `958e84f` rebuilt, **after** = lane u-h5.
+
+| | Performance (runs) | LCP | TBT | CLS | SI | Accessibility |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mobile `/`, before | 50 (47, 50, 53) | 6.5 s | 1,001 ms | 0 | 5.0 s | 100 |
+| Mobile `/`, after | 81 (83, 79, 81) | 4.5 s | 132 ms | 0 | 2.8 s | 100 |
+| Mobile `/?replay`, before | 49 (44, 49, 50) | 6.9 s | 1,320 ms | 0 | 3.9 s | 100 |
+| Mobile `/?replay`, after | 82 (82, 83, 82) | 4.5 s | 127 ms | 0 | 2.4 s | 100 |
+| Desktop `/`, before | 62 (56, 62, 65) | 1.6 s | 517 ms | 0.001 | 4.2 s | 100 |
+| Desktop `/`, after | 98 (98, 98, 96) | 1.0 s | 0 ms | 0.001 | 0.7 s | 100 |
+| Desktop `/?replay`, before | 68 (70, 66, 68) | 1.5 s | 693 ms | 0.001 | 1.6 s | 100 |
+| Desktop `/?replay`, after | 98 (98, 98, 98) | 1.0 s | 7 ms | 0.001 | 0.8 s | 100 |
+
+What changed (the look is unchanged: full-page screenshots with reduced motion match pixel for pixel
+at 375 px and within anti-aliasing at 1440 px):
+
+- The stitch engine measures its polyline mask paths in JS instead of through SVG geometry calls, and
+  reads the layout once per frame before it writes. A sewing frame of the opening went from a long task
+  to a few milliseconds.
+- Only the path being sewn carries a dash: unstarted paths are hidden and sewn ones solid (the same
+  pixels), because Chrome recomputed a thousand dashes on every paint.
+- One tween drives a drawing's whole sew (a clock over the paths), instead of a thousand tweens built
+  before the first stitch.
+- The opening's drawing is preloaded with the page, and what it covers (the desk script and its data,
+  the hero and logo drawings) loads once the opening's first line is sewn. The WebGL linen loads after
+  the opening has left.
+- The quote wall in the footer only moves while the footer is on screen; the denim weave, the footer nav
+  art and the page-top button load as the reader nears the footer.
+- On a phone, the prerendered desktop drawing swapped for the phone one after hydration and moved the
+  page (a 0.24 layout shift that earlier runs happened not to count); the phone shape is now reserved
+  in CSS from the first paint.
+
+**Mobile is still short of 85.** Its LCP is the opening's drawing, which cannot paint before the script
+(140 KB) and the drawing itself (257 KB image and 50 KB of paths) arrive: with the fonts, the linen and
+the header's nav art that is about 690 KB before the first stitch, which on Lighthouse's simulated
+1.6 Mbit/s line is about 4.5 s. Going lower would mean a smaller or lower-quality drawing, which would
+change the look.

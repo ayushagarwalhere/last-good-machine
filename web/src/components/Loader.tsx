@@ -13,9 +13,11 @@ const SEEN = 'lgm-loader-seen';
 
 export function Loader() {
   const finishIntro = useStitchStore(s => s.finishIntro);
+  const open = useStitchStore(s => s.open);
   const ref = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState(true);
   const left = useRef(false);
+  const firstLine = useRef<ReturnType<typeof setTimeout>>(undefined);
   const leave = (wait: number) => {
     if (left.current) return;
     left.current = true;
@@ -65,15 +67,20 @@ export function Loader() {
     addEventListener('pointerdown', skip, opts);
     addEventListener('keydown', onKey);
     const safety = setTimeout(skip, LINE_MS.reduce((a, b) => a + b, 0) + 2000);
+    // What waits behind the opening (the desk, the hero) loads once the opening's first line is sewn, so
+    // the drawing has the line to itself until then; after 3 s it loads anyway, should the drawing never show.
+    const late = setTimeout(open, 3000);
     return () => {
       clearTimeout(safety);
+      clearTimeout(late);
+      clearTimeout(firstLine.current);
       removeEventListener('wheel', skip);
       removeEventListener('touchmove', skip);
       removeEventListener('pointerdown', skip);
       removeEventListener('keydown', onKey);
       document.documentElement.classList.remove('loading');
     };
-  }, [finishIntro]);
+  }, [finishIntro, open]);
   useEffect(() => {
     if (!show) document.documentElement.classList.remove('loading');
   }, [show]);
@@ -88,6 +95,7 @@ export function Loader() {
           anchor="shuttle"
           groupMs={LINE_MS}
           decorative
+          onShown={() => (firstLine.current = setTimeout(open, LINE_MS[0]))}
           onDone={() => leave(1)}
         />
       </div>

@@ -426,13 +426,17 @@
 }
 
 /* ---------- denim footer ---------- */
+/* .woven: the weave itself, set when the reader nears the footer (DenimFooter) */
+.foot.denim.woven {
+  background-image: url('/art/denim.jpg');
+}
 .foot.denim {
   position: relative;
   z-index: 1;
   margin-top: var(--s5);
   color: #f1f3f6;
   overflow: hidden;
-  background: var(--denim) url('/art/denim.jpg') repeat;
+  background: var(--denim);
   background-size: 320px 320px;
   box-shadow: inset 0 8px 10px -6px rgb(0 0 0 / 0.45);
 }
@@ -485,6 +489,9 @@
 }
 .marquee.rev {
   animation-direction: reverse;
+}
+.marquees:not(.moving) .marquee {
+  animation-play-state: paused;
 }
 .marquee span {
   padding-right: 0;

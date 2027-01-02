@@ -1,6 +1,6 @@
 // The embroidered page, top to bottom: hero, story panel #1, movie, story grid #2–#8, the night walk,
 // what it does, how it works, the big number, the nights and the denim footer.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../styles/sections.css';
 import { BIG_NUMBER, BOX_CASE_FILES, PARTS, JOURNAL_LINES, JOURNAL_NOTE, NIGHT9_FILE, PANELS, REPO, type Panel } from '../content';
 import { Stitch } from '../stitch/Stitch';
@@ -316,6 +316,29 @@ function Marquee({ lines, reverse, size }: { lines: string[]; reverse: boolean; 
 
 export function DenimFooter() {
   const ref = useRef<HTMLElement>(null);
+  // the quote wall moves only while the footer is on screen (twelve rows running off screen restyled the
+  // page on every frame), and the denim weave loads when the reader nears it
+  const [moving, setMoving] = useState(false);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const foot = ref.current!;
+    const seen = new IntersectionObserver(es => setMoving(es.some(e => e.isIntersecting)));
+    const nearing = new IntersectionObserver(
+      es => {
+        if (es.some(e => e.isIntersecting)) {
+          setNear(true);
+          nearing.disconnect();
+        }
+      },
+      { rootMargin: '1200px 0px' },
+    );
+    seen.observe(foot);
+    nearing.observe(foot);
+    return () => {
+      seen.disconnect();
+      nearing.disconnect();
+    };
+  }, []);
   // twelve rows, each starting further along the same real lines, so the wall of quotes never lines up
   const rows = Array.from({ length: 12 }, (_, k) => {
     const at = (k * 5) % JOURNAL_LINES.length;
@@ -325,13 +348,13 @@ export function DenimFooter() {
   });
   const sizes = ['m', 's', 'l', 's', 's', 'm', 's', 'l', 's', 'm', 's', 's'] as const;
   return (
-    <footer className="foot denim" id="foot" ref={ref}>
+    <footer className={'foot denim' + (near ? ' woven' : '')} id="foot" ref={ref}>
       <div className="foot-top">
         <div className="journal" aria-labelledby="journal-title">
           <p className="journal-side" id="journal-title">
             From the night journals
           </p>
-          <div className="marquees">
+          <div className={'marquees' + (moving ? ' moving' : '')}>
             {rows.map((r, i) => (
               <Marquee key={i} lines={r} reverse={i % 2 === 1} size={sizes[i]} />
             ))}
@@ -373,7 +396,7 @@ export function DenimFooter() {
             </li>
           </ul>
           <button type="button" className="page-top" id="page-top">
-            <img src="art/pagetop.webp" alt="" width="64" height="64" />
+            <img src="art/pagetop.webp" alt="" width="64" height="64" loading="lazy" />
             <span>Page top</span>
           </button>
         </nav>
