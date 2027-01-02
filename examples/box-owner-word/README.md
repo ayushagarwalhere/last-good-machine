@@ -13,6 +13,10 @@ replaced with `<id>`.
 - `public_view.shared_url` is `null`: no folder is shared yet. When the owner makes a "people
   with the link, can view" link on a case folder by hand in Box, the desk shows it.
 
-Not yet shown live: the owner writing `release …` on a switch file's description in the Box app
-and the next refresh naming them (`decided_by: "<Box name> wrote 'release …' on the guard file in
-Box"`). That needs the owner's hand; the rule is covered by `tests/test_box_owner_word.py`.
+Shown live on 2 Jan 2027 (added after this receipt): before owner night 2 the owner wrote `release` in the
+Box description of `guard-incident-58501d7d46af.txt` (Box records 09:56 IST), and that night's journal retired
+the guard with the reason "[owner] wrote 'release' on the guard file in Box"; before night 3 the owner moved the
+file into `guard-off`, and afterwards moved it back and wrote `keep` (10:12:10 IST). See
+[`../owner-nights/night2-run-80624b497f7f/`](../owner-nights/night2-run-80624b497f7f/README.md) and
+[`../owner-nights/night3-run-10e3bbf78cfd/`](../owner-nights/night3-run-10e3bbf78cfd/README.md). The rule is
+covered by `tests/test_box_owner_word.py`.

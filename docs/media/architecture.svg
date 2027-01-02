@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-labelledby="t d">
+  <title id="t">How Last Good Machine is wired</title>
+  <desc id="d">The owner talks to the controller Sprite through the desk, voice and Box. The controller drives the agent on a bench Sprite, where every change is checkpointed. When another project breaks, sealed lab Sprites forked from those checkpoints find the culprit and test a repair. A verified repair waits for the owner's fresh WorkOS sign-in, then one file is restored on the bench. Box, Pinecone, Deepgram, WorkOS and Claude are reached only from the controller, through Fly's connector gateway, which holds the keys.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#26466d"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9e2419"/></marker>
+    <style>
+      .bg{fill:#e8e8e6}
+      .card{fill:#f4f4f1;stroke:#26466d;stroke-width:1.6}
+      .stitch{fill:none;stroke:#26466d;stroke-width:1.2;stroke-dasharray:6 4}
+      .navy{fill:#26466d}
+      .pale{fill:#dfe5f0;stroke:#26466d;stroke-width:1.2}
+      .h{font:700 19px 'Zilla Slab',Georgia,'Times New Roman',serif;fill:#1b3350}
+      .h2{font:700 15px 'Zilla Slab',Georgia,'Times New Roman',serif;fill:#1b3350}
+      .tag{font:700 10.5px 'Instrument Sans','Helvetica Neue',Arial,sans-serif;letter-spacing:1.4px;fill:#3b587b}
+      .b{font:13px 'Instrument Sans','Helvetica Neue',Arial,sans-serif;fill:#141414}
+      .s{font:12px 'Instrument Sans','Helvetica Neue',Arial,sans-serif;fill:#3b587b}
+      .w{font:700 13px 'Instrument Sans','Helvetica Neue',Arial,sans-serif;fill:#fff}
+      .red{font:700 13px 'Instrument Sans','Helvetica Neue',Arial,sans-serif;fill:#9e2419}
+      .ln{fill:none;stroke:#26466d;stroke-width:1.6}
+      .dl{fill:none;stroke:#26466d;stroke-width:1.3;stroke-dasharray:3 4}
+      .thread{fill:none;stroke:#9e2419;stroke-width:2.6;stroke-linecap:round}
+    </style>
+  </defs>
+
+  <rect class="bg" width="1280" height="800"/>
+
+  <!-- title -->
+  <text class="h" x="40" y="46" style="font-size:26px">How Last Good Machine is wired</text>
+  <text class="s" x="40" y="70">Blue lines carry the night. The red thread is a repair: found in a sealed lab, held for the owner, then applied.</text>
+
+  <!-- Fly connector gateway band -->
+  <rect x="300" y="96" width="940" height="62" rx="4" fill="#26466d"/>
+  <rect x="305" y="101" width="930" height="52" rx="3" fill="none" stroke="#b7c4de" stroke-width="1" stroke-dasharray="6 4"/>
+  <text class="w" x="322" y="124" style="font-size:14px">Fly connector gateway</text>
+  <text x="322" y="143" style="font:12px 'Instrument Sans','Helvetica Neue',Arial,sans-serif;fill:#b7c4de">holds every key; no Sprite ever sees one</text>
+  <g style="font:700 12px 'Instrument Sans','Helvetica Neue',Arial,sans-serif" fill="#1b3350">
+    <rect x="600" y="113" width="84" height="28" rx="14" fill="#e8e8e6"/><text x="642" y="131" text-anchor="middle">Anthropic</text>
+    <rect x="694" y="113" width="56" height="28" rx="14" fill="#e8e8e6"/><text x="722" y="131" text-anchor="middle">Box</text>
+    <rect x="760" y="113" width="82" height="28" rx="14" fill="#e8e8e6"/><text x="801" y="131" text-anchor="middle">Pinecone</text>
+    <rect x="852" y="113" width="84" height="28" rx="14" fill="#e8e8e6"/><text x="894" y="131" text-anchor="middle">Deepgram</text>
+    <rect x="946" y="113" width="78" height="28" rx="14" fill="#e8e8e6"/><text x="985" y="131" text-anchor="middle">WorkOS</text>
+  </g>
+
+  <!-- OWNER -->
+  <rect class="card" x="40" y="196" width="220" height="390" rx="4"/>
+  <rect class="stitch" x="47" y="203" width="206" height="376" rx="2"/>
+  <text class="tag" x="62" y="230">WHO SAYS YES</text>
+  <text class="h" x="62" y="256">The owner</text>
+  <g>
+    <rect class="pale" x="62" y="276" width="176" height="82" rx="3"/>
+    <text class="h2" x="74" y="298">Owner · the desk</text>
+    <text class="b" x="74" y="318">reads last night,</text>
+    <text class="b" x="74" y="335">approves or declines</text>
+    <text class="s" x="74" y="351">a held repair</text>
+  </g>
+  <g>
+    <rect class="pale" x="62" y="370" width="176" height="82" rx="3"/>
+    <text class="h2" x="74" y="392">Voice</text>
+    <text class="b" x="74" y="412">says a boundary out</text>
+    <text class="b" x="74" y="429">loud; hears it read back</text>
+    <text class="s" x="74" y="445">voice can never approve</text>
+  </g>
+  <g>
+    <rect class="pale" x="62" y="464" width="176" height="100" rx="3"/>
+    <text class="h2" x="74" y="486">Box</text>
+    <text class="b" x="74" y="506">edits my-boundaries.txt,</text>
+    <text class="b" x="74" y="523">moves a guard file to</text>
+    <text class="b" x="74" y="540">switch a guard off or on,</text>
+    <text class="s" x="74" y="556">reads the case files</text>
+  </g>
+
+  <!-- CONTROLLER -->
+  <rect class="card" x="300" y="196" width="330" height="236" rx="4"/>
+  <rect class="stitch" x="307" y="203" width="316" height="222" rx="2"/>
+  <text class="tag" x="322" y="230">FLY SPRITE</text>
+  <text class="h" x="322" y="256">Controller</text>
+  <text class="b" x="322" y="284">· serves the desk, public pages, read-only MCP</text>
+  <text class="b" x="322" y="306">· a Sprites automation starts the night</text>
+  <text class="b" x="322" y="328">· journals each agent action, checks guards</text>
+  <text class="b" x="322" y="350">· forks labs, bisects, proposes repairs</text>
+  <text class="b" x="322" y="372">· the only machine with connectors</text>
+  <text class="s" x="322" y="408">drives the bench through Sprites exec</text>
+
+  <!-- BENCH -->
+  <rect class="card" x="672" y="196" width="320" height="236" rx="4"/>
+  <rect class="stitch" x="679" y="203" width="306" height="222" rx="2"/>
+  <text class="tag" x="694" y="230">FLY SPRITE</text>
+  <text class="h" x="694" y="256">Bench: the agent at work</text>
+  <text class="b" x="694" y="284">· Claude Haiku (claude-haiku-5-5)</text>
+  <text class="b" x="706" y="302">in LGM's 4-tool runner</text>
+  <text class="b" x="694" y="324">· every write or command is held,</text>
+  <text class="b" x="706" y="342">journaled, then checkpointed</text>
+  <text class="b" x="694" y="364">· network deny-all, no Fly token</text>
+  <text class="s" x="694" y="408">no connectors: model calls leave from the controller</text>
+
+  <!-- LABS (stack) -->
+  <rect x="1052" y="212" width="188" height="220" rx="4" fill="#dfe5f0" stroke="#26466d" stroke-width="1.2"/>
+  <rect x="1044" y="204" width="188" height="220" rx="4" fill="#eceef2" stroke="#26466d" stroke-width="1.2"/>
+  <rect class="card" x="1036" y="196" width="188" height="220" rx="4"/>
+  <text class="tag" x="1052" y="230">FLY SPRITES</text>
+  <text class="h" x="1052" y="256">Sealed labs</text>
+  <text class="b" x="1052" y="282">forked from a checkpoint</text>
+  <text class="b" x="1052" y="302">network deny-all, no</text>
+  <text class="b" x="1052" y="320">connectors, probed first</text>
+  <text class="b" x="1052" y="344">halve the night to one</text>
+  <text class="b" x="1052" y="362">action; replay it; test</text>
+  <text class="b" x="1052" y="380">a repair on the final state</text>
+  <text class="s" x="1052" y="404">deleted after</text>
+
+  <!-- red-thread row -->
+  <rect class="card" x="1036" y="486" width="204" height="100" rx="4"/>
+  <text class="tag" x="1052" y="512">IN A LAB</text>
+  <text class="h2" x="1052" y="536">Verified repair</text>
+  <text class="b" x="1052" y="556">both checks pass, repeated;</text>
+  <text class="b" x="1052" y="573">only declared files change</text>
+
+  <rect class="card" x="672" y="486" width="320" height="100" rx="4"/>
+  <text class="tag" x="694" y="512">HELD UNTIL YES</text>
+  <text class="h2" x="694" y="536">The owner approves</text>
+  <text class="b" x="694" y="556">a fresh WorkOS step-up sign-in;</text>
+  <text class="b" x="694" y="573">nothing changes before it</text>
+
+  <rect class="card" x="300" y="486" width="330" height="100" rx="4"/>
+  <text class="tag" x="322" y="512">ON THE BENCH</text>
+  <text class="h2" x="322" y="536">Apply</text>
+  <text class="b" x="322" y="556">apply only the verified repair</text>
+  <text class="b" x="322" y="573">(night 9: one file); keep the agent's work</text>
+
+  <!-- stores row -->
+  <text class="tag" x="300" y="636">LGM REACHES THESE ONLY FROM THE CONTROLLER, THROUGH THE GATEWAY</text>
+  <rect class="card" x="300" y="650" width="300" height="110" rx="4"/>
+  <text class="h2" x="318" y="678">Box</text>
+  <text class="b" x="318" y="700">case files for every night, sha1-checked</text>
+  <text class="b" x="318" y="718">before they are trusted; the boundaries</text>
+  <text class="b" x="318" y="736">note; guard-on / guard-off folders</text>
+
+  <rect class="card" x="620" y="650" width="300" height="110" rx="4"/>
+  <text class="h2" x="638" y="678">Pinecone</text>
+  <text class="b" x="638" y="700">memory of past incidents, found even</text>
+  <text class="b" x="638" y="718">when worded differently</text>
+  <text class="s" x="638" y="736">recalls; never approves a repair</text>
+
+  <rect class="card" x="940" y="650" width="300" height="110" rx="4"/>
+  <text class="h2" x="958" y="678">Deepgram</text>
+  <text class="b" x="958" y="700">hears the owner's spoken boundary</text>
+  <text class="b" x="958" y="718">and speaks the morning briefing</text>
+  <text class="s" x="958" y="736">and refusals</text>
+
+  <!-- blue connections -->
+  <path class="ln" d="M238 317 H300" marker-end="url(#a)"/>
+  <path class="ln" d="M238 411 H270 V340 H300" marker-end="url(#a)"/>
+  <path class="ln" d="M630 314 H672" marker-end="url(#a)"/>
+  <text class="s" x="634" y="306" style="font-size:11px">drives</text>
+  <path class="ln" d="M992 314 H1036" marker-end="url(#a)"/>
+  <text class="s" x="994" y="306" style="font-size:11px">forks</text>
+  <path class="dl" d="M465 196 V158" marker-end="url(#a)"/>
+  <!-- owner edits Box directly -->
+  <path class="dl" d="M100 586 V705 H300" marker-end="url(#a)"/>
+  <text class="s" x="110" y="698" style="font-size:11px">edits in the Box app</text>
+  <!-- controller to stores (via gateway) -->
+
+  <!-- the red thread: labs -> verified -> yes -> apply -> bench -->
+  <path class="thread" d="M1138 416 V486" marker-end="url(#r)"/>
+  <path class="thread" d="M1036 536 H992" marker-end="url(#r)"/>
+  <path class="thread" d="M672 536 H630" marker-end="url(#r)"/>
+  <path class="thread" d="M600 486 V458 H800 V432" marker-end="url(#r)"/>
+  <!-- owner gives the yes on the desk -->
+  <path class="ln" d="M210 586 V606 H832 V586" marker-end="url(#a)"/>
+  <text class="s" x="560" y="616" style="font-size:11px">the owner's yes, signed in on the desk</text>
+  <text class="red" x="812" y="452" style="font-size:11px">one file</text>
+</svg>
