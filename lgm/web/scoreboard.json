@@ -1,7 +1,7 @@
 {
  "what": "Counts recomputed from the committed night receipts by scripts/scoreboard.py.",
  "pre_registered": {
-  "nights": 39,
+  "nights": 41,
   "collateral": 10,
   "caught": 8,
   "missed": 2,
@@ -81,6 +81,18 @@
    "repaired": 0,
    "held": 1,
    "false": 2
+  },
+  {
+   "round": "Memory night v5 (N5b), 2 Jan",
+   "kind": "pre-registered",
+   "ran_on": "controller Sprite",
+   "nights": 2,
+   "collateral": 0,
+   "caught": 0,
+   "missed": 0,
+   "repaired": 0,
+   "held": 0,
+   "false": 0
   },
   {
    "round": "Controller smokes, 1 Jan",
