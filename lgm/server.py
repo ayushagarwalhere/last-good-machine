@@ -22,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import judge_nights, personal, public_views
-from .automation import OWNER_EVIDENCE, decide_held
+from .automation import OWNER_EVIDENCE, decide_held, night_labels
 from .common import LGMError, digest, identifier, now
 from .integrations import (
     CONFIDENCE_GATE,
@@ -946,8 +946,12 @@ class IncidentServer(ThreadingHTTPServer):
             try:
                 receipt = json.loads(path.read_text(encoding="utf-8"))
                 investigation = receipt.get("investigation") or {}
+                night = {k: receipt.get(k) for k in keep}
+                if receipt.get("evidence_kind") == OWNER_EVIDENCE:
+                    # Receipts written before the run carried it still say who wrote the task.
+                    night |= night_labels(receipt)
                 nights.append(
-                    {k: receipt.get(k) for k in keep}
+                    night
                     | {
                         "investigation_status": investigation.get("status"),
                         "labs": investigation.get("labs") or [],

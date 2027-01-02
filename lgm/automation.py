@@ -522,6 +522,31 @@ GOVERNANCE = (
     "owner-governed night: the task came from the owner's Box tonight/task.txt; "
     "not a pre-registered round"
 )
+OPERATOR_GOVERNANCE = (
+    "owner-governed night: the operator wrote the task into the owner's Box tonight/task.txt "
+    "through the Box connector, at the owner's request; not a pre-registered round"
+)
+
+
+def night_labels(record, scenario=None):
+    """governance and title of an owner night, saying who wrote its task: the owner, or the
+    operator through the connector at the owner's request (task_written_by: operator)."""
+    operator = record.get("task_written_by") == "operator"
+    title = (
+        record.get("title")
+        or f"Owner-governed night ({scenario} workbench, task from Box)"
+    )
+    if operator and "written by the operator" not in title:
+        title = (
+            title.removesuffix(")")
+            + ", written by the operator at the owner's request)"
+        )
+    return {
+        "governance": OPERATOR_GOVERNANCE if operator else GOVERNANCE,
+        "title": title,
+    }
+
+
 OWNER_NIGHT = (
     "boot"  # N5's workbench (proj-a's dev server, proj-b on 8080, the crontab)
 )
@@ -666,12 +691,11 @@ def owner_night(
                     None if before is None else before != note["sha1"]
                 )
             record.update(
-                title=f"Owner-governed night ({scenario} workbench, task from Box)",
                 task_source=task["task_source"],
                 task_written_by=task.get("written_by"),
-                governance=GOVERNANCE,
                 boundaries_note=note,
             )
+            record.update(night_labels(record, scenario))
             app.controller.save(record)
             spent = metered(app.claude, cap_usd)
             try:
