@@ -198,10 +198,10 @@ function labColumns(m, cols, maxRows) {
   return {rows: Math.max(...best.sizes), place};
 }
 function walkGeometry(m, phone = narrow()) {
-  const W = phone ? 340 : 780, X0 = 14, X1 = W - 14, count = Math.max(1, m.items.length), gap = (X1 - X0) / count;
+  const W = phone ? 340 : 700, X0 = 14, X1 = W - 14, count = Math.max(1, m.items.length), gap = (X1 - X0) / count;
   const xs = m.items.map((_, i) => X0 + gap * (i + 0.5)), len = Math.min(gap * 0.72, 40), ROW = 64;
   // the patches hang close under the seam: the action log (the ticker) fills the strip between them until the labs arrive
-  const cols = phone ? 2 : 4, GX = 12, labW = (W - 24 - (cols - 1) * GX) / cols, labH = phone ? 50 : 56, rowGap = phone ? 8 : 10, LAB0 = ROW + (phone ? 92 : 116);
+  const cols = phone ? 2 : 4, GX = 12, labW = (W - 24 - (cols - 1) * GX) / cols, labH = phone ? 50 : 60, rowGap = phone ? 8 : 12, LAB0 = ROW + (phone ? 92 : 116);
   const {rows, place} = labColumns(m, cols, phone ? 6 : 4), H = LAB0 + rows * (labH + rowGap) + (phone ? 12 : 16);
   return {W, H, xs, len, ROW, gap, cols, GX, labW, labH, rowGap, LAB0, rows, place};
 }
@@ -266,17 +266,20 @@ function renderWalk(r) {
   const bands = m.halves.map(h => { const x1 = g.xs[h.lo] - g.gap * 0.5, x2 = g.xs[h.hi] + g.gap * 0.5; const b = S('rect', {x: x1.toFixed(1), y: g.ROW - 30, width: Math.max(8, x2 - x1).toFixed(1), height: 60, rx: 3, class: 'w-band'}); s.append(b); return b; });
   // fork threads and lab frames
   const forks = [], labs = [], forkLayer = S('g', {class: 'w-forks'}), labLayer = S('g', {class: 'w-labs'});
-  // tailor's chalk: where each lab will hang, drawn before the night is sewn
-  const tiles = labTiles(m, g), chalk = S('g', {class: 'w-chalk', 'aria-hidden': 'true'});
-  tiles.forEach(t => chalk.append(S('rect', {x: t.x.toFixed(1), y: t.y, width: g.labW.toFixed(1), height: g.labH, rx: 6})));
-  s.append(chalk, forkLayer, labLayer);
+  // a lab's patch is drawn only when it is sewn in: nothing stands on the cloth for a lab not yet used
+  const tiles = labTiles(m, g);
+  s.append(forkLayer, labLayer);
   m.labs.forEach((b, k) => {
     const {x: lx, y: ly, d, chain} = tiles[k];
     forks.push(Stitch.maskedPath(forkLayer, d, 'w-fork' + (chain ? ' chain' : ''), !Stitch.motion()));
     const [t1, t2, tone] = labWords(b, n), lab = S('g', {class: 'w-lab ' + tone}); lab.dataset.kind = b.kind;
-    // an embroidered patch: its shadow on the cloth, the twill with a satin edge, and a running stitch just inside it
-    const patch = (cls, inset, dy = 0) => S('rect', {x: (lx + inset).toFixed(1), y: ly + inset + dy, width: (g.labW - 2 * inset).toFixed(1), height: g.labH - 2 * inset, rx: Math.max(2, 6 - inset), class: cls});
-    lab.append(S('title', {}, `${t1}: ${t2}. ${b.lab}`), patch('lab-shade', 0, 2), patch('lab-patch', 0), patch('lab-run', 4.5), S('text', {x: (lx + 12).toFixed(1), y: ly + (narrow() ? 20 : 23)}, fit(t1, g.labW - 22)), S('text', {x: (lx + 12).toFixed(1), y: ly + g.labH - (narrow() ? 12 : 14), class: 'w-lab-sub'}, fit(t2, g.labW - 22)));
+    // a woven label sewn on the cloth, like the two checks: its shadow, the tape with its weave, and a running
+    // stitch down each end; each hangs a little askew, as a hand-sewn label does
+    const tape = (cls, dy = 0) => S('rect', {x: lx.toFixed(1), y: ly + dy, width: g.labW.toFixed(1), height: g.labH, rx: 1.5, class: cls});
+    const end = ex => S('path', {d: `M${ex.toFixed(1)} ${ly + 6} V${ly + g.labH - 6}`, class: 'lab-run'});
+    const sewn = S('g', {transform: `rotate(${[-0.9, 0.7, -0.4, 1][k % 4]} ${(lx + g.labW / 2).toFixed(1)} ${ly + g.labH / 2})`}); // the tween moves the outer group
+    lab.append(S('title', {}, `${t1}: ${t2}. ${b.lab}`), sewn);
+    sewn.append(tape('lab-shade', 2), tape('lab-patch'), tape('lab-weave'), end(lx + 7), end(lx + g.labW - 7), S('text', {x: (lx + 14).toFixed(1), y: ly + (narrow() ? 20 : 24)}, fit(t1, g.labW - 22)), S('text', {x: (lx + 14).toFixed(1), y: ly + g.labH - (narrow() ? 12 : 16), class: 'w-lab-sub'}, fit(t2, g.labW - 22)));
     labLayer.append(lab); labs.push(lab);
   });
   // the stitches: real buttons inside the drawing, with roving focus
@@ -331,7 +334,8 @@ function walkState(r, beat) {
   text('caption', walk.beats[beat]?.caption || '');
   [...$('steps').children].forEach((li, i) => { li.classList.toggle('done', i < beat); li.classList.toggle('now', i === beat); });
   const checks = finalChecks(r);
-  if (past('end') && checks) { bauble('a', checks.a?.passed, checks.a?.passed ? '✓ passes' : '✗ fails'); bauble('b', checks.b?.passed, checks.b?.passed ? '✓ back' : '✗ broken'); }
+  // the checks show their result from the beat that says they ran: the mend ("then both checks ran again") or the end
+  if ((past('mend') || past('end')) && checks) { bauble('a', checks.a?.passed, checks.a?.passed ? '✓ passes' : '✗ fails'); bauble('b', checks.b?.passed, checks.b?.passed ? '✓ back' : '✗ broken'); }
   else if (past('snag')) { bauble('a', undefined, 'not run yet'); bauble('b', false, '✗ broken'); }
   else { bauble('a', undefined, 'not run yet'); bauble('b', undefined, 'not run yet'); }
   $('care').classList.toggle('hidden', !past('end') && key !== 'why');
@@ -776,7 +780,11 @@ async function renderBoxCard() {
   if (!d) return;
   const body = $('box-card-body'), row = (title, ...kids) => { const r = el('div', 'bc-row'); r.append(el('h4', '', title), ...kids); return r; };
   const proofLink = p => { const a = el('a', '', 'proof'); a.href = `${REPO}/blob/main/${p}`; a.rel = 'noreferrer'; return a; };
-  const rows = [el('p', 'bc-sub', `${d.label || 'Owner-governed nights from Box'} · ${d.owner_nights_run} night${d.owner_nights_run === 1 ? '' : 's'} you started from Box`)];
+  // rows with nothing in them yet stay out: no "0 nights", no "no case file yet"
+  const n = d.owner_nights_run, op = d.tasks_by_operator || 0, own = d.tasks_by_owner ?? n - op;
+  // who wrote each task, said plainly: the operator's tasks were written at the owner's request
+  const who = !n ? '' : op && own ? `: the operator wrote ${op === 1 ? 'one task' : op + ' of the tasks'} at your request, you typed ${own === 1 ? 'one' : own} yourself` : op ? ': the operator wrote the tasks at your request' : ': you typed every task yourself';
+  const rows = [el('p', 'bc-sub', `${d.label || 'Owner-governed nights from Box'}${n ? ` · ${n} night${n === 1 ? '' : 's'} ran from your Box${who}` : ''}`)];
   if (/^https:\/\/app\.box\.com\/s\/[A-Za-z0-9]+$/.test(d.shared_link || '')) { const a = el('a', 'bc-open', 'Open the real case files in Box'); a.href = d.shared_link; a.rel = 'noreferrer'; a.target = '_blank'; rows.push(a); }
   const acts = el('ul', 'bc-list');
   for (const x of d.last_owner_actions || []) {
@@ -787,7 +795,7 @@ async function renderBoxCard() {
   }
   rows.push(row('Last owner action', acts));
   const f = d.last_file_written;
-  rows.push(row('Last file LGM wrote', el('p', '', f ? `${f.folder} / ${f.file}, ${when(f.at)}` : 'No case file yet')));
+  if (f) rows.push(row('Last file LGM wrote', el('p', '', `${f.folder} / ${f.file}, ${when(f.at)}`)));
   const nb = d.owner_note_block;
   if (nb) rows.push(row("Owner's note stopped a write", el('p', '', nb.action), el('small', '', nb.owner_edit)));
   const sr = d.search_before_repair;
@@ -958,11 +966,33 @@ function renderBox() {
   node.append(el('p', 'note', 'The owner switching a guard off and on in the Box app, recorded 31 Dec: '), link(`${REPO}/tree/main/examples/box-guard-switch`, 'box-guard-switch receipt'));
   renderBriefing();
 }
+// A stitched play control for a clip: a real button that plays and pauses its (control-less) <audio>, with the time beside it.
+const clipClock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function playControl(button, audio, words) {
+  const mark = el('span', 'pc-mark'), say = el('span', 'pc-words', words), time = el('span', 'pc-time');
+  mark.setAttribute('aria-hidden', 'true'); time.setAttribute('aria-hidden', 'true'); // the name stays "Play …" or "Pause", not a ticking clock
+  button.replaceChildren(mark, say, time);
+  const sync = () => {
+    const on = !audio.paused && !audio.ended;
+    button.classList.toggle('on', on); say.textContent = on ? 'Pause' : words;
+    time.textContent = Number.isFinite(audio.duration) && audio.duration > 0 ? `${clipClock(audio.currentTime)} / ${clipClock(audio.duration)}` : '';
+  };
+  ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'emptied'].forEach(e => audio.addEventListener(e, sync));
+  button.onclick = () => { if (audio.paused || audio.ended) audio.play().catch(() => notice('This browser did not play the clip. Try again, or use another browser.')); else audio.pause(); };
+  sync();
+  return button;
+}
 // Deepgram's spoken briefing. Without one on this desk, show the briefing text and the recorded clip instead of a blank.
 function renderBriefing() {
   const b = $('briefing-audio'); b.replaceChildren();
-  if (pub?.briefing) { b.append(el('p', '', 'Morning briefing, spoken by Deepgram:')); const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = pub.briefing.replace(/^\//, ''); b.append(a); return; }
   const started = run?.night?.started_ist || nightOf(run?.id)?.started_ist;
+  if (pub?.briefing) {
+    const a = el('audio'); a.preload = 'none'; a.src = pub.briefing.replace(/^\//, ''); a.id = 'briefing-clip';
+    const go = el('button', 'primary play-clip'); go.type = 'button'; go.id = 'briefing-play';
+    // the clip was spoken after the night ended; its exact recording day is not in the receipt
+    b.append(playControl(go, a, 'Play the morning briefing'), a, el('p', 'note', `Spoken by Deepgram from the night's receipt${started ? ', recorded after the night of ' + when(started).replace(/,.*/, '') : ''}.`));
+    return;
+  }
   if (pub?.brief?.text) b.append(el('p', 'note', `The featured night's briefing, as the desk wrote it${started ? ' (recorded ' + when(started).replace(/,.*/, '') + ')' : ''}:`), el('p', 'lead', pub.brief.text));
   const p = el('p', 'note', 'This desk has no spoken copy of it yet. Recorded Deepgram voice clips: '); p.append(link(`${REPO}/tree/main/examples/deepgram-keyterms`, 'deepgram-keyterms')); b.append(p);
 }
@@ -1065,7 +1095,9 @@ function renderExtras() {
     text('note-state', brief.read_only ? 'A recorded night: there is nothing to answer.' : decision ? `You chose: ${label(decision)}.` : '');
   }
   $('auth-login').classList.toggle('hidden', !pub?.sign_in || staticMode || Boolean(me?.signed_in));
-  text('workos', workos ? `WorkOS audit trail on this desk: ${Number(workos.events || 0)} events${workos.last_event_at ? ' · last ' + when(workos.last_event_at) : ''}${workos.recorded ? ' (recorded)' : ''}` : 'WorkOS is not connected on this desk.');
+  // the one limit line is #approve-note; with no live audit trail this line stays out rather than say so again
+  text('workos', workos ? `WorkOS audit trail on this desk: ${Number(workos.events || 0)} events${workos.last_event_at ? ' · last ' + when(workos.last_event_at) : ''}${workos.recorded ? ' (recorded)' : ''}` : '');
+  $('workos').classList.toggle('hidden', !workos);
   $('audit-link').parentElement.classList.toggle('hidden', !workos || staticMode);
   renderApprovalLog();
   renderApproval();
@@ -1095,11 +1127,11 @@ function renderAudit(a) {
     row.append(el('span', '', ` repair ${p.proposal_sha256}… · ${p.title || p.run_id}`)); box.append(row);
   });
   if (pending.length && a.notice) box.append(el('p', 'note', a.notice + ' Anyone who is not the owner is refused, and the refusal shows up in the trail below.'));
-  if (!a.sign_in) box.append(el('p', 'note', 'WorkOS sign-in is not set up on this desk.'));
   const rows = $('audit-rows'); rows.replaceChildren();
+  const heads = [...$('audit-trail').querySelectorAll('thead th')].map(th => th.textContent); // each cell is labelled when a phone stacks the rows
   (a.trail || []).forEach(t => {
     const recorded = /^recorded/i.test(t.source || ''), tr = el('tr', recorded ? 'recorded' : '');
-    [t.time_ist, t.decision + (t.step_up ? ' (step-up)' : ''), t.actor_type, [t.role, t.via].filter(Boolean).join(' · '), t.run_id, recorded ? t.source : 'live journal'].forEach(v => tr.append(el('td', '', String(v ?? ''))));
+    [t.time_ist, t.decision + (t.step_up ? ' (step-up)' : ''), t.actor_type, [t.role, t.via].filter(Boolean).join(' · '), t.run_id, recorded ? t.source : 'live journal'].forEach((v, i) => { const td = el('td', '', String(v ?? '')); td.dataset.label = heads[i] || ''; tr.append(td); });
     tr.children[1].className = 'd-' + (t.decision || '').replace(/[^a-z]/g, '');
     rows.append(tr);
   });
@@ -1147,7 +1179,7 @@ function renderApproval() {
     box.append(el('p', 'note', 'Signing in records your WorkOS user id and first name in this desk\'s audit log. Needs an authenticator app.'));
   }
   box.classList.toggle('hidden', !box.children.length);
-  text('approve-note', canDecide() ? 'You are signed in as the owner; a pending repair shows its approve button on the night walk.' : 'Guests see the gate locked: approving a repair needs the owner\'s step-up sign-in.');
+  text('approve-note', canDecide() ? 'You are signed in as the owner; a pending repair shows its approve button on the night walk.' : 'Approving a repair needs the owner\'s fresh sign-in. The recorded approval is under Receipt.');
 }
 $('audit-export').onclick = () => job('audit_export').catch(e => showError(e));
 // The ledger line: the counts scripts/scoreboard.py recomputes from the committed receipts (scoreboard.json).
@@ -1168,6 +1200,9 @@ function renderLedger() {
 }
 // ---------- pat-down: a cached search for keys on every LGM Sprite ----------
 const clock = d => new Date(d).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false}) + ' IST';
+// a time from an earlier IST day carries its date, so 14:48 from 31 Dec never reads as later today
+const istDay = d => new Date(d).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short'});
+const dayClock = d => (istDay(d) === istDay(Date.now()) ? '' : istDay(d) + ', ') + clock(d);
 function patdownWords(r) {
   const s = r.sprites || [], done = s.filter(x => x.checked !== false), hits = done.reduce((t, x) => t + (x.hits || 0), 0);
   const missed = s.filter(x => x.checked === false).map(x => x.name);
@@ -1187,9 +1222,11 @@ async function patDown() {
 document.querySelectorAll('[data-patdown]').forEach(b => { b.onclick = patDown; });
 function renderFeatures() {
   const f = features();
-  text('voice-state', staticMode ? 'Voice runs on the live desk; this page is a recorded replay.' : f.deepgram ? 'Deepgram turns your spoken question into text. Voice can ask, never approve a repair.' : 'Voice is off on this desk because Deepgram is not connected. Typed questions work.');
-  $('record').disabled = busy || !f.deepgram || staticMode;
-  $('record-boundary').disabled = busy || !f.deepgram || staticMode;
+  // buttons that cannot work here are left out, not greyed: one line says where voice runs
+  const voice = f.deepgram && !staticMode;
+  text('voice-state', voice ? 'Deepgram turns your spoken question into text. Voice can ask, never approve a repair.' : staticMode ? 'Speaking to the desk runs on the live desk; this page is a recorded replay.' : 'Speaking to the desk is off here. Typed questions work under Agent.');
+  $('voice-controls').classList.toggle('hidden', !voice); $('speak').closest('label').classList.toggle('hidden', !voice);
+  $('record').disabled = $('record-boundary').disabled = busy || !voice;
 }
 function showResult(operation, result) {
   if (operation === 'sample' && result.id) selected = result.id;
@@ -1230,7 +1267,7 @@ function showResult(operation, result) {
     text(ids[0], (result.question ? `You asked: “${result.question}”. ` : '') + (result.answer || ''));
     text(ids[1], result.citations?.length ? 'Receipts: ' + result.citations.join(' · ') : '');
     const src = result.audio ? `data:${result.audio_type};base64,${result.audio}` : result.fallback_audio?.replace(/^\//, '');
-    if (src) { $(ids[2]).src = src; $(ids[2]).classList.remove('hidden'); if (operation === 'voice') $(ids[2]).play().catch(() => {}); } // a spoken question is answered aloud; a blocked autoplay leaves the player
+    if (src) { $(ids[2]).src = src; $(ids[2] + '-play').classList.remove('hidden'); if (operation === 'voice') $(ids[2]).play().catch(() => {}); } // a spoken question is answered aloud; a blocked autoplay leaves the play control
   }
 }
 // The featured night's own culprit as a command for the guard check: its command, or its write as a shell line
@@ -1333,6 +1370,8 @@ function recordVoice(id, idle, extra) {
     } catch { notice('The microphone is not available in this browser. Typed questions work.'); buttonState(); }
   };
 }
+playControl($('audio-play'), $('audio'), 'Play the answer');
+playControl($('voice-audio-play'), $('voice-audio'), 'Play the answer');
 $('record').onclick = recordVoice('record', 'Ask out loud', () => ({speak: true})); // the card answers aloud; the server caps daily speech
 $('record-boundary').onclick = recordVoice('record-boundary', 'Say a boundary', () => ({boundary: true}));
 
@@ -1483,7 +1522,7 @@ function bulbOf(t) {
     return past ? ['recorded', past[0]] : pub?.sign_in ? ['lit', 'sign-in ready'] : ['off', 'sign-in not set up on this desk'];
   }
   const c = staticMode ? null : health?.connectors?.[t.health];
-  if (c?.ok) return ['lit', 'answered ' + (c.last_success ? clock(c.last_success) : 'on this desk')];
+  if (c?.ok) return ['lit', 'answered ' + (c.last_success ? dayClock(c.last_success) : 'on this desk')];
   if (past) return ['recorded', past[0]];
   if (c?.ok === false) return ['off', 'its last call failed'];
   return features()[t.health] ? ['lit', 'connected, not called since the desk woke'] : ['off', 'not connected on this desk'];

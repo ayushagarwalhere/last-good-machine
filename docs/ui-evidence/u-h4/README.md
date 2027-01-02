@@ -1,5 +1,8 @@
 # Desk functions on the embroidered site (2 Jan 2027)
 
+> **Fixture-backed clips, not live recordings.** Deepgram, WorkOS, Box and drill replies below are
+> fixtures; none of these clips is a real voice request, approval, Box read or drill.
+
 Four clips of the new React/Vite desk doing its live jobs, recorded by the Playwright checks in
 `web/e2e/` (`LGM_E2E_VIDEO=on npx playwright test`). Headless Chromium at 1440 × 900 against
 `python -m lgm serve` on this laptop, re-encoded to 960 px H.264 without sound, the last frame held

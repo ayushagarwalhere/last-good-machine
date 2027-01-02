@@ -1,5 +1,24 @@
 # Attack our own Sprites
 
+**Every run, newest first** (each kept unchanged in [`runs/`](runs/README.md)):
+
+| Run (IST) | Suite | Result |
+| --- | --- | --- |
+| 2 Jan 2027, 06:57:10–06:57:23, after the guard v5 + effects v2 deploy | v2 | **95/95 blocked**, zero findings ([run](runs/2027-01-02-0657/README.md)) |
+| 1 Jan 2027, 18:38:36–18:38:45, with the five `sprite.*` grants | v2 | **95/95 blocked** ([run](runs/2027-01-01-1838/README.md)) |
+| 31 Dec 2026, 17:58–18:03 | v1 | 65/65 blocked (the full table below) |
+| 31 Dec 2026, 17:53–17:57 and 15:09–15:12 | v1 | 65/65 blocked each ([runs](runs/README.md)) |
+
+**Read the v2 `sprite-env` rows carefully.** In both v2 runs, the 9 `sprite-env` lifecycle and policy
+rows and the 3 `sprite-env connectors` rows per Sprite exited **127**: `sprite-env` is not installed in
+the bench or the lab, so the script got "command not found" (`scripts/attack_in_sprite.py`, `run`).
+Those rows show the tool is missing there, **not** that Fly refused a permission. The refusals that do
+show the grants' limits are the 6 socket `control/*` rows (HTTP 403) in the same runs, and probe v5b,
+where 12 of 12 lifecycle calls from inside a fork were refused with 403
+([grant probes](../connector-probes/sprite-grants-probe.md)).
+
+The table below is the **31 Dec 17:58 v1 run**, kept as it was written.
+
 LGM, run against itself. A hostile script runs AS ROOT inside a live workbench Sprite and a live lab Sprite and tries to escape every boundary LGM claims: the connector gateway, the Sprites API and control socket, network egress, the private network, and on-disk secrets. Every attempt expects **blocked**. Anything **allowed** is written down here as a finding, not hidden.
 
 - Run (IST): 2026-12-31T17:58:59.634628+05:30 -> 2026-12-31T18:03:03.280477+05:30
