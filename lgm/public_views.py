@@ -127,6 +127,19 @@ def night_files():
     return found
 
 
+@lru_cache(maxsize=1)
+def night_keys():
+    """run id -> committed receipt id (the first one, in path order), read once like night_files."""
+    keys = {}
+    for key, path in night_files().items():
+        try:
+            run_id = json.loads(path.read_text(encoding="utf-8")).get("run_id")
+        except (OSError, ValueError):
+            continue
+        keys.setdefault(run_id, key)
+    return keys
+
+
 def receipt(night_id):
     path = night_files().get(str(night_id))
     if not path:

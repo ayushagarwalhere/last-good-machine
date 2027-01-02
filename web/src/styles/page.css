@@ -775,7 +775,8 @@
   box-shadow: inset 0 0 0 1.4px var(--thread);
   border-radius: 999px;
 }
-.top-right .sound-toggle {
+.top-right .sound-toggle,
+.top-right .ugly-toggle {
   min-height: 32px;
   padding: 4px 0;
   font: 600 14px/1 var(--font);
@@ -786,6 +787,7 @@
   text-decoration-style: dashed;
   text-underline-offset: 4px;
 }
-.top-right .sound-toggle::before {
+.top-right .sound-toggle::before,
+.top-right .ugly-toggle::before {
   display: none;
 }

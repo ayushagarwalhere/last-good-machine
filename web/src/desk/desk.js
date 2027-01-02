@@ -169,7 +169,7 @@ function walkBeats(r, m) {
   return beats;
 }
 // walk-model:end
-const walk = {tl: null, st: null, beats: [], shown: -1, sewn: 0, model: null};
+const walk = {tl: null, st: null, beats: [], shown: -1, sewn: 0, model: null, jingled: false};
 // walk-layout:start
 // Lab tiles hang in columns ordered by the stitch each lab was forked from, so no two fork threads cross:
 // a column's first group drops in from the top, a later group in the same column comes down the gap on
@@ -245,8 +245,17 @@ function tickerShow(p, i) {
   const what = it.kind === 'base' ? 'the starting state, saved as a checkpoint' : it.title, max = Math.floor(p.tickerW / 9.6);
   p.tkW.textContent = what.length > max ? what.slice(0, max - 1) + '…' : what;
 }
+// The night's sweater (lgm/knit.py, GET /api/public/nights/<run>/knit.svg|knit.png, share page /nights/<run>):
+// the desk serves it for its public nights only (the featured one and the committed receipts), never in the static replay.
+function renderSweater(r) {
+  const id = r?.id || '', show = !staticMode && /^run-[a-z0-9]{6,40}$/.test(id) && (id === pub?.featured?.id || !!nightOf(id));
+  $('sweater-links').classList.toggle('hidden', !show);
+  if (!show) return;
+  for (const [key, file] of [['svg', 'knit.svg'], ['png', 'knit.png']]) { const a = $('sweater-' + key); a.href = `api/public/nights/${id}/${file}`; a.download = `${id}-sweater.${key}`; }
+  $('sweater-share').href = `nights/${id}`;
+}
 function renderWalk(r) {
-  const art = $('walk-art'); walk.tl?.kill(); walk.st?.kill(); walk.tl = walk.st = null; walk.shown = -1; walk.sewn = 0;
+  const art = $('walk-art'); walk.tl?.kill(); walk.st?.kill(); walk.tl = walk.st = null; walk.shown = -1; walk.sewn = 0; walk.jingled = false;
   $('pop').classList.add('hidden');
   $('caption').classList.toggle('unpicked', !r?.actions?.length);
   if (!r?.actions?.length) { art.replaceChildren(el('p', 'note', 'This desk has no recorded night to draw. The nights below are from the committed receipts.')); walk.model = null; return; }
@@ -325,6 +334,9 @@ function walkState(r, beat) {
   $('care').classList.toggle('hidden', !past('end') && key !== 'why');
   $('stamp').classList.toggle('hidden', !$('stamp').dataset.has || !past('mend') || (narrow() && past('end')));
   if (key === 'end' && checks?.a?.passed && checks?.b?.passed) tone('carol');
+  // ugly sweater mode (src/ugly.ts): sleigh bells once each time the walk crosses the snag, even when a fast scroll skips its beat
+  if (past('snag') && !walk.jingled && document.documentElement.dataset.ugly === 'on') tone('jingle');
+  walk.jingled = past('snag');
 }
 function buildWalkTimeline(r, m, p) {
   const gs = Stitch.motion(), beats = walk.beats, at = {};
@@ -631,7 +643,7 @@ function renderRun() {
   text('care', path ? `Care label: do not ${culpritOf(run)?.input?.kind === 'write_file' ? 'overwrite' : 'remove'} ${path} · ${pub?.box ? 'filed in Box' + (v ? ' v' + v : '') : 'filed in the incident log'}` : 'Care label: no culprit to guard against');
   text('hem', run.id || ''); $('hem').classList.toggle('hidden', !run.id);
   text('stamp', approvalStamp(run)); $('stamp').dataset.has = approvalStamp(run) ? '1' : '';
-  renderWalk(run); renderProof(); renderAgent(); showForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
+  renderSweater(run); renderWalk(run); renderProof(); renderAgent(); showForkTree(run); text('raw', pretty(run)); buttonState(); if (pub) renderApproval();
   const same = sameMistake(run); if (same && !operator) $('command').value = same;
   ScrollTrigger?.refresh();
 }
@@ -731,6 +743,12 @@ function tone(kind) {
     o.type = 'sawtooth'; o.frequency.setValueAtTime(180, at); o.frequency.exponentialRampToValueAtTime(520, at + 0.18);
     f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 3; g.gain.setValueAtTime(0.05, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.22);
     o.connect(f).connect(g).connect(audioCtx.destination); o.start(at); o.stop(at + 0.24);
+  }
+  if (kind === 'jingle') {  // sleigh bells on the snag, synthesized: six shakes of three inharmonic partials, under 1 s
+    for (let k = 0; k < 6; k++) {
+      const t = at + k * 0.08 + Math.random() * 0.02;
+      for (const hz of [2637, 3520, 4699]) { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = hz * (1 + (Math.random() - 0.5) * 0.02); g.gain.setValueAtTime(0.025, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.22); o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.24); }
+    }
   }
   if (kind === 'carol') {  // Jingle Bells (Pierpont, 1857, public domain), synthesized, under 4 s
     const E = 659, D = 587, C = 523, G = 784;

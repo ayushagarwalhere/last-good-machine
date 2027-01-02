@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { NAV } from '../content';
 import { Stitch } from '../stitch/Stitch';
+import { applyUgly, setUgly, useUgly } from '../ugly';
 import index from '../art/index.json';
 
 const size = (id: string) => (index as Record<string, { w: number; h: number }>)[id];
@@ -43,6 +44,8 @@ export function Nav({ white = false, current }: { white?: boolean; current?: str
 export function Header() {
   const [current, setCurrent] = useState('#hero');
   const [onDenim, setOnDenim] = useState(false);
+  const ugly = useUgly();
+  useEffect(() => applyUgly(ugly), [ugly]);
   useEffect(() => {
     // The strike-through follows the section in view; over the denim footer the header's nav steps aside.
     const ids = NAV.map(n => n.href.slice(1));
@@ -78,6 +81,9 @@ export function Header() {
           <a id="auth-login" className="owner-link hidden" href="auth/login">
             Owner sign-in
           </a>
+          <button id="ugly" type="button" className="toggle ugly-toggle" aria-pressed={ugly} onClick={() => setUgly(!ugly)}>
+            Ugly sweater: {ugly ? 'on' : 'off'}
+          </button>
           <button id="sound" type="button" className="toggle sound-toggle" aria-pressed="false">
             Sound: off
           </button>

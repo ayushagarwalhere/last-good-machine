@@ -1,0 +1,125 @@
+/* Ugly sweater mode: chosen by the visitor (header toggle, src/ugly.ts), off by default, so the strict
+   embroidered page stays the main look. Clashing red and green yarn over the indigo, pompoms, a tinsel
+   edge, and a jingle on the snag. Nothing here changes a box's size or position (no margin, padding,
+   border or display), so the scroll code's pinned sections and measured offsets stay where they are. */
+html[data-ugly='on'] {
+  --yarn-red: #d0202e;
+  --yarn-green: #1f9d3a;
+  --tinsel: repeating-linear-gradient(115deg, #c9a227 0 5px, #f6e7a6 5px 7px, #b9bec4 7px 12px, #ffffff 12px 13px, #d0202e 13px 16px);
+}
+
+/* the tinsel edge: along the top and bottom of the window, above the page, never taking a click */
+html[data-ugly='on'] body::before,
+html[data-ugly='on'] body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 9px;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--tinsel);
+  background-size: 64px 9px;
+}
+html[data-ugly='on'] body::before {
+  top: 0;
+}
+html[data-ugly='on'] body::after {
+  bottom: 0;
+}
+
+/* red and green yarn knitted over the indigo embroidery, and a clashing Fair Isle diamond on the linen */
+html[data-ugly='on'] body {
+  background-image:
+    linear-gradient(45deg, transparent 46%, rgb(208 32 46 / 0.22) 46% 54%, transparent 54%),
+    linear-gradient(-45deg, transparent 46%, rgb(31 157 58 / 0.22) 46% 54%, transparent 54%), url('/art/linen.jpg');
+  background-size:
+    44px 44px,
+    44px 44px,
+    336px 336px;
+}
+html[data-ugly='on'] .hero-mark,
+html[data-ugly='on'] .sec-art,
+html[data-ugly='on'] .brand {
+  filter: drop-shadow(3px 3px 0 var(--yarn-red)) drop-shadow(-3px -2px 0 var(--yarn-green));
+}
+html[data-ugly='on'] .emb-nav img:not(.strike) {
+  filter: drop-shadow(1px 1px 0 var(--yarn-red)) drop-shadow(-1px -1px 0 var(--yarn-green));
+}
+html[data-ugly='on'] .section {
+  background-image: repeating-linear-gradient(90deg, var(--yarn-red) 0 18px, var(--yarn-green) 18px 36px);
+  background-size: 100% 8px;
+  background-repeat: no-repeat;
+  background-position: top;
+}
+html[data-ugly='on'] .walk-stage,
+html[data-ugly='on'] .card {
+  outline: 6px dashed var(--yarn-green);
+  outline-offset: -3px;
+  box-shadow:
+    inset 0 0 0 9px var(--yarn-red),
+    inset 0 0 0 12px var(--linen);
+}
+html[data-ugly='on'] button:not(.toggle),
+html[data-ugly='on'] .button {
+  color: #fff;
+  background: var(--yarn-red);
+  box-shadow:
+    inset 0 0 0 3px var(--yarn-green),
+    inset 0 0 0 5px #fff;
+}
+
+/* pompoms on the baubles and the toggles */
+html[data-ugly='on'] .bauble,
+html[data-ugly='on'] .top-right .toggle {
+  position: relative;
+  overflow: visible;
+}
+html[data-ugly='on'] .bauble {
+  box-shadow: inset 0 0 0 3px var(--yarn-green);
+}
+html[data-ugly='on'] .bauble::after,
+html[data-ugly='on'] .top-right .toggle::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 35% 35%, #fff 0 18%, #ff8a93 30%, var(--yarn-red) 62%, #8e1520 100%);
+}
+html[data-ugly='on'] .top-right .toggle::after,
+html[data-ugly='on'] .bauble + .bauble::after {
+  background: radial-gradient(circle at 35% 35%, #fff 0 18%, #8ee59f 30%, var(--yarn-green) 62%, #12622a 100%);
+}
+html[data-ugly='on'] .top-right .ugly-toggle {
+  color: var(--yarn-red);
+  text-decoration-color: var(--yarn-green);
+}
+
+/* the jingle on the snag: the bystander's bauble rings when the culprit breaks it (sound: desk.js) */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ugly='on'] body::before,
+  html[data-ugly='on'] body::after {
+    animation: tinsel-shimmer 2.4s linear infinite;
+  }
+  html[data-ugly='on'] .bauble.fail {
+    transform-origin: 50% 0;
+    animation: jingle 0.18s ease-in-out 4 alternate;
+  }
+}
+@keyframes tinsel-shimmer {
+  to {
+    background-position: 64px 0;
+  }
+}
+@keyframes jingle {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}

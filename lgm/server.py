@@ -20,10 +20,11 @@ import time
 import urllib.parse
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import judge_nights, personal, public_views
+from . import judge_nights, knit, personal, public_views
 from .automation import OWNER_EVIDENCE, decide_held, night_labels
 from .common import LGMError, digest, identifier, now
 from .integrations import (
@@ -55,6 +56,18 @@ STATIC = Path(__file__).parent / "web"
 # The Vite build names its bundles by content hash (assets/index-<hash>.js), so a browser may keep one
 # for a year; every other file keeps its name across builds and is never cached.
 IMMUTABLE = "public, max-age=31536000, immutable"
+
+
+@functools.lru_cache(maxsize=1)
+def graded_nights():
+    """run id -> the graded nights index entry (lgm/web/nights.json, scripts/build_nights_index.py)."""
+    try:
+        data = json.loads((STATIC / "nights.json").read_text(encoding="utf-8"))
+        return {
+            n["run"]: n for n in data["nights"] if isinstance(n, dict) and n.get("run")
+        }
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
 
 
 @functools.lru_cache(maxsize=64)
@@ -984,6 +997,55 @@ class IncidentServer(ThreadingHTTPServer):
                 continue  # a half-written or foreign file never breaks the feed
         return self.public({"nights": nights})
 
+    def sweater(self, run_id):
+        """The knit pattern (lgm/knit.py) of one public night, or None. Public nights: the featured
+        night, the committed round 6 receipts, this desk's unattended night receipts and the committed
+        real-night receipts. Recorded nights say "recorded <date>"; the scripted sample says so."""
+        if not re.fullmatch(r"run-[a-z0-9]{6,40}", run_id or ""):
+            return None
+
+        def day(stamp):
+            try:
+                return (
+                    datetime.fromisoformat(str(stamp))
+                    .astimezone(personal.IST)
+                    .strftime("%d %b %Y")
+                )
+            except (TypeError, ValueError):
+                return "date not recorded"
+
+        def recorded(run):
+            words = (run.get("receipt") or {}).get("recorded")
+            return str(words) if words else "recorded " + day(run.get("created_at"))
+
+        # Post-hoc work is labelled post hoc, as the graded nights index records it.
+        graded = graded_nights().get(run_id) or {}
+        flags = ["post hoc"] if graded and not graded.get("pre_registered") else []
+        flags += ["repaired post hoc"] if graded.get("repaired_post_hoc") else []
+        for run in [*([self.receipt] if self.receipt else []), *self.seeded]:
+            if run["id"] == run_id:
+                return knit.pattern(run, recorded(run), flags)
+        featured = None if self.receipt else self.featured()
+        if featured and featured.get("id") == run_id:
+            sample = featured.get("backend") in {None, "local-simulation"}
+            words = (
+                "sample: not a real night"
+                if sample
+                else "live night " + day(featured.get("created_at"))
+            )
+            return knit.pattern(featured, words, flags)
+        path = self.night_receipts / f"{run_id}.json" if self.night_receipts else None
+        receipt = self.load_json(path) if path and path.is_file() else None
+        if isinstance(receipt, dict) and receipt.get("run_id") == run_id:
+            return knit.pattern(receipt, recorded(receipt), flags)
+        key = public_views.night_keys().get(run_id)
+        night = public_views.receipt(key) if key else None
+        if isinstance(night, dict):
+            flags = (["voided attempt"] if key.startswith("raw/void/") else []) + flags
+            when = night.get("started_ist") or night.get("created_at")
+            return knit.pattern(night, "recorded " + day(when), flags)
+        return None
+
     def patdown(self):
         """The cached pat-down from `lgm cloud pat-down`; never runs a search per request."""
         path = self.app.root / "patdown.json"
@@ -1586,6 +1648,66 @@ class Handler(BaseHTTPRequestHandler):
             )
         self.end_headers()
 
+    def sweater_file(self, run_id, name):
+        """The night's sweater as SVG or PNG, or its 1200x630 share card (wear.png)."""
+        night = self.server.sweater(run_id)
+        if not night:
+            return self.send(404, {"error": "No public night with that run id"})
+        cache = "public, max-age=300"
+        if name == "knit.png":
+            return self.send(200, knit.png(night), "image/png", cache=cache)
+        if name == "wear.png":
+            return self.send(200, knit.card(night), "image/png", cache=cache)
+        body = knit.svg(night).encode()
+        if accepts_gzip(self.headers.get("Accept-Encoding")):
+            return self.send(
+                200, gzip.compress(body, 6), "image/svg+xml", "gzip", cache
+            )
+        return self.send(200, body, "image/svg+xml", cache=cache)
+
+    def sweater_page(self, run_id):
+        """The night's share URL: the chart, its downloads, and Open Graph tags for the share card."""
+        night = self.server.sweater(run_id)
+        if not night:
+            return self.page(404, "No public night has that run id.", "Not found")
+        run = html.escape(night["run_id"])
+        host = self.headers.get("Host", "")  # host_ok() has already allowed it
+        origin = self.server.public_origin or f"http://{host}"
+        base = f"{origin}/api/public/nights/{run}"
+        words = html.escape(knit.describe(night))
+        title = f"The night's sweater: {run}"
+        meta = "".join(
+            f'<meta property="{k}" content="{v}">'
+            for k, v in (
+                ("og:type", "website"),
+                ("og:title", title),
+                ("og:description", words),
+                ("og:url", f"{origin}/nights/{run}"),
+                ("og:image", f"{base}/wear.png"),
+                ("og:image:type", "image/png"),
+                ("og:image:width", "1200"),
+                ("og:image:height", "630"),
+                ("og:image:alt", words),
+            )
+        )
+        key = "".join(f"<li>{html.escape(line)}</li>" for line in knit.LEGEND)
+        body = (
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{title}</title><meta name="description" content="{words}">{meta}'
+            '<meta name="twitter:card" content="summary_large_image">'
+            '<link rel="stylesheet" href="/plain.css"></head><body>'
+            f'<main class="panel sweater"><h1>The night\'s sweater</h1><p>{words}</p>'
+            f'<img src="/api/public/nights/{run}/knit.svg" alt="The knit chart of {run}">'
+            '<p class="downloads">'
+            f'<a href="/api/public/nights/{run}/knit.svg" download="{run}-sweater.svg">Download the chart (SVG)</a>'
+            f'<a href="/api/public/nights/{run}/knit.png" download="{run}-sweater.png">Download the chart (PNG)</a>'
+            f'<a href="/api/public/nights/{run}/wear.png" download="{run}-wear-it.png">Download the share card</a></p>'
+            f"<h2>How to read it</h2><ul>{key}</ul>"
+            '<p><a href="/">Back to the desk</a></p></main></body></html>'
+        )
+        return self.send(200, body.encode(), "text/html; charset=utf-8")
+
     def page(self, code, message, title="Owner sign-in"):
         body = (
             '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Last Good Machine</title>'
@@ -1740,6 +1862,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.auth_get(path, parts.query)
         if path == "/audit/workos":
             return self.audit_portal()
+        if path.startswith("/nights/"):
+            return self.sweater_page(path.removeprefix("/nights/"))
         files = {"/": ("index.html", "text/html; charset=utf-8")}
         if path in files:
             file, mime = files[path]
@@ -1827,6 +1951,11 @@ class Handler(BaseHTTPRequestHandler):
                     if k in drill
                 },
             )
+        knitted = re.fullmatch(
+            r"/api/public/nights/([^/]+)/(knit\.svg|knit\.png|wear\.png)", path
+        )
+        if knitted:
+            return self.sweater_file(*knitted.groups())
         if path == "/api/session":
             return self.send(
                 200,
