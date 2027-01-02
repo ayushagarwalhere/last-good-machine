@@ -1696,7 +1696,7 @@ $('mcp-form').onsubmit = e => {
 // With FILM_URL set, the stitched PLAY opens the film in a modal (autoplay, muted, looping) or a new tab.
 // Until then PLAY plays the recorded night walk, and the note under it says which night and when it was recorded.
 function renderFilm() {
-  if (FILM_URL) { text('film-note', /^https?:/i.test(FILM_URL) ? 'The film opens in a new tab.' : 'The film: 60–90 seconds, recorded on the live desk.'); return; }
+  if (FILM_URL) { text('film-note', /^https?:/i.test(FILM_URL) ? 'The film, 2:57, recorded on the live desk. It opens on YouTube in a new tab.' : 'The film: 60–90 seconds, recorded on the live desk.'); return; }
   const s = run?.night?.started_ist || nightOf(run?.id)?.started_ist;
   text('film-note', `No film yet: PLAY sews the night walk below from its receipt, one stitch per action${s ? ` · recorded ${when(s).replace(/,.*/, '')}` : ''}.`);
 }

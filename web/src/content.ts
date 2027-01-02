@@ -3,7 +3,7 @@
 
 export const REPO = 'https://github.com/ayushagarwalhere/last-good-machine';
 /** The film. Empty until it is cut: the Movie block then shows a poster that says so. */
-export const FILM_URL = '';
+export const FILM_URL = 'https://youtu.be/rs6UuF9j4XA';
 
 /** The loader's statement, one embroidered line each, then the closing wordmark. */
 export const STATEMENT = [

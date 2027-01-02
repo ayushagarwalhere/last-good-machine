@@ -157,12 +157,12 @@ export function MovieBlock() {
       <div className="movie-foot">
         <p className="film-note" id="film-note">
           {FILM_URL
-            ? 'The film: 60–90 seconds, recorded on the live desk.'
+            ? 'The film, 2:57, recorded on the live desk. It opens on YouTube in a new tab.'
             : 'No film yet: PLAY sews the night walk below from its receipt, one stitch per action.'}
         </p>
         <button type="button" className="play" id="play" aria-describedby="film-note">
           <Stitch art="play" play="static" decorative />
-          <span className="sr-only">{FILM_URL ? 'Play the film' : 'Play the recorded night walk'}</span>
+          <span className="sr-only">{FILM_URL ? 'Play the film (opens YouTube in a new tab)' : 'Play the recorded night walk'}</span>
         </button>
       </div>
       <Island html={film} className="film-box" />

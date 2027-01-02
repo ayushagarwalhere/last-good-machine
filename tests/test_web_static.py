@@ -11,7 +11,8 @@ SRC = ROOT / "web" / "src"
 ALLOWED_EXTERNAL = (
     "https://github.com/",
     "https://app.box.com/s/",
-)  # the repo, and the owner's view-only case files
+    "https://youtu.be/",
+)  # the repo, the owner's view-only case files, and the film
 # The desk is built from web/ (React + Vite) into lgm/web. Its behaviour lives in the desk script,
 # its look in the source stylesheets; index.html is the prerendered build.
 SOURCES = {
