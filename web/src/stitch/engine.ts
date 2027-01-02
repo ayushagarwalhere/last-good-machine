@@ -1,8 +1,20 @@
-// Sewing one drawing: every mask path is revealed in sew order by one gsap timeline, at a constant
+// Sewing one drawing: every mask path is revealed in sew order by one gsap tween of a clock, at a constant
 // needle speed, while a thread runs from its anchor to the exact point being sewn.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { anchorFor, DRAW_SPEED, durationFor, sewnLength, swingsIn, toScreen, type Pt } from './math';
+import {
+  anchorFor,
+  DRAW_SPEED,
+  durationFor,
+  parsePoly,
+  pointAt,
+  sewnLength,
+  swingsIn,
+  toScreen,
+  upperBound,
+  type Poly,
+  type Pt,
+} from './math';
 import { threads, useStitchStore } from './store';
 import { tick } from './sound';
 
@@ -25,38 +37,55 @@ export type SewOptions = {
 
 export type Controller = { stop: () => void };
 
-const lengths = new WeakMap<SVGGeometryElement, number>();
-const lengthOf = (p: SVGGeometryElement) => {
-  let L = lengths.get(p);
-  if (L === undefined) {
-    L = p.getTotalLength();
-    lengths.set(p, L);
+// The art is polylines, measured in JS: the SVG geometry calls (getTotalLength, getBBox, getPointAtLength)
+// cost a long main-thread task for the loader's thousand-odd paths, and again on every frame.
+type Geo = Poly & { w: number };
+const geos = new WeakMap<SVGGeometryElement, Geo>();
+const geoOf = (p: SVGGeometryElement) => {
+  let geo = geos.get(p);
+  if (!geo) {
+    geo = { ...parsePoly(p.getAttribute('d') || ''), w: Number(p.getAttribute('stroke-width')) || 0 };
+    geos.set(p, geo);
   }
-  return L;
+  return geo;
 };
+const lengthOf = (p: SVGGeometryElement) => geoOf(p).length;
+const widthOf = (p: SVGGeometryElement) => geoOf(p).w;
 
 /** Live drawings, one per key: starting a key again stops the earlier drawing and its thread first. */
 const active = new Map<string, Controller>();
 
-const touch = () => matchMedia('(pointer: coarse)').matches;
+let coarse: MediaQueryList | null = null;
+const touch = () => (coarse ??= matchMedia('(pointer: coarse)')).matches;
 
-/** Hide every path (dash = length) so the drawing starts unsewn. */
+const states = new WeakMap<SVGGeometryElement, 'sewn' | 'sewing' | 'unsewn'>();
+
+/**
+ * Show a path at one dash offset. Only the path being sewn carries a dash: an unstarted path is hidden
+ * and a sewn one drawn solid, the same pixels, because every dash is recomputed on every frame's paint
+ * and a thousand of them made each frame of the loader a long task.
+ */
+function place(p: SVGGeometryElement, offset: number) {
+  const L = lengthOf(p),
+    w = widthOf(p);
+  const state = offset <= 0 ? 'sewn' : offset >= L + w ? 'unsewn' : 'sewing';
+  p.style.strokeDashoffset = String(offset);
+  if (states.get(p) === state) return;
+  states.set(p, state);
+  p.style.visibility = state === 'unsewn' ? 'hidden' : '';
+  // the gap outlasts the path, so its far end shows no cap either
+  p.style.strokeDasharray = state === 'sewn' ? '' : `${L} ${L + 2 * w + 2}`;
+}
+
+/** Hide every path so the drawing starts unsewn. */
 export function unsew(paths: SVGGeometryElement[]) {
-  for (const p of paths) {
-    // Pushed back by the brush width too: a round cap would otherwise show a dot where each path starts.
-    const L = lengthOf(p),
-      w = Number(p.getAttribute('stroke-width')) || 0;
-    p.style.strokeDasharray = `${L} ${L + 2 * w + 2}`; // the gap outlasts the path, so its far end shows no cap either
-    p.style.strokeDashoffset = String(L + w);
-  }
+  // Pushed back by the brush width too: a round cap would otherwise show a dot where each path starts.
+  for (const p of paths) place(p, lengthOf(p) + widthOf(p));
 }
 
 /** Show every path finished (reduced motion, or a drawing that was already sewn). */
 export function finish(paths: SVGGeometryElement[]) {
-  for (const p of paths) {
-    p.style.strokeDasharray = '';
-    p.style.strokeDashoffset = '0';
-  }
+  for (const p of paths) place(p, 0);
 }
 
 export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptions): Controller {
@@ -74,64 +103,94 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
   // The top of each group's line, in artboard units (the shuttle anchor's height).
   const groupTop = new Map<number, number>();
   paths.forEach((p, i) => {
-    const y = p.getBBox().y;
-    groupTop.set(groups[i], Math.min(groupTop.get(groups[i]) ?? Infinity, y));
+    groupTop.set(groups[i], Math.min(groupTop.get(groups[i]) ?? Infinity, geoOf(p).top));
   });
 
   let group = groups[0] ?? 0;
+  // The layout is read once per tick, first, before this frame's writes to the paths and the thread:
+  // a read after a write forces a fresh layout, and that was most of each sewing frame's main-thread time.
   let box = svg.getBoundingClientRect(),
-    boxAt = -1;
-  const screen = (pt: Pt) => {
-    const frame = gsap.ticker.frame;
-    if (frame !== boxAt) {
-      box = svg.getBoundingClientRect();
-      boxAt = frame;
-    }
-    return toScreen(pt, box, o.viewW, o.viewH);
+    vw = innerWidth,
+    vh = innerHeight;
+  const measure = () => {
+    box = svg.getBoundingClientRect();
+    vw = innerWidth;
+    vh = innerHeight;
   };
+  gsap.ticker.add(measure, false, true);
+  const screen = (pt: Pt) => toScreen(pt, box, o.viewW, o.viewH);
   const anchor = (): Pt => {
     if (o.anchor === 'shuttle') {
       const y = screen({ x: 0, y: groupTop.get(group) ?? 0 }).y;
-      return { x: group % 2 ? innerWidth : 0, y };
+      return { x: group % 2 ? vw : 0, y };
     }
-    return anchorFor(useStitchStore.getState().mouse, innerWidth, innerHeight, touch());
+    return anchorFor(useStitchStore.getState().mouse, vw, vh, touch());
   };
-  const first = paths[0] ? screen(paths[0].getPointAtLength(0)) : { x: 0, y: 0 };
+  const first = paths[0] ? screen(pointAt(geoOf(paths[0]), 0)) : { x: 0, y: 0 };
   const thread = { anchor, needle: first, color: o.color ?? '#3b587b', done: false };
   threads.set(o.key, thread);
 
-  let swings = 0;
-  const tl = gsap.timeline({
+  // One clock for the whole drawing, each path sewn in turn at its own speed: a single tween, not one per
+  // path, because building a thousand tweens was a long task before the loader's first stitch.
+  const starts: number[] = [],
+    durations: number[] = [],
+    pers: number[] = [];
+  let total = 0;
+  paths.forEach((p, i) => {
+    const L = lengthOf(p);
+    const d = durationFor(L, groupSpeed.get(groups[i]) ?? speed);
+    starts.push(total);
+    durations.push(d);
+    // one needle tick per mask swing: the art's own swing advance (p) when it gives one, else per segment
+    pers.push(Number(p.dataset.p) || L / Math.max(1, swingsIn(p.getAttribute('d') || '')));
+    total += d;
+  });
+  /** Path i's dash offset at clock time t: from pushed back (unsewn) to 0 (sewn) across its own slot. */
+  const offsetAt = (i: number, t: number) => {
+    const f = durations[i] > 0 ? Math.min(1, Math.max(0, (t - starts[i]) / durations[i])) : t >= starts[i] ? 1 : 0;
+    return (lengthOf(paths[i]) + widthOf(paths[i])) * (1 - f);
+  };
+  let swings = 0,
+    shown = 0; // the path the clock was last in; every path before it is sewn, every one after unsewn
+  const render = (t: number) => {
+    if (!paths.length) return;
+    const i = Math.max(0, upperBound(starts, t) - 1);
+    // a jump (a nav jump, a scrub back) re-places every path it passed over, in either direction
+    for (let k = Math.min(shown, i); k <= Math.max(shown, i); k++) place(paths[k], offsetAt(k, t));
+    shown = i;
+    group = groups[i];
+    const done = sewnLength(lengthOf(paths[i]), offsetAt(i, t));
+    thread.needle = screen(pointAt(geoOf(paths[i]), done));
+    const s = pers[i] > 0 ? Math.floor(done / pers[i]) : 0;
+    if (s !== swings) {
+      swings = s;
+      tick();
+    }
+  };
+  // gsap writes the clock through this setter on every render, events or not (scrub, refresh, progress)
+  let now = 0;
+  const clock = {
+    get t() {
+      return now;
+    },
+    set t(v: number) {
+      now = v;
+      render(v);
+    },
+  };
+  const tl = gsap.to(clock, {
+    t: total,
+    duration: total,
+    ease: 'none',
     paused: o.scrub,
     onComplete: () => {
+      // a scrubbed drawing can be unpicked again, so it keeps measuring until it is stopped
+      if (!o.scrub) gsap.ticker.remove(measure);
       away?.disconnect();
       thread.done = true;
       active.delete(o.key);
       o.onDone?.();
     },
-  });
-  paths.forEach((p, i) => {
-    const L = lengthOf(p),
-      // one needle tick per mask swing: the art's own swing advance (p) when it gives one, else per segment
-      per = Number(p.dataset.p) || L / Math.max(1, swingsIn(p.getAttribute('d') || ''));
-    const v = groupSpeed.get(groups[i]) ?? speed;
-    tl.to(p, {
-      strokeDashoffset: 0,
-      duration: durationFor(L, v),
-      ease: 'none',
-      onStart: () => {
-        group = groups[i];
-      },
-      onUpdate: () => {
-        const done = sewnLength(L, Number(gsap.getProperty(p, 'strokeDashoffset')));
-        thread.needle = screen(p.getPointAtLength(done));
-        const s = Math.floor(done / per);
-        if (s !== swings) {
-          swings = s;
-          tick();
-        }
-      },
-    });
   });
 
   // A drawing scrolled away mid-sew (a nav jump passes through it) finishes at once: its thread
@@ -165,6 +224,7 @@ export function sew(svg: SVGSVGElement, paths: SVGGeometryElement[], o: SewOptio
   }
   const ctl = {
     stop: () => {
+      gsap.ticker.remove(measure);
       away?.disconnect();
       tl.kill();
       st?.kill();

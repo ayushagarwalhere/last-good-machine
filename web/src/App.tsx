@@ -22,38 +22,46 @@ import {
 import { ThreadOverlay } from './stitch/ThreadOverlay';
 import { useStitchStore } from './stitch/store';
 import { prefersReducedMotion, useReducedMotion } from './stitch/useReducedMotion';
-import { startScroll } from './scroll';
+import { startScroll, type Scroller } from './scroll';
 import dialog from './desk/partials/dialog.html?raw';
 import cert from './desk/partials/cert.html?raw';
 import notice from './desk/partials/notice.html?raw';
 
 gsap.registerPlugin(ScrollTrigger);
-// The WebGL linen is decoration: loaded after the page is idle, on fine pointers, with motion allowed.
+// The WebGL linen is decoration: loaded once the opening has left and the page is idle, on fine pointers,
+// with motion allowed (the opening covers the cloth, and three.js would otherwise load while it sews).
 const Fabric = lazy(() => import('./components/Fabric'));
 
+let scroller: Scroller | null = null;
 let deskStarted = false;
 
 export function App() {
   const reduced = useReducedMotion();
   const [fabric, setFabric] = useState(false);
+  const introDone = useStitchStore(s => s.introDone);
+  const opened = useStitchStore(s => s.opened);
   useEffect(() => {
-    if (deskStarted) return;
-    deskStarted = true;
     // Started here, not by a wrapper component: the scroller exists before anything reads it.
-    const scroller = startScroll(prefersReducedMotion());
+    scroller ??= startScroll(prefersReducedMotion());
+  }, []);
+  useEffect(() => {
+    if (!opened || deskStarted) return;
+    deskStarted = true;
+    // The desk (its script, then its data) waits until the opening is under way: the opening covers the
+    // desk, and on a slow line its bytes would otherwise hold back the opening's own drawing.
     import('./desk/desk.js').then(m =>
       m.startDesk({ lenis: scroller, film: FILM_URL, onSound: on => useStitchStore.getState().setSound(on) }),
     );
-  }, []);
+  }, [opened]);
   useEffect(() => {
-    if (reduced || matchMedia('(pointer: coarse)').matches) return;
+    if (!introDone || reduced || matchMedia('(pointer: coarse)').matches) return;
     const go = () => setFabric(true);
     const id = 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 2500);
     return () => {
       if ('cancelIdleCallback' in window) cancelIdleCallback(id as number);
       else clearTimeout(id as number);
     };
-  }, [reduced]);
+  }, [introDone, reduced]);
   return (
     <>
       {fabric && (

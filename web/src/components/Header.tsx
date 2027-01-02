@@ -8,6 +8,8 @@ import index from '../art/index.json';
 const size = (id: string) => (index as Record<string, { w: number; h: number }>)[id];
 
 export function Nav({ white = false, current }: { white?: boolean; current?: string }) {
+  // the white nav sits in the footer: its art waits until the reader nears it
+  const loading = white ? 'lazy' : undefined;
   return (
     <ul className={'emb-nav' + (white ? ' white' : '')}>
       {NAV.map(n => (
@@ -19,9 +21,18 @@ export function Nav({ white = false, current }: { white?: boolean; current?: str
               width={size(n.art).w}
               height={size(n.art).h}
               decoding="async"
+              loading={loading}
             />
             <span className="sr-only">{n.words}</span>
-            <img className="strike" src={`art/${white ? 'strike-w' : 'strike'}.webp`} alt="" width="300" height="24" decoding="async" />
+            <img
+              className="strike"
+              src={`art/${white ? 'strike-w' : 'strike'}.webp`}
+              alt=""
+              width="300"
+              height="24"
+              decoding="async"
+              loading={loading}
+            />
           </a>
         </li>
       ))}
