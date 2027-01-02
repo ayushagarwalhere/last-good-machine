@@ -292,7 +292,7 @@ export function Product() {
             <button type="button" className="track-card how-open" data-track={p.key} aria-haspopup="dialog">
               <span className="how-open-word">{p.open}</span>
               <span className="tc-state">
-                <span className="bulb"></span>
+                <span className="bulb" aria-hidden="true"></span>
                 <span className="tc-word"></span>
               </span>
             </button>

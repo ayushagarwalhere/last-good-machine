@@ -103,7 +103,9 @@ test('the Box card shows what the endpoint returns, and hides when there is none
   await expect(card).toBeVisible({ timeout: 20_000 });
   await card.scrollIntoViewIfNeeded();
   await expect(card.getByRole('link', { name: 'Open the real case files in Box' })).toHaveAttribute('href', BOX.shared_link);
-  await expect(card).toContainText('No case file yet');
+  // zero-state rows stay out: no "Last file LGM wrote" without a file, no "0 nights you started"
+  await expect(card).not.toContainText('Last file LGM wrote');
+  await expect(card).not.toContainText('nights you started');
   await expect(card).toContainText('15 passed, 0 failed');
   await expect(card.locator('.bc-chip')).toHaveCount(5);
   await expect(card).not.toContainText("Owner's note stopped a write");
