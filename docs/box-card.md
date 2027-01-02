@@ -38,8 +38,9 @@ It never calls Box per request, and it never mixes in sample data.
 }
 ```
 
-On 2 Jan 2027 three owner nights had run, so `owner_nights_run` reads 3. The tasks for all three were written by the operator at the owner's
-request ([case files](../examples/owner-nights/)). Before the first owner night, `owner_nights_run` is 0, `last_file_written`, `owner_note_block` and
+On 2 Jan 2027 at 10:06 IST three owner nights had run, so `owner_nights_run` read 3; the tasks for all three were written by the
+operator at the owner's request ([case files](../examples/owner-nights/)). Night 4 (11:41 IST) had a task the owner typed in the Box app;
+its receipt is not yet committed. Before the first owner night, `owner_nights_run` is 0, `last_file_written`, `owner_note_block` and
 `search_before_repair` are `null`, and `last_owner_actions` holds one committed, recorded owner move
 (with `recorded` and `proof` set). Any row with `recorded` must show that date.
 
