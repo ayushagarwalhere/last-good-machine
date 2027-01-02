@@ -49,7 +49,7 @@
   <text class="h" x="62" y="256">The owner</text>
   <g>
     <rect class="pale" x="62" y="276" width="176" height="82" rx="3"/>
-    <text class="h2" x="74" y="298">Phone · the desk</text>
+    <text class="h2" x="74" y="298">Owner · the desk</text>
     <text class="b" x="74" y="318">reads last night,</text>
     <text class="b" x="74" y="335">approves or declines</text>
     <text class="s" x="74" y="351">a held repair</text>
@@ -165,8 +165,8 @@
   <path class="thread" d="M1036 536 H992" marker-end="url(#r)"/>
   <path class="thread" d="M672 536 H630" marker-end="url(#r)"/>
   <path class="thread" d="M600 486 V458 H800 V432" marker-end="url(#r)"/>
-  <!-- owner's phone gives the yes -->
+  <!-- owner gives the yes on the desk -->
   <path class="ln" d="M210 586 V606 H832 V586" marker-end="url(#a)"/>
-  <text class="s" x="560" y="616" style="font-size:11px">the owner's yes, signed in on the phone</text>
+  <text class="s" x="560" y="616" style="font-size:11px">the owner's yes, signed in on the desk</text>
   <text class="red" x="812" y="452" style="font-size:11px">one file</text>
 </svg>
