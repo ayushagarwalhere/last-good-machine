@@ -107,6 +107,7 @@ test('reduced motion: ugly mode draws its tinsel still', async ({ browser }) => 
 });
 
 test('the jingle on the snag plays only in ugly mode with Sound on', async ({ page }) => {
+  test.slow(); // two wheel walks through the pinned night: about 40 s idle, past 2 min on a loaded laptop
   await open(page);
   await page.locator('#ugly').click();
   await scrollThroughWalk(page); // Sound is off: nothing may play

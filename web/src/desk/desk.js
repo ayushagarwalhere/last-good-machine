@@ -863,14 +863,69 @@ async function askMemory(query) {
   tryState('memory', 'error', response.status === 429 ? null : () => askMemory(query));
   status.textContent = [400, 429].includes(response.status) && typeof data.error === 'string' ? data.error : friendly(response.status, data);
 }
+// Run a real night (docs/deploy.md, "Judge-run preset nights"): GET/POST /api/public/judge. Switched off, the card says why
+// and points at the recorded night; switched on, a signed-in judge queues the preset N3 night, one a day, and watches it.
+const JUDGE_LABEL = 'Judge-run preset night, never pre-registered, never an owner night. A judge can watch, never approve: its repair is never applied.';
+const usd = v => '$' + Number(v || 0).toFixed(2);
+const sentence = s => { const t = String(s || '').trim(); return t && t[0].toUpperCase() + t.slice(1); };
+let judgeTimer = null;
+function judgeEntry(e) {
+  const when = e.finished_ist || e.started_ist || e.queued_ist || '';
+  const how = e.status === 'queued' ? `#${e.position} in the queue` : e.status === 'running' ? 'running now' : label(e.ended_as || e.status);
+  const bits = [when, how, e.status === 'done' || e.status === 'failed' ? 'repair not applied' : '', e.bench_restored === true ? 'bench restored' : e.bench_restored === false ? 'bench restore failed' : '', e.usd != null ? usd(e.usd) : '', e.mine ? 'yours' : ''];
+  return el('li', e.mine ? 'jn-mine' : '', bits.filter(Boolean).join(' · '));
+}
+function renderJudge(view) {
+  const card = $('judge-card'); clearTimeout(judgeTimer);
+  if (staticMode || !view) { card.classList.add('hidden'); return; }
+  const kids = [el('h3', '', 'Run a real night'), el('p', 'jn-label', JUDGE_LABEL)]; kids[0].id = 'judge-title';
+  card.classList.toggle('quiet', !view.enabled);
+  if (!view.enabled) {
+    kids.push(el('p', 'note', view.why || 'Judge-run nights are switched off on this desk.'), link('#walk', 'Back to the recorded night'));
+    card.replaceChildren(...kids); card.classList.remove('hidden'); return;
+  }
+  if (view.preset?.task) kids.push(el('p', '', `The task: ${view.preset.task}`));
+  const caps = view.caps || {};
+  kids.push(el('p', 'note', `Spend cap: ${usd(caps.night_usd)} a night, ${usd(caps.total_usd)} for all judge nights (${usd(caps.spent_usd)} used so far). One night a day for each signed-in judge.`));
+  if (view.paused) kids.push(el('p', 'jn-paused', sentence(view.paused) + '. The queue looks again every 2 minutes.'));
+  const status = el('p', 'jn-status'); status.id = 'judge-status'; status.setAttribute('role', 'status');
+  if (!view.signed_in) { const a = link(view.sign_in_url || '/auth/login?judge=1', 'Sign in to run one'); a.className = 'button'; kids.push(a); }
+  else if (view.can_run) { const b = el('button', 'primary', 'Queue a night'); b.type = 'button'; b.id = 'judge-queue'; b.onclick = () => queueJudge(view, b); kids.push(b); }
+  else kids.push(el('p', 'note', view.why_not === 'used today' ? "You've had today's real night. Its receipt stays here; try again tomorrow." : 'The money set aside for judge nights is used up. Every receipt stays here.'));
+  kids.push(status);
+  const live = view.live;
+  if (live) {
+    const box = el('div', 'jn-live'); box.append(el('h4', '', `Live: ${label(live.phase) || 'starting'} · ${live.actions} action${live.actions === 1 ? '' : 's'} so far`));
+    if (live.last_actions?.length) { const ol = el('ul', 'jn-actions'); live.last_actions.forEach(a => ol.append(el('li', '', `${a.n}. ${label(a.kind)} ${a.what} · ${label(a.status)}`))); box.append(ol); }
+    kids.push(box);
+  }
+  if (view.queue?.length) { const ul = el('ul', 'jn-list'); view.queue.forEach(e => ul.append(judgeEntry(e))); kids.push(el('h4', '', 'Queue'), ul); }
+  if (view.recent?.length) { const ul = el('ul', 'jn-list'); view.recent.forEach(e => ul.append(judgeEntry(e))); kids.push(el('h4', '', 'Last judge nights'), ul); }
+  card.replaceChildren(...kids); card.classList.remove('hidden');
+  // a queued or live night changes on its own: look again while there is one
+  if (view.queue?.length) judgeTimer = setTimeout(() => loadJudge(), 15000);
+}
+async function loadJudge() {
+  const view = await maybe('/api/public/judge');
+  if (view) renderJudge(view);
+}
+async function queueJudge(view, button) {
+  button.disabled = true; text('judge-status', 'Queuing your night…');
+  const response = await fetch('api/public/judge', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'}).catch(() => null);
+  const data = response ? await response.json().catch(() => ({})) : {};
+  if (response?.ok && data.judge_nights) { renderJudge(data.judge_nights); text('judge-status', 'Queued. It runs after the owner and anyone ahead of you; this card follows it.'); return; }
+  if (response?.status === 401) { renderJudge({...view, signed_in: false, can_run: false, sign_in_url: data.sign_in_url || view.sign_in_url}); text('judge-status', 'Your sign-in has ended. Sign in again to run one; until then you watch the recorded night.'); return; }
+  button.disabled = false;
+  text('judge-status', response ? (plain(data.error) || friendly(response.status, data)) : friendly(0));
+}
 async function renderMemoryCard() {
   const card = $('memory-card');
   if (staticMode || !pub?.memory_ask) { card.classList.add('hidden'); return; }
   if (!$('memory-form')) {
     const form = el('form', 'post mc-form'); form.id = 'memory-form';
     const lab = el('label', 'sr-only', 'Describe what went wrong'); lab.htmlFor = 'memory-query';
-    const input = el('input'); input.id = 'memory-query'; input.type = 'text'; input.maxLength = MEMORY_MAX; input.required = true; input.autocomplete = 'off'; input.placeholder = 'What went wrong, in your own words';
-    const count = el('small', 'mc-count', `0 / ${MEMORY_MAX}`); count.id = 'memory-count'; count.setAttribute('aria-live', 'polite');
+    const input = el('input'); input.id = 'memory-query'; input.type = 'text'; input.maxLength = MEMORY_MAX; input.required = true; input.autocomplete = 'off'; input.placeholder = 'What went wrong, in your own words'; input.value = MEMORY_PROMPTS[0];
+    const count = el('small', 'mc-count', `${input.value.length} / ${MEMORY_MAX}`); count.id = 'memory-count'; count.setAttribute('aria-live', 'polite');
     const ask = el('button', 'primary', 'Ask'); ask.type = 'submit';
     const row = el('div', 'input-row'); row.append(input, ask);
     const chips = el('p', 'chips-row');
@@ -1833,7 +1888,7 @@ async function boot() {
   if (!ownRun && pub.featured) { run = pub.featured; renderRun(); }
   else if (!run) noNight('No night has been recorded on this desk yet. The nights below are from the committed receipts, and you can break one yourself.');
   await sleep(0); // the walk is one task, the track sheets below the fold another
-  renderBox(); renderBoxCard(); renderMemoryCard(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit(); renderTonight();
+  renderBox(); renderBoxCard(); renderMemoryCard(); renderJudge(pub.judge_nights); if (pub.judge_nights?.enabled) loadJudge(); renderPinecone(); renderTracks(); markFeaturedNight(); renderMcp(); loadAudit(); renderTonight();
   routeHash();
 }
 // The owner's phone nights (Box tonight/task.txt): owner-governed, never a pre-registered round.

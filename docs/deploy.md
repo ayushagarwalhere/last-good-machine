@@ -435,6 +435,14 @@ Switched on (`lgm/judge_nights.py`):
    whether the restore worked. A restore is never done over someone else's open run. If the desk
    restarts mid-night, the run is closed and the bench restored before anything else runs.
 
+On the desk, the **Run a real night** card sits under the night walk (`#judge-card`, filled from
+`/api/public` `judge_nights`, then `GET /api/public/judge`). Switched off it says why in quiet type and
+points back to the recorded night, with no sign-in. Switched on: signed out, "Sign in to run one"
+(`/auth/login?judge=1`); signed in, one Queue button, the queue, the live night, the last five nights,
+any pause and the caps from the API, re-read every 15 s while a night is queued. Every state carries the
+label "judge-run preset night, never pre-registered, never an owner night" and "a judge can watch,
+never approve". Checks: `web/e2e/judge.spec.ts`.
+
 Nothing here writes to Box, Pinecone or the owner's guards: an incident is remembered only when a
 repair is applied, and judge nights never apply one.
 

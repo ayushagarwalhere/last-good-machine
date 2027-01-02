@@ -2535,3 +2535,43 @@ body.operator p.op-only {
   margin: var(--s2) 0 0;
   font-size: 15px;
 }
+
+/* ---------- Run a real night (judge-run preset nights): a sewn card under the walk; quiet while switched off ---------- */
+.judge-card {
+  margin-top: var(--s3);
+  padding: var(--s3);
+  max-width: 760px;
+}
+.judge-card h3 {
+  margin: 0 0 8px;
+  font: 700 20px/1.2 var(--slab);
+  color: var(--thread);
+}
+.judge-card h4 {
+  margin: var(--s2) 0 6px;
+  font: 700 16px/1.2 var(--slab);
+  color: var(--thread);
+}
+.judge-card.quiet h3 {
+  font-size: 17px;
+}
+.jn-label {
+  font-size: 14px;
+  color: #45454d;
+}
+.jn-paused {
+  font-weight: 600;
+  color: var(--indigo-ink);
+}
+.jn-status:empty {
+  display: none;
+}
+.jn-list,
+.jn-actions {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 15px;
+}
+.jn-mine {
+  font-weight: 600;
+}
