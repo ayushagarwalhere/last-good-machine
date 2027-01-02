@@ -117,6 +117,15 @@ class Night(unittest.TestCase):
         )
         self.assertIn("not a pre-registered round", self.state()["governance"])
 
+    def test_an_operator_written_task_labels_the_run_and_receipt(self):
+        self.inbox[0]["written_by"] = "operator"
+        self.poll()
+        (run,) = self.app.store.list("run")
+        self.assertIn("the operator wrote the task", run["governance"])
+        self.assertIn("written by the operator", run["title"])
+        receipt = json.loads((self.dir / "nights" / f"{run['id']}.json").read_text())
+        self.assertEqual(receipt["governance"], run["governance"])
+
     def test_a_task_runs_one_labelled_metered_night_and_answers_in_box(self):
         code, summary, log_it = self.poll()
         self.assertTrue(log_it, summary)

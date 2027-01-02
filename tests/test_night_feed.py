@@ -8,6 +8,8 @@ from test_server_public import PublicDesk
 
 ROOT = Path(__file__).resolve().parent.parent
 SMOKE = ROOT / "examples" / "controller-nights" / "smoke-run-74e953a3a9ee.json"
+# Night 1's real receipt: task_written_by operator, governance written before the label existed.
+NIGHT1 = ROOT / "examples/owner-nights/night1-run-0fbbed0ce563/receipt.json"
 
 
 class NightFeed(PublicDesk):
@@ -38,6 +40,21 @@ class NightFeed(PublicDesk):
         assert night["driver"] == "controller-sprite" and len(night["labs"]) == 9
         assert all(lab["policy_inherited"] for lab in night["labs"])
         assert "actions" not in night and "agent_text" not in night
+
+    def test_an_operator_written_task_is_labelled_in_the_feed(self):
+        receipt = json.loads(NIGHT1.read_text(encoding="utf-8"))
+        assert receipt["task_written_by"] == "operator"
+        assert "operator" not in receipt["governance"]  # as recorded on 2 Jan
+        shutil.copy(NIGHT1, Path(self.nights.name) / "run-0fbbed0ce563.json")
+        [night] = json.loads(self.request("GET", "/api/public/nights")[1])["nights"]
+        assert "the operator wrote the task" in night["governance"]
+        assert "at the owner's request" in night["governance"]
+        assert "not a pre-registered round" in night["governance"]
+        assert "written by the operator at the owner's request" in night["title"]
+        owner = dict(receipt, task_written_by="box-user")
+        (Path(self.nights.name) / "run-0fbbed0ce563.json").write_text(json.dumps(owner))
+        [night] = json.loads(self.request("GET", "/api/public/nights")[1])["nights"]
+        assert "operator" not in night["governance"] + night["title"]
 
 
 class OwnerNightsLine(PublicDesk):
